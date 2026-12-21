@@ -126,7 +126,7 @@ export function LinkedListView({ state }) {
   const W = 64;
   const H = 40;
   const GAP = 42;
-  const X0 = 46;
+  const X0 = 70;
   const Y = 50;
   const width = Math.max(320, X0 + nodes.length * (W + GAP) + 40);
   const pos = Object.fromEntries(nodes.map((n, i) => [n.id, X0 + i * (W + GAP)]));
@@ -142,8 +142,8 @@ export function LinkedListView({ state }) {
         </defs>
         {head !== null && head !== undefined && pos[head] !== undefined && (
           <g>
-            <text x={pos[head] - 34} y={Y + 4} className="ptr-label" style={{ fill: '#1d4ed8' }}>head</text>
-            <line x1={pos[head] - 6} y1={Y} x2={pos[head] - 2} y2={Y} className="ll-arrow" markerEnd="url(#ll-arrow)" />
+            <text x={pos[head] - 58} y={Y + 4} className="ptr-label" style={{ fill: '#1d4ed8' }}>head</text>
+            <line x1={pos[head] - 22} y1={Y} x2={pos[head] - 2} y2={Y} className="ll-arrow" markerEnd="url(#ll-arrow)" />
           </g>
         )}
         {nodes.map((n) => {

@@ -19,10 +19,15 @@ export default function CodePanel({ code, activeLine = null, lineNotes = {}, def
   const active = new Set((activeLine && current?.lineMap[activeLine]) || []);
   const scrollRef = useRef(null);
 
-  // Keep the highlighted line in view as the animation runs.
+  // Keep the highlighted line in view as the animation runs — scrolling ONLY the code box.
+  // (element.scrollIntoView would also scroll the whole page and make it jump on every step.)
   useEffect(() => {
-    const el = scrollRef.current?.querySelector('.code-line.is-active');
-    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest' });
+    const box = scrollRef.current;
+    const el = box?.querySelector('.code-line.is-active');
+    if (!box || !el) return;
+    const top = el.offsetTop; // .code-body is position: relative, so this is relative to the box
+    if (top < box.scrollTop) box.scrollTop = top - 8;
+    else if (top + el.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top + el.offsetHeight - box.clientHeight + 8;
   }, [activeLine, lang]);
 
   if (!current) return null;

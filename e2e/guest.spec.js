@@ -185,3 +185,13 @@ test('unknown routes show a 404 page', async ({ page }) => {
   await page.goto('/dsa/nope/nothing');
   await expect(page.getByText('That lesson does not exist.')).toBeVisible();
 });
+
+test('regression: stepping never scrolls the page, only the code box', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 600 } });
+  const page = await ctx.newPage();
+  await page.goto('/dsa/graphs/bfs?tab=visualize');
+  await page.locator('button[aria-label="Step forward"]').waitFor();
+  for (let i = 0; i < 40; i++) await page.evaluate(() => document.querySelector('button[aria-label="Step forward"]').click());
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await ctx.close();
+});
