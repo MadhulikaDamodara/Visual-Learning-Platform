@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -6,11 +7,13 @@ import { ProgressProvider } from './context/ProgressContext';
 import Home from './pages/Home';
 import DSAHome from './pages/DSAHome';
 import TopicPage from './pages/TopicPage';
-import LessonPage from './pages/LessonPage';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
 import Dashboard from './pages/Dashboard';
 import Profile from './pages/Profile';
 import NotFound from './pages/NotFound';
+
+// Lesson pages carry all lesson content and the visualization engine: load them on demand.
+const LessonPage = lazy(() => import('./pages/LessonPage'));
 
 export function AppRoutes() {
   const { pathname } = useLocation();
@@ -19,6 +22,7 @@ export function AppRoutes() {
       <Navbar />
       <main id="main" className="main" tabIndex={-1}>
         <ErrorBoundary resetKey={pathname}>
+          <Suspense fallback={<p className="container page muted" role="status">Loading lesson…</p>}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/dsa" element={<DSAHome />} />
@@ -30,6 +34,7 @@ export function AppRoutes() {
             <Route path="/profile" element={<Profile />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </ErrorBoundary>
       </main>
       <footer className="footer">

@@ -167,9 +167,10 @@ export function ProgressProvider({ children }) {
     }));
   }, [remote]);
 
-  /** Called when a lesson page opens: logs a visit and marks the lesson "in progress" if new. */
+  /** Called when a lesson page opens: logs a visit and marks the lesson "in progress" if new.
+   *  For signed-in users the server decides "if new" atomically (it never downgrades a
+   *  completed lesson), because local state may not have loaded from the server yet. */
   const recordVisit = useCallback((key) => {
-    const wasNew = !stateRef.current.progress[key];
     setState((s) => {
       const progress = s.progress[key] ? s.progress : { ...s.progress, [key]: { status: 'in_progress', updatedAt: now() } };
       const last = s.activity[0];
@@ -178,10 +179,7 @@ export function ProgressProvider({ children }) {
         : [{ lessonKey: key, event: 'viewed', createdAt: now() }, ...s.activity].slice(0, MAX_LOCAL_ACTIVITY);
       return { ...s, progress, activity };
     });
-    remote(async () => {
-      if (wasNew) await api.setProgress(key, 'in_progress');
-      await api.addActivity({ lesson_key: key, event: 'viewed' });
-    });
+    remote(() => api.addActivity({ lesson_key: key, event: 'viewed' }));
   }, [remote]);
 
   const resetAll = useCallback(async () => {

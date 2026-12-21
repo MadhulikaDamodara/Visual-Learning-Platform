@@ -6,8 +6,11 @@
  *   planned     — listed in the roadmap only
  */
 import { CURRICULUM, LEVELS } from './curriculum';
-import LEGACY_CONTENT from './legacyContent';
-import { getLesson, lessonKey } from '../lessons';
+import { INTERACTIVE_KEYS, READING_KEYS } from './lessonKeys';
+
+const INTERACTIVE = new Set(INTERACTIVE_KEYS);
+const READING = new Set(READING_KEYS);
+export const lessonKey = (topicId, subtopicId) => `${topicId}/${subtopicId}`;
 
 export { CURRICULUM, LEVELS };
 export const LEVEL_ORDER = ['beginner', 'intermediate', 'advanced', 'competitive'];
@@ -19,8 +22,9 @@ export const STATUS_LABELS = {
 };
 
 export function lessonStatus(topicId, subtopicId) {
-  if (getLesson(topicId, subtopicId)) return 'interactive';
-  if (LEGACY_CONTENT[lessonKey(topicId, subtopicId)]) return 'reading';
+  const key = lessonKey(topicId, subtopicId);
+  if (INTERACTIVE.has(key)) return 'interactive';
+  if (READING.has(key)) return 'reading';
   return 'planned';
 }
 

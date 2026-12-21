@@ -3,6 +3,7 @@ import { Bookmark, CheckCircle2, Clock, Target } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useProgress } from '../context/ProgressContext';
 import { CURRICULUM, availableLessons, describeLesson, lessonStatus } from '../data/catalog';
+import ProgressBar from '../components/ProgressBar';
 
 /** Pure summary used by the dashboard (unit-tested separately). */
 export function summarize({ progress, bookmarks, attempts }) {
@@ -90,9 +91,7 @@ export default function Dashboard() {
             {s.topics.map(({ topic, available, completed }) => (
               <li key={topic.id}>
                 <Link to={`/dsa/${topic.id}`}>{topic.title}</Link>
-                <div className="progress" aria-label={`${completed} of ${available} available lessons completed`}>
-                  <div className="progress-bar" style={{ width: `${(completed / available) * 100}%` }} />
-                </div>
+                <ProgressBar value={completed} max={available} label={`${topic.title}: ${completed} of ${available} available lessons completed`} />
                 <span className="small muted">{completed}/{available}</span>
               </li>
             ))}

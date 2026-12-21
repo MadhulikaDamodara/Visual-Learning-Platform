@@ -68,6 +68,15 @@ def test_body_must_be_object(api, user):
     assert api.post("/me/attempts", ["not", "an", "object"]).status_code == 400
 
 
+def test_viewing_starts_a_lesson_but_never_downgrades_a_completed_one(api, user):
+    # Regression: opening a lesson before local state loaded used to overwrite 'completed'.
+    api.put(f"/me/progress/{KEY}", {"status": "completed"})
+    api.post("/me/activity", {"lesson_key": KEY, "event": "viewed"})
+    api.post("/me/activity", {"lesson_key": "graphs/bfs", "event": "viewed"})
+    statuses = {p["lesson_key"]: p["status"] for p in api.get("/me/state").get_json()["progress"]}
+    assert statuses == {KEY: "completed", "graphs/bfs": "in_progress"}
+
+
 def test_activity_only_accepts_viewed(api, user):
     assert api.post("/me/activity", {"lesson_key": KEY, "event": "viewed"}).status_code == 201
     assert api.post("/me/activity", {"lesson_key": KEY, "event": "completed"}).status_code == 400

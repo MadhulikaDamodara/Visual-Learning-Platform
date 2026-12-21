@@ -3,6 +3,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { LEVELS, getTopic, lessonStatus, STATUS_LABELS } from '../data/catalog';
 import { useProgress } from '../context/ProgressContext';
 import NotFound from './NotFound';
+import ProgressBar from '../components/ProgressBar';
 
 const STATUS_DESC = {
   interactive: 'Learn · Visualize step by step · Practice',
@@ -26,7 +27,7 @@ export default function TopicPage() {
         <span className="badge" style={{ color: level.color, background: level.light }}>{level.label}</span>
         <h1>{topic.title}</h1>
         <p className="lead">{topic.description}</p>
-        <div className="progress" aria-label={`${done} of ${total} completed`}><div className="progress-bar" style={{ width: `${(done / total) * 100}%` }} /></div>
+        <ProgressBar value={done} max={total} label={`${done} of ${total} completed`} />
         <p className="small muted">{done} of {total} completed</p>
       </header>
       <ol className="lesson-list">

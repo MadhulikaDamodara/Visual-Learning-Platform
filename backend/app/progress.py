@@ -139,6 +139,11 @@ def post_activity():
     event = v.one_of(data.get("event"), {"viewed"}, "event")
     db = get_db()
     with db:
+        # Opening a lesson starts it — but must never downgrade a completed lesson.
+        # Doing this on the server (INSERT OR IGNORE) avoids a client race where the
+        # page opens before the account's progress has loaded.
+        db.execute("INSERT OR IGNORE INTO progress (user_id, lesson_key, status, updated_at) VALUES (?, ?, 'in_progress', ?)",
+                   (g.user["id"], key, utcnow()))
         _log_activity(db, g.user["id"], key, event)
     return jsonify({"ok": True}), 201
 

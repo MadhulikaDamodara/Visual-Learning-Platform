@@ -13,7 +13,8 @@
     "lint": "eslint src",
     "e2e": "playwright test",
     "verify:listings": "python3 scripts/verify_listings.py",
-    "test:backend": "cd backend && .venv/bin/python -m pytest -q"
+    "test:backend": "cd backend && .venv/bin/python -m pytest -q",
+    "perf:traces": "vitest run --config scripts/perf/perf.config.js"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",
@@ -22,6 +23,7 @@
     "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.63.0",
     "@testing-library/jest-dom": "^8.0.0",

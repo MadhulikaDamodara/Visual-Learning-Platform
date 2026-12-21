@@ -87,9 +87,9 @@ function ArraySim({ color, light }) {
 
   const cellBg = (i) => {
     if(hl.idx!==i) return {bg:'#dbeafe',border:'#93c5fd',text:'#1e40af'};
-    if(hl.type==='found')   return {bg:'#f0fdf4',border:'#16a34a',text:'#16a34a'};
+    if(hl.type==='found')   return {bg:'#f0fdf4',border:'#15803d',text:'#15803d'};
     if(hl.type==='insert')  return {bg:'#f5f3ff',border:'#7c3aed',text:'#7c3aed'};
-    if(hl.type==='update')  return {bg:'#fffbeb',border:'#d97706',text:'#d97706'};
+    if(hl.type==='update')  return {bg:'#fffbeb',border:'#b45309',text:'#b45309'};
     return {bg:'#dbeafe',border:'#93c5fd',text:'#1e40af'};
   };
   const max=arr.length?Math.max(...arr):1;
@@ -99,9 +99,9 @@ function ArraySim({ color, light }) {
       <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:10}}>
         <Input value={val} onChange={setVal} placeholder="Value" width={90} color={color}/>
         <Input value={pos} onChange={setPos} placeholder="Index" width={80} color={color}/>
-        <Btn bg="#16a34a" onClick={insert}>Insert</Btn>
-        <Btn bg="#dc2626" onClick={del}>Delete</Btn>
-        <Btn bg="#d97706" onClick={search}>Search</Btn>
+        <Btn bg="#15803d" onClick={insert}>Insert</Btn>
+        <Btn bg="#b91c1c" onClick={del}>Delete</Btn>
+        <Btn bg="#b45309" onClick={search}>Search</Btn>
         <Btn bg="#7c3aed" onClick={update}>Update</Btn>
         <Btn bg="#6b7280" onClick={()=>{setArr([15,8,42,23,5,37,19]);setMsg('Array reset.');setHl({idx:null});}}>Reset</Btn>
       </div>
@@ -164,31 +164,31 @@ function StackSim({ color, light }) {
         <Btn bg={color} onClick={push}>Push</Btn>
       </div>
       <div style={{display:'flex',gap:8,marginBottom:14}}>
-        <Btn bg="#16a34a" onClick={pop} disabled={!stack.length}>Pop</Btn>
-        <Btn bg="#d97706" onClick={peek} disabled={!stack.length}>Peek</Btn>
+        <Btn bg="#15803d" onClick={pop} disabled={!stack.length}>Pop</Btn>
+        <Btn bg="#b45309" onClick={peek} disabled={!stack.length}>Peek</Btn>
         <Btn bg="#6b7280" onClick={()=>{setStack([]);setMsg('Stack cleared.');}}>Reset</Btn>
       </div>
       <Msg msg={msg} color={color} light={light}/>
       <div style={{display:'flex',flexDirection:'column',alignItems:'center',marginTop:18,minHeight:160}}>
         {!stack.length ? <Empty label="Stack is empty — push values!"/> : (
           <>
-            <div style={{fontSize:11,fontWeight:700,color:'#d97706',marginBottom:8}}>↑ TOP</div>
+            <div style={{fontSize:11,fontWeight:700,color:'#b45309',marginBottom:8}}>↑ TOP</div>
             <div style={{width:'100%',maxWidth:280}}>
               {[...stack].reverse().map((v,i)=>{
                 const ri=stack.length-1-i;
                 const isTop=i===0, isPeek=hl===ri;
                 return (
                   <div key={ri} style={{
-                    border:`2px solid ${isPeek?'#d97706':isTop?color:'#e5e7eb'}`,
+                    border:`2px solid ${isPeek?'#b45309':isTop?color:'#e5e7eb'}`,
                     background:isPeek?'#fffbeb':isTop?light:'#fff',
                     borderRadius:9,padding:'12px 16px',marginBottom:5,
                     display:'flex',justifyContent:'space-between',alignItems:'center',
                     transition:'all 0.25s',
                   }}>
-                    <span style={{fontSize:17,fontWeight:700,color:isPeek?'#d97706':isTop?color:'#374151'}}>{v}</span>
+                    <span style={{fontSize:17,fontWeight:700,color:isPeek?'#b45309':isTop?color:'#374151'}}>{v}</span>
                     <div style={{display:'flex',gap:6,alignItems:'center'}}>
                       <span style={{fontSize:10,color:'#9ca3af'}}>index {ri}</span>
-                      {isTop&&<span style={{fontSize:10,fontWeight:700,background:isPeek?'#d97706':color,color:'#fff',padding:'2px 8px',borderRadius:100}}>{isPeek?'PEEK':'TOP'}</span>}
+                      {isTop&&<span style={{fontSize:10,fontWeight:700,background:isPeek?'#b45309':color,color:'#fff',padding:'2px 8px',borderRadius:100}}>{isPeek?'PEEK':'TOP'}</span>}
                     </div>
                   </div>
                 );
@@ -231,9 +231,9 @@ function LinkedListSim({ color, light }) {
         <Input value={val} onChange={setVal} placeholder="Value" color={color}/>
         <Btn bg={color} onClick={iHead}>Insert Head</Btn>
         <Btn bg="#5b21b6" onClick={iTail}>Insert Tail</Btn>
-        <Btn bg="#dc2626" onClick={dHead} disabled={!list.length}>Delete Head</Btn>
+        <Btn bg="#b91c1c" onClick={dHead} disabled={!list.length}>Delete Head</Btn>
         <Btn bg="#b91c1c" onClick={dTail} disabled={!list.length}>Delete Tail</Btn>
-        <Btn bg="#d97706" onClick={srch}>Search</Btn>
+        <Btn bg="#b45309" onClick={srch}>Search</Btn>
         <Btn bg="#6b7280" onClick={()=>{setList([]);setMsg('List cleared.');}}>Clear</Btn>
       </div>
       <Msg msg={msg} color={color} light={light}/>
@@ -251,13 +251,13 @@ function LinkedListSim({ color, light }) {
                   </div>
                   <div style={{padding:'9px 10px',background:'#f9fafb',textAlign:'center'}}>
                     <div style={{fontSize:9,color:'#9ca3af',fontWeight:600}}>NEXT</div>
-                    <div style={{fontSize:13,fontWeight:700,color:i<list.length-1?color:'#dc2626'}}>{i<list.length-1?'→':'∅'}</div>
+                    <div style={{fontSize:13,fontWeight:700,color:i<list.length-1?color:'#b91c1c'}}>{i<list.length-1?'→':'∅'}</div>
                   </div>
                 </div>
                 {i<list.length-1&&<span style={{fontSize:18,color,padding:'0 2px'}}>→</span>}
               </React.Fragment>
             ))}
-            <span style={{fontSize:12,fontWeight:700,color:'#dc2626',marginLeft:6,padding:'7px 10px',border:'2px dashed #fca5a5',borderRadius:7}}>NULL</span>
+            <span style={{fontSize:12,fontWeight:700,color:'#b91c1c',marginLeft:6,padding:'7px 10px',border:'2px dashed #fca5a5',borderRadius:7}}>NULL</span>
           </div>
         )}
       </div>
@@ -298,8 +298,8 @@ function HashingSim({ color, light }) {
       <div style={{display:'flex',gap:7,flexWrap:'wrap',marginBottom:10}}>
         <Input value={input} onChange={setInput} placeholder="Number" onEnter={ins} color={color}/>
         <Btn bg={color} onClick={ins}>Insert</Btn>
-        <Btn bg="#d97706" onClick={srch}>Search</Btn>
-        <Btn bg="#dc2626" onClick={del}>Delete</Btn>
+        <Btn bg="#b45309" onClick={srch}>Search</Btn>
+        <Btn bg="#b91c1c" onClick={del}>Delete</Btn>
         <Btn bg="#6b7280" onClick={()=>{setTable(Array.from({length:SIZE},()=>[]));setMsg('Table cleared.');}}>Clear</Btn>
       </div>
       <div style={{background:'#f0f9ff',border:'1px solid #bfdbfe',borderRadius:8,padding:'7px 12px',fontSize:12,color:'#1e40af',marginBottom:12,fontFamily:'JetBrains Mono,monospace'}}>
@@ -315,12 +315,12 @@ function HashingSim({ color, light }) {
               <React.Fragment key={j}>
                 <span style={{color,fontSize:16}}>→</span>
                 <div style={{minWidth:48,height:36,borderRadius:8,border:`2px solid ${j>0?'#f59e0b':color}`,background:j>0?'#fffbeb':light,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',transition:'all 0.3s'}}>
-                  <span style={{fontSize:13,fontWeight:700,color:j>0?'#d97706':color}}>{v}</span>
-                  {j>0&&<span style={{fontSize:8,color:'#d97706',fontWeight:700}}>COL</span>}
+                  <span style={{fontSize:13,fontWeight:700,color:j>0?'#b45309':color}}>{v}</span>
+                  {j>0&&<span style={{fontSize:8,color:'#b45309',fontWeight:700}}>COL</span>}
                 </div>
               </React.Fragment>
             ))}
-            {bucket.length>1&&<><span style={{color:'#9ca3af',fontSize:14}}>→</span><span style={{fontSize:11,fontWeight:700,color:'#dc2626'}}>NULL</span></>}
+            {bucket.length>1&&<><span style={{color:'#9ca3af',fontSize:14}}>→</span><span style={{fontSize:11,fontWeight:700,color:'#b91c1c'}}>NULL</span></>}
           </div>
         ))}
       </div>
@@ -328,7 +328,7 @@ function HashingSim({ color, light }) {
         <span>Items: <b>{total}</b></span>
         <span>Buckets: <b>{SIZE}</b></span>
         <span>Load Factor: <b>{(total/SIZE).toFixed(2)}</b></span>
-        <span>Collisions: <b style={{color:table.filter(b=>b.length>1).length>0?'#dc2626':'#16a34a'}}>{table.filter(b=>b.length>1).length}</b></span>
+        <span>Collisions: <b style={{color:table.filter(b=>b.length>1).length>0?'#b91c1c':'#15803d'}}>{table.filter(b=>b.length>1).length}</b></span>
       </div>
     </div>
   );

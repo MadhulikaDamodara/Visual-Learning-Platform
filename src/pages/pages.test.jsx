@@ -75,9 +75,9 @@ describe('pages', () => {
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
   });
 
-  it('reading lesson shows a legacy complexity table, sandbox and quiz', () => {
+  it('reading lesson (lazy-loaded) shows a sandbox and quiz', async () => {
     app('/dsa/arrays/insertion');
-    expect(screen.getByText('Reading lesson.')).toBeInTheDocument();
+    expect(await screen.findByText('Reading lesson.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Sandbox' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Quick quiz' })).toBeInTheDocument();
   });

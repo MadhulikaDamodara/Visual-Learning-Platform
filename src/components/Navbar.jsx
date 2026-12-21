@@ -16,7 +16,7 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <a href="#main" className="skip-link">Skip to content</a>
-      <Link to="/" className="brand" aria-label="Visual Learning Platform home">
+      <Link to="/" className="brand">
         Visual<span>Learn</span>
       </Link>
       <button

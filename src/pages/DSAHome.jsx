@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import { CURRICULUM, LEVELS, LEVEL_ORDER, catalogStats, lessonStatus } from '../data/catalog';
 import { useProgress } from '../context/ProgressContext';
+import ProgressBar from '../components/ProgressBar';
 
 const STATUS_FILTERS = [
   { id: 'all', label: 'All lessons' },
@@ -71,7 +72,6 @@ export default function DSAHome() {
             const done = countCompleted(topic.id, topic.subtopics);
             const counts = { interactive: 0, reading: 0, planned: 0 };
             for (const s of topic.subtopics) counts[lessonStatus(topic.id, s.id)]++;
-            const pct = Math.round((done / topic.subtopics.length) * 100);
             return (
               <article key={topic.id} className="card topic-card" style={{ '--topic': topic.color }}>
                 <div className="row-between">
@@ -97,9 +97,7 @@ export default function DSAHome() {
                     );
                   })}
                 </ul>
-                <div className="progress" aria-label={`${done} of ${topic.subtopics.length} lessons completed`}>
-                  <div className="progress-bar" style={{ width: `${pct}%` }} />
-                </div>
+                <ProgressBar value={done} max={topic.subtopics.length} label={`${topic.title}: ${done} of ${topic.subtopics.length} lessons completed`} />
               </article>
             );
           })}

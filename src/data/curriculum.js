@@ -6,10 +6,10 @@
 // ============================================================
 
 export const LEVELS = {
-  beginner:     { id: 'beginner',     label: 'Beginner',     color: '#16a34a', light: '#f0fdf4', border: '#bbf7d0', icon: '🟢', order: 0 },
-  intermediate: { id: 'intermediate', label: 'Intermediate', color: '#2563eb', light: '#eff6ff', border: '#bfdbfe', icon: '🔵', order: 1 },
-  advanced:     { id: 'advanced',     label: 'Advanced',     color: '#7c3aed', light: '#f5f3ff', border: '#ddd6fe', icon: '🟣', order: 2 },
-  competitive:  { id: 'competitive',  label: 'Competitive',  color: '#dc2626', light: '#fef2f2', border: '#fecaca', icon: '🔴', order: 3 },
+  beginner:     { id: 'beginner',     label: 'Beginner',     color: '#15803d', light: '#f0fdf4', border: '#bbf7d0', icon: '🟢', order: 0 },
+  intermediate: { id: 'intermediate', label: 'Intermediate', color: '#1d4ed8', light: '#eff6ff', border: '#bfdbfe', icon: '🔵', order: 1 },
+  advanced:     { id: 'advanced',     label: 'Advanced',     color: '#6d28d9', light: '#f5f3ff', border: '#ddd6fe', icon: '🟣', order: 2 },
+  competitive:  { id: 'competitive',  label: 'Competitive',  color: '#b91c1c', light: '#fef2f2', border: '#fecaca', icon: '🔴', order: 3 },
 };
 
 // Full curriculum with all subtopics listed

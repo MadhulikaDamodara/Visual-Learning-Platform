@@ -3,6 +3,7 @@ import { LESSONS, getLesson, lessonKey } from './index';
 import { parseCodeSet } from '../engine/codeMarkers';
 import { CURRICULUM, catalogStats, lessonStatus } from '../data/catalog';
 import LEGACY_CONTENT from '../data/legacyContent';
+import { INTERACTIVE_KEYS, READING_KEYS } from '../data/lessonKeys';
 
 const CHOICE_TYPES = new Set(['mcq', 'predict-next', 'predict-output', 'find-error']);
 
@@ -35,6 +36,11 @@ describe('lesson registry', () => {
     expect(s.interactive).toBe(22);
     expect(s.reading).toBe(11);
     expect(s.interactive + s.reading + s.planned).toBe(s.subtopics);
+  });
+
+  it('the lightweight key lists match the real lesson modules exactly', () => {
+    expect([...INTERACTIVE_KEYS].sort()).toEqual(LESSONS.map((l) => lessonKey(l.topicId, l.subtopicId)).sort());
+    expect([...READING_KEYS].sort()).toEqual(Object.keys(LEGACY_CONTENT).sort());
   });
 
   it('all practice question ids are globally unique', () => {
