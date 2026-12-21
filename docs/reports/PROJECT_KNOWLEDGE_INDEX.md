@@ -10,6 +10,8 @@ Find the right document for a question.
 | What was planned, and what is its status? | [Implementation plan](IMPLEMENTATION_PLAN.md), [Tracker](PROJECT_IMPLEMENTATION_TRACKER.md), [Status](PROJECT_STATUS.md) |
 | Why was X chosen? | [Decisions](PROJECT_DECISIONS.md), [Technology stack](../02_TECHNOLOGY_STACK/TECHNOLOGY_STACK.md) |
 | What changed? | [Changelog](PROJECT_CHANGELOG.md), [History](../01_PROJECT_HISTORY/PROJECT_HISTORY.md) |
+| How are progress and saving made reliable? What happens offline or when a session expires? | [Progress persistence](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSISTENCE.md) |
+| What did the Stage 1 audit find, and what is fixed? | [Stage 1 audit report](STAGE1_AUDIT_REPORT.md) |
 | How is it built? | [Architecture](../03_SYSTEM_ARCHITECTURE/SYSTEM_ARCHITECTURE.md), [Codebase guide](../04_CODEBASE_UNDERSTANDING/CODEBASE_GUIDE.md), [Modules](../05_MODULE_WISE_DOCUMENTATION/MODULES.md) |
 | Database / API | [Database](../06_DATABASE_AND_DATA/DATABASE.md), [API reference](../07_API_AND_INTEGRATIONS/API_REFERENCE.md) |
 | Algorithms | [Algorithms & tracing](../08_ALGORITHMS_AND_CORE_CONCEPTS/ALGORITHMS.md) |
@@ -33,3 +35,7 @@ Find the right document for a question.
 | Guest mode | Learning without an account; data in `localStorage` |
 | Sync | Merging guest data into an account (`POST /api/me/sync`) |
 | Session version | Counter that invalidates old sessions after a password change |
+| Operation (op) | One change a student makes (progress, bookmark, attempt, visit) |
+| Outbox | Per-user list of operations not yet confirmed by the server (`vlp_outbox_v1:<id>`) |
+| Idempotency key / `client_id` | Browser-generated id that lets the server store a retried request only once |
+| Rollback | Undoing an optimistic change the server rejected, by reloading server data |

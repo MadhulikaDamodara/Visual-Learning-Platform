@@ -6,18 +6,13 @@ import { CURRICULUM, availableLessons, describeLesson, lessonStatus } from '../d
 import ProgressBar from '../components/ProgressBar';
 
 /** Pure summary used by the dashboard (unit-tested separately). */
-export function summarize({ progress, bookmarks, attempts }) {
+export function summarize({ progress, bookmarks, stats }) {
   const available = availableLessons();
   const availableKeys = new Set(available.map((l) => l.key));
   const completed = Object.entries(progress).filter(([k, v]) => v.status === 'completed' && availableKeys.has(k)).map(([k]) => k);
   const inProgress = Object.entries(progress).filter(([k, v]) => v.status === 'in_progress' && availableKeys.has(k)).map(([k]) => k);
-  const correct = attempts.filter((a) => a.correct).length;
-  const byLesson = {};
-  for (const a of attempts) {
-    const s = (byLesson[a.lessonKey] ??= { total: 0, correct: 0 });
-    s.total++;
-    if (a.correct) s.correct++;
-  }
+  // All-time totals (server-side aggregation for accounts), not the capped list of recent attempts (AU-04).
+  const byLesson = stats.byLesson;
   const topics = CURRICULUM.map((t) => {
     const keys = t.subtopics.filter((s) => lessonStatus(t.id, s.id) !== 'planned').map((s) => `${t.id}/${s.id}`);
     return { topic: t, available: keys.length, completed: keys.filter((k) => progress[k]?.status === 'completed').length };
@@ -27,8 +22,8 @@ export function summarize({ progress, bookmarks, attempts }) {
     completed,
     inProgress,
     bookmarks: Object.keys(bookmarks),
-    attempts: attempts.length,
-    accuracy: attempts.length ? Math.round((correct / attempts.length) * 100) : null,
+    attempts: stats.total,
+    accuracy: stats.total ? Math.round((stats.correct / stats.total) * 100) : null,
     byLesson,
     topics,
   };
@@ -61,7 +56,6 @@ export default function Dashboard() {
             You are learning as a guest — progress is stored in this browser only. <Link to="/register">Create an account</Link> or <Link to="/login">log in</Link> to keep it across devices.
           </p>
         )}
-        {progress.syncError && <p className="form-error" role="alert">{progress.syncError}</p>}
       </header>
 
       <section className="stat-cards" aria-label="Summary">

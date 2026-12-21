@@ -1,6 +1,6 @@
 # Test Cases
 
-This document lists the **key test cases** in the required format. The complete list of the 399 automated tests (308 Vitest, 60 pytest, 31 Playwright) is in the raw logs under [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/): `03-vitest.txt`, `05-pytest.txt` and `09-playwright.txt`. Results below are from the final run on 2026-12-21.
+This document lists the **key test cases** in the required format. The complete list of automated tests is in the raw logs: Stage 1 (399 tests: 308 Vitest, 60 pytest, 31 Playwright) under [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/), and after Batch 1 (445 tests: 331 Vitest, 75 pytest, 39 Playwright) under [`docs/17_EVIDENCE/batch1/`](../17_EVIDENCE/batch1/). Section I covers Batch 1; all other sections were re-run green in the Batch 1 run.
 
 Legend: ✅ Pass · ❌ Fail · ⛔ Blocked. **Issue** refers to the defect IDs in the [execution report](TEST_EXECUTION_REPORT.md#3-defects-found-and-fixed-during-stage-1).
 
@@ -100,6 +100,26 @@ Legend: ✅ Pass · ❌ Fail · ⛔ Blocked. **Issue** refers to the defect IDs 
 | TC-G4 | 404 handling | `/no/such/page`, `/dsa/nope/nothing` | Not-found pages | As expected | ✅ | e2e | D-03 |
 | TC-G5 | Browser console clean | All guest E2E tests | No console errors | None | ✅ | e2e `afterEach` check | — |
 | TC-G6 | Error boundary | Component throws | Recovery panel, resets on navigation | As expected | ✅ | components test | D-02 |
+
+## I. Data integrity (Batch 1)
+
+| ID | Objective | Preconditions | Inputs | Expected | Actual | Result | Evidence | Issue |
+|---|---|---|---|---|---|---|---|---|
+| TC-I1 | Failed save is not shown as saved | Signed in; API returns 503 | Mark complete | "Not saved yet — will retry" + banner; server unchanged | As expected | ✅ | e2e AU-01; unit | AU-01 |
+| TC-I2 | Retry delivers the change | as I1 | Server back; Retry now (or 2 s timer) | "Saved to your account"; server has it; outbox empty | As expected | ✅ | e2e AU-01; unit (fake timers) | AU-01 |
+| TC-I3 | Unsent change survives reload while offline | as I1 | Reload while still failing | Still "Completed" + "Not saved yet"; sent after recovery | As expected | ✅ | e2e; unit | AU-01, D-24 |
+| TC-I4 | Rejected change is rolled back | PUT returns 400 | Mark complete | "The change was undone"; button back to "Mark complete" | As expected | ✅ | e2e; unit | AU-16 |
+| TC-I5 | No duplicate after lost response | Server stores, response aborted | Answer, Retry now | Server stats total = 1 | 1 | ✅ | e2e; unit; pytest | AU-16 |
+| TC-I6 | Coalescing | Offline | complete → in progress → complete | One PUT after recovery; final state completed | As expected | ✅ | unit | AU-16 |
+| TC-I7 | Expired session detected | Cookie cleared | Bookmark | Logged out; banner with "1 unsaved change"; navbar "Log in" | As expected | ✅ | e2e AU-03; unit | AU-03 |
+| TC-I8 | Pending change sent after re-login | as I7 | Log in again (same user) | Back on the same page; bookmark on server | As expected | ✅ | e2e; unit | AU-03 |
+| TC-I9 | Other users' outbox never sent | Outbox for user 99 | Sign in as user 7 | No request for user 99's change | As expected | ✅ | unit | AU-03 |
+| TC-I10 | Two guest tabs | Two tabs | Complete one lesson in each | Both stored; tab 1 sees tab 2's ✓ without reload | As expected | ✅ | e2e AU-02; unit | AU-02 |
+| TC-I11 | Statistics beyond 300 | 310 attempts (10 correct) | Open dashboard / practice | "3%", "310 answers", "10/310", "10 correct of 310 attempts" | As expected | ✅ | e2e AU-04; pytest; unit | AU-04 |
+| TC-I12 | Migration v1 → v2 | v1 DB with data | Start app | Data kept; `client_id` NULL; indexes created | As expected | ✅ | pytest | — |
+| TC-I13 | Migration v2 rollback | v2 DB | Documented rollback SQL | v1 schema; re-migration works | As expected | ✅ | pytest | — |
+| TC-I14 | Reset is not optimistic | Server 500 | Reset all progress | Nothing cleared; "Nothing was deleted" | As expected | ✅ | unit | — |
+| TC-I15 | Normal path unaffected | Signed in | Complete, bookmark, log out | Saved; no alerts; normal logout is not "expired" | As expected | ✅ | e2e | — |
 
 ## H. Blocked / not executed
 

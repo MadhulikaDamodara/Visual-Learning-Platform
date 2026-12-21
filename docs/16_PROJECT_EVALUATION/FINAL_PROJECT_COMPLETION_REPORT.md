@@ -3,6 +3,8 @@
 **Project:** Visual Learning Platform · **Date:** 2026-12-21 · **Branch:** `feature/stage1-mvp` (local; **not pushed**, awaiting the owner's approval)
 **Baseline:** commit `77b13a8` (GitHub `main`)
 
+> **Post-audit correction (Batch 1, 2026-12-21).** A later audit ([STAGE1_AUDIT_REPORT.md](../reports/STAGE1_AUDIT_REPORT.md)) found that this report overstated persistence reliability. The Stage 1 tests covered only the happy path, and four confirmed defects could silently lose or misreport student data: AU-01 failed saves shown as saved, AU-02 guest tabs overwriting each other, AU-03 expired sessions not detected, AU-04 wrong statistics after 300 answers. Statements below such as "persist user data correctly", "no open high or medium findings" and "no critical broken workflows" were **not accurate for Stage 1**. These defects are now fixed and covered by failure-path tests (Batch 1: 23 unit, 15 API, 8 browser tests; totals now 329 Vitest + 2 skipped, 75 pytest, 39 Playwright, all passing). See [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSISTENCE.md). The other audit findings (Batches 2–5) remain open, so the completion assessment in §11 still stands only for the Stage 1 scope, with those findings outstanding.
+
 ---
 
 ## 1. Executive summary
@@ -67,7 +69,7 @@ Same 71 requirements as the [baseline gap analysis](../reports/PROJECT_REQUIREME
 
 ## 5. Security findings
 
-No open high or medium findings. Accepted low-severity items: per-process rate limiting, cookie sessions without per-session revocation, email existence revealed at registration, `style-src 'unsafe-inline'`. Missing feature: password reset. See [SECURITY_AUDIT.md](../11_TESTING_AND_QUALITY/SECURITY_AUDIT.md).
+*(Stage 1 text; see the correction at the top.)* No open high or medium **security** findings. Accepted low-severity items: per-process rate limiting, cookie sessions without per-session revocation, email existence revealed at registration, `style-src 'unsafe-inline'`. Missing feature: password reset. See [SECURITY_AUDIT.md](../11_TESTING_AND_QUALITY/SECURITY_AUDIT.md).
 
 ## 6. Performance findings
 

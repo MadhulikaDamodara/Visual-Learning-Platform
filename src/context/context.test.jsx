@@ -36,7 +36,7 @@ describe('guest storage', () => {
 
   it('survives corrupt storage', () => {
     localStorage.setItem(GUEST_KEY, '{not json');
-    expect(loadGuestState()).toEqual({ progress: {}, bookmarks: {}, attempts: [], activity: [] });
+    expect(loadGuestState()).toEqual({ progress: {}, bookmarks: {}, attempts: [], activity: [], stats: { total: 0, correct: 0, byLesson: {} } });
   });
 });
 
@@ -107,11 +107,12 @@ describe('<Practice>', () => {
 });
 
 describe('dashboard summary', () => {
-  it('counts only real lessons and computes accuracy', () => {
+  it('counts only real lessons and computes accuracy from all-time totals (not the capped attempt list)', () => {
     const s = summarize({
       progress: { 'sorting/bubble-sort': { status: 'completed' }, 'graphs/bfs': { status: 'in_progress' }, 'graphs/topological-sort': { status: 'completed' } },
       bookmarks: { 'dp/knapsack': 'x' },
-      attempts: [{ lessonKey: 'dp/knapsack', correct: true }, { lessonKey: 'dp/knapsack', correct: false }, { lessonKey: 'graphs/bfs', correct: true }],
+      attempts: [], // deliberately empty: statistics must not depend on it (AU-04)
+      stats: { total: 3, correct: 2, byLesson: { 'dp/knapsack': { total: 2, correct: 1 }, 'graphs/bfs': { total: 1, correct: 1 } } },
     });
     expect(s.completed).toEqual(['sorting/bubble-sort']); // planned lesson ignored
     expect(s.inProgress).toEqual(['graphs/bfs']);

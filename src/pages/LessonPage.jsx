@@ -4,6 +4,7 @@ import {
   AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Bookmark, BookmarkCheck, CheckCircle2, Circle, Dumbbell, ListTree, PlayCircle,
 } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
+import { LessonSaveIndicator } from '../components/SaveStatus';
 import Markdown from '../components/Markdown';
 import ComplexityTable from '../components/ComplexityTable';
 import Visualizer from '../engine/Visualizer';
@@ -93,6 +94,7 @@ function LessonHeader({ topic, subtopic, status, lessonKeyValue, onOpenContents 
               >
                 {done ? <CheckCircle2 size={16} aria-hidden="true" /> : <Circle size={16} aria-hidden="true" />} {done ? 'Completed' : 'Mark complete'}
               </button>
+              <LessonSaveIndicator lessonKey={lessonKeyValue} />
             </>
           )}
         </div>

@@ -427,6 +427,18 @@ kbd { color: var(--text-2); background: #f3f4f6; border: 1px solid var(--border-
 .topic-progress { list-style: none; padding: 0; display: grid; gap: .55rem; }
 .topic-progress li { display: grid; grid-template-columns: 180px 1fr 50px; gap: .75rem; align-items: center; }
 .activity { list-style: none; padding: 0; display: grid; gap: .35rem; font-size: .9rem; }
+.save-banner { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; padding: .65rem 1.25rem; border-bottom: 1px solid; font-size: .92rem; }
+.save-banner > span { flex: 1; min-width: 220px; }
+.save-banner.is-warning { background: var(--amber-50); border-color: var(--amber-100); color: #78350f; }
+.save-banner.is-error { background: var(--red-50); border-color: var(--red-100); color: #7f1d1d; }
+.save-banner .icon-btn { width: 30px; height: 30px; }
+.save-ind-wrap { display: inline-flex; align-items: center; }
+.save-ind { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; color: var(--text-2); }
+.save-ind.is-ok { color: var(--green-700); }
+.save-ind.is-warning { color: var(--amber); font-weight: 600; }
+.save-ind.is-error { color: var(--red); font-weight: 600; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .error-panel { max-width: 640px; margin: 3rem auto; background: #fff; border: 1px solid var(--red-100); border-radius: var(--radius-lg); padding: 1.5rem; display: grid; gap: .8rem; }
 
 /* ── Responsive ───────────────────────────────────────────────────────── */

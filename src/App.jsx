@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
+import { SaveStatusBanner } from './components/SaveStatus';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider } from './context/AuthContext';
 import { ProgressProvider } from './context/ProgressContext';
@@ -20,6 +21,7 @@ export function AppRoutes() {
   return (
     <>
       <Navbar />
+      <SaveStatusBanner />
       <main id="main" className="main" tabIndex={-1}>
         <ErrorBoundary resetKey={pathname}>
           <Suspense fallback={<p className="container page muted" role="status">Loading lesson…</p>}>

@@ -4,6 +4,7 @@
 
 ## 1. Principles
 
+0. **Test the failure paths, not only the happy path.** Added after the Stage 1 audit (AU-23): every saving feature is tested with the server down, slow, rejecting, unauthorised and with lost responses.
 1. **A test passes only if it checks behaviour.** For example, "sorts correctly" compares against an independent sort, and "saved to the account" logs in from a second browser context.
 2. **Independent oracles for algorithms.** Tracer outputs are checked against brute force or reference implementations, over hundreds of seeded random inputs.
 3. **Test the real stack end to end.** Playwright drives the built frontend against the real Flask server and a fresh SQLite database.
@@ -18,8 +19,10 @@
 | Lesson integrity | Vitest | `src/lessons/lessons.test.js` | 22 lessons: 10 sections, 4 languages, marker ↔ step ↔ note consistency, presets/random/defaults valid, practice well-formed, answer checks | 116 |
 | Engine & components | Vitest + RTL + jsdom | `src/engine/engine.test.jsx`, `src/components/components.test.jsx` | Parsers, code markers, trace recorder, `usePlayer` (fake timers), Visualizer, CodePanel, Markdown safety, ErrorBoundary, grading, validation | 36 |
 | State & pages | Vitest + RTL | `src/context/context.test.jsx`, `src/pages/pages.test.jsx` | Guest storage & migration, offline mode, shared progress store, Practice flow, dashboard summary, page rendering, every lesson view at three steps | 42 |
-| API | pytest + Flask test client | `backend/tests/` | Auth, sessions, validation, authorization, CSRF, rate limiting, progress/bookmarks/attempts/sync, constraints, migrations, headers, errors, SPA serving | 60 |
+| Persistence & failure paths (Batch 1) | Vitest + RTL + in-memory fake API | `src/context/batch1.test.jsx` | Outbox, retry/backoff, rollback, lost responses, coalescing, reload persistence, 401 expiry and replay, guest multi-tab, statistics beyond 300 | 23 |
+| API | pytest + Flask test client | `backend/tests/` | Auth, sessions, validation, authorization, CSRF, rate limiting, progress/bookmarks/attempts/sync, constraints, migrations (v1→v2 and rollback), idempotent `client_id`, statistics, headers, errors, SPA serving | 75 |
 | End-to-end | Playwright + Chromium | `e2e/guest.spec.js`, `account.spec.js` | Real user journeys incl. two-device sync and regression scenarios | 18 |
+| Failure-path E2E (Batch 1) | Playwright (`page.route` to fail/abort requests, cookie clearing, two tabs) | `e2e/batch1.spec.js` | API down, reload while offline, rejection rollback, lost response, expired session, >300 attempts, normal-path regression | 8 |
 | Responsive | Playwright | `e2e/responsive.spec.js` | No horizontal overflow at 390 px and 820 px on 6 pages; menu and drawer | 2 |
 | Accessibility | Playwright + axe-core | `e2e/a11y.spec.js` | No serious/critical WCAG 2.0/2.1 A/AA violations on 11 pages | 11 |
 | Code listings | g++ (C++17), javac/java, python3 | `scripts/verify_listings.py` | All 99 listings (66 new + 33 legacy) compile and run | 99 |

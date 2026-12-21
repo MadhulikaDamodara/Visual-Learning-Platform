@@ -18,3 +18,9 @@
 | 14 | 2026-12-21 | Lazy-load lesson pages; `lessonKeys.js` for the catalogue | One bundle | −57% initial JS; a test keeps the key list in sync | Engineering |
 | 15 | 2026-12-21 | Input caps (≤12 array values, ≤8 graph nodes, etc.) | Unlimited | Visual readability; bounded trace size | Engineering |
 | 16 | 2026-12-21 | Practice answers generated from tracers or verified by `check()` | Hand-written only | Prevents answer-key errors | Engineering |
+| 17 | 2026-12-21 | Batch 1: persistent per-user **outbox** in `localStorage` with in-order sending and backoff | Retry in memory only; service worker / IndexedDB queue | Survives reloads and crashes with no new dependency; small and testable | Owner approved Batch 1; design by engineering |
+| 18 | 2026-12-21 | Retry transient errors (0/408/429/5xx); **roll back** permanent 4xx by reloading server data | Retry everything; drop silently | Retrying invalid data can never succeed; reloading is the simplest correct rollback | Engineering |
+| 19 | 2026-12-21 | Idempotency through browser-generated `client_id` + partial UNIQUE index (migration v2) | Server-side de-duplication by content/time | Exact, cheap, backward compatible (nullable) | Engineering |
+| 20 | 2026-12-21 | On 401: log out, keep the outbox, replay after re-login as the same user | Discard pending changes; keep the user "logged in" | No silent loss; never sends one user's changes as another | Engineering |
+| 21 | 2026-12-21 | Statistics aggregated in SQL and returned with the state | Paginate all attempts to the browser | Exact and constant-size response | Engineering |
+| 22 | 2026-12-21 | Guests: read-modify-write + `storage` events | `BroadcastChannel`; locking | Standard, works in all browsers, fixes lost updates | Engineering |

@@ -2,6 +2,29 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.1.0] — 2026-12-21 — Batch 1: data integrity (audit remediation)
+
+### Fixed
+- **AU-01** Failed saves were shown as saved and lost on reload. Every signed-in change now goes through a persistent per-user outbox, is shown as *Saving… / Not saved yet — will retry / Saved to your account*, and is retried with backoff (2/5/10/30/60 s, on reconnect, on tab focus, **Retry now**). Unsent changes survive reloads.
+- **AU-02** Guest progress in several tabs overwrote each other. Guest changes are now read-modify-write on the latest stored data, and tabs sync through `storage` events.
+- **AU-03** Expired sessions were not detected. Any 401 now logs the student out with an explanation, keeps their unsent changes, and sends them after they log in again (returning to the same page).
+- **AU-04** Practice statistics were computed from the newest 300 attempts. The server now returns all-time SQL totals (`stats`), used by the dashboard and the "All-time on this lesson" line.
+- **AU-16** No rollback or retry. Changes the server rejects are rolled back by reloading server data, with a message. Retries cannot duplicate data (`client_id` idempotency keys; coalescing per lesson).
+- **DOC-1** Documentation overstated persistence reliability; corrected.
+
+### Added
+- `src/context/progressModel.js` (operations, outbox, guest read-modify-write, statistics), `src/components/SaveStatus.jsx` (banner + per-lesson indicator).
+- API: optional `client_id` on `POST /api/me/attempts`, `POST /api/me/activity` and sync attempts (`{"duplicate": bool}` in responses); `stats` in `GET /api/me/state` and `POST /api/me/sync`.
+- Database **migration v2** (nullable `client_id` columns, partial unique indexes, statistics index). Backward compatible; documented and tested rollback.
+- Tests: 23 Vitest (`src/context/batch1.test.jsx`), 15 pytest (`backend/tests/test_batch1.py`), 8 Playwright (`e2e/batch1.spec.js`).
+- Docs: [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSISTENCE.md); audit report with resolution status.
+
+### Changed
+- `AuthContext` exposes `sessionExpired` and `expireSession`; the login page explains an expired session.
+- "Reset all progress" only clears the screen after the server confirms.
+- The offline error text is now "Cannot reach the server." (the old text claimed browser-only saving, which is no longer accurate for signed-in users).
+- Removed `syncError` (replaced by `saveStatus`, `error`, `pendingCount`, `isPending`, `retryNow`).
+
 ## [4.0.0] — 2026-12-21 — Stage 1
 
 ### Added

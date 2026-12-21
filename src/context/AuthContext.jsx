@@ -7,11 +7,16 @@ const AuthContext = createContext(null);
  * Holds the signed-in user (or null for guests).
  * status: 'loading' until the first /auth/me answer, then 'ready'.
  * backendAvailable: false when the API cannot be reached — the app then runs in guest mode.
+ * sessionExpired: { userId, displayName } after the server answered 401 for a
+ *   signed-in user (cookie expired, password changed elsewhere, server key rotated).
+ *   The user is treated as logged out, but their unsent changes stay in the outbox
+ *   (see ProgressContext) and are sent after they log in again.
  */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [status, setStatus] = useState('loading');
   const [backendAvailable, setBackendAvailable] = useState(true);
+  const [sessionExpired, setSessionExpired] = useState(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -39,6 +44,7 @@ export function AuthProvider({ children }) {
     const data = await api.login({ email, password });
     setUser(data.user);
     setBackendAvailable(true);
+    setSessionExpired(null);
     return data.user;
   }, []);
 
@@ -46,11 +52,19 @@ export function AuthProvider({ children }) {
     const data = await api.register({ display_name: displayName, email, password });
     setUser(data.user);
     setBackendAvailable(true);
+    setSessionExpired(null);
     return data.user;
   }, []);
 
   const logout = useCallback(async () => {
-    try { await api.logout(); } finally { setUser(null); }
+    try { await api.logout(); } finally { setUser(null); setSessionExpired(null); }
+  }, []);
+
+  /** Called when the server rejects a signed-in request with 401. */
+  const expireSession = useCallback((expiredUser) => {
+    if (!expiredUser) return;
+    setSessionExpired({ userId: expiredUser.id, displayName: expiredUser.display_name });
+    setUser(null);
   }, []);
 
   const updateProfile = useCallback(async (changes) => {
@@ -60,8 +74,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(() => ({
-    user, status, backendAvailable, login, register, logout, updateProfile, refresh, setUser,
-  }), [user, status, backendAvailable, login, register, logout, updateProfile, refresh]);
+    user, status, backendAvailable, sessionExpired, login, register, logout, updateProfile, refresh, setUser, expireSession,
+  }), [user, status, backendAvailable, sessionExpired, login, register, logout, updateProfile, refresh, expireSession]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

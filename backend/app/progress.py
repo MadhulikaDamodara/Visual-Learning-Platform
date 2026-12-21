@@ -24,7 +24,7 @@ def user_state(db, user_id):
     bookmarks = _rows(db.execute(
         "SELECT lesson_key, created_at FROM bookmarks WHERE user_id = ? ORDER BY created_at DESC", (user_id,)))
     attempts = _rows(db.execute(
-        "SELECT lesson_key, question_id, question_type, correct, hint_used, created_at FROM attempts "
+        "SELECT lesson_key, question_id, question_type, correct, hint_used, created_at, client_id FROM attempts "
         "WHERE user_id = ? ORDER BY id DESC LIMIT ?", (user_id, MAX_ATTEMPTS_RETURNED)))
     activity = _rows(db.execute(
         "SELECT lesson_key, event, created_at FROM activity WHERE user_id = ? ORDER BY id DESC LIMIT ?",
@@ -32,17 +32,38 @@ def user_state(db, user_id):
     for a in attempts:
         a["correct"] = bool(a["correct"])
         a["hint_used"] = bool(a["hint_used"])
-    return {"progress": progress, "bookmarks": bookmarks, "attempts": attempts, "activity": activity}
+    return {"progress": progress, "bookmarks": bookmarks, "attempts": attempts, "activity": activity,
+            "stats": practice_stats(db, user_id)}
 
 
-def _log_activity(db, user_id, key, event):
-    db.execute("INSERT INTO activity (user_id, lesson_key, event, created_at) VALUES (?, ?, ?, ?)",
-               (user_id, key, event, utcnow()))
+def practice_stats(db, user_id):
+    """All-time practice totals computed in SQL (AU-04).
+
+    The attempts list in the state response is capped, so statistics must never
+    be derived from it; this aggregates every stored attempt."""
+    by_lesson = {}
+    total = correct = 0
+    for r in db.execute(
+            "SELECT lesson_key, COUNT(*) AS total, SUM(correct) AS correct FROM attempts "
+            "WHERE user_id = ? GROUP BY lesson_key", (user_id,)):
+        by_lesson[r["lesson_key"]] = {"total": r["total"], "correct": r["correct"] or 0}
+        total += r["total"]
+        correct += r["correct"] or 0
+    return {"total": total, "correct": correct, "by_lesson": by_lesson}
+
+
+def _log_activity(db, user_id, key, event, client_id=None):
+    """Returns False if this client_id was already recorded (a retried request)."""
+    cur = db.execute("INSERT OR IGNORE INTO activity (user_id, lesson_key, event, created_at, client_id) VALUES (?, ?, ?, ?, ?)",
+                     (user_id, key, event, utcnow(), client_id))
+    if cur.rowcount == 0:
+        return False
     # Keep the table bounded per user.
     db.execute(
         "DELETE FROM activity WHERE user_id = ? AND id NOT IN "
         "(SELECT id FROM activity WHERE user_id = ? ORDER BY id DESC LIMIT ?)",
         (user_id, user_id, MAX_ACTIVITY_STORED))
+    return True
 
 
 def _set_progress(db, user_id, key, status, allow_downgrade=True):
@@ -61,12 +82,16 @@ def _set_progress(db, user_id, key, status, allow_downgrade=True):
 
 
 def _insert_attempt(db, user_id, a):
-    db.execute(
-        "INSERT INTO attempts (user_id, lesson_key, question_id, question_type, correct, hint_used, created_at) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (user_id, v.lesson_key(a.get("lesson_key")), v.question_id(a.get("question_id")),
-         v.one_of(a.get("question_type"), v.QUESTION_TYPES, "question type"),
-         int(v.boolean(a.get("correct"), "correct")), int(v.boolean(a.get("hint_used", False), "hint_used")), utcnow()))
+    """Validates and stores one attempt. A repeated client_id is ignored (idempotent retry).
+    Returns True if a new row was stored."""
+    values = (user_id, v.lesson_key(a.get("lesson_key")), v.question_id(a.get("question_id")),
+              v.one_of(a.get("question_type"), v.QUESTION_TYPES, "question type"),
+              int(v.boolean(a.get("correct"), "correct")), int(v.boolean(a.get("hint_used", False), "hint_used")),
+              utcnow(), v.client_id(a.get("client_id")))
+    cur = db.execute(
+        "INSERT OR IGNORE INTO attempts (user_id, lesson_key, question_id, question_type, correct, hint_used, created_at, client_id) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", values)
+    return cur.rowcount == 1
 
 
 @bp.get("/state")
@@ -127,8 +152,8 @@ def post_attempt():
     data = v.require_json_object(request.get_json(silent=True))
     db = get_db()
     with db:
-        _insert_attempt(db, g.user["id"], data)
-    return jsonify({"ok": True}), 201
+        stored = _insert_attempt(db, g.user["id"], data)
+    return jsonify({"ok": True, "duplicate": not stored}), 201
 
 
 @bp.post("/activity")
@@ -137,6 +162,7 @@ def post_activity():
     data = v.require_json_object(request.get_json(silent=True))
     key = v.lesson_key(data.get("lesson_key"))
     event = v.one_of(data.get("event"), {"viewed"}, "event")
+    client_id = v.client_id(data.get("client_id"))
     db = get_db()
     with db:
         # Opening a lesson starts it — but must never downgrade a completed lesson.
@@ -144,8 +170,8 @@ def post_activity():
         # page opens before the account's progress has loaded.
         db.execute("INSERT OR IGNORE INTO progress (user_id, lesson_key, status, updated_at) VALUES (?, ?, 'in_progress', ?)",
                    (g.user["id"], key, utcnow()))
-        _log_activity(db, g.user["id"], key, event)
-    return jsonify({"ok": True}), 201
+        stored = _log_activity(db, g.user["id"], key, event, client_id)
+    return jsonify({"ok": True, "duplicate": not stored}), 201
 
 
 @bp.post("/sync")

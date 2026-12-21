@@ -35,6 +35,7 @@ erDiagram
     TEXT lesson_key
     TEXT question_id
     TEXT question_type "mcq | predict-next | predict-output | find-error | trace"
+    TEXT client_id "idempotency key, unique per user (v2)"
     INTEGER correct "0/1"
     INTEGER hint_used "0/1"
     TEXT created_at
@@ -44,6 +45,7 @@ erDiagram
     INTEGER user_id FK
     TEXT lesson_key
     TEXT event "viewed | completed"
+    TEXT client_id "idempotency key, unique per user (v2)"
     TEXT created_at
   }
 ```
@@ -88,11 +90,21 @@ MIGRATIONS = [
 
 Never edit an existing migration: databases that already ran it would not see the change.
 
+### Applied migrations
+
+| Version | Content | Compatibility | Rollback |
+|---|---|---|---|
+| v1 | Initial schema (5 tables) | — | Delete the database |
+| v2 (Batch 1) | `client_id` on `attempts` and `activity`; partial UNIQUE indexes `(user_id, client_id) WHERE client_id IS NOT NULL`; index `attempts(user_id, lesson_key)` for statistics | Nullable columns: existing rows get NULL; clients that send no `client_id` keep working (tested) | Back up, then drop the 3 indexes, `DROP COLUMN client_id` on both tables, `PRAGMA user_version = 1` (tested; needs SQLite ≥ 3.35). Roll back the code too. Exact SQL: [PROGRESS_PERSISTENCE.md §7](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSISTENCE.md#7-database-change-migration-v2) |
+
+**Safe upgrade procedure:** stop the server, back up `vlp.sqlite3` (`sqlite3 vlp.sqlite3 ".backup pre-v2.sqlite3"`), start the new version (migration v2 runs automatically in one transaction), and check `GET /api/health`.
+
 ## 5. Client-side data
 
 | Store | Key | Shape |
 |---|---|---|
-| Guest progress | `localStorage["vlp_guest_v1"]` | `{progress: {key: {status, updatedAt}}, bookmarks: {key: iso}, attempts: [...≤300], activity: [...≤100]}` |
+| Guest progress | `localStorage["vlp_guest_v1"]` | `{progress: {key: {status, updatedAt}}, bookmarks: {key: iso}, attempts: [...≤300], activity: [...≤100], stats: {total, correct, byLesson}}`. Changed only by read-modify-write; `stats` are running all-time totals (derived once for older data) |
+| Unsent account changes (outbox) | `localStorage["vlp_outbox_v1:<userId>"]` | Array of operations waiting for the server (Batch 1). Removed one by one as the server confirms them |
 | Legacy prototype data | `localStorage["visualcs_progress"]` | `{key: true}` → migrated once into `vlp_guest_v1` as `completed`, then removed |
 
 Corrupt `localStorage` JSON is ignored (fresh state) rather than crashing (tested).

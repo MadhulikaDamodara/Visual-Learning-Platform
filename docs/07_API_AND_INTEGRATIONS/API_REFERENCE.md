@@ -71,7 +71,11 @@ Body: `{"password"}` → `200 {"ok": true}`. Deletes the user and, by `ON DELETE
   "activity":  [{"lesson_key": "...", "event": "viewed", "created_at": "..."}]
 }
 ```
-Attempts: newest 300. Activity: newest 100 (at most 1,000 are stored per user).
+Attempts: newest 300. Activity: newest 100 (at most 1,000 are stored per user). Each attempt also includes `client_id` (or `null`).
+`stats` holds **all-time** totals over every stored attempt (not just the 300 returned), computed in SQL:
+```json
+"stats": {"total": 310, "correct": 10, "by_lesson": {"sorting/bubble-sort": {"total": 310, "correct": 10}}}
+```
 
 ### `PUT /api/me/progress/<lesson_key>`
 Body: `{"status": "in_progress" | "completed"}` → `200`. Upsert. Changing to `completed` logs one `completed` activity.
@@ -83,16 +87,17 @@ Body: `{"status": "in_progress" | "completed"}` → `200`. Upsert. Changing to `
 Idempotent add/remove → `200 {"lesson_key", "bookmarked": true|false}`.
 
 ### `POST /api/me/attempts`
-Body: `{"lesson_key", "question_id", "question_type": "mcq"|"predict-next"|"predict-output"|"find-error"|"trace", "correct": bool, "hint_used": bool}` → `201`.
+Body: `{"lesson_key", "question_id", "question_type": "mcq"|"predict-next"|"predict-output"|"find-error"|"trace", "correct": bool, "hint_used": bool, "client_id"?: string}` → `201 {"ok": true, "duplicate": bool}`.
 `question_id`: 1–100 chars of `A-Z a-z 0-9 # / _ . -`. Booleans must be real JSON booleans.
+`client_id` (optional, 8–64 chars of `A-Z a-z 0-9 _ -`): an **idempotency key**. Sending the same `client_id` again (e.g. a retry after a lost response) stores nothing new and returns `"duplicate": true`.
 
 ### `POST /api/me/activity`
-Body: `{"lesson_key", "event": "viewed"}` → `201`. Also creates an `in_progress` progress row **only if none exists**, so it never downgrades a completed lesson.
+Body: `{"lesson_key", "event": "viewed", "client_id"?: string}` → `201 {"ok": true, "duplicate": bool}`. `client_id` works as for attempts. Also creates an `in_progress` progress row **only if none exists**, so it never downgrades a completed lesson.
 
 ### `POST /api/me/sync`
 Merges guest data from the browser into the account in **one transaction** and returns the full state (as `GET /state`).
 Body: `{"progress": [{"lesson_key", "status"}], "bookmarks": ["key", ...], "attempts": [{...as above}]}`
-Rules: `completed` always wins over `in_progress`; bookmarks are a union; attempts are appended. One invalid item → `400` and **nothing** is written. Limits: 500 progress, 500 bookmarks, 1,000 attempts → otherwise `413`.
+Rules: `completed` always wins over `in_progress`; bookmarks are a union; attempts are appended (attempts with a `client_id` already stored are skipped, so repeating a sync is safe). One invalid item → `400` and **nothing** is written. Limits: 500 progress, 500 bookmarks, 1,000 attempts → otherwise `413`.
 
 ### `POST /api/me/reset`
 Deletes the user's progress, bookmarks, attempts and activity → `200`.

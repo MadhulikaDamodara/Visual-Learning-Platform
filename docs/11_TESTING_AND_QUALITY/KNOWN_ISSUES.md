@@ -2,6 +2,30 @@
 
 No automated test fails. Everything below is a scope limit, a deliberate trade-off, or something this environment could not verify.
 
+## Fixed in Batch 1 (data integrity)
+
+The Stage 1 audit (`docs/reports/STAGE1_AUDIT_REPORT.md`) found defects that the Stage 1 documentation did **not** list. These have been fixed, with regression tests:
+
+| ID | Defect (Stage 1) | Now |
+|---|---|---|
+| AU-01 | A failed save showed "Completed" with no warning; lost on reload | Shown as "Not saved yet — will retry", kept on the device, retried, sent after reloads |
+| AU-02 | Guest progress in two tabs overwrote each other | Read-modify-write + `storage` events |
+| AU-03 | Expired session not detected; saves failed silently | 401 → logged out with explanation; unsaved changes kept and sent after re-login |
+| AU-04 | Practice accuracy / all-time counts wrong beyond 300 answers | Server-side SQL totals |
+| AU-16 | No rollback or retry | Backoff retries; rejected changes rolled back; idempotent `client_id` |
+
+How it works: [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSISTENCE.md).
+
+## Persistence limitations (after Batch 1)
+
+| ID | Limitation | Impact |
+|---|---|---|
+| K-30 | Unsent changes are stored in one browser | Lost if site data is cleared before they are sent, or if the student switches device while still offline |
+| K-31 | Shared computers: a logged-out/expired user's unsent changes stay in that browser until they log in there again | Lesson keys and right/wrong results visible in browser storage (no credentials) |
+| K-32 | Signed-in tabs see each other's already-saved changes only after a reload | Brief on-screen difference between tabs; server data correct |
+| K-33 | Guest → account merge transfers at most the 300 stored guest attempts | Very active guests' older answers are not counted in account statistics |
+| K-34 | Remaining audit items (Batches 2–5) are not addressed yet | See the audit report |
+
 ## Scope (not implemented)
 
 | ID | Item | Status | Notes |

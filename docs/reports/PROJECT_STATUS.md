@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-21
-**Current state:** Stage 1 complete and verified. All work is on local branch `feature/stage1-mvp`, **not pushed** (needs the owner's approval and write access).
+**Current state:** Stage 1 complete; Stage 1 audit done; **Batch 1 (data integrity) complete and awaiting your review.** All work is on local branch `feature/stage1-mvp`, **not pushed** (needs the owner's approval and write access).
 
 | Phase | Deliverable | Status |
 |---|---|---|
@@ -19,7 +19,15 @@
 
 ## Headline numbers (final run)
 
-22 interactive + 11 reading lessons · 131 practice questions · 17 API endpoints · 306 Vitest + 60 pytest + 31 Playwright tests passing · 99/99 code listings run · 0 npm / 0 pip vulnerabilities · initial JS 76.8 kB gzip.
+22 interactive + 11 reading lessons · 131 practice questions · 17 API endpoints · after Batch 1: 329 Vitest (+2 skipped) + 75 pytest + 39 Playwright tests passing · 99/99 code listings run · 0 npm vulnerabilities · initial JS 79.7 kB gzip.
+
+## Audit and remediation
+
+| Step | Status |
+|---|---|
+| Stage 1 audit ([report](STAGE1_AUDIT_REPORT.md)) | ✅ Done: 3 high, 6 medium, 13 low findings + testing, documentation and educational items |
+| Batch 1 — data integrity (AU-01, AU-02, AU-03, AU-04, AU-16, AU-23, DOC-1) | ✅ Done, local commit on `feature/stage1-mvp`, **awaiting your review** |
+| Batches 2–5 | ⏸ Not started (waiting for approval) |
 
 ## Open items needing the owner
 

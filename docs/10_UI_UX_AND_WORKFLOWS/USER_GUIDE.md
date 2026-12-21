@@ -56,6 +56,24 @@ Questions come one at a time: concept checks, *predict the next step*, *predict 
 - **Dashboard**: lessons completed, in progress, practice accuracy, bookmarks, continue-learning link, progress by topic, practice results per lesson and recent activity.
 - **Profile**: change display name or password (this logs out your other devices), reset progress, or delete the account.
 
+### Is my progress saved?
+
+Next to **Bookmark** and **Mark complete** every lesson shows its save state:
+
+| You see | Meaning |
+|---|---|
+| ✓ **Saved in this browser** | Guest: kept in this browser (all your tabs share it) |
+| ✓ **Saved to your account** | The server has your latest change for this lesson |
+| ⟳ **Saving…** | Being sent right now |
+| ⚠ **Not saved yet — will retry** | The server could not be reached. The change is kept on this device and sent automatically (or press **Retry now** in the banner), even if you reload the page |
+
+A banner under the menu appears only when something needs your attention:
+
+- **Not saved yet …** — the server is unreachable; changes are kept and retried.
+- **Could not save … The change was undone.** — the server refused a change; the lesson shows what is really saved.
+- **Your session has expired** — you have been logged out (for example after 14 days, or after changing your password on another device). Your unsaved changes are kept. Press **Log in again** and they are saved to your account; you return to the same page.
+- **This browser is not allowing websites to store data** — guest progress cannot be kept; create an account.
+
 ![Dashboard](../17_EVIDENCE/screenshots/14-dashboard-signed-in.png)
 
 ## 6. Phones and tablets

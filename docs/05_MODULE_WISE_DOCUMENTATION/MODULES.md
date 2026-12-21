@@ -157,14 +157,18 @@ The integrity tests report any missing marker, note, section, invalid preset or 
 
 ## 12. Auth and progress state (`src/context/`)
 
-**AuthContext.** Calls `GET /api/auth/me` on start. Exposes `user`, `status` (`loading` → `ready`), `backendAvailable` (false when the server is unreachable → guest-only "Offline mode"), `login`, `register`, `logout`, `updateProfile`.
+**AuthContext.** Calls `GET /api/auth/me` on start. Exposes `user`, `status` (`loading` → `ready`), `backendAvailable` (false when the server is unreachable → guest-only "Offline mode"), `sessionExpired` (`{userId, displayName}` after a 401), `login`, `register`, `logout`, `updateProfile`, `expireSession`.
 
 **ProgressContext.** *One* shared store (fixing D-04) holding `progress`, `bookmarks`, `attempts` and `activity`.
 - Source switching (`guest` ↔ user id) happens during render. When a user signs in, guest data is sent to `/api/me/sync`, then removed from `localStorage`.
-- Mutations are **optimistic**: update the UI first, then call the API; on failure `syncError` is shown on the dashboard.
-- `stateRef` lets event handlers make decisions synchronously (React may run state-updater functions later).
-- Visits are recorded server-side with "insert if absent", so a completed lesson can never be downgraded (D-12).
-**Concepts.** React Context, the provider pattern, optimistic UI, race conditions, data migration (`visualcs_progress` → `vlp_guest_v1`).
+- Every change is an **operation** applied by the pure function `applyOp` (`progressModel.js`).
+- **Guests:** read-modify-write on the latest `localStorage` data, plus `storage`-event listening, so tabs never overwrite each other (AU-02).
+- **Signed in:** optimistic on screen, but queued in a per-user **outbox** in `localStorage` and only shown as "Saved to your account" after the server confirms. Transient errors are retried with backoff (2/5/10/30/60 s, on reconnect, on tab focus, or **Retry now**). Rejected changes are rolled back by reloading server data. A 401 expires the session but keeps the outbox for after re-login (AU-01, AU-03, AU-16).
+- Exposes `saveStatus` (`local`, `local-unavailable`, `saved`, `saving`, `retrying`), `pendingCount`, `isPending(key)`, `error`, `retryNow`, `lessonStats(key)` and the all-time `stats` (server totals, AU-04).
+- Attempts and visits carry a `client_id`, so retries are stored once. Visits are "insert if absent" on the server, so a completed lesson is never downgraded (D-12).
+- `SaveStatus.jsx` renders the banner (expired session / error / retrying / storage unavailable) and the per-lesson indicator.
+- Full design and limitations: [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSISTENCE.md).
+**Concepts.** React Context, the provider pattern, optimistic UI with an outbox, retry with exponential backoff, idempotency keys, rollback, lost-update problem (read-modify-write), race conditions, data migration (`visualcs_progress` → `vlp_guest_v1`).
 
 ## 13. API client (`src/api/client.js`)
 

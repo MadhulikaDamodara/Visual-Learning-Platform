@@ -175,7 +175,9 @@ sequenceDiagram
 | Bookmark | `toggleBookmark` | `PUT` / `DELETE /api/me/bookmarks/<key>` (idempotent) |
 | Answer a question | `recordAttempt` | `POST /api/me/attempts` |
 
-Guests do the same in `localStorage` (`vlp_guest_v1`). Updates are **optimistic**: the UI changes immediately, and an error message appears if saving to the account fails.
+Guests do the same in `localStorage` (`vlp_guest_v1`), with a read-modify-write on every change so several tabs cannot overwrite each other.
+
+**Reliability (Batch 1).** Signed-in changes are shown immediately but are only reported as **saved** after the server confirms. Until then they wait in a per-user outbox in `localStorage`, which survives reloads and is retried with backoff. Rejected changes are rolled back and explained. A 401 logs the student out but keeps the outbox and sends it after they log in again. Retries cannot create duplicates (`client_id`). Full description: [PROGRESS_PERSISTENCE.md](PROGRESS_PERSISTENCE.md).
 
 ## 6. Authentication & authorization
 
@@ -208,6 +210,8 @@ Guests do the same in `localStorage` (`vlp_guest_v1`). Updates are **optimistic*
 Details: [Deployment guide](../12_DEPLOYMENT_AND_OPERATIONS/DEPLOYMENT.md).
 
 ## 9. Limitations of this architecture
+
+- Unsent changes live in one browser until the server accepts them (see [PROGRESS_PERSISTENCE.md §8](PROGRESS_PERSISTENCE.md#8-remaining-limitations)).
 
 - The in-memory rate limiter is per process: with `-w 2` each worker counts separately. A shared store such as Redis would be needed at scale.
 - SQLite suits a single server; multiple servers need PostgreSQL/MySQL. The SQL is standard and parameterised, so porting is straightforward.

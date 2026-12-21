@@ -19,7 +19,7 @@ An interactive Data Structures & Algorithms learning platform. Students **learn*
 | **Structured lessons** | 10 sections: definition, motivation, concepts, step-by-step, visualization, code, complexity, trade-offs, common mistakes, practice | Learn tab |
 | **Practice** | 131 questions in the 22 lessons — 58 concept checks, 22 predict-the-next-step, 21 trace-the-algorithm, 19 find-the-error, 11 predict-the-output — with hints, explanations, scoring and attempt history (+13 quiz questions in reading lessons) | `src/practice/` |
 | **Accounts** | Register, log in/out, profile, change password, delete account | Flask API + pytest |
-| **Progress** | Completed / in-progress lessons, bookmarks, practice results, activity history, dashboard; guest progress merges into the account on sign-in; works across devices | E2E "another device" test |
+| **Progress** | Completed / in-progress lessons, bookmarks, practice results, activity history, dashboard; guest progress merges into the account on sign-in; works across devices. Every lesson shows whether it is **saved, saving or not saved yet**; failed saves are kept on the device and retried, rejected ones rolled back, and an expired session is detected without losing changes ([how it works](docs/03_SYSTEM_ARCHITECTURE/PROGRESS_PERSISTENCE.md)) | E2E "another device" and failure-path tests |
 | **11 reading lessons** | Explanation, code and quiz from the original prototype (no step visualization yet) | Labelled **Reading** in the UI |
 | **Responsive & accessible** | Phone, tablet and desktop; keyboard operable; axe-core scans show no serious/critical WCAG 2.1 AA issues on 11 key pages | `e2e/responsive.spec.js`, `e2e/a11y.spec.js` |
 
@@ -84,10 +84,10 @@ Open http://localhost:5173. The dev server forwards `/api/*` to Flask. **The fro
 | Command | What it does |
 |---|---|
 | `npm run dev` / `npm run build` / `npm run preview` | Develop / build / preview the frontend |
-| `npm test` | 306 Vitest unit & component tests |
+| `npm test` | 329 Vitest unit & component tests (+2 intentionally skipped) |
 | `npm run lint` | ESLint (incl. React Hooks rules) |
-| `npm run test:backend` | 60 pytest API tests (needs `backend/.venv`) |
-| `npm run e2e` | 31 Playwright end-to-end, responsive and accessibility tests (run `npm run build` first) |
+| `npm run test:backend` | 75 pytest API tests (needs `backend/.venv`) |
+| `npm run e2e` | 39 Playwright end-to-end, failure-path, responsive and accessibility tests (run `npm run build` first) |
 | `npm run verify:listings` | Compiles and runs every code listing with g++, javac and python3 |
 | `npm run perf:traces` | Times trace generation on the largest allowed inputs |
 

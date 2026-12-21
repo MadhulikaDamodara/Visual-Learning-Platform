@@ -34,7 +34,7 @@ export async function request(method, path, body) {
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError(0, 'Cannot reach the server. Your progress is being saved in this browser only.');
+    throw new ApiError(0, 'Cannot reach the server.');
   }
   let data = null;
   const text = await res.text();

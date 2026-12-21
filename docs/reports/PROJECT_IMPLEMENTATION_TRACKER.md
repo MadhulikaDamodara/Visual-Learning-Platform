@@ -32,3 +32,15 @@ Backlog from [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) with final status.
 | P3-3 | Security & performance | P3 | `docs/11_*` | ✅ Done | reports | Load testing not done |
 | P3-4 | Documentation | P3 | `docs/*`, `README.md` | ✅ Done | this set | — |
 | P4 | Stage 2+ (more lessons, subjects, AI tutor, deployment) | P4 | — | ❌ Not started | — | See final report roadmap |
+
+## Audit remediation — Batch 1 (data integrity)
+
+| ID | Requirement | Priority | Main files | Status | Tests / evidence | Remaining |
+|---|---|---|---|---|---|---|
+| AU-01 | Failed saves never appear saved; visible states; kept locally | P0 | `ProgressContext.jsx`, `progressModel.js`, `SaveStatus.jsx` | ✅ Verified | TC-I1–I3; reproduction B | K-30 |
+| AU-02 | Guest multi-tab safety | P0 | `progressModel.js` (`updateGuestState`), `ProgressContext.jsx` (storage events) | ✅ Verified | TC-I10; reproduction A | — |
+| AU-03 | Expired-session detection and recovery | P0 | `AuthContext.jsx`, `ProgressContext.jsx`, `SaveStatus.jsx`, `AuthPages.jsx` | ✅ Verified | TC-I7–I9; reproduction C | K-31 |
+| AU-04 | Exact practice statistics | P1 | `backend/app/progress.py` (`practice_stats`), `Dashboard.jsx`, `Practice.jsx` | ✅ Verified | TC-I11; reproduction D | K-33 |
+| AU-16 | Retry, rollback, no duplicates | P0 | outbox, `client_id`, migration v2 | ✅ Verified | TC-I2, I4–I6, I12–I14 | — |
+| AU-23 | Failure-path tests | P0 | `batch1.test.jsx`, `test_batch1.py`, `batch1.spec.js` | ✅ 46 tests added | `docs/17_EVIDENCE/batch1/` | Other browsers (K-20) |
+| DOC-1 | Correct persistence claims | P1 | docs | ✅ Done | this changelog | — |

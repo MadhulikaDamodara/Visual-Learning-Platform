@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { CheckCircle2, Lightbulb, RotateCcw, XCircle } from 'lucide-react';
 import { grade } from './generators';
 import { useProgress } from '../context/ProgressContext';
@@ -17,7 +17,7 @@ export const TYPE_LABELS = {
  * Props: lessonKey, questions (array)
  */
 export default function Practice({ lessonKey, questions }) {
-  const { recordAttempt, attempts } = useProgress();
+  const { recordAttempt, lessonStats } = useProgress();
   const [idx, setIdx] = useState(0);
   const [response, setResponse] = useState('');
   const [result, setResult] = useState(null); // { correct, error? }
@@ -25,10 +25,8 @@ export default function Practice({ lessonKey, questions }) {
   const [score, setScore] = useState({ correct: 0, answered: 0 });
   const [finished, setFinished] = useState(false);
 
-  const history = useMemo(() => {
-    const mine = attempts.filter((a) => a.lessonKey === lessonKey);
-    return { total: mine.length, correct: mine.filter((a) => a.correct).length };
-  }, [attempts, lessonKey]);
+  // All-time totals come from server-side aggregation (accounts) or running totals (guests), never from the capped attempt list (AU-04).
+  const history = lessonStats(lessonKey);
 
   if (!questions?.length) return <p className="muted">No practice questions for this lesson yet.</p>;
 

@@ -15,7 +15,8 @@
 | CSRF | ✅ | Custom header + JSON content type + SameSite=Lax; no CORS enabled |
 | Injection (SQL) | ✅ | 100% parameterised queries; the only f-string interpolates constant table names |
 | XSS | ✅ | No `dangerouslySetInnerHTML`, `innerHTML`, `eval`; the Markdown renderer emits React elements only (tested with `<script>`/`onerror` payloads); strict CSP |
-| Input validation | ✅ | Server validates all fields (types, lengths, formats, enums); body limit 512 KiB |
+| Input validation | ✅ | Server validates all fields (types, lengths, formats, enums, `client_id` pattern); body limit 512 KiB |
+| Data integrity under failure (Batch 1) | ✅ | Failed saves kept and retried, rejected ones rolled back, idempotent `client_id`, 401 handling. Before Batch 1 these were **open defects** (AU-01…AU-04, AU-16), not listed in this audit at the time |
 | Error disclosure | ✅ | Generic 500; stack traces only in server logs (tested) |
 | Security headers | ✅ | CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Cache-Control: no-store` on API |
 | Secrets | ✅ | No secrets in the repository; `VLP_SECRET_KEY` is required in production (start-up fails without it — tested) |
@@ -37,6 +38,8 @@
 | F-08 | Low | `style-src 'unsafe-inline'` is needed in CSP because React applies dynamic style attributes (bar heights, colours) | **Accepted.** Scripts remain `'self'` only |
 | F-09 | Info | No account recovery ("forgot password") flow | **Not implemented.** Needs an email service. Documented in known issues |
 | F-10 | Info | HTTPS is the deployer's responsibility (reverse proxy); `Secure` cookies require it | **Documented** in the deployment guide |
+| F-11 | Low | (Batch 1) Unsent changes are kept in `localStorage` under `vlp_outbox_v1:<userId>`. On a shared computer, a logged-out or expired user's pending lesson keys and right/wrong results remain until they log in there again | **Accepted, documented** (K-31). No credentials or tokens are stored; data is limited to learning progress |
+| F-12 | Info | (Batch 1) `client_id` idempotency keys are chosen by the client | Validated (`[A-Za-z0-9_-]{8,64}`), unique **per user** only, so one user cannot block another user's writes (tested) |
 
 ## 3. Evidence (tests)
 

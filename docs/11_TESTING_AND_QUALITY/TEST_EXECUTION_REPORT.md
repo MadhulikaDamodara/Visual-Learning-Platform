@@ -1,5 +1,7 @@
 # Test Execution Report
 
+> **Latest run: Batch 1 (data integrity), 2026-12-21 — see [§5](#5-batch-1-data-integrity-run).** Sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
+
 **Date of final run:** 2026-12-21 · **Branch:** `feature/stage1-mvp` · **Environment:** see [Testing strategy §3](TESTING_STRATEGY.md#3-test-environments)
 **Raw logs:** [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/)
 
@@ -60,3 +62,37 @@ Each defect has a test that fails without the fix (or a reproducible measurement
 ## 4. Open issues
 
 None of the open issues is a failing test. They are limitations of scope or environment; see [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+## 5. Batch 1 (data integrity) run
+
+**Raw logs:** [`docs/17_EVIDENCE/batch1/`](../17_EVIDENCE/batch1/)
+
+| Suite | Result | Change vs Stage 1 | Log |
+|---|---|---|---|
+| Clean install / npm audit | ✅ success / 0 vulnerabilities | — | `00`, `01` |
+| ESLint | ✅ 0 problems | — | `02` |
+| Vitest | ✅ **329 passed**, 2 skipped (intentional), 0 failed — 8 files | +23 (`src/context/batch1.test.jsx`); 2 existing tests updated for the new data shape | `03` |
+| Frontend coverage | Lines **87.58%**, statements 83.60%, functions 83.56%, branches 75.71% | was 85.83% lines | `04` |
+| pytest | ✅ **75 passed**, 0 failed | +15 (`backend/tests/test_batch1.py`); `test_reset` updated for the `stats` field | `05` |
+| Backend coverage | **99%** of 464 statements (6 missed) | — | `06` |
+| Production build | ✅ initial JS 246.1 kB (79.7 kB gzip, +3.0 kB); lesson chunk 360.9 kB (105.3 kB gzip) | outbox logic and save indicators | `07` |
+| Playwright | ✅ **39 passed**, 0 failed — then **2 more full runs, 39/39 each** | +8 (`e2e/batch1.spec.js`) | `08`, `09` |
+| Original audit reproductions (A–D) re-run unchanged | ✅ all now behave correctly | — | below |
+| Code listings | not re-run (no listing changed) | — | — |
+
+### Original reproductions, re-run against the fixed build
+
+| Audit scenario | Before (Stage 1) | After (Batch 1) |
+|---|---|---|
+| A. Two guest tabs each complete a lesson | only `merge-sort` stored | both `bubble-sort` and `merge-sort` stored |
+| B. API failing, Mark complete, reload | "Completed", no warning; **lost** after reload | banner + "Not saved yet — will retry"; after recovery and reload: **still completed** (saved on the server) |
+| C. Cookie cleared, Bookmark | navbar still showed the user; no warning | navbar shows logged out; "Your session has expired … 1 unsaved change is kept …" |
+| D. 310 attempts, 10 correct | accuracy 0%, "0 of 300" | API `stats`: 310 total, 10 correct (3.2%); dashboard shows 3% and "310 answers"; lesson shows "10 correct of 310 attempts" |
+
+### Defects found by the new tests during Batch 1 development (fixed before completion)
+
+| ID | Defect in the new code | Found by | Fix |
+|---|---|---|---|
+| D-23 | Error text doubled the period ("Invalid lesson key.. The change …") | unit test (rollback) | `sentence()` trims trailing punctuation |
+| D-24 | After a reload while the server was down, unsent changes were kept but **not shown** | unit test (reload) | re-apply the outbox when the account cannot be loaded |
+| D-25 | The load-error banner had no **Retry now** and stayed after the server recovered | E2E (reload while offline) | errors tagged by kind; load errors clear on success; retry offered |

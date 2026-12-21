@@ -34,7 +34,7 @@ function OfflineNote() {
 }
 
 export function LoginPage() {
-  const { login, user, backendAvailable } = useAuth();
+  const { login, user, backendAvailable, sessionExpired } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState('');
@@ -64,6 +64,11 @@ export function LoginPage() {
     <div className="container page auth-page">
       <form className="card auth-card" onSubmit={submit} noValidate>
         <h1>Log in</h1>
+        {sessionExpired && (
+          <p className="notice" role="note">
+            Your session expired. Log in as {sessionExpired.displayName ?? 'the same user'} and any changes that were not saved yet will be sent to your account.
+          </p>
+        )}
         {!backendAvailable && <OfflineNote />}
         <Field id="login-email" label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field id="login-password" label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
