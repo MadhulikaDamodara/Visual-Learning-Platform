@@ -1,150 +1,151 @@
-# VisualCS — DSA Mastery Platform
+# Visual Learning Platform (VLP)
 
-> Learn every DSA concept by **watching it work** — interactive simulations, live code execution (C++/Java/Python), complexity analysis, and quizzes.
+An interactive Data Structures & Algorithms learning platform. Students **learn** a concept, **visualize** the real algorithm running step by step on their own input with the code line highlighted, and **practise** with immediate feedback. Progress is saved to an account.
+
+> **Learn → Visualize → Experiment → Understand → Practise → Master**
+
+![Bubble sort visualizer](docs/17_EVIDENCE/screenshots/04-visualize-bubble-sort.png)
 
 ---
 
-## 🚀 Quick Start
+## What works today (verified)
+
+| Area | What you get | Evidence |
+|---|---|---|
+| **22 interactive lessons** | Sorting ×6, searching ×2, prefix sum, sliding window, stack ×2, queue ×2, linked list ×2, BST, tree traversals, BFS, DFS, Fibonacci, 0/1 knapsack | `src/lessons/`, lesson integrity tests |
+| **Step-recorded visualizations** | Play, pause, step forward/back, reset, jump to end, speed (0.25×–4×), scrubber, keyboard shortcuts | `src/engine/`, unit + E2E tests |
+| **Synchronized code** | Pseudocode, Python, C++, Java; the executing line is highlighted and explained; variables panel; operation counters | `CodePanel.jsx`; all 66 listings compile and run (`npm run verify:listings`) |
+| **Experiment** | Custom input with validation, presets (best/worst case, duplicates…), random input | `src/engine/fields.js`, `inputs.js` |
+| **Structured lessons** | 10 sections: definition, motivation, concepts, step-by-step, visualization, code, complexity, trade-offs, common mistakes, practice | Learn tab |
+| **Practice** | 131 questions in the 22 lessons — 58 concept checks, 22 predict-the-next-step, 21 trace-the-algorithm, 19 find-the-error, 11 predict-the-output — with hints, explanations, scoring and attempt history (+13 quiz questions in reading lessons) | `src/practice/` |
+| **Accounts** | Register, log in/out, profile, change password, delete account | Flask API + pytest |
+| **Progress** | Completed / in-progress lessons, bookmarks, practice results, activity history, dashboard; guest progress merges into the account on sign-in; works across devices | E2E "another device" test |
+| **11 reading lessons** | Explanation, code and quiz from the original prototype (no step visualization yet) | Labelled **Reading** in the UI |
+| **Responsive & accessible** | Phone, tablet and desktop; keyboard operable; axe-core scans show no serious/critical WCAG 2.1 AA issues on 11 key pages | `e2e/responsive.spec.js`, `e2e/a11y.spec.js` |
+
+**Not built yet (honestly labelled "Planned" in the app):** the other 101 DSA subtopics in the roadmap, the DBMS / OS / Networks / Maths / AI-ML subjects, and the AI tutor. See [Known issues & limitations](docs/11_TESTING_AND_QUALITY/KNOWN_ISSUES.md).
+
+---
+
+## Quick start
 
 ### Requirements
-- [Node.js](https://nodejs.org/) version 18 or above
-- npm (comes with Node.js)
+- Node.js 18+ (tested with 22) and npm
+- Python 3.10+ (tested with 3.13)
 
-### Run locally
+### 1. Backend (Flask API on http://127.0.0.1:5000)
 
 ```bash
-# 1. Install dependencies
-npm install
+cd backend
+python -m venv .venv
+```
 
-# 2. Start dev server (opens at http://localhost:5173)
+```bash
+# Windows: .venv\Scripts\activate      macOS/Linux:
+source .venv/bin/activate
+```
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+```bash
+python run.py
+```
+
+### 2. Frontend (Vite dev server on http://localhost:5173)
+
+In a second terminal, from the project root:
+
+```bash
+npm ci
+```
+
+```bash
 npm run dev
-
-# 3. Build for production
-npm run build
-
-# 4. Preview production build
-npm run preview
 ```
 
-> ⚡ **Powered by Vite** — starts in under 1 second, hot reload is instant.
+Open http://localhost:5173. The dev server forwards `/api/*` to Flask. **The frontend also works without the backend**: it switches to guest mode and stores progress in the browser.
+
+### Configuration (environment variables)
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `VLP_ENV` | `development` | `production` enables Secure cookies and requires a secret key |
+| `VLP_SECRET_KEY` | random per start (dev only) | Signs session cookies. **Required in production.** |
+| `VLP_DATABASE` | `backend/instance/vlp.sqlite3` | SQLite file location |
+| `VLP_FRONTEND_DIST` | unset | Path to `dist/` to let Flask serve the built frontend |
+| `VITE_PISTON_URL` | unset | Optional self-hosted [Piston](https://github.com/engineer-man/piston) server to enable "Run" buttons |
 
 ---
 
-## 📁 Project Structure
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` / `npm run build` / `npm run preview` | Develop / build / preview the frontend |
+| `npm test` | 306 Vitest unit & component tests |
+| `npm run lint` | ESLint (incl. React Hooks rules) |
+| `npm run test:backend` | 60 pytest API tests (needs `backend/.venv`) |
+| `npm run e2e` | 31 Playwright end-to-end, responsive and accessibility tests (run `npm run build` first) |
+| `npm run verify:listings` | Compiles and runs every code listing with g++, javac and python3 |
+| `npm run perf:traces` | Times trace generation on the largest allowed inputs |
+
+---
+
+## Project structure
 
 ```
-visualcs/
-├── index.html              ← Vite entry point
-├── vite.config.js          ← Vite configuration
-├── package.json
-└── src/
-    ├── main.jsx            ← React entry
-    ├── App.jsx             ← Router + layout
-    ├── index.css           ← Global styles
-    │
-    ├── components/
-    │   ├── Navbar.jsx          ← Top navigation
-    │   ├── Sidebar.jsx         ← Full curriculum sidebar with progress
-    │   ├── CodeEditor.jsx      ← Language switcher + Piston API runner
-    │   ├── ComplexityTable.jsx ← Color-coded complexity table
-    │   ├── Quiz.jsx            ← Scored quiz with explanations
-    │   └── SimulationPanel.jsx ← All interactive simulations
-    │
-    ├── data/
-    │   ├── index.js        ← Master curriculum (all 100+ topics)
-    │   ├── curriculum.js   ← Beginner topics with full content
-    │   ├── remainingTopics.js ← Intermediate → Competitive topics
-    │   └── content.js      ← Full content DB (explanation/code/quiz)
-    │
-    ├── hooks/
-    │   ├── useCodeRunner.js  ← Piston API integration
-    │   └── useProgress.js    ← localStorage progress tracking
-    │
-    └── pages/
-        ├── Home.jsx          ← Landing page
-        ├── DSAHome.jsx       ← Topic grid with search + filter
-        ├── TopicPage.jsx     ← Subtopic list for a topic
-        └── SubtopicPage.jsx  ← Full subtopic page (all 6 sections)
+├── src/
+│   ├── engine/        Visualization engine: trace recorder, player hook, Visualizer, CodePanel, input fields, views
+│   ├── algorithms/    Pure tracer functions (the real algorithms, recording every step)
+│   ├── lessons/       22 lesson definitions: content, visual config, code listings, practice
+│   ├── practice/      Practice UI and question generators/grader
+│   ├── context/       AuthContext, ProgressContext (guest ↔ account sync)
+│   ├── api/           JSON client for the Flask API
+│   ├── pages/         Home, DSA catalogue, Topic, Lesson, Login/Register, Dashboard, Profile, 404
+│   ├── components/    Navbar, Sidebar, Markdown, ErrorBoundary, ProgressBar, legacy sandboxes
+│   ├── data/          Curriculum outline, catalogue statuses, legacy reading-lesson content
+│   └── styles/        Design system (CSS)
+├── backend/
+│   ├── app/           Flask app factory, auth, progress API, SQLite migrations, validation, security
+│   └── tests/         pytest suite
+├── e2e/               Playwright tests
+├── scripts/           Code-listing verifier, performance scripts
+└── docs/              Full documentation (see below)
 ```
 
----
+## Documentation
 
-## 📚 Features
+| Topic | Document |
+|---|---|
+| Overview & problem statement | [docs/00_PROJECT_OVERVIEW](docs/00_PROJECT_OVERVIEW/README.md) |
+| History (prototype → Stage 1) | [docs/01_PROJECT_HISTORY](docs/01_PROJECT_HISTORY/PROJECT_HISTORY.md) |
+| Technology stack & choices | [docs/02_TECHNOLOGY_STACK](docs/02_TECHNOLOGY_STACK/TECHNOLOGY_STACK.md) |
+| System architecture (diagrams) | [docs/03_SYSTEM_ARCHITECTURE](docs/03_SYSTEM_ARCHITECTURE/SYSTEM_ARCHITECTURE.md) |
+| Codebase walkthrough | [docs/04_CODEBASE_UNDERSTANDING](docs/04_CODEBASE_UNDERSTANDING/CODEBASE_GUIDE.md) |
+| Module-by-module explanations | [docs/05_MODULE_WISE_DOCUMENTATION](docs/05_MODULE_WISE_DOCUMENTATION/MODULES.md) |
+| Database schema | [docs/06_DATABASE_AND_DATA](docs/06_DATABASE_AND_DATA/DATABASE.md) |
+| API reference | [docs/07_API_AND_INTEGRATIONS](docs/07_API_AND_INTEGRATIONS/API_REFERENCE.md) |
+| Algorithms & the tracing engine | [docs/08_ALGORITHMS_AND_CORE_CONCEPTS](docs/08_ALGORITHMS_AND_CORE_CONCEPTS/ALGORITHMS.md) |
+| User guide (with screenshots) | [docs/10_UI_UX_AND_WORKFLOWS](docs/10_UI_UX_AND_WORKFLOWS/USER_GUIDE.md) |
+| Testing, security, performance, known issues | [docs/11_TESTING_AND_QUALITY](docs/11_TESTING_AND_QUALITY/) |
+| Deployment & operations | [docs/12_DEPLOYMENT_AND_OPERATIONS](docs/12_DEPLOYMENT_AND_OPERATIONS/DEPLOYMENT.md) |
+| Contribution record | [docs/13_PERSONAL_CONTRIBUTION](docs/13_PERSONAL_CONTRIBUTION/CONTRIBUTION_RECORD.md) |
+| Learning roadmap & exercises | [docs/14_LEARNING_AND_KNOWLEDGE](docs/14_LEARNING_AND_KNOWLEDGE/LEARNING_ROADMAP.md) |
+| Interview preparation | [docs/15_INTERVIEW_PREPARATION](docs/15_INTERVIEW_PREPARATION/INTERVIEW_GUIDE.md) |
+| Final completion report | [docs/16_PROJECT_EVALUATION](docs/16_PROJECT_EVALUATION/FINAL_PROJECT_COMPLETION_REPORT.md) |
+| Phase reports, tracker, decisions, changelog | [docs/reports](docs/reports/) |
 
-| Feature | Details |
-|---------|---------|
-| 🎬 Simulations | Array, Stack, Queue, Linked List, Sorting, Searching, BST, Hashing |
-| 💻 Live Code | C++, Java, Python — edit and run in browser via Piston API |
-| ⏱️ Complexity | Color-coded Big O tables for every operation |
-| 🧠 Quiz | Per-subtopic scored quizzes with detailed explanations |
-| 📈 Progress | Mark topics complete — saved to localStorage |
-| 🔍 Search | Search across all 100+ topics instantly |
+## Adding a lesson (short version)
 
----
+1. Write a tracer in `src/algorithms/` that returns `Step[]` (`createTrace` from `src/engine/trace.js`).
+2. Create a lesson object in `src/lessons/<topic>.js` (content, `visual`, marked `code`, `lineNotes`, `practice`).
+3. Add its key to `src/data/lessonKeys.js`.
+4. Run `npm test` — the lesson-integrity tests check code markers, inputs and practice answers for you.
 
-## 🗺️ Curriculum
+Full guide: [Module documentation → Adding a lesson](docs/05_MODULE_WISE_DOCUMENTATION/MODULES.md#9-how-to-add-a-new-interactive-lesson).
 
-### 🟢 Beginner
-Arrays, Strings, Linked Lists, Stack, Queue, Hashing, Recursion, Sorting, Searching
+## License
 
-### 🔵 Intermediate
-Trees, Heap, Trie, Graphs, Greedy, Divide & Conquer, Dynamic Programming, Bit Manipulation
-
-### 🟣 Advanced
-Graph Algorithms (Dijkstra, Bellman-Ford, MST, SCC), Advanced Trees (Segment Tree, Fenwick), String Algorithms (KMP, Z-Algorithm), Computational Geometry, Advanced DP
-
-### 🔴 Competitive
-Network Flow, Graph Matching, NP-Complete, Advanced Data Structures, Advanced Techniques
-
----
-
-## ⚙️ Code Execution
-
-Uses the **[Piston API](https://github.com/engineer-man/piston)** — free, open-source, no API key needed.
-
-Supported languages: C++ (GCC 10.2), Java 15, Python 3.10
-
----
-
-## 🔧 Adding Content
-
-To add content for a subtopic, open `src/data/content.js` and add an entry:
-
-```js
-'topicId/subtopicId': {
-  explanation: `## Your Title\nYour explanation here...`,
-  complexity: [
-    { op: 'Operation', best: 'O(1)', avg: 'O(n)', worst: 'O(n)', space: 'O(1)' },
-  ],
-  realWorld: ['Use case 1', 'Use case 2'],
-  keyPoints: ['Key point 1', 'Key point 2'],
-  quiz: [
-    { q: 'Question?', opts: ['A','B','C','D'], ans: 0, exp: 'Explanation.' }
-  ],
-  codes: {
-    cpp: `// C++ code here`,
-    java: `// Java code here`,
-    python: `# Python code here`,
-  },
-},
-```
-
----
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a branch: `git checkout -b feature/add-graph-simulation`
-3. Add your changes
-4. Commit: `git commit -m "Add: Dijkstra simulation"`
-5. Push and open a Pull Request
-
----
-
-## 📄 License
-
-MIT License — free to use, modify, and distribute.
-
----
-
-Built with ❤️ using React + Vite
+MIT (as stated in the original repository README).

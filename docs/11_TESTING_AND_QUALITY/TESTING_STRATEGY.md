@@ -1,0 +1,79 @@
+# Testing Strategy
+
+**Purpose:** define what is tested, how, and why. This lets anyone judge whether the tests support the completion claims.
+
+## 1. Principles
+
+1. **A test passes only if it checks behaviour.** For example, "sorts correctly" compares against an independent sort, and "saved to the account" logs in from a second browser context.
+2. **Independent oracles for algorithms.** Tracer outputs are checked against brute force or reference implementations, over hundreds of seeded random inputs.
+3. **Test the real stack end to end.** Playwright drives the built frontend against the real Flask server and a fresh SQLite database.
+4. **Regression tests for every bug found.** Each defect fixed during Stage 1 has a test that failed before the fix (see the execution report).
+5. **Answers are computed, not hand-typed.** Trace and predict-next questions come from tracers; hand-written "predict the output" answers carry a `check()` that tests run against the tracer.
+
+## 2. Test levels
+
+| Level | Tool | Location | What it covers | Count |
+|---|---|---|---|---:|
+| Algorithm unit | Vitest | `src/algorithms/*.test.js` | Correctness, invariants and exact counters of all tracers | 114 (112 run + 2 intentionally skipped) |
+| Lesson integrity | Vitest | `src/lessons/lessons.test.js` | 22 lessons: 10 sections, 4 languages, marker ↔ step ↔ note consistency, presets/random/defaults valid, practice well-formed, answer checks | 116 |
+| Engine & components | Vitest + RTL + jsdom | `src/engine/engine.test.jsx`, `src/components/components.test.jsx` | Parsers, code markers, trace recorder, `usePlayer` (fake timers), Visualizer, CodePanel, Markdown safety, ErrorBoundary, grading, validation | 36 |
+| State & pages | Vitest + RTL | `src/context/context.test.jsx`, `src/pages/pages.test.jsx` | Guest storage & migration, offline mode, shared progress store, Practice flow, dashboard summary, page rendering, every lesson view at three steps | 42 |
+| API | pytest + Flask test client | `backend/tests/` | Auth, sessions, validation, authorization, CSRF, rate limiting, progress/bookmarks/attempts/sync, constraints, migrations, headers, errors, SPA serving | 60 |
+| End-to-end | Playwright + Chromium | `e2e/guest.spec.js`, `account.spec.js` | Real user journeys incl. two-device sync and regression scenarios | 18 |
+| Responsive | Playwright | `e2e/responsive.spec.js` | No horizontal overflow at 390 px and 820 px on 6 pages; menu and drawer | 2 |
+| Accessibility | Playwright + axe-core | `e2e/a11y.spec.js` | No serious/critical WCAG 2.0/2.1 A/AA violations on 11 pages | 11 |
+| Code listings | g++ (C++17), javac/java, python3 | `scripts/verify_listings.py` | All 99 listings (66 new + 33 legacy) compile and run | 99 |
+| Static analysis | ESLint 10 (+ React Hooks 7) | `eslint.config.js` | Unused code, hook rules, React Compiler rules | — |
+| Dependencies | `npm audit`, `pip-audit` | — | Known vulnerabilities | — |
+| Performance | Vitest script, Python script, Playwright | `scripts/perf/` | Trace time, API latency, page load | — |
+
+## 3. Test environments
+
+| Item | Value |
+|---|---|
+| OS | Linux container (4 vCPU Intel Xeon @ 2.30 GHz) |
+| Node / npm | 22.23.5 / 10.9.9 |
+| Python | 3.13.18; Flask 3.1.3; Werkzeug 3.1.9 |
+| Browser | Chromium (Playwright 1.63.0) |
+| Compilers | g++, javac/java (system), python3 |
+| Database | Fresh temporary SQLite file per pytest test and per E2E run |
+
+## 4. Test data
+
+- **Seeded randomness** (`seededRandom` / mulberry32) makes random-input tests reproducible.
+- Pytest uses a temporary database per test (`tmp_path`), and the rate limiter is cleared between tests.
+- E2E creates unique accounts (`student<timestamp>@example.com`) and deletes them at the end. With `CI=1`, Playwright starts fresh servers and deletes the E2E database first.
+
+## 5. How to run
+
+```bash
+npm test
+```
+
+```bash
+npm run test:backend
+```
+
+```bash
+npm run build && npm run e2e
+```
+
+```bash
+npm run verify:listings
+```
+
+```bash
+npx vitest run --coverage --coverage.include='src/**'
+```
+
+## 6. Out of scope / not tested
+
+| Not tested | Why |
+|---|---|
+| Browsers other than Chromium (Firefox, Safari) | Only Chromium is installed in this environment |
+| Real mobile devices | Emulated viewports only |
+| Screen-reader user testing | Automated axe checks plus semantic markup only; no manual assistive-technology session |
+| Load testing at scale (many concurrent users) | Single-machine latency was measured; no load generator or production hardware |
+| TLS / reverse-proxy configuration | Not set up in this environment |
+| The optional Piston runner | Requires a self-hosted Piston server |
+| Pedagogical effectiveness | Needs studies with real students |

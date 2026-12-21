@@ -1,9 +1,11 @@
-# Implementation Plan and Backlog (awaiting approval)
+# Implementation Plan and Backlog
+
+> **Status: approved and executed (2026-12-21).** The owner chose "build from GitHub" (no other local version exists) and proceeded with the recommended options for decisions 2–4. Final status of every item: [PROJECT_IMPLEMENTATION_TRACKER.md](PROJECT_IMPLEMENTATION_TRACKER.md).
 
 **Date:** 2026-12-21
 **Inputs:** `01_BASELINE_REPORT.md`, `REPOSITORY_DISCOVERY_REPORT.md`, `PROJECT_REQUIREMENTS_GAP_ANALYSIS.md`
 
-No source code has been changed yet. This plan needs your approval, plus the decisions in §1.
+(Original text below, kept as written at planning time.)
 
 ---
 
@@ -30,7 +32,7 @@ flowchart LR
     Tabs --> Player[StepPlayer<br/>play·pause·step±·reset·speed]
     Player --> Views[Array / Stack / Tree / Graph / DP-table views]
     Player --> CodePanel[CodePanel<br/>pseudocode + C++/Java/Python<br/>highlighted line + variables]
-    Tracers[algorithms/*.js<br/>pure tracer functions → Step[]] --> Player
+    Tracers["algorithms/*.js<br/>pure tracer functions → Step[]"] --> Player
     Tabs --> Practice[Practice engine<br/>MCQ · predict-next-step · trace · find-error · hints]
     Practice --> Tracers
     AuthCtx[AuthContext] & ProgressCtx[ProgressContext] --> api[api client]

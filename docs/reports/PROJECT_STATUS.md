@@ -1,32 +1,28 @@
 # Project Status
 
 **Last updated:** 2026-12-21
-**Current phase:** Phases 0–2 complete. **Waiting for approval** of `IMPLEMENTATION_PLAN.md` and Decisions 1–4.
+**Current state:** Stage 1 complete and verified. All work is on local branch `feature/stage1-mvp`, **not pushed** (needs the owner's approval and write access).
 
 | Phase | Deliverable | Status |
 |---|---|---|
-| 0 Baseline | `01_BASELINE_REPORT.md` | ✅ Done |
-| 1 Discovery | `REPOSITORY_DISCOVERY_REPORT.md` | ✅ Done |
-| 2 Gap analysis | `PROJECT_REQUIREMENTS_GAP_ANALYSIS.md` | ✅ Done |
-| Plan | `IMPLEMENTATION_PLAN.md` | ✅ Drafted. Awaiting approval. |
-| 3 Architecture | `SYSTEM_ARCHITECTURE.md` | ⏸ After Decision 1. The current architecture is in the discovery report §2. |
-| 4 Implementation | tracker, changelog, decisions | ⏸ Not started |
-| 5 Testing | strategy, cases, reports | ⏸ Not started |
-| 6–8 Docs, learning, interview prep | `docs/00…17` | ⏸ Not started |
-| 9 Final verification | `FINAL_PROJECT_COMPLETION_REPORT.md` | ⏸ Not started |
+| 0 Baseline | [01_BASELINE_REPORT.md](01_BASELINE_REPORT.md) | ✅ |
+| 1 Discovery | [REPOSITORY_DISCOVERY_REPORT.md](REPOSITORY_DISCOVERY_REPORT.md) | ✅ |
+| 2 Gap analysis | [PROJECT_REQUIREMENTS_GAP_ANALYSIS.md](PROJECT_REQUIREMENTS_GAP_ANALYSIS.md) (baseline snapshot) | ✅ |
+| Plan | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | ✅ approved ("build from GitHub"; recommended defaults) |
+| 3 Architecture | [SYSTEM_ARCHITECTURE.md](../03_SYSTEM_ARCHITECTURE/SYSTEM_ARCHITECTURE.md) | ✅ |
+| 4 Implementation | [Tracker](PROJECT_IMPLEMENTATION_TRACKER.md), [Changelog](PROJECT_CHANGELOG.md), [Decisions](PROJECT_DECISIONS.md) | ✅ Stage 1 |
+| 5 Testing | [docs/11_TESTING_AND_QUALITY](../11_TESTING_AND_QUALITY/) | ✅ |
+| 6 Documentation | `docs/00`–`17`, README | ✅ |
+| 7 Learning | [Learning roadmap](../14_LEARNING_AND_KNOWLEDGE/LEARNING_ROADMAP.md), [Modules](../05_MODULE_WISE_DOCUMENTATION/MODULES.md) | ✅ |
+| 8 Interview prep | [Interview guide](../15_INTERVIEW_PREPARATION/INTERVIEW_GUIDE.md) | ✅ |
+| 9 Final verification | [Final report](../16_PROJECT_EVALUATION/FINAL_PROJECT_COMPLETION_REPORT.md) | ✅ |
 
-## Headline facts
+## Headline numbers (final run)
 
-- The GitHub repo is a frontend-only prototype. The backend, auth, tests, dashboard and bookmarks described in the brief are **not in it**.
-- `npm ci` fails on a fresh clone (peer-dependency conflict).
-- 13 of 134 lessons have content. 94 lessons show a fake placeholder simulation.
-- One verified crash: the quiz blanks the app when you change lessons mid-quiz.
-- Live code execution is broken: the public Piston API returns HTTP 401 (whitelist-only since 15 Feb 2026). Verified.
+22 interactive + 11 reading lessons · 131 practice questions · 17 API endpoints · 306 Vitest + 60 pytest + 31 Playwright tests passing · 99/99 code listings run · 0 npm / 0 pip vulnerabilities · initial JS 76.8 kB gzip.
 
-## Blockers
+## Open items needing the owner
 
-| Blocker | Needed from |
-|---|---|
-| Is there an unpushed local version? (Decision 1) | You |
-| Code-execution approach (Decision 2) | You |
-| Push access to the repository (only at the end, for a pull request) | You |
+1. Approve pushing the branch (and grant this session write access, or push it yourself).
+2. Complete the contribution record.
+3. Hosting decisions (HTTPS, secret key) and whether to self-host Piston.

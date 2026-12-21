@@ -1,0 +1,110 @@
+# Test Cases
+
+This document lists the **key test cases** in the required format. The complete list of the 399 automated tests (308 Vitest, 60 pytest, 31 Playwright) is in the raw logs under [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/): `03-vitest.txt`, `05-pytest.txt` and `09-playwright.txt`. Results below are from the final run on 2026-12-21.
+
+Legend: ✅ Pass · ❌ Fail · ⛔ Blocked. **Issue** refers to the defect IDs in the [execution report](TEST_EXECUTION_REPORT.md#3-defects-found-and-fixed-during-stage-1).
+
+## A. Installation and build
+
+| ID | Objective | Preconditions | Inputs | Expected | Actual | Result | Evidence | Issue |
+|---|---|---|---|---|---|---|---|---|
+| TC-A1 | Fresh clone installs | No `node_modules` | `npm ci` | Exit 0 | Installed, 0 vulnerabilities | ✅ | final-run/00, 01 | D-01 |
+| TC-A2 | Production build | Installed | `npm run build` | `dist/` with split chunks | 4 files, initial JS 76.8 kB gz | ✅ | final-run/08 | D-15 |
+| TC-A3 | Lint clean | — | `npm run lint` | 0 problems | 0 problems | ✅ | final-run/02 | — |
+| TC-A4 | Backend starts and migrates | Empty DB path | `create_app()` | Schema v1, `/api/health` ok | ok | ✅ | pytest `test_health`, `test_migrations_are_idempotent` | — |
+
+## B. Visualization engine
+
+| ID | Objective | Preconditions | Inputs | Expected | Actual | Result | Evidence | Issue |
+|---|---|---|---|---|---|---|---|---|
+| TC-B1 | Step forward/back | Bubble sort, default input | 2× forward, 1× back | Step 3 then step 2; message "Compare a[0]=5 and a[1]=1" | As expected | ✅ | e2e "visualizer: step forward/back…" | — |
+| TC-B2 | Code line sync across languages | Bubble sort | Step to a compare step; switch to Python | Highlighted line contains `if a[j] > a[j + 1]:` | As expected | ✅ | same + `CodePanel` unit test | — |
+| TC-B3 | Play / pause / speed | Speed 4× | Play 800 ms, pause, wait 600 ms | Step number unchanged after pause | Unchanged | ✅ | e2e; `usePlayer` fake-timer tests | — |
+| TC-B4 | Speed change applies mid-run | Playing | setSpeed(4) | Next step after BASE_DELAY/4 | As expected | ✅ | `usePlayer` test | D-05 |
+| TC-B5 | Invalid custom input | Bubble sort | `3, x, 1` | Alert `"x" is not a whole number`; no crash | As expected | ✅ | e2e + Visualizer test | — |
+| TC-B6 | Valid custom input | Bubble sort | `9 7 8`, jump to end | "Sorted: [7, 8, 9]" | As expected | ✅ | e2e | — |
+| TC-B7 | Lesson-specific validation | Binary search | `5, 1, 9` | Alert "needs the array sorted" | As expected | ✅ | e2e + unit | — |
+| TC-B8 | Keyboard control | Visualizer focused | →, →, End, Home | Step 3, "Found 42", step 1 | As expected | ✅ | e2e "keyboard shortcuts" | D-11 |
+| TC-B9 | Stepping does not scroll the page | Viewport 1366×600, BFS | 40 step clicks | `window.scrollY` stays 0 | 0 | ✅ | e2e regression test | D-14 |
+| TC-B10 | Every lesson's visualizer works | All 22 lessons | Open Visualize, jump to end | Non-empty final message, no console errors | As expected | ✅ | e2e "every interactive lesson…" | — |
+| TC-B11 | Runaway trace guard | — | >4,000 steps | `TraceLimitError` message | As expected | ✅ | trace unit test | — |
+
+## C. Algorithm correctness
+
+| ID | Objective | Inputs | Expected | Actual | Result | Evidence |
+|---|---|---|---|---|---|---|
+| TC-C1 | 6 sorts produce sorted output | 7 edge cases + 200 seeded random arrays each | Equals `Array.sort` result; all marked sorted | As expected | ✅ | `sorting.test.js` |
+| TC-C2 | Bubble sort counters exact | 50 random arrays | Equal to a reference implementation | Equal | ✅ | `sorting.test.js` |
+| TC-C3 | Binary search ≤ ⌊log₂n⌋+1 comparisons | 300 random sorted arrays | Index = `indexOf`; bound holds | As expected | ✅ | `structures.test.js` |
+| TC-C4 | Prefix sum / sliding window | 100 random cases each | Equals brute force | Equal | ✅ | `structures.test.js` |
+| TC-C5 | Circular queue = reference queue | 100 random op sequences | Same output and contents | Same | ✅ | `structures.test.js` |
+| TC-C6 | BST property after random ops | 60 random trials | `isBst`; inorder = sorted model set | As expected | ✅ | `structures.test.js` |
+| TC-C7 | BFS distances = shortest paths | 50 random graphs | Equal to Floyd–Warshall | Equal | ✅ | `structures.test.js` |
+| TC-C8 | Knapsack optimum | 60 random instances | Equals brute force over all subsets; chosen items fit | As expected | ✅ | `structures.test.js` |
+| TC-C9 | All 99 code listings run | g++/javac/python3 | Exit 0 | 99/99 | ✅ | final-run/10 | 
+| TC-C10 | Legacy Dijkstra listings agree | C++, Java, Python | Same distances | All print `0->4=10` | ✅ | final-run/10 (D-13) |
+
+## D. Lessons and practice
+
+| ID | Objective | Inputs | Expected | Actual | Result | Evidence | Issue |
+|---|---|---|---|---|---|---|---|
+| TC-D1 | 10 learn sections per lesson | 22 lessons | All present, minimum sizes met | As expected | ✅ | lessons.test.js | — |
+| TC-D2 | Marker ↔ step ↔ note consistency | 22 lessons × 4 languages | Every step line exists everywhere and has a note | As expected | ✅ | lessons.test.js | — |
+| TC-D3 | Practice well-formed | 131 questions | ≥5 per lesson, ≥3 types, valid answers, hints | As expected | ✅ | lessons.test.js | — |
+| TC-D4 | Hand-written answers verified | 15 `check()` functions | All true | True | ✅ | lessons.test.js | — |
+| TC-D5 | Hint, wrong answer, correct answer, history | Bubble sort practice | Hint shown; "Not quite."; "Correct!"; "1 correct of 2 attempts" | As expected | ✅ | e2e | — |
+| TC-D6 | Trace answer grading | `2, 6, 1, 5, 9` | Correct | Correct | ✅ | e2e + `grade` unit tests | — |
+| TC-D7 | No crash switching lessons mid-practice | Q2 of bubble sort → 1-question reading lesson | Reading quiz shows "Question 1 of 1" | As expected | ✅ | e2e regression | D-02 |
+| TC-D8 | Honest labels | Planned lesson | "Planned lesson." notice; no fake buttons; no Mark complete | As expected | ✅ | e2e + unit | D-06 |
+
+## E. Accounts, progress and persistence
+
+| ID | Objective | Preconditions | Inputs | Expected | Actual | Result | Evidence | Issue |
+|---|---|---|---|---|---|---|---|---|
+| TC-E1 | Registration validation | — | Empty form | Field errors for name/email | As expected | ✅ | e2e + pytest | — |
+| TC-E2 | Register merges guest progress | Guest completed 1 lesson | Register | Dashboard shows 1/33 | As expected | ✅ | e2e | — |
+| TC-E3 | Duplicate email rejected | Account exists | Same email | "This email is already registered." | As expected | ✅ | e2e + pytest (case-insensitive) | — |
+| TC-E4 | Generic login failure | — | Wrong password / unknown email | Same 401 message | Identical bodies | ✅ | pytest | — |
+| TC-E5 | Login rate limit | — | 11 wrong attempts | 11th → 429 | 429 | ✅ | pytest | — |
+| TC-E6 | Cross-device persistence | Device A completes, bookmarks, answers | Login on fresh device B | 2/33, 100% accuracy, bookmark shown, Completed | As expected | ✅ | e2e | — |
+| TC-E7 | Completion never downgraded by opening a lesson | Lesson completed | Open lesson while state loads | Still "Completed" | As expected | ✅ | pytest regression + e2e (3 stable runs) | D-12 |
+| TC-E8 | Sidebar updates immediately | Guest | Mark complete | ✓ in sidebar without reload | As expected | ✅ | e2e + context test | D-04 |
+| TC-E9 | Password change logs out other sessions | Two sessions | Change password | Other session `user: null` | As expected | ✅ | pytest | — |
+| TC-E10 | Delete account cascades | Data in all tables | DELETE /auth/account | All tables empty; redirected home | As expected | ✅ | pytest + e2e | D-10 |
+| TC-E11 | Profile requires login | Logged out | `/profile` | Redirect to `/login` | As expected | ✅ | e2e | — |
+| TC-E12 | Offline/guest mode | API unreachable | Load app | "Offline mode"; lessons work; progress in localStorage | As expected | ✅ | context + pages tests | — |
+| TC-E13 | Legacy progress migration | `visualcs_progress` present | Load | Converted to completed | As expected | ✅ | context test | — |
+
+## F. Security (see also [SECURITY_AUDIT.md](SECURITY_AUDIT.md))
+
+| ID | Objective | Inputs | Expected | Actual | Result | Evidence |
+|---|---|---|---|---|---|---|
+| TC-F1 | CSRF header required | POST without `X-Requested-With` | 403 | 403 | ✅ | pytest |
+| TC-F2 | Non-JSON body rejected | form-encoded POST | 415 | 415 | ✅ | pytest |
+| TC-F3 | Protected routes | 8 `/me` routes, no session | 401 | 401 | ✅ | pytest (parametrised) |
+| TC-F4 | User isolation | User B reads state | No data from A | Empty | ✅ | pytest |
+| TC-F5 | SQL injection as data | `' OR '1'='1`, `O'Brien` | 401 / stored literally | As expected | ✅ | pytest |
+| TC-F6 | Lesson-key validation | `../etc/passwd`, `'; DROP…` etc. | 400/404 | As expected | ✅ | pytest |
+| TC-F7 | No error detail leakage | Forced exception | Generic 500 message | As expected | ✅ | pytest |
+| TC-F8 | Tampered cookie ignored | Forged `vlp_session` | Not logged in | As expected | ✅ | pytest |
+| TC-F9 | Secure cookie in production | `VLP_ENV=production` | `Secure; HttpOnly; SameSite=Lax` | As expected | ✅ | pytest + gunicorn check |
+| TC-F10 | Markdown cannot inject HTML | `<script>`, `<img onerror>` | Rendered as text | As expected | ✅ | components test |
+
+## G. UI/UX, responsive, accessibility
+
+| ID | Objective | Inputs | Expected | Actual | Result | Evidence | Issue |
+|---|---|---|---|---|---|---|---|
+| TC-G1 | No horizontal overflow | 390 px & 820 px, 6 pages | overflow ≤ 1 px | As expected | ✅ | e2e responsive | D-07 |
+| TC-G2 | Mobile menu & contents drawer | Phone | Open/close; Esc closes drawer | As expected | ✅ | e2e responsive | — |
+| TC-G3 | Accessibility scans | 11 pages, WCAG 2.0/2.1 A+AA | No serious/critical violations | None | ✅ | e2e a11y | D-16 |
+| TC-G4 | 404 handling | `/no/such/page`, `/dsa/nope/nothing` | Not-found pages | As expected | ✅ | e2e | D-03 |
+| TC-G5 | Browser console clean | All guest E2E tests | No console errors | None | ✅ | e2e `afterEach` check | — |
+| TC-G6 | Error boundary | Component throws | Recovery panel, resets on navigation | As expected | ✅ | components test | D-02 |
+
+## H. Blocked / not executed
+
+| ID | Objective | Status | Reason |
+|---|---|---|---|
+| TC-H1 | "Run" button with Piston | ⛔ | Requires a self-hosted Piston server. The public API returns 401. |
+| TC-H2 | Firefox / Safari | ⛔ | Browsers not installed in this environment |
+| TC-H3 | Load test with many concurrent users | ⛔ | No load-testing infrastructure; single-machine latency only |

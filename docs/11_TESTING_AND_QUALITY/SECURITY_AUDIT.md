@@ -1,0 +1,56 @@
+# Security Audit
+
+**Scope:** the Flask API (`backend/app`), the React frontend (`src/`), dependencies and configuration on `feature/stage1-mvp`.
+**Method:** code review of every backend module and every frontend sink, automated tests (`backend/tests`, `src/**/*.test.*`), dependency scanners, and checks against a running production configuration (gunicorn + `VLP_ENV=production`).
+**Not performed:** penetration testing against deployed infrastructure, fuzzing, or a third-party review. No external systems were attacked.
+
+## 1. Summary
+
+| Area | Status | Notes |
+|---|---|---|
+| Password storage | ✅ | Werkzeug `generate_password_hash` (scrypt); verified hashes start with `scrypt:` |
+| Authentication | ✅ | Generic failure message; timing equalised with a dummy hash; rate-limited |
+| Session management | ✅ / ⚠️ | Signed HttpOnly, SameSite=Lax, Secure (prod) cookie; session version invalidates other sessions on password change. ⚠️ Individual sessions cannot be revoked server-side (cookie sessions). |
+| Authorization | ✅ | `@login_required` on every `/api/me/*` route; every query filters by the session user id; tested for isolation |
+| CSRF | ✅ | Custom header + JSON content type + SameSite=Lax; no CORS enabled |
+| Injection (SQL) | ✅ | 100% parameterised queries; the only f-string interpolates constant table names |
+| XSS | ✅ | No `dangerouslySetInnerHTML`, `innerHTML`, `eval`; the Markdown renderer emits React elements only (tested with `<script>`/`onerror` payloads); strict CSP |
+| Input validation | ✅ | Server validates all fields (types, lengths, formats, enums); body limit 512 KiB |
+| Error disclosure | ✅ | Generic 500; stack traces only in server logs (tested) |
+| Security headers | ✅ | CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Cache-Control: no-store` on API |
+| Secrets | ✅ | No secrets in the repository; `VLP_SECRET_KEY` is required in production (start-up fails without it — tested) |
+| Dependencies | ✅ | `npm audit`: 0; `pip-audit`: 0 (2026-12-21) |
+| File uploads | n/a | None |
+| Rate limiting | ✅ / ⚠️ | In memory and per process (see F-02) |
+
+## 2. Findings
+
+| ID | Severity | Finding | Status / mitigation |
+|---|---|---|---|
+| F-01 | Medium | Baseline: 9 known-vulnerable npm packages (1 critical — Vite; React Router open-redirect/ReDoS advisories) | **Fixed**: upgraded to Vite 8.4, React Router 7.18 (0 vulnerabilities) |
+| F-02 | Low | Rate limiter is per process; with `gunicorn -w N` the effective limit is N× and resets on restart | **Accepted, documented.** Use Redis-backed limiting when scaling out |
+| F-03 | Low | Cookie sessions cannot be revoked one by one; logout clears only the browser's cookie | **Accepted, documented.** Password change revokes all sessions. A server-side session store would allow per-session revocation |
+| F-04 | Low | Registration reveals whether an email is registered (409) | **Accepted.** Standard UX trade-off, limited by registration rate limiting |
+| F-05 | Info | Session cookie content (user id, session version) is signed but not encrypted, so it is readable by the user | **Accepted.** It contains no secret data |
+| F-06 | Info | Google Fonts loaded from a third party (privacy: the user's IP is visible to Google) | **Documented.** Self-host fonts if this matters to the deployment |
+| F-07 | Medium | Baseline: the browser sent user code to a public third-party executor without notice | **Fixed**: execution disabled unless a self-hosted runner is configured |
+| F-08 | Low | `style-src 'unsafe-inline'` is needed in CSP because React applies dynamic style attributes (bar heights, colours) | **Accepted.** Scripts remain `'self'` only |
+| F-09 | Info | No account recovery ("forgot password") flow | **Not implemented.** Needs an email service. Documented in known issues |
+| F-10 | Info | HTTPS is the deployer's responsibility (reverse proxy); `Secure` cookies require it | **Documented** in the deployment guide |
+
+## 3. Evidence (tests)
+
+`backend/tests/test_auth.py`: hashing, cookie flags, generic login errors, rate limit, CSRF header, content type, session invalidation, cascade delete, tampered cookie.
+`backend/tests/test_progress.py`: 401 on all protected routes, invalid keys including traversal/SQL payloads, user isolation, SQL injection as data, DB constraints, atomic sync, sync limits.
+`backend/tests/test_app.py`: security headers, JSON 404/405, 413 body limit, no error leakage, production secret requirement, Secure cookie, SPA CSP.
+`src/components/components.test.jsx`: Markdown does not render HTML.
+
+Production check (gunicorn, 2 workers, `VLP_ENV=production`): `Set-Cookie: vlp_session=…; Secure; HttpOnly; Path=/; SameSite=Lax`; SPA served with CSP; Chromium reported no CSP violations or console errors on 4 pages.
+
+## 4. Recommendations before a public deployment
+
+1. Put the app behind HTTPS (nginx/Caddy) and enable `ProxyFix` so rate limiting sees real client IPs.
+2. Use a shared rate-limit store and/or a WAF if running more than one process.
+3. Add a password-reset flow (needs email) and optionally email verification.
+4. Move to a managed database with backups if there will be many users.
+5. Self-host fonts to avoid third-party requests.

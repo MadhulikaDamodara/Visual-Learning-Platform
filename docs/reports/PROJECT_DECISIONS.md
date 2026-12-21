@@ -1,0 +1,20 @@
+# Project Decisions (ADR log)
+
+| # | Date | Decision | Alternatives | Rationale | Decided by |
+|---|---|---|---|---|---|
+| 1 | 2026-12-21 | Build from the GitHub code (no other local version exists) | Wait for an unpushed version | Owner: "No, build from GitHub" | Owner |
+| 2 | 2026-12-21 | Read-only synced code; "Run" only with a self-hosted Piston | Keep the public Piston API; Pyodide in-browser | Public Piston returns 401 (verified); the brief asks for synchronized code, not execution; avoids sending code to third parties | Recommended plan; owner approved the plan without changes |
+| 3 | 2026-12-21 | Stage 1 = 22 complete lessons; others labelled Reading/Planned | Thin content for all 134 | The brief prefers a strong, complete DSA experience; no fake content | Recommended plan (approved) |
+| 4 | 2026-12-21 | Work on local branch `feature/stage1-mvp`; no push without approval | Push to main | The brief forbids pushing without approval; the session has read-only access | Owner brief |
+| 5 | 2026-12-21 | Trace-recording engine replacing live animations | Patch the old animations | Step-back and code sync are impossible without recorded states | Engineering |
+| 6 | 2026-12-21 | Upgrade React Router 6 → 7 | Stay on 6 | v6 has unpatched high-severity advisories; the API used is unchanged | Engineering |
+| 7 | 2026-12-21 | Keep 11 prototype lessons as "Reading"; delete the unused data files after migrating their content | Delete; or keep files unused | Preserve existing work without dead code | Engineering |
+| 8 | 2026-12-21 | Keep 4 prototype sandboxes (array, stack, linked list, hashing) for relevant reading/planned lessons; drop the sorting/searching/BST animations | Delete all | They work and add value where no tracer exists; the dropped ones are superseded | Engineering |
+| 9 | 2026-12-21 | Raw `sqlite3` with versioned migrations | SQLAlchemy/Alembic | Small schema; explicit SQL; no extra dependencies | Engineering |
+| 10 | 2026-12-21 | Signed-cookie sessions + session version | JWT; server sessions | HttpOnly protects against XSS theft; simple; supports "log out other devices" | Engineering |
+| 11 | 2026-12-21 | CSRF via custom header + JSON + SameSite=Lax | Synchronizer tokens | Equivalent protection for a JSON API with no CORS; less client code | Engineering |
+| 12 | 2026-12-21 | Guest mode with merge on sign-in | Require login to learn | Lower barrier; meets "continue across sessions"; account gives "across devices" | Engineering |
+| 13 | 2026-12-21 | "Opening a lesson" handled server-side with INSERT OR IGNORE | Client-side "if new" check | Fixes the D-12 data-loss race at its root | Engineering |
+| 14 | 2026-12-21 | Lazy-load lesson pages; `lessonKeys.js` for the catalogue | One bundle | −57% initial JS; a test keeps the key list in sync | Engineering |
+| 15 | 2026-12-21 | Input caps (≤12 array values, ≤8 graph nodes, etc.) | Unlimited | Visual readability; bounded trace size | Engineering |
+| 16 | 2026-12-21 | Practice answers generated from tracers or verified by `check()` | Hand-written only | Prevents answer-key errors | Engineering |

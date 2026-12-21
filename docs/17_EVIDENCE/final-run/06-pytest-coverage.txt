@@ -1,0 +1,11 @@
+Name                Stmts   Miss  Cover
+---------------------------------------
+app/__init__.py        49      0   100%
+app/auth.py           116      0   100%
+app/db.py              34      0   100%
+app/errors.py          20      0   100%
+app/progress.py       125      3    98%
+app/security.py        49      1    98%
+app/validation.py      50      2    96%
+---------------------------------------
+TOTAL                 443      6    99%

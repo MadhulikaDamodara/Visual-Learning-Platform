@@ -1,0 +1,73 @@
+# User Guide
+
+## 1. Getting around
+
+- **Home**: what is available today, and the subject roadmap (only DSA is available).
+- **DSA Lessons** (`/dsa`): search, filter by level and availability. Each topic card shows its lessons with a status dot: green = **Interactive**, blue = **Reading**, hollow = **Planned**.
+- **Topic page** (`/dsa/<topic>`): every lesson in order with its status.
+- **Lesson page**: curriculum sidebar on the left (a **Contents** drawer on phones), lesson header with **Bookmark** and **Mark complete**, and three tabs.
+
+![DSA catalogue](../17_EVIDENCE/screenshots/02-dsa-catalogue.png)
+
+## 2. Learn tab
+
+Ten sections: definition, why it matters, key concepts, step-by-step working, a link to the visualizer, code and pseudocode, complexity (best/average/worst/space), advantages and limitations, common mistakes, and a link to practice.
+
+![Learn tab](../17_EVIDENCE/screenshots/03-lesson-learn-tab.png)
+
+## 3. Visualize tab
+
+1. **Input**: type your own values and press **Apply input**, choose a **Preset** (best case, worst case, duplicates…) or press **Random**. Invalid input shows a message explaining what is wrong.
+2. **Controls**: ⏮ reset · ◀ step back · ▶/⏸ play/pause · ▶ step forward · ⏭ last step · speed 0.25×–4× · drag the slider to jump to any step.
+3. **Keyboard** (click the visualization first): `Space` play/pause, `←`/`→` step, `Home`/`End`.
+4. **Read the step**: the step counter, counters (comparisons, swaps…) and a sentence explaining what happened and why.
+5. **Code panel**: switch between Pseudocode, Python, C++ and Java. The running line is highlighted and explained under the code. The **Variables** table shows i, j, lo, hi, etc.
+
+| Sorting | Heap sort | BST | BFS |
+|---|---|---|---|
+| ![](../17_EVIDENCE/screenshots/04-visualize-bubble-sort.png) | ![](../17_EVIDENCE/screenshots/05-visualize-heap-sort.png) | ![](../17_EVIDENCE/screenshots/06-visualize-bst-delete.png) | ![](../17_EVIDENCE/screenshots/07-visualize-bfs.png) |
+
+| Knapsack | Linked-list reversal | Circular queue | Brackets |
+|---|---|---|---|
+| ![](../17_EVIDENCE/screenshots/08-visualize-knapsack.png) | ![](../17_EVIDENCE/screenshots/09-visualize-linked-list-reversal.png) | ![](../17_EVIDENCE/screenshots/10-visualize-circular-queue.png) | ![](../17_EVIDENCE/screenshots/11-visualize-balanced-brackets-error.png) |
+
+### Input formats
+
+| Lesson type | Example input |
+|---|---|
+| Arrays / sorting / searching | `5, 1, 4, 2, 8` (commas or spaces; whole numbers −99…99; up to 12) |
+| Stack | capacity `4`; operations `push 10, push 20, pop, peek` |
+| Queue | `enqueue 5, enqueue 12, dequeue, peek` |
+| Linked list | initial `10, 25, 37`; operations `insertHead 5, insertTail 48, search 37, delete 25` |
+| BST | build from `50, 30, 70`; operations `search 60, insert 35, delete 30` |
+| Graphs | edges `0-1, 0-2, 1-3`; start node `0` |
+| Knapsack | weights `1, 3, 4, 5`; values `1, 4, 5, 7`; capacity `7` |
+
+## 4. Practice tab
+
+Questions come one at a time: concept checks, *predict the next step*, *predict the output*, *trace the algorithm* (type numbers) and *find the error* (pick the buggy line). Use **Show hint** if stuck. After **Check answer** you see whether you were right and why. At the end you get a score; every answer is saved to your history.
+
+![Practice](../17_EVIDENCE/screenshots/12-practice-feedback.png)
+
+## 5. Accounts and the dashboard
+
+- Without an account, progress is kept **in this browser** ("guest").
+- **Sign up** to keep progress on any device. Your guest progress is merged into the account automatically.
+- **Dashboard**: lessons completed, in progress, practice accuracy, bookmarks, continue-learning link, progress by topic, practice results per lesson and recent activity.
+- **Profile**: change display name or password (this logs out your other devices), reset progress, or delete the account.
+
+![Dashboard](../17_EVIDENCE/screenshots/14-dashboard-signed-in.png)
+
+## 6. Phones and tablets
+
+The layout adapts: the menu becomes a ☰ button, the curriculum opens from **Contents**, and the code panel moves below the visualization.
+
+| Visualizer on a phone | Contents drawer |
+|---|---|
+| ![](../17_EVIDENCE/screenshots/15-mobile-visualize.png) | ![](../17_EVIDENCE/screenshots/16-mobile-contents-drawer.png) |
+
+## 7. Reading and planned lessons
+
+**Reading** lessons have an explanation, code and a quiz (some also have a free-play sandbox), but no step-by-step visualization yet. **Planned** lessons only show what is available in the same topic. They cannot be marked complete.
+
+![Planned lesson](../17_EVIDENCE/screenshots/13-planned-lesson-honest-label.png)
