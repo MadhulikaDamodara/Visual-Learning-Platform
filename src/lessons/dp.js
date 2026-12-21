@@ -1,0 +1,335 @@
+import { naiveCalls, traceFibonacci, traceKnapsack } from '../algorithms/dp';
+import { DPView } from '../engine/views/StructureViews';
+import { intField, listField, selectField } from '../engine/fields';
+import { randomInts } from '../engine/inputs';
+import { predictNext } from '../practice/generators';
+
+export const fibonacci = {
+  topicId: 'dp',
+  subtopicId: 'fibonacci',
+  title: 'Fibonacci (Memoisation vs Tabulation)',
+  summary: 'Turn an exponential recursion into linear time by never solving the same subproblem twice.',
+  content: {
+    introduction: `The Fibonacci numbers are defined by **F(0) = 0, F(1) = 1, F(n) = F(n−1) + F(n−2)**.
+
+Translating that directly into recursion is correct but **exponentially slow**: fib(n−2) is computed again inside fib(n−1), and the duplication snowballs. Dynamic programming removes the repetition in two ways:
+
+- **Memoisation (top-down)**: keep the recursion, but cache each result the first time it is computed.
+- **Tabulation (bottom-up)**: fill a table from the base cases upward, so every value is ready when needed.`,
+    motivation: 'Fibonacci is the smallest example that shows the two defining features of dynamic programming — overlapping subproblems and optimal substructure — and the dramatic speed-up DP brings (fib(40) needs over 300 million naive calls but only 40 additions).',
+    realWorld: ['The same caching idea speeds up any recursive computation with repeated subcalls', 'Memoisation decorators such as functools.lru_cache in Python', 'Counting paths/ways (stairs, tilings), which follow Fibonacci-like recurrences', 'Modelling growth processes and Fibonacci heaps / search'],
+    concepts: ['Recurrence relation and base cases', 'Overlapping subproblems', 'Memoisation (top-down, cache + recursion)', 'Tabulation (bottom-up, iterative table)', 'Exponential O(φⁿ) vs linear O(n)', 'Space optimisation to O(1) with two variables'],
+    howItWorks: [
+      'Tabulation: dp[0] = 0, dp[1] = 1; for i = 2 … n: dp[i] = dp[i−1] + dp[i−2]; answer dp[n].',
+      'Memoisation: fib(k): if k is in memo return it; if k < 2 return k; otherwise compute fib(k−1) + fib(k−2), store it in memo and return it.',
+      'Both compute each F(i) exactly once.',
+    ],
+    complexity: {
+      rows: [
+        { label: 'Naive recursion', value: 'O(2ⁿ)', note: 'More precisely O(φⁿ), φ ≈ 1.618: the call tree grows exponentially.' },
+        { label: 'Memoisation', value: 'O(n)', note: '2n − 1 calls; each value computed once.' },
+        { label: 'Tabulation', value: 'O(n)', note: 'n − 1 additions.' },
+        { label: 'Space', value: 'O(n)', note: 'Table or memo (O(1) if you keep only the last two values).' },
+      ],
+      properties: ['Overlapping subproblems', 'Optimal substructure'],
+    },
+    advantages: ['Exponential → linear time', 'Memoisation keeps the natural recursive formulation', 'Tabulation avoids recursion depth limits and can be space-optimised'],
+    limitations: ['Memoised recursion still uses O(n) call-stack depth', 'Values grow fast — fixed-size integers overflow (F(93) exceeds 64-bit)', 'DP only helps when subproblems really overlap'],
+    mistakes: [
+      { mistake: 'Writing the memo check AFTER the recursive calls.', fix: 'Check the cache first; otherwise the work is still repeated.' },
+      { mistake: 'Using a mutable default argument (memo={}) in Python without understanding it persists.', fix: 'It works but is shared between calls; prefer functools.lru_cache or pass the memo explicitly.' },
+      { mistake: 'Forgetting a base case so fib(0) or fib(1) recurses into negative numbers.', fix: 'Handle k < 2 directly.' },
+    ],
+  },
+  visual: {
+    fields: [
+      intField('n', 'n', { min: 0, max: 15 }),
+      selectField('method', 'Method', [{ value: 'memo', label: 'Memoisation (top-down)' }, { value: 'tab', label: 'Tabulation (bottom-up)' }]),
+    ],
+    defaults: { n: 6, method: 'memo' },
+    presets: [
+      { label: 'n = 6, memoisation', input: { n: 6, method: 'memo' } },
+      { label: 'n = 6, tabulation', input: { n: 6, method: 'tab' } },
+      { label: 'n = 12, tabulation', input: { n: 12, method: 'tab' } },
+      { label: 'Base case n = 1', input: { n: 1, method: 'memo' } },
+    ],
+    trace: ({ n, method }) => traceFibonacci(n, method),
+    View: DPView,
+    legend: [{ mark: 'active', label: 'Being computed' }, { mark: 'compare', label: 'Values used' }, { mark: 'found', label: 'Stored' }, { mark: 'current', label: 'Cache hit' }],
+  },
+  code: {
+    pseudo: `function fibTab(n)                           // bottom-up
+  if n < 2 then return n                      //@base
+  dp[0] ← 0; dp[1] ← 1                        //@init
+  for i ← 2 to n do dp[i] ← dp[i−1] + dp[i−2] //@fill
+  return dp[n]                                //@done
+
+function fibMemo(k)                           // top-down
+  if k ∈ memo then return memo[k]             //@m-hit
+  if k < 2 then memo[k] ← k; return k         //@m-base
+  memo[k] ← fibMemo(k−1) + fibMemo(k−2)       //@m-store
+  return memo[k]`,
+    python: `def fib_tab(n):
+    if n < 2:
+        return n                          #@base
+    dp = [0] * (n + 1)                    #@init
+    dp[1] = 1
+    for i in range(2, n + 1):
+        dp[i] = dp[i - 1] + dp[i - 2]     #@fill
+    return dp[n]                          #@done
+
+
+def fib_memo(k, memo):
+    if k in memo:                         #@m-hit
+        return memo[k]
+    if k < 2:                             #@m-base
+        memo[k] = k
+        return k
+    memo[k] = fib_memo(k - 1, memo) + fib_memo(k - 2, memo)   #@m-store
+    return memo[k]
+
+
+print(fib_tab(6), fib_memo(6, {}), fib_tab(40))`,
+    cpp: `#include <iostream>
+#include <unordered_map>
+#include <vector>
+using namespace std;
+
+long long fibTab(int n) {
+    if (n < 2) return n;                        //@base
+    vector<long long> dp(n + 1, 0);             //@init
+    dp[1] = 1;
+    for (int i = 2; i <= n; i++)
+        dp[i] = dp[i - 1] + dp[i - 2];          //@fill
+    return dp[n];                               //@done
+}
+
+long long fibMemo(int k, unordered_map<int, long long>& memo) {
+    auto it = memo.find(k);
+    if (it != memo.end()) return it->second;    //@m-hit
+    if (k < 2) return memo[k] = k;              //@m-base
+    long long v = fibMemo(k - 1, memo) + fibMemo(k - 2, memo);
+    return memo[k] = v;                         //@m-store
+}
+
+int main() {
+    unordered_map<int, long long> memo;
+    cout << fibTab(6) << " " << fibMemo(6, memo) << " " << fibTab(40) << endl;
+}`,
+    java: `import java.util.HashMap;
+import java.util.Map;
+
+public class Fibonacci {
+    static long fibTab(int n) {
+        if (n < 2) return n;                    //@base
+        long[] dp = new long[n + 1];            //@init
+        dp[1] = 1;
+        for (int i = 2; i <= n; i++)
+            dp[i] = dp[i - 1] + dp[i - 2];      //@fill
+        return dp[n];                           //@done
+    }
+
+    static long fibMemo(int k, Map<Integer, Long> memo) {
+        if (memo.containsKey(k)) return memo.get(k);   //@m-hit
+        if (k < 2) { memo.put(k, (long) k); return k; } //@m-base
+        long v = fibMemo(k - 1, memo) + fibMemo(k - 2, memo);
+        memo.put(k, v);                         //@m-store
+        return v;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(fibTab(6) + " " + fibMemo(6, new HashMap<>()) + " " + fibTab(40));
+    }
+}`,
+  },
+  lineNotes: {
+    base: 'F(0) = 0 and F(1) = 1 need no computation.',
+    init: 'Allocate the table and fill in the base cases.',
+    fill: 'Each entry uses two entries that are already filled — bottom-up order guarantees that.',
+    done: 'The last entry is the answer.',
+    'm-hit': 'Check the memo first: if this subproblem was solved before, reuse the answer.',
+    'm-base': 'Base cases are answered directly (and cached).',
+    'm-store': 'Combine the two subproblem answers and cache the result before returning.',
+  },
+  practice: () => [
+    { id: 'fib-mcq-1', type: 'mcq', prompt: 'Why is naive recursive Fibonacci slow?', options: ['Recursion is always slow', 'The same subproblems are recomputed many times', 'Addition is expensive', 'It uses too much memory'], answer: 1, explanation: 'fib(n) calls fib(n−1) and fib(n−2), and fib(n−1) calls fib(n−2) again — the duplication grows exponentially.', hint: 'Draw the call tree for fib(5).' },
+    { id: 'fib-mcq-2', type: 'mcq', prompt: `Naive recursion makes ${naiveCalls(10)} calls for fib(10). How many calls does the memoised version make?`, options: ['10', '19', '55', '89'], answer: 1, explanation: 'Each of fib(2..10) makes two calls and fib(1)/fib(0) are reached once each: 2n − 1 = 19 calls in total.', hint: 'Count the calls in the visualizer with n = 10, memoisation.', check: () => traceFibonacci(10, 'memo').at(-1).counters.calls === 19 },
+    { id: 'fib-mcq-3', type: 'mcq', prompt: 'What is the difference between memoisation and tabulation?', options: ['Memoisation is iterative, tabulation is recursive', 'Memoisation is top-down with a cache; tabulation is bottom-up filling a table', 'Tabulation is always slower', 'They solve different problems'], answer: 1, explanation: 'Both compute each subproblem once; they differ in the order: on demand from the top vs systematically from the base cases.', hint: 'Which one starts from the base cases?' },
+    { id: 'fib-trace-1', type: 'trace', prompt: 'Fill the tabulation table for n = 8. Type dp[0] … dp[8].', answer: traceFibonacci(8, 'tab').at(-1).state.table[0], explanation: '0, 1, 1, 2, 3, 5, 8, 13, 21.', hint: 'Each value is the sum of the previous two.' },
+    predictNext({ id: 'fib-next-1', trace: (i) => traceFibonacci(i.n, i.method), input: { n: 4, method: 'memo' }, inputLabel: 'fib(4), memoisation', pickIndex: (s) => s.findIndex((x) => x.line === 'm-store' && x.vars.k === 3) }),
+    { id: 'fib-err-1', type: 'find-error', prompt: 'This "memoised" function is still exponentially slow. Which line is the problem?', code: `def fib(k, memo):
+    if k < 2:
+        return k
+    result = fib(k - 1, memo) + fib(k - 2, memo)
+    memo[k] = result
+    return result`, options: ['if k < 2:', 'result = fib(k - 1, memo) + fib(k - 2, memo)', 'memo[k] = result', 'Nothing reads the memo — there is no "if k in memo: return memo[k]" check'], answer: 3, explanation: 'Results are stored but never reused. Check the memo at the start of the function.', hint: 'Where is memo ever read?' },
+  ],
+};
+
+export const knapsack = {
+  topicId: 'dp',
+  subtopicId: 'knapsack',
+  title: '0/1 Knapsack',
+  summary: 'Choose items to maximise value under a weight limit by filling a (items × capacity) table.',
+  content: {
+    introduction: `In the **0/1 knapsack** problem you have n items, each with a **weight** wᵢ and a **value** vᵢ, and a bag with capacity **W**. Choose a subset of items (each at most once — "0/1") with total weight ≤ W and **maximum total value**.
+
+Define **dp[i][w]** = the best value using only the first i items with capacity w. For item i there are two choices:
+
+- **skip it**: dp[i−1][w]
+- **take it** (if wᵢ ≤ w): dp[i−1][w − wᵢ] + vᵢ
+
+so **dp[i][w] = max(skip, take)**. The answer is dp[n][W]; following the table backwards (**traceback**) recovers which items were chosen.`,
+    motivation: 'Trying every subset costs O(2ⁿ). The DP table solves it in O(n·W). Knapsack is the template for a whole family of "choose under a budget" problems and a standard interview and exam topic.',
+    realWorld: ['Budget allocation: choosing projects with costs and benefits', 'Cargo loading and resource allocation', 'Selecting investments under a capital limit', 'Cutting stock / subset-sum style problems', 'Picking test cases or features within a time budget'],
+    concepts: ['State definition dp[i][w]', 'Choice: take or skip', 'Recurrence with max', 'Filling order (row by row)', 'Traceback to reconstruct the solution', 'Pseudo-polynomial time O(n·W)'],
+    howItWorks: ['Create dp with n + 1 rows and W + 1 columns; row 0 is all 0.', 'For each item i and capacity w: dp[i][w] = dp[i−1][w].', 'If wᵢ ≤ w: dp[i][w] = max(dp[i][w], dp[i−1][w − wᵢ] + vᵢ).', 'Answer: dp[n][W].', 'Traceback: from (n, W), if dp[i][w] ≠ dp[i−1][w], item i was taken; subtract its weight.'],
+    complexity: {
+      rows: [
+        { label: 'Time', value: 'O(n·W)', note: 'One cell per (item, capacity) pair.' },
+        { label: 'Space', value: 'O(n·W)', note: 'The full table (O(W) with a 1-D rolling array, but then traceback is harder).' },
+        { label: 'Brute force', value: 'O(2ⁿ)', note: 'All subsets.' },
+        { label: 'Traceback', value: 'O(n)', note: 'One step per item.' },
+      ],
+      properties: ['Pseudo-polynomial', 'Optimal substructure', 'Overlapping subproblems'],
+    },
+    advantages: ['Exact optimal answer', 'Far faster than brute force when W is moderate', 'The table also answers every smaller capacity'],
+    limitations: ['O(n·W) is pseudo-polynomial: huge W (e.g. 10⁹) makes it infeasible', 'Needs integer weights', 'Greedy by value/weight ratio does NOT give the optimum for 0/1 knapsack'],
+    mistakes: [
+      { mistake: 'Using the greedy value-per-weight rule.', fix: 'Greedy is optimal only for FRACTIONAL knapsack. For 0/1, use DP.' },
+      { mistake: 'Writing take = dp[i][w − wᵢ] + vᵢ (same row).', fix: 'That allows taking item i more than once (unbounded knapsack). Use the previous row, dp[i−1].' },
+      { mistake: 'Off-by-one between item i and arrays weights[i−1].', fix: 'Row i of the table corresponds to items[i−1] when the table has an extra row 0.' },
+    ],
+  },
+  visual: {
+    fields: [
+      listField('weights', 'Weights', { minLength: 1, maxLength: 5, min: 1, max: 10 }),
+      listField('values', 'Values', { minLength: 1, maxLength: 5, min: 1, max: 99 }),
+      intField('W', 'Capacity W', { min: 1, max: 10 }),
+    ],
+    defaults: { weights: [1, 3, 4, 5], values: [1, 4, 5, 7], W: 7 },
+    presets: [
+      { label: 'Classic: w[1,3,4,5] v[1,4,5,7] W=7', input: { weights: [1, 3, 4, 5], values: [1, 4, 5, 7], W: 7 } },
+      { label: 'Greedy fails: w[1,2,3] v[6,10,12] W=5', input: { weights: [1, 2, 3], values: [6, 10, 12], W: 5 } },
+      { label: 'Nothing fits', input: { weights: [6, 7], values: [10, 20], W: 5 } },
+      { label: 'Take everything', input: { weights: [1, 2, 2], values: [3, 4, 5], W: 6 } },
+    ],
+    random: () => ({ weights: randomInts(4, 1, 6), values: randomInts(4, 1, 20), W: 4 + Math.floor(Math.random() * 6) }),
+    validate: ({ weights, values }) => (weights.length !== values.length ? `Weights and values need the same number of items (${weights.length} vs ${values.length}).` : null),
+    trace: ({ weights, values, W }) => traceKnapsack(weights, values, W),
+    View: DPView,
+    legend: [{ mark: 'active', label: 'Cell being filled' }, { mark: 'compare', label: 'Cells it depends on' }, { mark: 'path', label: 'Traceback path' }, { mark: 'found', label: 'Answer' }],
+  },
+  code: {
+    pseudo: `function knapsack(w[1..n], v[1..n], W)
+  dp[0][0..W] ← 0                                    //@init
+  for i ← 1 to n do
+    for c ← 0 to W do
+      dp[i][c] ← dp[i−1][c]                          //@skip
+      if w[i] ≤ c then
+        dp[i][c] ← max(dp[i][c], dp[i−1][c − w[i]] + v[i])   //@take
+  c ← W
+  for i ← n down to 1 do                             // traceback
+    if dp[i][c] ≠ dp[i−1][c] then take item i; c ← c − w[i]  //@traceback
+  return dp[n][W]                                    //@done`,
+    python: `def knapsack(weights, values, W):
+    n = len(weights)
+    dp = [[0] * (W + 1) for _ in range(n + 1)]           #@init
+    for i in range(1, n + 1):
+        for c in range(W + 1):
+            dp[i][c] = dp[i - 1][c]                      #@skip
+            if weights[i - 1] <= c:
+                take = dp[i - 1][c - weights[i - 1]] + values[i - 1]
+                dp[i][c] = max(dp[i][c], take)           #@take
+    chosen, c = [], W
+    for i in range(n, 0, -1):
+        if dp[i][c] != dp[i - 1][c]:                     #@traceback
+            chosen.append(i)
+            c -= weights[i - 1]
+    return dp[n][W], sorted(chosen)                      #@done
+
+
+print(knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7))`,
+    cpp: `#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int knapsack(const vector<int>& w, const vector<int>& v, int W, vector<int>& chosen) {
+    int n = w.size();
+    vector<vector<int>> dp(n + 1, vector<int>(W + 1, 0));      //@init
+    for (int i = 1; i <= n; i++) {
+        for (int c = 0; c <= W; c++) {
+            dp[i][c] = dp[i - 1][c];                            //@skip
+            if (w[i - 1] <= c)
+                dp[i][c] = max(dp[i][c], dp[i - 1][c - w[i - 1]] + v[i - 1]);   //@take
+        }
+    }
+    for (int i = n, c = W; i >= 1; i--) {
+        if (dp[i][c] != dp[i - 1][c]) {                        //@traceback
+            chosen.push_back(i);
+            c -= w[i - 1];
+        }
+    }
+    return dp[n][W];                                            //@done
+}
+
+int main() {
+    vector<int> chosen;
+    cout << knapsack({1, 3, 4, 5}, {1, 4, 5, 7}, 7, chosen) << " items:";
+    for (int i : chosen) cout << " " << i;
+    cout << endl;
+}`,
+    java: `import java.util.ArrayList;
+import java.util.List;
+
+public class Knapsack {
+    static int knapsack(int[] w, int[] v, int W, List<Integer> chosen) {
+        int n = w.length;
+        int[][] dp = new int[n + 1][W + 1];                     //@init
+        for (int i = 1; i <= n; i++) {
+            for (int c = 0; c <= W; c++) {
+                dp[i][c] = dp[i - 1][c];                        //@skip
+                if (w[i - 1] <= c)
+                    dp[i][c] = Math.max(dp[i][c], dp[i - 1][c - w[i - 1]] + v[i - 1]);   //@take
+            }
+        }
+        for (int i = n, c = W; i >= 1; i--) {
+            if (dp[i][c] != dp[i - 1][c]) {                     //@traceback
+                chosen.add(0, i);
+                c -= w[i - 1];
+            }
+        }
+        return dp[n][W];                                        //@done
+    }
+
+    public static void main(String[] args) {
+        List<Integer> chosen = new ArrayList<>();
+        int best = knapsack(new int[]{1, 3, 4, 5}, new int[]{1, 4, 5, 7}, 7, chosen);
+        System.out.println(best + " items " + chosen);
+    }
+}`,
+  },
+  lineNotes: {
+    init: 'With zero items, every capacity has value 0.',
+    skip: 'Option 1: do not take item i — the best is whatever the first i−1 items achieve.',
+    take: 'Option 2: take item i (if it fits) — its value plus the best for the remaining capacity using the first i−1 items. Keep the larger option.',
+    traceback: 'If the value changed from the row above, item i must have been taken.',
+    done: 'The bottom-right cell is the best achievable value.',
+  },
+  practice: () => [
+    { id: 'ks-mcq-1', type: 'mcq', prompt: 'What does dp[i][w] mean?', options: ['The weight of item i', 'The best value using the first i items with capacity w', 'Whether item i is taken', 'The number of items that fit in w'], answer: 1, explanation: 'This state definition is what makes the recurrence work.', hint: 'Read the table caption in the visualizer.' },
+    { id: 'ks-mcq-2', type: 'mcq', prompt: 'Weights [1, 2, 3], values [6, 10, 12], W = 5. Greedy by value/weight picks items 1 and 2 (value 16). What is the true optimum?', options: ['16', '18', '22', '28'], answer: 2, explanation: 'Taking items 2 and 3 (weights 2 + 3 = 5) gives 10 + 12 = 22. Greedy is not optimal for 0/1 knapsack.', hint: 'Try all subsets that fit.', check: () => traceKnapsack([1, 2, 3], [6, 10, 12], 5).at(-1).vars.best === 22 },
+    { id: 'ks-mcq-3', type: 'mcq', prompt: 'Why is O(n·W) called "pseudo-polynomial"?', options: ['It is exponential in n', 'It is polynomial in the numeric value W, not in the number of bits needed to write W', 'It only works for small n', 'It uses recursion'], answer: 1, explanation: 'W can be exponentially large compared to its input size (log W bits).', hint: 'How many bits does it take to write W = 1,000,000,000?' },
+    { id: 'ks-trace-1', type: 'trace', prompt: 'Weights [1, 3, 4, 5], values [1, 4, 5, 7], W = 7. Type the LAST row of the table, dp[4][0..7].', answer: traceKnapsack([1, 3, 4, 5], [1, 4, 5, 7], 7).at(-1).state.table[4], explanation: 'Best values for capacities 0–7 using all four items: 0, 1, 1, 4, 5, 7, 8, 9.', hint: 'Fill the table row by row in the visualizer to check.' },
+    predictNext({ id: 'ks-next-1', trace: (i) => traceKnapsack(i.weights, i.values, i.W), input: { weights: [2, 3], values: [3, 4], W: 4 }, inputLabel: 'weights [2, 3], values [3, 4], W = 4', pickIndex: (s) => s.findIndex((x) => x.vars.i === 2 && x.vars.w === 2) }),
+    { id: 'ks-err-1', type: 'find-error', prompt: 'This 0/1 knapsack sometimes takes the same item twice. Which line is wrong?', code: `for i in range(1, n + 1):
+    for c in range(W + 1):
+        dp[i][c] = dp[i - 1][c]
+        if weights[i - 1] <= c:
+            take = dp[i][c - weights[i - 1]] + values[i - 1]
+            dp[i][c] = max(dp[i][c], take)`, options: ['dp[i][c] = dp[i - 1][c]', 'if weights[i - 1] <= c:', 'take = dp[i][c - weights[i - 1]] + values[i - 1]', 'dp[i][c] = max(dp[i][c], take)'], answer: 2, explanation: 'Reading from row i (instead of i − 1) lets the solution for capacity c − wᵢ already include item i — that is the unbounded knapsack.', hint: 'Which row may still contain item i?' },
+  ],
+};
+
+export default [fibonacci, knapsack];

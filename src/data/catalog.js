@@ -1,0 +1,71 @@
+/**
+ * The catalogue the UI shows: the curriculum outline plus an HONEST status
+ * for every subtopic.
+ *   interactive — full lesson: learn sections, step-recorded visualization, synced code, practice
+ *   reading     — explanation, code and a short quiz from the original prototype; no step visualization yet
+ *   planned     — listed in the roadmap only
+ */
+import { CURRICULUM, LEVELS } from './curriculum';
+import LEGACY_CONTENT from './legacyContent';
+import { getLesson, lessonKey } from '../lessons';
+
+export { CURRICULUM, LEVELS };
+export const LEVEL_ORDER = ['beginner', 'intermediate', 'advanced', 'competitive'];
+
+export const STATUS_LABELS = {
+  interactive: 'Interactive',
+  reading: 'Reading',
+  planned: 'Planned',
+};
+
+export function lessonStatus(topicId, subtopicId) {
+  if (getLesson(topicId, subtopicId)) return 'interactive';
+  if (LEGACY_CONTENT[lessonKey(topicId, subtopicId)]) return 'reading';
+  return 'planned';
+}
+
+export function getTopic(topicId) {
+  return CURRICULUM.find((t) => t.id === topicId) ?? null;
+}
+
+export function getSubtopic(topicId, subtopicId) {
+  return getTopic(topicId)?.subtopics.find((s) => s.id === subtopicId) ?? null;
+}
+
+/** Counts per status across the whole curriculum (used for honest headline numbers). */
+export function catalogStats() {
+  const stats = { topics: CURRICULUM.length, subtopics: 0, interactive: 0, reading: 0, planned: 0 };
+  for (const t of CURRICULUM) {
+    for (const s of t.subtopics) {
+      stats.subtopics++;
+      stats[lessonStatus(t.id, s.id)]++;
+    }
+  }
+  return stats;
+}
+
+/** Number of lessons with real content (interactive + reading) in a topic. */
+export function availableCount(topic) {
+  return topic.subtopics.filter((s) => lessonStatus(topic.id, s.id) !== 'planned').length;
+}
+
+/** Flat list of every lesson that has content, in curriculum order. */
+export function availableLessons() {
+  const out = [];
+  for (const t of CURRICULUM) {
+    for (const s of t.subtopics) {
+      const status = lessonStatus(t.id, s.id);
+      if (status !== 'planned') out.push({ topic: t, subtopic: s, status, key: lessonKey(t.id, s.id) });
+    }
+  }
+  return out;
+}
+
+/** Resolves a lesson key ("topic/subtopic") to display info, or null. */
+export function describeLesson(key) {
+  const [topicId, subtopicId] = String(key).split('/');
+  const topic = getTopic(topicId);
+  const subtopic = topic?.subtopics.find((s) => s.id === subtopicId);
+  if (!topic || !subtopic) return null;
+  return { topic, subtopic, key, status: lessonStatus(topicId, subtopicId), path: `/dsa/${topicId}/${subtopicId}` };
+}

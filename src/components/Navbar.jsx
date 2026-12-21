@@ -1,48 +1,60 @@
-import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { LayoutDashboard, LogOut, Menu, User, X } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
-  const { pathname } = useLocation();
+  const { user, logout, backendAvailable } = useAuth();
+  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const doLogout = async () => {
+    await logout();
+    navigate('/');
+  };
+
   return (
-    <nav style={{
-      position:'fixed', top:0, left:0, right:0, zIndex:1000,
-      height:60, background:'rgba(255,255,255,0.97)', backdropFilter:'blur(12px)',
-      borderBottom:'1px solid #e5e7eb',
-      display:'flex', alignItems:'center', justifyContent:'space-between',
-      padding:'0 24px',
-    }}>
-      <Link to="/" style={{fontFamily:"'Space Grotesk',sans-serif",fontSize:20,fontWeight:700,color:'#2563eb',letterSpacing:'-0.5px'}}>
-        Visual<span style={{color:'#111827'}}>CS</span>
-        <span style={{fontSize:11,fontWeight:600,background:'#2563eb',color:'#fff',padding:'2px 7px',borderRadius:100,marginLeft:8,verticalAlign:'middle'}}>v3</span>
+    <header className="navbar">
+      <a href="#main" className="skip-link">Skip to content</a>
+      <Link to="/" className="brand" aria-label="Visual Learning Platform home">
+        Visual<span>Learn</span>
       </Link>
-
-      <div style={{display:'flex',gap:4,alignItems:'center'}}>
-        {[
-          {to:'/dsa',label:'DSA A–Z',active:true},
-          {to:'#',label:'DBMS',active:false},
-          {to:'#',label:'OS',active:false},
-          {to:'#',label:'Networks',active:false},
-          {to:'#',label:'AI/ML',active:false},
-        ].map(l => (
-          <Link key={l.label} to={l.to} style={{
-            padding:'6px 14px', borderRadius:8, fontSize:13, fontWeight:500,
-            color: pathname.startsWith('/dsa') && l.to==='/dsa' ? '#2563eb' : l.active ? '#374151' : '#9ca3af',
-            background: pathname.startsWith('/dsa') && l.to==='/dsa' ? '#eff6ff' : 'transparent',
-            cursor: l.active ? 'pointer' : 'not-allowed',
-          }}>
-            {l.label}{!l.active && <span style={{fontSize:9,marginLeft:3,color:'#d1d5db'}}>soon</span>}
-          </Link>
-        ))}
-      </div>
-
-      <Link to="/dsa">
-        <button style={{
-          background:'#2563eb', color:'#fff', border:'none',
-          borderRadius:8, padding:'8px 18px', fontSize:13, fontWeight:600, cursor:'pointer',
-        }}>
-          Start Learning →
-        </button>
-      </Link>
-    </nav>
+      <button
+        type="button"
+        className="nav-toggle icon-btn"
+        aria-expanded={open}
+        aria-controls="primary-nav"
+        aria-label={open ? 'Close menu' : 'Open menu'}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {open ? <X size={20} /> : <Menu size={20} />}
+      </button>
+      <nav
+        id="primary-nav"
+        className={`nav-links${open ? ' is-open' : ''}`}
+        aria-label="Primary"
+        onClick={(e) => { if (e.target.closest('a, button')) setOpen(false); }}
+      >
+        <NavLink to="/dsa" className="nav-link">DSA Lessons</NavLink>
+        <NavLink to="/dashboard" className="nav-link">Dashboard</NavLink>
+        <div className="nav-auth">
+          {user ? (
+            <>
+              <NavLink to="/profile" className="nav-link nav-user"><User size={16} aria-hidden="true" /> {user.display_name}</NavLink>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={doLogout}><LogOut size={16} aria-hidden="true" /> Log out</button>
+            </>
+          ) : backendAvailable ? (
+            <>
+              <NavLink to="/login" className="nav-link">Log in</NavLink>
+              <Link to="/register" className="btn btn-primary btn-sm">Sign up</Link>
+            </>
+          ) : (
+            <span className="muted small" title="The API server is not running">
+              <LayoutDashboard size={14} aria-hidden="true" /> Offline mode
+            </span>
+          )}
+        </div>
+      </nav>
+    </header>
   );
 }

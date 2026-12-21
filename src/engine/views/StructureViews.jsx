@@ -1,0 +1,261 @@
+/**
+ * Views for non-array structures. Each receives `state` from a tracer step.
+ * Colours come from `mark-*` classes defined in styles/app.css.
+ */
+import TreeSvg, { layoutLinkedTree } from './TreeSvg';
+
+function Chips({ label, items }) {
+  return (
+    <div className="list-block">
+      <div className="slot-label">{label}</div>
+      <div className="list-chips">
+        {items.length ? items.map((x, i) => <span key={i} className="chip">{x}</span>) : <span className="muted small">(empty)</span>}
+      </div>
+    </div>
+  );
+}
+
+// ── Stack ───────────────────────────────────────────────────────────────────
+export function StackView({ state }) {
+  const { items, capacity, marks = {}, output = [], note } = state;
+  const slots = Array.from({ length: capacity }, (_, i) => i);
+  return (
+    <div className="struct-row">
+      <div>
+        <div className="slot-label">Stack (capacity {capacity})</div>
+        <div className="stack-col" role="list" aria-label={`Stack bottom to top: ${items.join(', ') || 'empty'}`}>
+          {slots.map((i) => (
+            i < items.length ? (
+              <div key={i} role="listitem" className={`stack-item${marks[i] ? ` mark-${marks[i]}` : ''}`}>
+                {items[i]}{i === items.length - 1 && <span className="tag">← top</span>}
+              </div>
+            ) : (
+              <div key={i} className="stack-item stack-empty" aria-hidden="true" style={{ opacity: 0.35, borderStyle: 'dashed' }}>&nbsp;</div>
+            )
+          ))}
+        </div>
+        <div className="small muted center">top = {items.length - 1}</div>
+      </div>
+      <div style={{ minWidth: 160 }}>
+        {note && <p className="form-error" role="status">{note}</p>}
+        <Chips label="Returned by pop (in order)" items={output} />
+      </div>
+    </div>
+  );
+}
+
+// ── Balanced brackets: input tape + stack ───────────────────────────────────
+export function BracketView({ state }) {
+  const { chars, tapeMarks = {}, stack, result } = state;
+  return (
+    <div className="struct-row" style={{ flexDirection: 'column', alignItems: 'center' }}>
+      <div>
+        <div className="slot-label">Input</div>
+        <div className="tape" role="list" aria-label="Input characters">
+          {chars.length ? chars.map((c, i) => (
+            <span key={i} role="listitem" className={`t${tapeMarks[i] ? ` mark-${tapeMarks[i]}` : ''}`} aria-label={`position ${i}: ${c}`}>{c === ' ' ? '␣' : c}</span>
+          )) : <span className="muted small">(empty string)</span>}
+        </div>
+      </div>
+      <div>
+        <div className="slot-label">Stack of unmatched openers (bottom → top)</div>
+        <div className="tape">
+          {stack.length ? stack.map((s, i) => <span key={i} className={`t${i === stack.length - 1 ? ' mark-active' : ''}`}>{s.ch}</span>) : <span className="muted small">(empty)</span>}
+        </div>
+      </div>
+      {result !== null && result !== undefined && (
+        <p className={`result-line ${result ? 'o-good' : 'o-bad'}`} role="status">{result ? '✓ Balanced' : '✗ Not balanced'}</p>
+      )}
+    </div>
+  );
+}
+
+// ── Queue (unbounded) ───────────────────────────────────────────────────────
+export function QueueView({ state }) {
+  const { items, marks = {}, output = [], note } = state;
+  return (
+    <div className="struct-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+      <div style={{ overflowX: 'auto' }}>
+        <div className="queue-row" role="list" aria-label={`Queue front to rear: ${items.join(', ') || 'empty'}`}>
+          <span className="small muted">front →</span>
+          {items.length ? items.map((v, i) => (
+            <div key={i} role="listitem" className={`q-cell${marks[i] ? ` mark-${marks[i]}` : ''}`}>
+              <div className="box">{v}</div>
+              <div className="ptrs">{i === 0 && <span className="ptr">front</span>}{i === items.length - 1 && <span className="ptr">rear</span>}</div>
+            </div>
+          )) : <span className="muted small">(empty)</span>}
+          <span className="small muted">← rear</span>
+        </div>
+      </div>
+      {note && <p className="form-error center" role="status">{note}</p>}
+      <Chips label="Returned by dequeue (in order)" items={output} />
+    </div>
+  );
+}
+
+// ── Circular queue (fixed buffer) ───────────────────────────────────────────
+export function CircularQueueView({ state }) {
+  const { buffer, front, rear, size, capacity, marks = {}, output = [], note } = state;
+  return (
+    <div className="struct-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+      <div style={{ overflowX: 'auto' }}>
+        <div className="queue-row" role="list" aria-label="Circular buffer">
+          {buffer.map((v, i) => (
+            <div key={i} role="listitem" className={`q-cell${v === null ? ' empty' : ''}${marks[i] ? ` mark-${marks[i]}` : ''}`}>
+              <div className="box">{v === null ? '' : v}</div>
+              <div className="idx">[{i}]</div>
+              <div className="ptrs">
+                {i === front && <span className="ptr">front</span>}
+                {size > 0 && i === rear && <span className="ptr">rear</span>}
+              </div>
+            </div>
+          ))}
+          <span className="small muted" title="index wraps back to 0">↺</span>
+        </div>
+      </div>
+      <p className="small center muted">size = {size} / {capacity} · next free index = (front + size) % {capacity} = {(front + size) % capacity}</p>
+      {note && <p className="form-error center" role="status">{note}</p>}
+      <Chips label="Returned by dequeue (in order)" items={output} />
+    </div>
+  );
+}
+
+// ── Linked list (SVG, arrows follow each node's real `next`) ────────────────
+export function LinkedListView({ state }) {
+  const { nodes, head, pointers = {}, marks = {}, note } = state;
+  const W = 64;
+  const H = 40;
+  const GAP = 42;
+  const X0 = 46;
+  const Y = 50;
+  const width = Math.max(320, X0 + nodes.length * (W + GAP) + 40);
+  const pos = Object.fromEntries(nodes.map((n, i) => [n.id, X0 + i * (W + GAP)]));
+  const ptrsAt = (id) => Object.entries(pointers).filter(([, p]) => p === id).map(([name]) => name);
+  return (
+    <div style={{ overflowX: 'auto' }}>
+      <svg className="svg-view" viewBox={`0 0 ${width} 140`} style={{ minWidth: width * 0.8 }} role="img"
+        aria-label={`Linked list nodes: ${nodes.map((n) => n.val).join(', ') || 'none'}`}>
+        <defs>
+          <marker id="ll-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#64748b" />
+          </marker>
+        </defs>
+        {head !== null && head !== undefined && pos[head] !== undefined && (
+          <g>
+            <text x={pos[head] - 34} y={Y + 4} className="ptr-label" style={{ fill: '#1d4ed8' }}>head</text>
+            <line x1={pos[head] - 6} y1={Y} x2={pos[head] - 2} y2={Y} className="ll-arrow" markerEnd="url(#ll-arrow)" />
+          </g>
+        )}
+        {nodes.map((n) => {
+          const x = pos[n.id];
+          if (n.next === null || n.next === undefined) {
+            return <text key={`null-${n.id}`} x={x + W - 10} y={Y + 38} className="null-text">∅</text>;
+          }
+          const tx = pos[n.next];
+          if (tx === undefined) return null;
+          if (tx > x) {
+            const adjacent = tx - x === W + GAP;
+            return adjacent
+              ? <line key={`e-${n.id}`} x1={x + W - 8} y1={Y} x2={tx - 2} y2={Y} className="ll-arrow" markerEnd="url(#ll-arrow)" />
+              : <path key={`e-${n.id}`} d={`M${x + W - 8},${Y - H / 2} C${x + W},${Y - 55} ${tx},${Y - 55} ${tx + 10},${Y - H / 2 - 2}`} className="ll-arrow is-new" markerEnd="url(#ll-arrow)" />;
+          }
+          return <path key={`e-${n.id}`} d={`M${x + 6},${Y + H / 2} C${x},${Y + 40} ${tx + W},${Y + 40} ${tx + W - 4},${Y + H / 2 + 2}`} className="ll-arrow is-new" markerEnd="url(#ll-arrow)" />;
+        })}
+        {nodes.map((n) => {
+          const x = pos[n.id];
+          const ptrs = ptrsAt(n.id);
+          return (
+            <g key={n.id} className={`ll-node${marks[n.id] ? ` mark-${marks[n.id]}` : ''}`}>
+              <rect x={x} y={Y - H / 2} width={W - 18} height={H} rx="6" />
+              <rect x={x + W - 18} y={Y - H / 2} width={18} height={H} rx="4" style={{ fill: '#f8fafc' }} />
+              <text x={x + (W - 18) / 2} y={Y + 5} textAnchor="middle">{n.val}</text>
+              {ptrs.map((p, i) => (
+                <g key={p} transform={`translate(${x + (W - 18) / 2},${Y + 46 + i * 17})`}>
+                  <rect x={-p.length * 4 - 4} y={-11} width={p.length * 8 + 8} height={15} rx="3" className="ptr-bg" />
+                  <text textAnchor="middle" className="ptr-label">{p}</text>
+                </g>
+              ))}
+            </g>
+          );
+        })}
+      </svg>
+      {nodes.length === 0 && <p className="muted center">The list is empty (head = null).</p>}
+      {note && <p className="view-note">{note}</p>}
+    </div>
+  );
+}
+
+// ── Binary search tree ──────────────────────────────────────────────────────
+export function BstView({ state }) {
+  const { root, marks = {}, lists = [] } = state;
+  const { nodes, edges } = layoutLinkedTree(root, marks);
+  return (
+    <div className="heap-view">
+      {root ? <TreeSvg nodes={nodes} edges={edges} label="Binary search tree" /> : <p className="muted tree-empty">(empty tree)</p>}
+      {lists.length > 0 && <div className="struct-row">{lists.map((l) => <Chips key={l.label} label={l.label} items={l.items} />)}</div>}
+    </div>
+  );
+}
+
+// ── Graph ───────────────────────────────────────────────────────────────────
+export function GraphView({ state }) {
+  const { n, edges, marks = {}, treeEdges = [], active, sub = {}, lists = [] } = state;
+  const W = 520;
+  const H = 300;
+  const R = 22;
+  const cx = W / 2;
+  const cy = H / 2;
+  const rad = Math.min(W, H) / 2 - 40;
+  const pos = Array.from({ length: n }, (_, i) => ({
+    x: cx + rad * Math.cos((2 * Math.PI * i) / n - Math.PI / 2),
+    y: cy + rad * Math.sin((2 * Math.PI * i) / n - Math.PI / 2),
+  }));
+  const tree = new Set(treeEdges);
+  const key = (u, v) => (u < v ? `${u}-${v}` : `${v}-${u}`);
+  return (
+    <div className="heap-view">
+      <svg className="svg-view" viewBox={`0 0 ${W} ${H}`} style={{ maxWidth: W }} role="img" aria-label={`Graph with ${n} nodes and ${edges.length} edges`}>
+        {edges.map(([u, v]) => {
+          const k = key(u, v);
+          const cls = `graph-edge${tree.has(k) ? ' is-tree' : ''}${active === k ? ' mark-compare' : ''}`;
+          return <line key={k} x1={pos[u].x} y1={pos[u].y} x2={pos[v].x} y2={pos[v].y} className={cls} style={active === k ? { stroke: '#f59e0b', strokeWidth: 5 } : undefined} />;
+        })}
+        {pos.map((p, i) => (
+          <g key={i} className={`graph-node${marks[i] ? ` mark-${marks[i]}` : ''}`} transform={`translate(${p.x},${p.y})`}>
+            <circle r={R} />
+            <text textAnchor="middle" dominantBaseline="central">{i}</text>
+            {sub[i] !== undefined && <text className="node-sub" y={R + 13} textAnchor="middle">{sub[i]}</text>}
+          </g>
+        ))}
+      </svg>
+      <div className="struct-row">{lists.map((l) => <Chips key={l.label} label={l.label} items={l.items} />)}</div>
+    </div>
+  );
+}
+
+// ── DP table ────────────────────────────────────────────────────────────────
+export function DPView({ state }) {
+  const { table, rowLabels = [], colLabels = [], marks = {}, lists = [], caption } = state;
+  return (
+    <div className="heap-view">
+      <div style={{ overflowX: 'auto' }}>
+        <table className="dp-table">
+          {caption && <caption className="view-caption">{caption}</caption>}
+          <thead><tr><th scope="col" />{colLabels.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
+          <tbody>
+            {table.map((row, r) => (
+              <tr key={r}>
+                <th scope="row">{rowLabels[r]}</th>
+                {row.map((v, c) => {
+                  const m = marks[`${r},${c}`];
+                  return <td key={c} className={m ? `mark-${m}` : undefined}>{v === null ? '' : v}</td>;
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {lists?.length > 0 && <div className="struct-row">{lists.map((l) => <Chips key={l.label} label={l.label} items={l.items} />)}</div>}
+    </div>
+  );
+}

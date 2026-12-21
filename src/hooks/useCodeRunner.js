@@ -1,30 +1,54 @@
 import { useState } from 'react';
-const URL = 'https://emkc.org/api/v2/piston/execute';
-const MAP = {
-  cpp:    { language:'cpp',    version:'10.2.0' },
-  java:   { language:'java',   version:'15.0.2' },
-  python: { language:'python', version:'3.10.0' },
+
+/**
+ * Optional code execution through a Piston server (https://github.com/engineer-man/piston).
+ *
+ * The public instance at emkc.org became whitelist-only on 15 Feb 2026 (it now
+ * answers HTTP 401), so execution is OFF unless VITE_PISTON_URL is set to a
+ * Piston server you run yourself, e.g. VITE_PISTON_URL=http://localhost:2000/api/v2/piston
+ */
+const BASE = (import.meta.env?.VITE_PISTON_URL || '').replace(/\/+$/, '');
+
+const RUNTIMES = {
+  cpp: { language: 'cpp', version: '*' },
+  java: { language: 'java', version: '*' },
+  python: { language: 'python', version: '3.*' },
 };
+
+export const runnerConfigured = () => Boolean(BASE);
+
 export function useCodeRunner() {
   const [output, setOutput] = useState('');
-  const [error,  setError]  = useState('');
-  const [running,setRunning]= useState(false);
-  const run = async (code, lang, stdin='') => {
-    setRunning(true); setOutput(''); setError('');
+  const [error, setError] = useState('');
+  const [running, setRunning] = useState(false);
+
+  const run = async (code, lang, stdin = '') => {
+    if (!BASE) { setError('Code execution is not configured.'); return; }
+    const rt = RUNTIMES[lang];
+    if (!rt) { setError(`Running ${lang} is not supported.`); return; }
+    setRunning(true);
+    setOutput('');
+    setError('');
     try {
-      const {language,version} = MAP[lang];
-      const res = await fetch(URL, {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ language, version, files:[{content:code}], stdin }),
+      const res = await fetch(`${BASE}/execute`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...rt, files: [{ content: code }], stdin }),
       });
-      const d = await res.json();
-      const out = d.run?.stdout || '';
-      const err = d.run?.stderr || d.compile?.stderr || '';
-      if (err) setError(err); else setOutput(out || 'No output produced.');
-    } catch(e) {
-      setError('Network error. Check connection and try again.');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(`Execution server error (${res.status}): ${data.message || res.statusText}`);
+      } else {
+        const err = data.compile?.stderr || data.run?.stderr || '';
+        if (err) setError(err);
+        else setOutput(data.run?.stdout || 'Program finished with no output.');
+      }
+    } catch {
+      setError('Could not reach the execution server.');
+    } finally {
+      setRunning(false);
     }
-    setRunning(false);
   };
+
   return { output, error, running, run };
 }
