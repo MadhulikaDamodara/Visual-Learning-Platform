@@ -16,9 +16,9 @@ A learning environment where a student can **learn** a concept, **watch the real
 ## Scope of Stage 1 (delivered)
 
 - 22 complete interactive DSA lessons (sorting, searching, arrays, stack, queue, linked list, trees, graphs, dynamic programming).
-- 11 reading lessons carried over from the original prototype.
+- 9 reading lessons carried over from the original prototype (2 more were rebuilt as interactive lessons in Batch 4).
 - A reusable step-recording visualization engine with synchronized code in 4 forms (pseudocode, Python, C++, Java).
-- 131 practice questions of five types.
+- 181 practice questions of five types, freshly randomised every session.
 - Accounts, a personal dashboard, progress, bookmarks, practice history and activity, with guest mode.
 - Responsive, keyboard-accessible UI; automated test suites; complete documentation.
 
@@ -31,12 +31,12 @@ The remaining 101 DSA subtopics, other subjects (DBMS, OS, Networks, Maths, AI/M
 | Criterion | Status |
 |---|---|
 | A student can register, log in and keep progress across devices | ✅ verified (E2E two-device test) |
-| Visualizations run the real algorithm with step forward/back, play/pause, speed and custom input | ✅ verified for all 22 lessons |
+| Visualizations run the real algorithm with step forward/back, play/pause, speed and custom input | ✅ verified for all 30 lessons |
 | Code is synchronized with every step | ✅ verified (marker consistency tests, E2E) |
 | Practice gives feedback, hints and records attempts | ✅ verified |
 | No dead links, fake statistics or misleading placeholders | ✅ honest catalogue statuses; counts computed from data |
 | Responsive and accessible | ✅ automated checks (2 viewports + axe on 11 pages); no manual screen-reader test |
-| Tested and documented | ✅ 515 automated tests (after Batch 3) + 99 compiled listings; this documentation set |
+| Tested and documented | ✅ 671 automated tests (after Batch 4) + 99 compiled listings; this documentation set |
 
 ## Key screenshots
 

@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Pause, Play, Shuffle, SkipBack, SkipForward, StepBack, StepForward } from 'lucide-react';
 import { usePlayer, SPEEDS } from './usePlayer';
 import CodePanel from './CodePanel';
+import { describeRun } from '../lessons/complexity';
 
 const humanize = (k) => k.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
 
@@ -35,6 +36,7 @@ export default function Visualizer({ lesson }) {
 
   const player = usePlayer(steps);
   const step = player.step;
+  const run = useMemo(() => describeRun(v.complexity, input, steps.at(-1)), [v.complexity, input, steps]);
 
   const apply = useCallback((nextDrafts = drafts) => {
     const next = {};
@@ -158,6 +160,19 @@ export default function Visualizer({ lesson }) {
               </div>
               <p className="step-message" aria-live={player.playing ? 'off' : 'polite'}>{step.message}</p>
             </div>
+          )}
+
+          {v.complexity && (
+            <section className="complexity-strip" aria-label="Complexity">
+              <span><strong>Time</strong> {v.complexity.time}</span>
+              <span><strong>Extra space</strong> {v.complexity.space}</span>
+              {run && (
+                <span className="complexity-run">
+                  <strong>This input:</strong> {run.label} = {run.value} {run.op} {run.formula} = {run.limit}
+                  {run.note && <span className="muted"> ({run.note})</span>}
+                </span>
+              )}
+            </section>
           )}
 
           <div className="controls" role="group" aria-label="Playback controls">

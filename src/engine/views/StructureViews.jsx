@@ -259,3 +259,134 @@ export function DPView({ state }) {
     </div>
   );
 }
+
+// ── Hash table: chaining (bucket rows) or open addressing (slot row) ───────
+export function HashTableView({ state }) {
+  const { kind, m, size, marks = {}, note } = state;
+  if (kind === 'chaining') {
+    const { buckets, bucket } = state;
+    return (
+      <div className="struct-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+        <ol className="hash-buckets" aria-label={`Hash table with ${m} buckets`} start={0}>
+          {buckets.map((chain, b) => (
+            <li key={b} className={`hash-bucket${b === bucket ? ' is-active' : ''}`}>
+              <span className="hash-index">[{b}]</span>
+              <span className="hash-chain" aria-label={`bucket ${b}: ${chain.length ? chain.join(', ') : 'empty'}`}>
+                {chain.length ? chain.map((k, i) => (
+                  <span key={`${k}-${i}`} className="hash-node-wrap">
+                    {i > 0 && <span className="hash-arrow" aria-hidden="true">→</span>}
+                    <span className={`hash-node${marks[`${b},${i}`] ? ` mark-${marks[`${b},${i}`]}` : ''}`}>{k}</span>
+                  </span>
+                )) : <span className="muted small">empty</span>}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="small center muted">n = {size} keys · m = {m} buckets · load factor α = {(size / m).toFixed(2)}</p>
+        {note && <p className="form-error center" role="status">{note}</p>}
+      </div>
+    );
+  }
+  const { slots, slot } = state;
+  return (
+    <div className="struct-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+      <div style={{ overflowX: 'auto' }}>
+        <div className="queue-row" role="list" aria-label={`Hash table with ${m} slots`}>
+          {slots.map((v, i) => (
+            <div key={i} role="listitem" className={`q-cell${v === null ? ' empty' : ''}${marks[i] ? ` mark-${marks[i]}` : ''}`} aria-label={`slot ${i}: ${v === null ? 'empty' : v === 'DEL' ? 'tombstone' : v}`}>
+              <div className={`box${v === 'DEL' ? ' tombstone' : ''}`}>{v === null ? '' : v === 'DEL' ? '✝' : v}</div>
+              <div className="idx">[{i}]</div>
+              <div className="ptrs">{i === slot && <span className="ptr">probe</span>}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="small center muted">n = {size} keys · m = {m} slots · load factor α = {(size / m).toFixed(2)} · ✝ = tombstone (deleted)</p>
+      {note && <p className="form-error center" role="status">{note}</p>}
+    </div>
+  );
+}
+
+// ── Call stack (recursion): newest frame on top ─────────────────────────────
+export function CallStackView({ state }) {
+  const { frames, depthLimit, note, result } = state;
+  const shown = [...frames].reverse();
+  return (
+    <div className="struct-row">
+      <div>
+        <div className="slot-label">Call stack (top = running call)</div>
+        <ol className="call-stack" aria-label={`Call stack, top first: ${shown.map((f) => f.label).join(', ') || 'empty'}`}>
+          {shown.length ? shown.map((f, i) => (
+            <li key={`${f.label}-${frames.length - i}`} className={`call-frame is-${f.status}`}>
+              <span className="mono">{f.label}</span>
+              <span className="small muted">
+                {f.status === 'active' && 'running'}
+                {f.status === 'waiting' && `waiting for ${f.label.replace(/\((-?\d+)\)/, (_, k) => `(${Number(k) - 1})`)}`}
+                {f.status === 'returning' && `returns ${f.result}`}
+              </span>
+            </li>
+          )) : <li className="muted small">(empty)</li>}
+        </ol>
+        <div className="small muted center">depth {frames.length}{depthLimit ? ` · limit ${depthLimit}` : ''}</div>
+      </div>
+      <div style={{ minWidth: 160 }}>
+        {note && <p className="form-error" role="status">{note}</p>}
+        {result !== null && result !== undefined && <p className="big-score" role="status">Result: {result}</p>}
+      </div>
+    </div>
+  );
+}
+
+// ── Backtracking (subset sum): decisions per element + solutions ────────────
+export function BacktrackView({ state }) {
+  const { array, decisions, index, sum, target, solutions, note } = state;
+  const label = { in: 'in', out: 'out' };
+  return (
+    <div className="struct-row" style={{ flexDirection: 'column', alignItems: 'center' }}>
+      <div className="queue-row" role="list" aria-label="Elements and the current choices">
+        {array.map((v, i) => (
+          <div key={i} role="listitem" className={`q-cell${decisions[i] === 'in' ? ' mark-found' : decisions[i] === 'out' ? ' mark-eliminated' : i === index ? ' mark-active' : ''}`} aria-label={`a[${i}] = ${v}: ${decisions[i] ? label[decisions[i]] : 'undecided'}`}>
+            <div className="box">{v}</div>
+            <div className="idx">[{i}]</div>
+            <div className="ptrs"><span className="small">{decisions[i] ? label[decisions[i]] : i === index ? 'next' : ''}</span></div>
+          </div>
+        ))}
+      </div>
+      <p className="center"><strong>sum = {sum}</strong> · target = {target}</p>
+      {note && <p className="form-error center" role="status">{note}</p>}
+      <Chips label="Solutions found" items={solutions.map((s) => `[${s.join(', ')}]`)} />
+    </div>
+  );
+}
+
+// ── String tape with pointers, plus an optional character-count table ───────
+export function StringView({ state }) {
+  const { chars, marks = {}, pointers = {}, counts, result, label = 'String' } = state;
+  const at = (i) => Object.entries(pointers).filter(([, p]) => p === i).map(([n]) => n);
+  return (
+    <div className="struct-row" style={{ flexDirection: 'column', alignItems: 'center' }}>
+      <div>
+        <div className="slot-label">{label}</div>
+        <div className="tape" role="list" aria-label={`${label}: ${chars.join('')}`}>
+          {chars.length ? chars.map((c, i) => (
+            <span key={i} role="listitem" className={`t${marks[i] ? ` mark-${marks[i]}` : ''}`} aria-label={`position ${i}: ${c === ' ' ? 'space' : c}${at(i).length ? ` (${at(i).join(', ')})` : ''}`}>
+              {c === ' ' ? '␣' : c}
+              {at(i).length > 0 && <span className="tape-ptr">{at(i).join(',')}</span>}
+            </span>
+          )) : <span className="muted small">(empty string)</span>}
+        </div>
+      </div>
+      {counts && (
+        <div className="list-block">
+          <div className="slot-label">Counts</div>
+          <div className="list-chips" aria-label="Character counts">
+            {Object.keys(counts).length ? Object.entries(counts).map(([ch, n]) => (
+              <span key={ch} className={`chip${counts[ch] !== 0 && result === false ? ' mark-error' : ''}`}>'{ch}': {n}</span>
+            )) : <span className="muted small">(none yet)</span>}
+          </div>
+        </div>
+      )}
+      {result !== null && result !== undefined && <p className={result ? 'center' : 'form-error center'} role="status"><strong>{result ? 'Yes' : 'No'}</strong></p>}
+    </div>
+  );
+}

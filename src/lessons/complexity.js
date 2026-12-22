@@ -1,0 +1,152 @@
+/**
+ * Complexity shown in the Visualize tab (Stage 1 audit AU-08).
+ *
+ * For every lesson: the time and extra-space complexity, and a `run(input)` that
+ * relates THIS input's measured work to the formula behind the big-O, e.g.
+ * "comparisons = 10 ≤ n(n−1)/2 = 10 (n = 5)". `measure(counters)` reads the tracer's
+ * counters at the last step. A test checks `measure op limit` for the defaults, every
+ * preset and random inputs, so the numbers shown can never contradict the claim.
+ */
+import { buildBst } from '../algorithms/trees';
+import { traceChaining } from '../algorithms/hashing';
+import { DEMO_DEPTH_LIMIT } from '../algorithms/recursion';
+
+const n = (a) => a.length;
+const log2 = (x) => Math.log2(Math.max(1, x));
+const height = (node) => (node ? 1 + Math.max(height(node.left), height(node.right)) : 0);
+const counter = (name) => (c) => c[name];
+const vertices = (edges) => new Set(edges.flat()).size;
+
+const sorting = (time, space, label, formula, limit, op = '≤') => ({
+  time, space,
+  run: ({ array }) => ({ label, measure: counter(label), op, formula, limit: limit(n(array)), note: `n = ${n(array)}` }),
+});
+const perOp = (label = 'operations') => ({
+  time: 'O(1) per operation', space: 'O(n)',
+  run: ({ ops }) => ({ label, measure: counter(label), op: '=', formula: 'number of operations', limit: ops.length, note: 'each one O(1)' }),
+});
+
+export const COMPLEXITY = {
+  'sorting/bubble-sort': sorting('O(n²) worst · O(n) best', 'O(1)', 'comparisons', 'n(n−1)/2', (k) => (k * (k - 1)) / 2),
+  'sorting/selection-sort': sorting('O(n²) always', 'O(1)', 'comparisons', 'n(n−1)/2', (k) => (k * (k - 1)) / 2, '='),
+  'sorting/insertion-sort': sorting('O(n²) worst · O(n) best', 'O(1)', 'comparisons', 'n(n−1)/2', (k) => (k * (k - 1)) / 2),
+  'sorting/merge-sort': sorting('O(n log n) always', 'O(n)', 'comparisons', 'n·⌈log₂ n⌉', (k) => k * Math.ceil(log2(k))),
+  'sorting/quick-sort': sorting('O(n log n) average · O(n²) worst', 'O(log n) average', 'comparisons', 'n(n−1)/2', (k) => (k * (k - 1)) / 2),
+  'sorting/heap-sort': sorting('O(n log n)', 'O(1)', 'comparisons', '2n·⌊log₂ n⌋ + 2n', (k) => 2 * k * Math.floor(log2(k)) + 2 * k),
+  'searching-algos/linear-search': {
+    time: 'O(n)', space: 'O(1)',
+    run: ({ array }) => ({ label: 'comparisons', measure: counter('comparisons'), op: '≤', formula: 'n', limit: n(array), note: `n = ${n(array)}` }),
+  },
+  'searching-algos/binary-search': {
+    time: 'O(log n)', space: 'O(1)',
+    run: ({ array }) => ({ label: 'comparisons', measure: counter('comparisons'), op: '≤', formula: '⌊log₂ n⌋ + 1', limit: Math.floor(log2(n(array))) + 1, note: `n = ${n(array)}` }),
+  },
+  'arrays/prefix-sum': {
+    time: 'O(n) to build · O(1) per query', space: 'O(n)',
+    run: ({ array }) => ({ label: 'additions', measure: counter('additions'), op: '=', formula: 'n', limit: n(array), note: `n = ${n(array)}; the query itself is one subtraction` }),
+  },
+  'arrays/sliding-window': {
+    time: 'O(n)', space: 'O(1)',
+    run: ({ array, k }) => ({ label: 'operations', measure: counter('operations'), op: '=', formula: 'k + 2(n − k)', limit: k + 2 * (n(array) - k), note: `n = ${n(array)}, k = ${k}; re-adding every window would cost k(n − k + 1) = ${k * (n(array) - k + 1)}` }),
+  },
+  'stack/implementation': perOp(),
+  'stack/balanced-parentheses': {
+    time: 'O(n)', space: 'O(n)',
+    run: ({ text }) => ({ label: 'pushes + pops', measure: (c) => c.pushes + c.pops, op: '≤', formula: 'n', limit: [...text].length, note: `n = ${[...text].length} characters` }),
+  },
+  'queue/simple-queue': perOp(),
+  'queue/circular-queue': perOp(),
+  'linked-lists/singly-linked-list': {
+    time: 'O(1) at the head · O(n) search, tail insert, delete', space: 'O(n)',
+    run: ({ initial, ops }) => {
+      const longest = initial.length + ops.filter((o) => o.op.startsWith('insert')).length;
+      return { label: 'nodes visited', measure: counter('nodes visited'), op: '≤', formula: 'operations × longest list', limit: ops.length * longest, note: `${ops.length} operations, at most ${longest} nodes` };
+    },
+  },
+  'linked-lists/reversal': {
+    time: 'O(n)', space: 'O(1)',
+    run: ({ values }) => ({ label: 'links reversed', measure: counter('links reversed'), op: '=', formula: 'n', limit: values.length, note: `n = ${values.length}` }),
+  },
+  'trees/bst': {
+    time: 'O(h) per operation (h = height)', space: 'O(n)',
+    run: ({ initial, ops }) => {
+      const h = height(buildBst([...initial, ...ops.filter((o) => o.op === 'insert').map((o) => o.arg)]));
+      return { label: 'comparisons', measure: counter('comparisons'), op: '≤', formula: 'operations × height', limit: ops.length * h, note: `${ops.length} operations, height ≤ ${h} (a balanced tree of ${initial.length} keys would have height ${Math.ceil(log2(initial.length + 1))})` };
+    },
+  },
+  'trees/tree-traversals': {
+    time: 'O(n)', space: 'O(h) recursive · O(w) level order',
+    run: ({ values }) => ({ label: 'visits', measure: counter('visits'), op: '=', formula: 'n', limit: new Set(values).size, note: `n = ${new Set(values).size} nodes` }),
+  },
+  'graphs/bfs': {
+    time: 'O(V + E)', space: 'O(V)',
+    run: ({ edges }) => ({ label: 'edges checked', measure: counter('edges checked'), op: '≤', formula: '2E', limit: 2 * edges.length, note: `V = ${vertices(edges)}, E = ${edges.length}; each undirected edge is seen from both ends` }),
+  },
+  'graphs/dfs': {
+    time: 'O(V + E)', space: 'O(V)',
+    run: ({ edges }) => ({ label: 'edges checked', measure: counter('edges checked'), op: '≤', formula: '2E', limit: 2 * edges.length, note: `V = ${vertices(edges)}, E = ${edges.length}; each undirected edge is seen from both ends` }),
+  },
+  'dp/fibonacci': {
+    time: 'O(n) (naive recursion: O(φⁿ))', space: 'O(n)',
+    run: ({ n: k, method }) => (method === 'memo'
+      ? { label: 'calls', measure: counter('calls'), op: '=', formula: '2n − 1', limit: Math.max(1, 2 * k - 1), note: `n = ${k}` }
+      : { label: 'additions', measure: counter('additions'), op: '=', formula: 'n − 1', limit: Math.max(0, k - 1), note: `n = ${k}` }),
+  },
+  'dp/knapsack': {
+    time: 'O(n·W)', space: 'O(n·W)',
+    run: ({ weights, W }) => ({ label: 'cells filled', measure: counter('cells filled'), op: '=', formula: 'n·(W + 1)', limit: weights.length * (W + 1), note: `n = ${weights.length} items, W = ${W}; brute force would try 2ⁿ = ${2 ** weights.length} subsets` }),
+  },
+  'hashing/hash-tables': {
+    time: 'O(1 + α) average · O(n) worst', space: 'O(n + m)',
+    run: ({ m, ops }) => {
+      const longest = Math.max(1, ...traceChaining(m, ops).map((s) => Math.max(0, ...s.state.buckets.map((c) => c.length))));
+      return { label: 'comparisons', measure: counter('comparisons'), op: '≤', formula: 'operations × longest chain', limit: ops.length * longest, note: `${ops.length} operations; the longest chain ever had ${longest} key${longest > 1 ? 's' : ''}` };
+    },
+  },
+  'hashing/collision-handling': {
+    time: 'O(1) average at low α · O(n) worst', space: 'O(m)',
+    run: ({ m, ops }) => ({ label: 'probes', measure: counter('probes'), op: '≤', formula: 'operations × m', limit: ops.length * m, note: `${ops.length} operations, m = ${m} slots` }),
+  },
+  'recursion/call-stack': {
+    time: 'O(n)', space: 'O(n) stack frames',
+    run: ({ n: k, version }) => (version === 'correct'
+      ? { label: 'calls', measure: counter('calls'), op: '=', formula: 'max(1, n)', limit: Math.max(1, k), note: `n = ${k}; the stack is at most ${Math.max(1, k)} frames deep` }
+      : { label: 'calls', measure: counter('calls'), op: '=', formula: 'stack limit', limit: DEMO_DEPTH_LIMIT, note: 'the calls only stop because the stack runs out' }),
+  },
+  'recursion/backtracking': {
+    time: 'O(2ⁿ) worst case', space: 'O(n)',
+    run: ({ array }) => ({ label: 'calls', measure: counter('calls'), op: '≤', formula: '2ⁿ⁺¹ − 1', limit: 2 ** (array.length + 1) - 1, note: `n = ${array.length}; pruning is why the count is usually lower` }),
+  },
+  'strings/palindrome': {
+    time: 'O(n)', space: 'O(1)',
+    run: ({ text }) => ({ label: 'comparisons', measure: counter('comparisons'), op: '≤', formula: '⌊n/2⌋', limit: Math.floor([...text].length / 2), note: `n = ${[...text].length} characters` }),
+  },
+  'strings/frequency-counting': {
+    time: 'O(n)', space: 'O(k) — one counter per distinct character',
+    run: ({ mode, a, b }) => (mode === 'count'
+      ? { label: 'characters read', measure: counter('characters read'), op: '=', formula: 'n', limit: [...a].length, note: `n = ${[...a].length}` }
+      : { label: 'characters read', measure: counter('characters read'), op: '≤', formula: 'len(a) + len(b)', limit: [...a].length + [...b].length, note: 'it stops early on a length difference or a negative count' }),
+  },
+  'heap/min-heap': {
+    time: 'O(log n) insert / extractMin · O(1) peek', space: 'O(n)',
+    run: ({ ops }) => {
+      const n = ops.filter((o) => o.op === 'insert').length;
+      const h = Math.ceil(log2(n + 1));
+      return { label: 'comparisons', measure: counter('comparisons'), op: '≤', formula: 'operations × 2⌈log₂(n + 1)⌉', limit: ops.length * 2 * h, note: `${ops.length} operations, at most n = ${n} values, so the height is below ${h}` };
+    },
+  },
+  'heap/heapify': {
+    time: 'O(n) bottom-up · O(n log n) by insertion', space: 'O(1)',
+    run: ({ array, method }) => (method === 'insert'
+      ? { label: 'comparisons', measure: counter('comparisons'), op: '≤', formula: 'n·⌊log₂ n⌋', limit: array.length * Math.floor(log2(array.length)), note: `n = ${array.length}` }
+      : { label: 'swaps', measure: counter('swaps'), op: '≤', formula: 'n', limit: array.length, note: `n = ${array.length}; comparisons ≤ 2n` }),
+  },
+};
+
+/** Text for the Visualize tab, e.g. "comparisons = 10 ≤ n(n−1)/2 = 10 (n = 5)". */
+export function describeRun(spec, input, lastStep) {
+  if (!spec?.run || !lastStep) return null;
+  const r = spec.run(input);
+  const value = r.measure(lastStep.counters);
+  return { ...r, value, holds: r.op === '=' ? value === r.limit : value <= r.limit };
+}

@@ -9,6 +9,7 @@ import { LESSONS } from '../lessons';
 import ComplexityTable from '../components/ComplexityTable';
 import { SANDBOXES } from '../components/sandboxes/Sandboxes';
 import TopicPage from './TopicPage';
+import { INTERACTIVE_KEYS, READING_KEYS } from '../data/lessonKeys';
 
 beforeEach(() => { globalThis.fetch = vi.fn(() => Promise.reject(new TypeError('offline'))); });
 afterEach(() => { delete globalThis.fetch; });
@@ -33,8 +34,8 @@ describe('pages', () => {
   it('home shows honest catalogue numbers and links to the first lesson', () => {
     app('/');
     const stats = screen.getByLabelText('What is available today');
-    expect(within(stats).getByText('22')).toBeInTheDocument();
-    expect(within(stats).getByText('11')).toBeInTheDocument();
+    expect(within(stats).getByText(String(INTERACTIVE_KEYS.length))).toBeInTheDocument();
+    expect(within(stats).getByText(String(READING_KEYS.length))).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Start with Bubble Sort' })).toHaveAttribute('href', '/dsa/sorting/bubble-sort');
   });
 

@@ -41,3 +41,5 @@ Find the right document for a question.
 | Rollback | Undoing an optimistic change the server rejected, by reloading server data |
 | Seed / seeded RNG | A number that fixes a practice session's random inputs and option order (`createRng`) |
 | Misconception distractor | A wrong option describing what a student with a typical misunderstanding would expect next |
+| Complexity strip | The Visualize-tab line relating this input's measured work to the complexity formula (`src/lessons/complexity.js`) |
+| Tombstone | Marker left in a linear-probing slot when a key is deleted, so later keys stay reachable |

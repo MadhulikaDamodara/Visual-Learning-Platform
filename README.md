@@ -12,16 +12,17 @@ An interactive Data Structures & Algorithms learning platform. Students **learn*
 
 | Area | What you get | Evidence |
 |---|---|---|
-| **22 interactive lessons** | Sorting ×6, searching ×2, prefix sum, sliding window, stack ×2, queue ×2, linked list ×2, BST, tree traversals, BFS, DFS, Fibonacci, 0/1 knapsack | `src/lessons/`, lesson integrity tests |
+| **30 interactive lessons** | Sorting ×6, searching ×2, prefix sum, sliding window, stack ×2, queue ×2, linked list ×2, BST, tree traversals, BFS, DFS, Fibonacci, 0/1 knapsack, **hash tables (chaining), collision handling (linear probing), recursion & the call stack, backtracking (subset sum), palindrome, frequency counting & anagrams, min-heap / priority queue, heapify** | `src/lessons/`, lesson integrity tests |
 | **Step-recorded visualizations** | Play, pause, step forward/back, reset, jump to end, speed (0.25×–4×), scrubber, keyboard shortcuts | `src/engine/`, unit + E2E tests |
-| **Synchronized code** | Pseudocode, Python, C++, Java; the executing line is highlighted and explained; variables panel; operation counters | `CodePanel.jsx`; all 66 listings compile and run (`npm run verify:listings`) |
+| **Synchronized code** | Pseudocode, Python, C++, Java; the executing line is highlighted and explained; variables panel; operation counters | `CodePanel.jsx`; all 117 listings (90 lesson + 27 reading) compile and run (`npm run verify:listings`) |
+| **Complexity while you watch** | Every visualization shows its time and space complexity and relates this input's work to the formula, e.g. "comparisons = 10 = n(n−1)/2 = 10 (n = 5)" | `src/lessons/complexity.js`; a test checks the bound on every preset and random input |
 | **Experiment** | Custom input with validation, presets (best/worst case, duplicates…), random input | `src/engine/fields.js`, `inputs.js` |
 | **Structured lessons** | 10 sections: definition, motivation, concepts, step-by-step, visualization, code, complexity, trade-offs, common mistakes, practice | Learn tab |
-| **Practice** | 131 questions in the 22 lessons — 58 concept checks, 22 predict-the-next-step, 21 trace-the-algorithm, 19 find-the-error, 11 predict-the-output — with hints, explanations, scoring and attempt history (+13 quiz questions in reading lessons) | `src/practice/` |
+| **Practice** | 181 questions in the 30 lessons — 76 concept checks, 30 predict-the-next-step, 29 trace-the-algorithm, 27 find-the-error, 19 predict-the-output. Every session uses new random inputs and a new option order; wrong options come from common misconceptions; hints, explanations, scoring and attempt history (+11 quiz questions in reading lessons) | `src/practice/` |
 | **Accounts** | Register, log in/out, profile, change password, delete account | Flask API + pytest |
 | **Progress** | Completed / in-progress lessons, bookmarks, practice results, activity history, dashboard; guest progress merges into the account on sign-in; works across devices. Every lesson shows whether it is **saved, saving or not saved yet**; failed saves are kept on the device and retried, rejected ones rolled back, and an expired session is detected without losing changes ([how it works](docs/03_SYSTEM_ARCHITECTURE/PROGRESS_PERSISTENCE.md)) | E2E "another device" and failure-path tests |
-| **11 reading lessons** | Explanation, code and quiz from the original prototype (no step visualization yet) | Labelled **Reading** in the UI |
-| **Responsive & accessible** | Phone, tablet and desktop; keyboard operable; axe-core scans show no serious/critical WCAG 2.1 AA issues on 11 key pages | `e2e/responsive.spec.js`, `e2e/a11y.spec.js` |
+| **9 reading lessons** | Explanation, code and quiz from the original prototype (no step visualization yet) | Labelled **Reading** in the UI |
+| **Responsive & accessible** | Phone, tablet and desktop; keyboard operable; axe-core scans show no serious/critical WCAG 2.1 AA issues on 17 key pages | `e2e/responsive.spec.js`, `e2e/a11y.spec.js` |
 
 **Not built yet (honestly labelled "Planned" in the app):** the other 101 DSA subtopics in the roadmap, the DBMS / OS / Networks / Maths / AI-ML subjects, and the AI tutor. See [Known issues & limitations](docs/11_TESTING_AND_QUALITY/KNOWN_ISSUES.md).
 
@@ -97,10 +98,10 @@ Open http://localhost:5173. The dev server forwards `/api/*` to Flask. **The fro
 | Command | What it does |
 |---|---|
 | `npm run dev` / `npm run build` / `npm run preview` | Develop / build / preview the frontend |
-| `npm test` | 392 Vitest unit & component tests (+2 intentionally skipped) |
+| `npm test` | 538 Vitest unit & component tests (+2 intentionally skipped) |
 | `npm run lint` | ESLint (incl. React Hooks rules) on `src/`, `scripts/`, `e2e/` and the configs |
 | `npm run test:backend` | 80 pytest API tests (needs `backend/.venv`) |
-| `npm run e2e` | 41 Playwright end-to-end, failure-path, responsive and accessibility tests (run `npm run build` first) |
+| `npm run e2e` | 51 Playwright end-to-end, failure-path, responsive and accessibility tests (run `npm run build` first) |
 | `npm run verify:listings` | Compiles and runs every code listing with g++, javac and Python (missing toolchains are reported as skipped) |
 | `npm run perf:traces` | Times trace generation on the largest allowed inputs |
 

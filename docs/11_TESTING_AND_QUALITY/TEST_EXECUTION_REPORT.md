@@ -1,6 +1,6 @@
 # Test Execution Report
 
-> **Latest run: Batch 3 (practice quality), 2026-12-22 — see [§7](#7-batch-3-practice-quality-run).** §6 records Batch 2, §5 Batch 1; sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
+> **Latest run: Batch 4 (Stage 1 completeness), 2026-12-22 — see [§8](#8-batch-4-stage-1-completeness-run).** §7 records Batch 3, §6 Batch 2, §5 Batch 1; sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
 
 **Date of final run:** 2026-12-21 · **Branch:** `feature/stage1-mvp` · **Environment:** see [Testing strategy §3](TESTING_STRATEGY.md#3-test-environments)
 **Raw logs:** [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/)
@@ -152,3 +152,31 @@ None of the open issues is a failing test. They are limitations of scope or envi
 | Heap sort, `heap-mcq-3` | "O(n) best case" offered as a *wrong* advantage — but it is true for equal keys, so the item was ambiguous | replaced with "Fewer comparisons on average" (false: heap sort makes more) |
 
 The remaining complexity tables of all 22 lessons and all 19 find-the-error items were reviewed by reading them; no other errors were found. This is a single reviewer's check, not a substitute for a teacher's review.
+
+## 8. Batch 4 (Stage 1 completeness) run
+
+**Date:** 2026-12-22 · **Raw logs:** [`docs/17_EVIDENCE/batch4/`](../17_EVIDENCE/batch4/)
+
+| Suite | Result | Change vs Batch 3 | Log |
+|---|---|---|---|
+| Clean install / npm audit | ✅ success / 0 vulnerabilities | — | `00`, `01` |
+| ESLint | ✅ 0 problems | — | `02` |
+| Vitest | ✅ **538 passed**, 2 skipped, 0 failed — 16 files | +146: 4 tracer test files (21), `batch4.test.jsx` (39), lesson integrity and practice tests now cover 30 lessons, complexity-bound test (30) | `03` |
+| Frontend coverage | Lines **91.48%**, statements 89.33%, functions 91.13%, branches 81.90% | was 89.39% lines | `04` |
+| pytest | ✅ **80 passed** | unchanged | `05` |
+| Production build | ✅ initial JS 247.2 kB (80.0 kB gzip, unchanged); **lesson chunk 514.5 kB (148.7 kB gzip, +35.0 kB)** | 8 lessons, 4 views | `07` |
+| Playwright | ✅ **51 passed** (+10: `e2e/batch4.spec.js` 4, 6 new a11y pages); 5 full runs: 4 × 51/51, 1 × 50/51 (see below) | — | `08`, `09` |
+| Code listings | ✅ **117/117** compile and run (24 new; 6 removed with the 2 converted reading lessons) | — | `10` |
+
+**Intermittent failure.** In one of five full Playwright runs the Batch 1 expired-session test (AU-03) failed; its output was not captured. It then passed 15/15 on its own and in the other full runs. The most likely cause is a race in the test: the page's own "record visit" request could still be in flight when the test cleared the cookies. The test now waits for network idle first (no product code changed), and the following full run passed 51/51. Running Batch 1 with `--repeat-each=5` fails from the third repeat on for a different, expected reason: more than 20 registrations per hour from one IP hit the server's rate limit.
+
+**Visual check.** Screenshots of all eight new visualizations were reviewed (chaining, probing, call stack, backtracking, palindrome, anagram, min-heap, heapify); no layout problems found.
+
+### Defects found while building Batch 4 (fixed before completion)
+
+| ID | Defect in the new work | Found by | Fix |
+|---|---|---|---|
+| D-30 | A probing distractor invented a key value (7777) | code review | use "holds k — found it" instead |
+| D-31 | Two heap find-the-error questions claimed failures that do not happen (`i // 2` never breaks a heap for ≤ 6 values; top-down heapify does not break [3, 2, 1]) | brute-force search over all permutations | replaced with a real crash (one-element `extract_min`) and a verified counter-example ([2, 3, 4, 1]), now tested |
+| D-32 | A backtracking distractor claimed "sum = 9 > 10" | generated-question review | removed (the prune branch is never a plausible wrong option) |
+| D-33 | Wording test treated quoted letters and the rare "duplicate insert" message as unknown wording | wording test | normalise quoted characters; learn wording from presets too (and add a "duplicate insert" preset) |

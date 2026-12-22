@@ -125,6 +125,8 @@ test('AU-03: an expired session is detected, explained, and pending changes are 
   await openDashboard(page);
   await page.goto('/dsa/queue/circular-queue');
   await expect(page.getByText('Saved to your account')).toBeVisible();
+  // Let the page's own saves (e.g. recording the visit) finish first, so exactly one change is pending below.
+  await page.waitForLoadState('networkidle');
   await page.context().clearCookies();                       // the session ends on the server side
   await page.getByRole('button', { name: 'Bookmark' }).click();
   const banner = page.getByRole('alert').filter({ hasText: 'Your session has expired' });

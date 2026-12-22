@@ -16,7 +16,9 @@
 | Level | Tool | Location | What it covers | Count |
 |---|---|---|---|---:|
 | Algorithm unit | Vitest | `src/algorithms/*.test.js` | Correctness, invariants and exact counters of all tracers | 114 (112 run + 2 intentionally skipped) |
-| Lesson integrity | Vitest | `src/lessons/lessons.test.js` | 22 lessons: 10 sections, 4 languages, marker ↔ step ↔ note consistency, presets/random/defaults valid, practice well-formed, answer checks (and that they reject a wrong key) | 138 |
+| Lesson integrity | Vitest | `src/lessons/lessons.test.js` | 30 lessons: 10 sections, 4 languages, marker ↔ step ↔ note consistency, presets/random/defaults valid, practice well-formed, answer checks (and that they reject a wrong key), complexity bound holds on every input | 220 |
+| New tracers (Batch 4) | Vitest + independent oracles | `src/algorithms/{hashing,recursion,strings,heaps}.test.js` | `Set` model, brute-force subsets, reverse/sorted comparisons, heap property and extraction order | 21 |
+| Complexity strip & new lessons (Batch 4) | Vitest + RTL | `src/components/batch4.test.jsx` | Strip text for all 30 lessons; each new lesson opens with three tabs, controls and the strip | 39 |
 | Practice quality (Batch 3) | Vitest + independent reference implementations | `src/practice/batch3.test.jsx` | Seeded sessions, retakes differ, generated answers vs independent code, distractor rules, wording shape, lesson hints, option shuffling, "Practise again", heap sort complexity | 31 |
 | Engine & components | Vitest + RTL + jsdom | `src/engine/engine.test.jsx`, `src/components/components.test.jsx` | Parsers, code markers, trace recorder, `usePlayer` (fake timers), Visualizer, CodePanel, Markdown safety, ErrorBoundary, grading, validation | 36 |
 | State & pages | Vitest + RTL | `src/context/context.test.jsx`, `src/pages/pages.test.jsx` | Guest storage & migration, offline mode, shared progress store, Practice flow, dashboard summary, page rendering, every lesson view at three steps | 42 |
@@ -28,7 +30,8 @@
 | Responsive | Playwright | `e2e/responsive.spec.js` | No horizontal overflow at 390 px and 820 px on 6 pages; menu and drawer | 2 |
 | Keyboard & guest reset E2E (Batch 2) | Playwright | `e2e/batch2.spec.js` | Drawer focus trap / inert page / focus restore on a phone; guest reset across two tabs | 2 |
 | Accessibility | Playwright + axe-core | `e2e/a11y.spec.js` | No serious/critical WCAG 2.0/2.1 A/AA violations on 11 pages | 11 |
-| Code listings | g++ (C++17), javac/java, Python | `npm run verify:listings` → `scripts/verify_listings.py` | All 99 listings (66 new + 33 legacy) compile and run | 99 |
+| Code listings | g++ (C++17), javac/java, Python | `npm run verify:listings` → `scripts/verify_listings.py` | All 117 listings (90 lesson + 27 reading) compile and run | 117 |
+| New lessons E2E (Batch 4) | Playwright + axe-core | `e2e/batch4.spec.js`, `e2e/a11y.spec.js` | Complexity strip in a real browser, chaining, stack overflow, step forward/back + practice on each new lesson; 6 more pages scanned | 4 + 6 |
 | CI | GitHub Actions (Linux, Windows, macOS) + actionlint | `.github/workflows/ci.yml` | Runs all of the above on every push/PR. Validated locally; **not yet run** (branch not pushed) | — |
 | Static analysis | ESLint 10 (+ React Hooks 7) | `eslint.config.js` | Unused code, hook rules, React Compiler rules — `src/`, `scripts/`, `e2e/`, configs | — |
 | Dependencies | `npm audit`, `pip-audit` | — | Known vulnerabilities | — |

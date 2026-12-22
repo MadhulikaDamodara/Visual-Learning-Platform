@@ -38,6 +38,21 @@ How it works: [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSI
 | ED-08 | 73 of 88 hand-written answers unchecked | 16 more answers are recomputed from the tracers (31 of 88 now). Numeric checks compare with the option marked correct, and a test confirms they reject a wrong key |
 | ED-09 | Heap sort "best case O(n log n)" | Best case O(n) (all keys equal); the heap sort MCQ no longer offers "O(n) best case" as a wrong option |
 
+## Fixed in Batch 4 (Stage 1 completeness)
+
+| ID | Problem (Stage 1) | Now |
+|---|---|---|
+| AU-07 | Core data structures without interactive lessons (hashing 0, recursion 0, strings 0 interactive, heap topic 0) | 8 new interactive lessons: hash tables (chaining), collision handling (linear probing), recursion & the call stack, backtracking (subset sum), palindrome, frequency counting & anagrams, min-heap / priority queue, heapify. The palindrome and frequency-counting reading lessons were replaced (their quiz questions kept) |
+| AU-08 | The Visualize tab did not show complexity | A complexity strip on every lesson: time, extra space, and this input's measured work against the formula |
+
+## Limitations after Batch 4
+
+| ID | Limitation | Impact |
+|---|---|---|
+| K-39 | All 30 lessons load in one lazy chunk (148.7 kB gzip, +35 kB in Batch 4) | Slower first lesson open on slow connections; the home page is unaffected. Fix: split lessons per topic |
+| K-40 | One intermittent E2E failure (AU-03 test) seen once in 5 full runs; likely a test race, mitigated | See TEST_EXECUTION_REPORT §8 |
+| K-41 | Still planned in the DSA catalogue: e.g. hash maps/sets as separate lessons, max-heap, recursion tree, tries, advanced graphs | Shown as **Planned**; 30 of 134 subtopics are interactive |
+
 ## Practice limitations (after Batch 3)
 
 | ID | Limitation | Impact |
@@ -55,7 +70,7 @@ How it works: [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSI
 | K-31 | Shared computers: a logged-out/expired user's unsent changes stay in that browser until they log in there again | Lesson keys and right/wrong results visible in browser storage (no credentials) |
 | K-32 | Signed-in tabs see each other's already-saved changes only after a reload | Brief on-screen difference between tabs; server data correct |
 | K-33 | Guest → account merge transfers at most the 300 stored guest attempts | Very active guests' older answers are not counted in account statistics |
-| K-34 | Remaining audit items (Batches 4–5) are not addressed yet | See the audit report |
+| K-34 | Remaining audit items (Batch 5) are not addressed yet | See the audit report |
 
 ## Scope (not implemented)
 

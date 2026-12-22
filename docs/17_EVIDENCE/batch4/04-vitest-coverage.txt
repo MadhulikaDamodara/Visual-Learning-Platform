@@ -1,0 +1,111 @@
+
+ RUN  v5.1.2 /home/user/madhulikadamodara/visual-learning-platform
+      Coverage enabled with v8
+
+Error: boom
+    at Bomb (/home/user/madhulikadamodara/visual-learning-platform/src/components/components.test.jsx:34:24)
+    at renderWithHooks (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:402:16)
+    at invokeEventListeners (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:347:3)
+    at HTMLUnknownElementImpl._dispatch (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:296:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:152:17)
+Error: boom
+    at Bomb (/home/user/madhulikadamodara/visual-learning-platform/src/components/components.test.jsx:34:24)
+    at renderWithHooks (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:402:16)
+    at invokeEventListeners (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:347:3)
+    at HTMLUnknownElementImpl._dispatch (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:296:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:152:17)
+
+ Test Files  16 passed (16)
+      Tests  538 passed | 2 skipped (540)
+   Start at  07:46:33
+   Duration  10.21s (tests 47%, environment 31%, import 10%, setup 9%, worker 3%, transform 2%)
+
+Environment  jsdom was created 16 times · 7.94s total, 31% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   89.33 |     81.9 |   91.13 |   91.48 |                   
+ scripts           |      20 |    29.26 |      30 |   18.91 |                   
+  py.mjs           |      20 |    29.26 |      30 |   18.91 | ...56-61,69-87,91 
+ src               |      80 |      100 |   66.66 |      75 |                   
+  App.jsx          |      80 |      100 |   66.66 |      75 | 50                
+ src/algorithms    |    99.2 |    97.69 |     100 |   99.35 |                   
+  hashing.js       |     100 |    95.45 |     100 |     100 | 43,66,107         
+  linkedList.js    |   97.12 |    94.73 |     100 |   96.61 | 60-61,76-77       
+  trees.js         |   96.38 |       94 |     100 |   97.88 | 61-63             
+ src/api           |   70.27 |       70 |      50 |   70.58 |                   
+  client.js        |   70.27 |       70 |      50 |   70.58 | ...59,62,64,66-67 
+ src/components    |   87.86 |    78.57 |   81.13 |    91.2 |                   
+  ...xityTable.jsx |   72.72 |    55.55 |     100 |   81.25 | 9-11              
+  ...rBoundary.jsx |    90.9 |     87.5 |   83.33 |    87.5 | 33                
+  Markdown.jsx     |     100 |    93.87 |     100 |     100 | 23,72             
+  Navbar.jsx       |   45.45 |       50 |      20 |   55.55 | 12-13,28-36       
+  ProgressBar.jsx  |     100 |       50 |     100 |     100 | 3                 
+  SaveStatus.jsx   |   81.81 |    66.66 |     100 |   80.95 | 62,80-85          
+  Sidebar.jsx      |   85.71 |    84.12 |   73.68 |   93.22 | 37-38,95,114      
+ ...ents/sandboxes |   36.19 |    37.34 |      40 |   51.69 |                   
+  Sandboxes.jsx    |   36.19 |    37.34 |      40 |   51.69 | ...06,135-245,303 
+ src/context       |   84.97 |    73.46 |   83.67 |   88.04 |                   
+  AuthContext.jsx  |   63.93 |    42.85 |   71.42 |   65.95 | ...52-56,60,71-73 
+  ...ssContext.jsx |   87.23 |    73.63 |      84 |   93.25 | ...09-213,261-264 
+  progressModel.js |      90 |    76.47 |   88.23 |   88.98 | ...37,248,252-255 
+ src/data          |   88.37 |    71.42 |   66.66 |   94.11 |                   
+  catalog.js       |   86.84 |    71.42 |   66.66 |    93.1 | 36,53             
+ src/engine        |   87.69 |    80.89 |   89.69 |   92.47 |                   
+  CodePanel.jsx    |      80 |    65.21 |   77.77 |    87.5 | 75-78             
+  Visualizer.jsx   |   72.09 |     78.2 |   76.92 |   77.58 | ...12-121,188,200 
+  fields.js        |     100 |    94.44 |     100 |     100 | 45                
+  inputs.js        |   93.26 |    86.02 |     100 |     100 | ...45-47,59,68-70 
+  trace.js         |     100 |    92.85 |     100 |     100 | 49                
+  usePlayer.js     |   93.61 |    78.57 |    87.5 |   96.55 | 38                
+ src/engine/views  |   98.77 |    86.61 |     100 |     100 |                   
+  ArrayView.jsx    |     100 |    92.59 |     100 |     100 | 17,58             
+  ...tureViews.jsx |   99.02 |    85.44 |     100 |     100 | ...71-373,384-389 
+  TreeSvg.jsx      |   97.43 |    86.95 |     100 |     100 | 7,16,58           
+ src/hooks         |    12.9 |    11.11 |      25 |    12.5 |                   
+  useCodeRunner.js |    12.9 |    11.11 |      25 |    12.5 | 21-53             
+ src/lessons       |   99.65 |    91.25 |     100 |   99.68 |                   
+  arrays.js        |     100 |    85.29 |     100 |     100 | 78,158-217,300    
+  dp.js            |     100 |    85.71 |     100 |     100 | 11,26,32,264-383  
+  graphs.js        |     100 |     92.4 |     100 |     100 | 21,34-35,71-74,86 
+  hashing.js       |   99.33 |    87.34 |     100 |     100 | ...,74,78,292-557 
+  heaps.js         |     100 |    94.59 |     100 |     100 | 10,71,73,289      
+  linkedList.js    |   98.94 |    84.84 |     100 |   98.61 | 64                
+  recursion.js     |     100 |    92.59 |     100 |     100 | 10,26-28,352      
+  searching.js     |     100 |       90 |     100 |     100 | 13,33,155,308     
+  sorting.js       |   99.32 |    92.95 |     100 |     100 | 19,63,79,89-103   
+  stack.js         |   98.85 |     90.9 |     100 |   98.36 | 63                
+  strings.js       |     100 |     87.5 |     100 |     100 | ...-39,58,209,401 
+  trees.js         |   98.91 |    95.31 |     100 |   98.36 | 11                
+ src/pages         |   57.54 |    62.55 |    69.6 |   58.07 |                   
+  AuthPages.jsx    |    19.4 |    32.14 |    9.09 |   14.81 | 18-112            
+  DSAHome.jsx      |   83.78 |    90.32 |   81.25 |    93.1 | 49,67             
+  Dashboard.jsx    |   88.63 |     72.5 |   86.36 |   90.62 | 34-35,115         
+  LessonPage.jsx   |      90 |    81.48 |   84.21 |   91.07 | 86-93,127,157,194 
+  Profile.jsx      |       0 |        0 |       0 |       0 | 8-80              
+  TopicPage.jsx    |   91.66 |       50 |     100 |     100 | 18-46             
+ src/practice      |   96.25 |    89.02 |     100 |     100 |                   
+  Practice.jsx     |   91.04 |    83.75 |     100 |     100 | ...95,102,108-121 
+  generators.js    |      99 |    93.42 |     100 |     100 | 57,73,109,112,148 
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 89.33% ( 4207/4709 )
+Branches     : 81.9% ( 2457/3000 )
+Functions    : 91.13% ( 1316/1444 )
+Lines        : 91.48% ( 3234/3535 )
+================================================================================

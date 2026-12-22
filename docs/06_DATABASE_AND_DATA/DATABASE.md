@@ -115,8 +115,8 @@ Corrupt `localStorage` JSON is ignored (fresh state) rather than crashing (teste
 |---|---|
 | `src/data/curriculum.js` | 27 topics, 134 subtopics (titles, levels, colours) |
 | `src/data/lessonKeys.js` | Which subtopics are interactive (22) or reading (11) |
-| `src/lessons/*.js` | 22 interactive lesson definitions |
-| `src/data/legacyContent.js` | 11 reading lessons migrated from the original prototype |
+| `src/lessons/*.js` | 30 interactive lesson definitions (+ `complexity.js`, the Visualize-tab complexity specs) |
+| `src/data/legacyContent.js` | 9 reading lessons migrated from the original prototype |
 
 ## 7. Backup and reset
 

@@ -2,6 +2,24 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.4.0] — 2026-12-22 — Batch 4: Stage 1 completeness (audit remediation)
+
+### Added
+- **AU-07** 8 interactive lessons (30 in total), each with 10 sections, a step-recorded visualization, code in pseudocode/Python/C++/Java with line notes, and 6 randomised practice questions with misconception-based options:
+  - `hashing/hash-tables` (separate chaining), `hashing/collision-handling` (linear probing with tombstones)
+  - `recursion/call-stack` (factorial, optional missing base case → stack overflow), `recursion/backtracking` (subset sum with pruning)
+  - `strings/palindrome` (two pointers, optional cleaning), `strings/frequency-counting` (counts, anagrams)
+  - `heap/min-heap` (priority queue), `heap/heapify` (bottom-up vs one-by-one)
+- Tracers `src/algorithms/{hashing,recursion,strings,heaps}.js`; views `HashTableView`, `CallStackView`, `BacktrackView`, `StringView`.
+- **AU-08** Complexity strip in the Visualize tab (`src/lessons/complexity.js`): time, space and this input's work vs the formula, for all 30 lessons.
+- Tests: 21 tracer tests, 39 component tests, complexity-bound tests for 30 lessons, 4 Playwright tests, 6 more accessibility scans.
+
+### Changed
+- The `strings/palindrome` and `strings/frequency-counting` reading lessons were replaced by interactive ones (their quiz questions were kept); 9 reading lessons remain.
+- Catalogue-count tests derive their expectations from `lessonKeys.js`.
+- `createRng` now reuses `seededRandom` (same algorithm, one implementation).
+- The AU-03 E2E test waits for network idle before simulating an expired session.
+
 ## [4.3.0] — 2026-12-22 — Batch 3: practice quality (audit remediation)
 
 ### Changed

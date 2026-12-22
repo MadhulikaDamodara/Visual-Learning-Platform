@@ -10,6 +10,7 @@
  * from the lesson's own note for the current code line (ED-03).
  */
 import { lineHint } from '../practice/generators';
+import { COMPLEXITY } from './complexity';
 import sorting from './sorting';
 import searching from './searching';
 import arrays from './arrays';
@@ -19,11 +20,16 @@ import linkedList from './linkedList';
 import trees from './trees';
 import graphs from './graphs';
 import dp from './dp';
+import hashing from './hashing';
+import recursion from './recursion';
+import strings from './strings';
+import heaps from './heaps';
 
 function withLineHints(lesson) {
   const build = lesson.practice;
   return {
     ...lesson,
+    visual: { ...lesson.visual, complexity: COMPLEXITY[`${lesson.topicId}/${lesson.subtopicId}`] },
     practice: (rng) => build(rng).map(({ hintLine, ...q }) => {
       const note = hintLine && lesson.lineNotes[hintLine];
       return note ? { ...q, hint: lineHint(note) } : q;
@@ -31,7 +37,7 @@ function withLineHints(lesson) {
   };
 }
 
-export const LESSONS = [...sorting, ...searching, ...arrays, ...stack, ...queue, ...linkedList, ...trees, ...graphs, ...dp].map(withLineHints);
+export const LESSONS = [...sorting, ...searching, ...arrays, ...stack, ...queue, ...linkedList, ...trees, ...graphs, ...dp, ...hashing, ...recursion, ...strings, ...heaps].map(withLineHints);
 
 export const lessonKey = (topicId, subtopicId) => `${topicId}/${subtopicId}`;
 

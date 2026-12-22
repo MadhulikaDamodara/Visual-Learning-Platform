@@ -151,8 +151,8 @@ describe('seeded randomness (ED-01)', () => {
     for (const id of generated) {
       const lesson = LESSONS.find((l) => l.practice(createRng(1)).some((q) => q.id === id));
       const prompts = new Set(SEEDS.slice(0, 10).map((s) => lesson.practice(createRng(s)).find((q) => q.id === id).prompt));
-      // fib-trace-1 asks for the Fibonacci table up to n; only n can vary (6–12), so it repeats more often.
-      if (prompts.size >= (id === 'fib-trace-1' ? 4 : 8)) changed++;
+      // These ask about a single number n (Fibonacci table, factorial return values): only n can vary.
+      if (prompts.size >= (['fib-trace-1', 'rec-trace-1'].includes(id) ? 4 : 8)) changed++;
     }
     expect(generated.length).toBeGreaterThanOrEqual(40);
     expect(changed).toBe(generated.length); // every generated question changes between retakes
@@ -201,7 +201,7 @@ describe('predict-next questions (ED-02)', () => {
   const all = LESSONS.flatMap((l) => sessions(l).flatMap((qs) => qs.filter((q) => q.type === 'predict-next').map((q) => ({ lesson: l, q }))));
 
   it('there is one per lesson, and the marked answer is really the next recorded step', () => {
-    expect(new Set(all.map(({ q }) => q.id)).size).toBe(22);
+    expect(new Set(all.map(({ q }) => q.id)).size).toBe(LESSONS.length);
     for (const { q } of all) {
       const steps = q.meta.trace(q.meta.input);
       const cur = quoted(q.prompt);
@@ -223,11 +223,16 @@ describe('predict-next questions (ED-02)', () => {
 
   it('wrong options use the tracer’s own wording, so the phrasing cannot give the answer away', () => {
     // Shape = message with every number, bracket character, null and list of values replaced by #.
-    const shape = (m) => m.replace(/-?\d+/g, '#').replace(/'[()[\]{}]'/g, "'#'").replace(/\bnull\b/g, '#')
+    const shape = (m) => m.replace(/-?\d+/g, '#').replace(/'[^']'/g, "'#'").replace(/"[^"]*"/g, '"#"').replace(/\bnull\b/g, '#')
       .replace(/#( → #)+/g, '#').replace(/\[(#(, #)*)?\]/g, '[#]').replace(/s\b/g, '');
     const corpus = {};
-    for (const { q } of all) {
-      corpus[q.id] ??= new Set();
+    for (const { lesson, q } of all) {
+      if (!corpus[q.id]) {
+        // Real wording also comes from the lesson's own presets (e.g. rare cases such as duplicate inserts).
+        corpus[q.id] = new Set();
+        const v = lesson.visual;
+        for (const input of [v.defaults, ...(v.presets ?? []).map((p) => p.input)]) for (const s of v.trace(input)) corpus[q.id].add(shape(s.message));
+      }
       for (const s of q.meta.trace(q.meta.input)) corpus[q.id].add(shape(s.message));
     }
     for (const { q } of all) {

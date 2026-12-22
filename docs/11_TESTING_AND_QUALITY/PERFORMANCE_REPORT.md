@@ -10,6 +10,7 @@
 | Stage 1 before code-splitting | 594.7 kB | 179.8 kB | always |
 | **Stage 1: `index` chunk** | 236.2 kB | **76.8 kB** | first visit |
 | **Stage 1: `LessonPage` chunk** | 361.3 kB | 105.4 kB | first lesson opened |
+| After Batch 4 (30 lessons): `LessonPage` chunk | 514.5 kB | 148.7 kB | first lesson opened — see K-39 |
 | CSS | 30.3 kB | 7.0 kB | first visit |
 
 Code-splitting (D-15) cut the first-visit JavaScript by **57%**. The lesson chunk is larger than the old prototype because it now contains 22 complete lessons (4 code listings each, practice, engine).

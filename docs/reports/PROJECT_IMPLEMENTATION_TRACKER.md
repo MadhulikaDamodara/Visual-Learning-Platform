@@ -67,3 +67,14 @@ Backlog from [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) with final status.
 | ED-03 | Lesson-specific hints | P3 | `lessons/index.js`, `generators.js` | ✅ Verified | TC-K10 | — |
 | ED-08 | Computed checks where possible | P2 | `checks.js`, lesson files, `lessons.test.js` | 🟡 31/88 computed; rest reviewed manually | TC-K13 | K-35 |
 | ED-09 | Content corrections | P2 | `sorting.js` | ✅ Verified | TC-K14 | Teacher review recommended |
+
+## Audit remediation — Batch 4 (Stage 1 completeness)
+
+| ID | Requirement | Priority | Main files | Status | Tests / evidence | Remaining |
+|---|---|---|---|---|---|---|
+| AU-08 | Complexity in the Visualize tab | P2 | `complexity.js`, `Visualizer.jsx` | ✅ Verified | TC-L1–L3 | — |
+| AU-07a | Hashing: chaining + linear probing | P1 | `algorithms/hashing.js`, `lessons/hashing.js`, `HashTableView` | ✅ Verified | TC-L4, L5, L12–L14 | Hash maps/sets as separate lessons (planned) |
+| AU-07b | Recursion: call stack + backtracking | P1 | `algorithms/recursion.js`, `lessons/recursion.js`, `CallStackView`, `BacktrackView` | ✅ Verified | TC-L6, L7, L12–L14 | Recursion tree, base-case lessons (planned) |
+| AU-07c | Strings: palindrome + frequency/anagrams | P1 | `algorithms/strings.js`, `lessons/strings.js`, `StringView` | ✅ Verified | TC-L8, L9, L12–L14 | Pattern matching (planned) |
+| AU-07d | Heap: min-heap/priority queue + heapify | P1 | `algorithms/heaps.js`, `lessons/heaps.js` | ✅ Verified | TC-L10, L11, L12–L14 | Max-heap lesson (planned) |
+| — | Bundle size after 30 lessons | P3 | `LessonPage` chunk | 🟡 Documented (K-39) | build log | Per-topic code-splitting |

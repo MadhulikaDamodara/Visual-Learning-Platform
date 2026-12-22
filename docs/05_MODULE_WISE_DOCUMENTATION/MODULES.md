@@ -92,6 +92,11 @@ Files: `src/engine/inputs.js`, `src/engine/fields.js`.
 | `BstView` + `TreeSvg.layoutLinkedTree` | BST, traversals | tree laid out by in-order position; call stack/queue and output |
 | `GraphView` | BFS, DFS | circular layout, tree edges, current edge, distance labels, queue/stack |
 | `DPView` | Fibonacci, knapsack | table with highlighted dependency cells, call stack / chosen items |
+| `HashTableView` (Batch 4) | hash tables, linear probing | bucket rows with chains, or a slot row with probe pointer and tombstones; load factor |
+| `CallStackView` (Batch 4) | recursion | frames (top = running), waiting/returning status, depth and limit, result |
+| `BacktrackView` (Batch 4) | subset sum | include/exclude per element, running sum vs target, solutions found |
+| `StringView` (Batch 4) | palindrome, frequency counting | character tape with pointers, optional count chips, yes/no result |
+| `HeapView` (reused) | min-heap, heapify | as for heap sort, plus an "extracted" row |
 
 **Inside.** Views are **pure functions of `state`**: no internal state, no timers. Colours come from CSS classes `mark-compare`, `mark-swap`, etc., which set two CSS variables (`--c` stroke/text, `--bg-m` fill). Defaults use `:where()` so marks always win (lower specificity — fixed during development).
 **Concepts.** SVG coordinates, tree layout (in-order x-position), CSS custom properties and specificity, ARIA labels on visual content.
@@ -102,6 +107,7 @@ Files: `src/engine/inputs.js`, `src/engine/fields.js`.
 **Problem.** Put everything together for one lesson.
 **Inside.** Holds `input`, `drafts` (raw text in the fields) and `error`. `useMemo` runs `lesson.visual.trace(input)` only when the input changes; errors (e.g. `TraceLimitError`) are caught and shown. Renders the input form, stage (`View`), legend, step info and counters (`aria-live` while paused), controls, scrubber, `CodePanel` and the variables table. Keyboard shortcuts work when focus is inside the visualizer and not in a text field.
 **Interactions.** Lesson definition → tracer → `usePlayer` → `View` + `CodePanel`.
+**Complexity strip (Batch 4, AU-08).** Under the step message: the lesson's time and extra-space complexity and "This input: ⟨counter⟩ = value ≤/= formula = limit (note)". The specs live in `src/lessons/complexity.js` (`COMPLEXITY[key] = { time, space, run(input) }`, attached by `lessons/index.js`); `describeRun` reads the counters of the last step. A test checks every lesson's claim on its defaults, presets and 25 random inputs.
 
 ## 8. Lesson definitions (`src/lessons/`)
 

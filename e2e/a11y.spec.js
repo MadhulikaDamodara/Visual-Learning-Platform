@@ -2,7 +2,10 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const PAGES = ['/', '/dsa', '/dsa/sorting', '/dsa/sorting/bubble-sort', '/dsa/sorting/bubble-sort?tab=visualize',
-  '/dsa/sorting/bubble-sort?tab=practice', '/dsa/graphs/bfs?tab=visualize', '/dsa/arrays/insertion', '/dashboard', '/login', '/register'];
+  '/dsa/sorting/bubble-sort?tab=practice', '/dsa/graphs/bfs?tab=visualize', '/dsa/arrays/insertion', '/dashboard', '/login', '/register',
+  // Batch 4 lessons and views
+  '/dsa/hashing/hash-tables?tab=visualize', '/dsa/hashing/collision-handling?tab=visualize', '/dsa/recursion/call-stack?tab=visualize',
+  '/dsa/recursion/backtracking?tab=visualize', '/dsa/strings/frequency-counting?tab=visualize', '/dsa/heap/min-heap?tab=practice'];
 
 for (const path of PAGES) {
   test(`no serious or critical axe violations on ${path}`, async ({ page }) => {

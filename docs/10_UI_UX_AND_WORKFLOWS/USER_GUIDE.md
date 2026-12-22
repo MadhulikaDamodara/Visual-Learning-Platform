@@ -47,6 +47,8 @@ Ten sections: definition, why it matters, key concepts, step-by-step working, a 
 
 Questions come one at a time: concept checks, *predict the next step*, *predict the output*, *trace the algorithm* (type numbers) and *find the error* (pick the buggy line). Use **Show hint** if stuck; for *predict the next step* the hint explains the code line you are on. After **Check answer** you see whether you were right and why. At the end you get a score; every answer is saved to your history.
 
+Every Visualize tab also shows the algorithm's **time and extra-space complexity** and how much work *this* input took compared with the formula, for example "comparisons = 10 = n(n−1)/2 = 10 (n = 5)". Change the input and watch the numbers change.
+
 Every session is different: *predict the next step* and *trace* questions use new random inputs, and answer options appear in a new order, so **Practise again** is real practice rather than repeating remembered answers. To check a generated question, open the **Visualize** tab, type the same input and step through.
 
 ![Practice](../17_EVIDENCE/screenshots/12-practice-feedback.png)

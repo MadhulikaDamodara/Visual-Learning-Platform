@@ -38,6 +38,14 @@ Summary of the 22 algorithms and data structures implemented as interactive less
 | DFS | recursion; backtracking | O(V + E) | O(V) | edges checked | visit, scan, check, recurse, backtrack, done |
 | Fibonacci | memoisation (top-down) vs tabulation (bottom-up) | O(n) (naive O(φⁿ)) | O(n) | calls & cache hits / additions | m-hit, m-base, m-store / base, init, fill, done |
 | 0/1 knapsack | dp[i][w] = max(skip, take) + traceback | O(n·W) | O(n·W) | cells filled | init, skip, take, traceback, done |
+| Hash table, separate chaining (Batch 4) | h(k) = k mod m; colliding keys share a bucket list | O(1 + α) avg, O(n) worst | O(n + m) | comparisons | hash, compare, insert, found, not-found, delete |
+| Linear probing (Batch 4) | probe h(k), h(k)+1, …; tombstones on delete | O(1) avg at low α, O(n) worst | O(m) | probes | hash, probe, insert, found, not-found, delete |
+| Recursion: factorial and the call stack (Batch 4) | frames pushed per call, unwound on return; optional missing base case → overflow | O(n) | O(n) stack | calls | call, base, recurse, return |
+| Backtracking: subset sum (Batch 4) | include / exclude each element, prune when sum > target | O(2ⁿ) worst | O(n) | calls, pruned | choose, skip, found, prune, dead-end |
+| Palindrome, two pointers (Batch 4) | compare s[i] and s[j], move inward; optional cleaning | O(n) | O(1) | comparisons | skip, compare, mismatch, done |
+| Frequency counting & anagrams (Batch 4) | count up the first word, down the second | O(n) | O(k) | characters read | count, uncount, length, mismatch, result |
+| Min-heap / priority queue (Batch 4) | insert + sift up; extractMin + sift down (smaller child) | O(log n); peek O(1) | O(n) | comparisons, swaps | insert, sift-up, extract, sift-down, peek |
+| Heapify (Batch 4) | Floyd bottom-up sift-down from ⌊n/2⌋ − 1, vs one-by-one insertion | O(n) vs O(n log n) | O(1) | comparisons, swaps | heapify-node, sift-down, insert, sift-up, done |
 
 ## 3. Correctness evidence
 
@@ -50,6 +58,10 @@ Summary of the 22 algorithms and data structures implemented as interactive less
 | Linked list | array model; reversal equals `reverse()` |
 | BST | `isBst` + in-order equals the sorted model set after random operations |
 | BFS | Floyd–Warshall all-pairs shortest paths on random graphs |
+| Hash tables (Batch 4) | a JavaScript `Set` over 300 random operation sequences each; probe-path invariant (no empty slot between a key's home and its slot) |
+| Recursion / backtracking (Batch 4) | n! for n ≤ 8, call and depth counts; brute-force enumeration of all subsets over 300 random cases |
+| Strings (Batch 4) | "equals its reverse" over 500 random strings; sorted-letters comparison for 500 anagram pairs |
+| Heaps (Batch 4) | heap property after every operation; extraction order equals sorting; bottom-up ≤ n swaps and ≤ 2n comparisons |
 | DP | recursive Fibonacci; brute force over all subsets for knapsack |
 
 ## 4. Concepts students meet (cross-cutting)

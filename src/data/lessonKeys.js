@@ -14,12 +14,16 @@ export const INTERACTIVE_KEYS = [
   'trees/bst', 'trees/tree-traversals',
   'graphs/bfs', 'graphs/dfs',
   'dp/fibonacci', 'dp/knapsack',
+  'hashing/hash-tables', 'hashing/collision-handling',
+  'recursion/call-stack', 'recursion/backtracking',
+  'strings/palindrome', 'strings/frequency-counting',
+  'heap/min-heap', 'heap/heapify',
 ];
 
 export const READING_KEYS = [
   'arrays/introduction', 'arrays/traversal', 'arrays/insertion', 'arrays/deletion', 'arrays/searching',
   'graph-algorithms/dijkstra',
-  'strings/string-operations', 'strings/palindrome', 'strings/frequency-counting',
+  'strings/string-operations',
   'trees/binary-tree',
   'network-flow/ford-fulkerson',
 ];

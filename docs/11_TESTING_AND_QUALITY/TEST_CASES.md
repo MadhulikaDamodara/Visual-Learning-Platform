@@ -1,6 +1,6 @@
 # Test Cases
 
-This document lists the **key test cases** in the required format. The complete list of automated tests is in the raw logs: Stage 1 (399 tests: 308 Vitest, 60 pytest, 31 Playwright) under [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/), after Batch 1 (445 tests: 331 Vitest, 75 pytest, 39 Playwright) under [`docs/17_EVIDENCE/batch1/`](../17_EVIDENCE/batch1/), after Batch 2 (462 tests: 341 Vitest, 80 pytest, 41 Playwright) under [`docs/17_EVIDENCE/batch2/`](../17_EVIDENCE/batch2/), and after Batch 3 (515 tests: 394 Vitest, 80 pytest, 41 Playwright) under [`docs/17_EVIDENCE/batch3/`](../17_EVIDENCE/batch3/). Sections I, J and K cover Batches 1, 2 and 3; all other sections were re-run green in the Batch 3 run.
+This document lists the **key test cases** in the required format. The complete list of automated tests is in the raw logs: Stage 1 (399 tests: 308 Vitest, 60 pytest, 31 Playwright) under [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/), after Batch 1 (445 tests: 331 Vitest, 75 pytest, 39 Playwright) under [`docs/17_EVIDENCE/batch1/`](../17_EVIDENCE/batch1/), after Batch 2 (462 tests: 341 Vitest, 80 pytest, 41 Playwright) under [`docs/17_EVIDENCE/batch2/`](../17_EVIDENCE/batch2/), and after Batch 3 (515 tests: 394 Vitest, 80 pytest, 41 Playwright) under [`docs/17_EVIDENCE/batch3/`](../17_EVIDENCE/batch3/), and after Batch 4 (671 tests: 540 Vitest, 80 pytest, 51 Playwright) under [`docs/17_EVIDENCE/batch4/`](../17_EVIDENCE/batch4/). Sections I–L cover Batches 1–4; all other sections were re-run green in the Batch 4 run (their Stage 1 counts, e.g. "22 lessons", are historical — the same checks now run on all 30).
 
 Legend: ✅ Pass · ❌ Fail · ⛔ Blocked. **Issue** refers to the defect IDs in the [execution report](TEST_EXECUTION_REPORT.md#3-defects-found-and-fixed-during-stage-1).
 
@@ -157,6 +157,25 @@ Legend: ✅ Pass · ❌ Fail · ⛔ Blocked. **Issue** refers to the defect IDs 
 | TC-K13 | Answer checks catch a wrong key | — | every question with `check(q)`, 3 seeds | true for the real key after shuffling; false for a shifted key | As expected | ✅ | `src/lessons/lessons.test.js` | ED-08 |
 | TC-K14 | Heap sort complexity | — | all-equal keys n = 8…64; distinct keys | ≤ 3n comparisons for equal keys; super-linear for distinct; lesson says best case O(n) | As expected | ✅ | `batch3.test.jsx` | ED-09 |
 | TC-K15 | Practice in a real browser | Built app | answer a random trace question wrong then right | "Expected: …" equals a bubble pass computed in the test; correct answer accepted | As expected | ✅ | `e2e/guest.spec.js` | ED-01 |
+
+## L. Stage 1 completeness (Batch 4)
+
+| ID | Objective | Preconditions | Inputs | Expected | Actual | Result | Evidence | Issue |
+|---|---|---|---|---|---|---|---|---|
+| TC-L1 | Complexity bound never contradicted | — | 30 lessons × (defaults + presets + 25 random inputs) | measured counter op limit holds (e.g. selection sort comparisons = n(n−1)/2) | As expected | ✅ | `lessons.test.js` | AU-08 |
+| TC-L2 | Strip rendered | Component | every lesson's defaults | "This input: …" text matches `describeRun` | As expected | ✅ | `batch4.test.jsx` | AU-08 |
+| TC-L3 | Strip in a real browser updates with the input | Built app | selection sort default, then 4, 3, 2, 1 | 10 = n(n−1)/2 = 10 → 6 = … = 6 | As expected | ✅ | `e2e/batch4.spec.js` | AU-08 |
+| TC-L4 | Chaining correct | — | 300 random op sequences | Keys equal a `Set`; each key in bucket k mod m; search results equal | As expected | ✅ | `hashing.test.js` | AU-07 |
+| TC-L5 | Linear probing correct | — | 300 random op sequences | Set equality; no empty slot on any key's probe path; tombstones keep later keys reachable; full table reported | As expected | ✅ | `hashing.test.js` | AU-07 |
+| TC-L6 | Factorial / call stack | — | n = 0…8; missing base case | n!, max(1, n) calls and frames; overflow at the demo limit | As expected | ✅ | `recursion.test.js` | AU-07 |
+| TC-L7 | Subset-sum backtracking | — | 300 random cases | Solutions equal brute force; calls ≤ 2ⁿ⁺¹ − 1; path restored | As expected | ✅ | `recursion.test.js` | AU-07 |
+| TC-L8 | Palindrome | — | 500 random strings; sentences in clean mode | Equals "is its own reverse"; ≤ ⌊n/2⌋ comparisons | As expected | ✅ | `strings.test.js` | AU-07 |
+| TC-L9 | Frequency / anagram | — | 200 strings; 500 pairs | Counts equal a reference; anagram iff sorted letters equal | As expected | ✅ | `strings.test.js` | AU-07 |
+| TC-L10 | Min-heap / heapify | — | 300 random op sequences; 300 arrays × 2 methods | Heap property after each operation; extraction order sorted; bottom-up ≤ n swaps, ≤ 2n comparisons | As expected | ✅ | `heaps.test.js` | AU-07 |
+| TC-L11 | Find-the-error examples are real | — | top-down heapify on [2, 3, 4, 1] | Produces [2, 1, 4, 3], not a heap | As expected | ✅ | `heaps.test.js` | AU-07 |
+| TC-L12 | New lessons work in the app | Component and browser | 8 new lessons | Title, 3 tabs, controls, strip; step forward/back changes and restores the message; practice opens | As expected | ✅ | `batch4.test.jsx`, `e2e/batch4.spec.js` | AU-07 |
+| TC-L13 | New listings compile and run | g++, javac, Python | 24 new listings | Exit 0, same results across languages | 117/117 | ✅ | batch4/10 | AU-07 |
+| TC-L14 | Accessibility of the new views | Built app | 6 new pages | No serious/critical axe violations | As expected | ✅ | `e2e/a11y.spec.js` | AU-07 |
 
 ## H. Blocked / not executed
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LESSONS, getLesson, lessonKey } from './index';
 import { createRng, prepareSession } from '../practice/generators';
+import { describeRun } from './complexity';
 import { parseCodeSet } from '../engine/codeMarkers';
 import { CURRICULUM, catalogStats, lessonStatus } from '../data/catalog';
 import LEGACY_CONTENT from '../data/legacyContent';
@@ -9,10 +10,10 @@ import { INTERACTIVE_KEYS, READING_KEYS } from '../data/lessonKeys';
 const CHOICE_TYPES = new Set(['mcq', 'predict-next', 'predict-output', 'find-error']);
 
 describe('lesson registry', () => {
-  it('has exactly the 22 Stage 1 lessons with unique keys', () => {
-    expect(LESSONS).toHaveLength(22);
+  it('has exactly the interactive lessons listed in lessonKeys.js, with unique keys', () => {
+    expect(LESSONS).toHaveLength(INTERACTIVE_KEYS.length);
     const keys = LESSONS.map((l) => lessonKey(l.topicId, l.subtopicId));
-    expect(new Set(keys).size).toBe(22);
+    expect(new Set(keys).size).toBe(LESSONS.length);
   });
 
   it('every lesson exists in the curriculum catalogue', () => {
@@ -34,8 +35,8 @@ describe('lesson registry', () => {
 
   it('catalogue statistics add up', () => {
     const s = catalogStats();
-    expect(s.interactive).toBe(22);
-    expect(s.reading).toBe(11);
+    expect(s.interactive).toBe(LESSONS.length);
+    expect(s.reading).toBe(READING_KEYS.length);
     expect(s.interactive + s.reading + s.planned).toBe(s.subtopics);
   });
 
@@ -127,6 +128,21 @@ describe.each(LESSONS.map((l) => [lessonKey(l.topicId, l.subtopicId), l]))('less
         expect(Array.isArray(q.answer) && q.answer.every(Number.isFinite), q.id).toBe(true);
       }
       if (q.check) expect(q.check(q), `${q.id} answer check`).toBe(true);
+    }
+  });
+});
+
+describe('complexity in the Visualize tab (AU-08)', () => {
+  it.each(LESSONS.map((l) => [lessonKey(l.topicId, l.subtopicId), l]))('%s: measured work never contradicts the stated bound', (_key, lesson) => {
+    const c = lesson.visual.complexity;
+    expect(c?.time && c?.space && typeof c.run, 'complexity spec').toBe('function');
+    const v = lesson.visual;
+    const inputs = [v.defaults, ...(v.presets ?? []).map((p) => p.input)];
+    if (v.random) for (let i = 0; i < 25; i++) inputs.push(v.random());
+    for (const input of inputs) {
+      const r = describeRun(c, input, v.trace(input).at(-1));
+      expect(Number.isFinite(r.value) && Number.isFinite(r.limit), JSON.stringify(input)).toBe(true);
+      expect(r.holds, `${r.label} = ${r.value} ${r.op} ${r.formula} = ${r.limit} for ${JSON.stringify(input)}`).toBe(true);
     }
   });
 });

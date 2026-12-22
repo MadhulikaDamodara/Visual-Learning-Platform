@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-22
-**Current state:** Stage 1 complete; Stage 1 audit done; Batch 1 (data integrity) done; Batch 2 (portability and hygiene, MIT LICENSE) done; **Batch 3 (practice quality) complete and awaiting your review.** All work is on local branch `feature/stage1-mvp`, **not pushed** (needs the owner's approval and write access).
+**Current state:** Stage 1 complete; Stage 1 audit done; Batch 1 (data integrity) done; Batches 2 and 3 done; **Batch 4 (Stage 1 completeness: 8 new lessons, complexity in the visualizer) complete and awaiting your review.** All work is on local branch `feature/stage1-mvp`, **not pushed** (needs the owner's approval and write access).
 
 | Phase | Deliverable | Status |
 |---|---|---|
@@ -19,7 +19,7 @@
 
 ## Headline numbers (final run)
 
-22 interactive + 11 reading lessons · 131 practice questions · 17 API endpoints · after Batch 3: 392 Vitest (+2 skipped) + 80 pytest + 41 Playwright tests passing · 99/99 code listings run · 0 npm vulnerabilities · initial JS 79.7 kB gzip.
+30 interactive + 9 reading lessons · 181 practice questions · 17 API endpoints · after Batch 4: 538 Vitest (+2 skipped) + 80 pytest + 51 Playwright tests passing · 117/117 code listings · 99/99 code listings run · 0 npm vulnerabilities · initial JS 79.7 kB gzip.
 
 ## Audit and remediation
 
@@ -29,8 +29,9 @@
 | Batch 1 — data integrity (AU-01, AU-02, AU-03, AU-04, AU-16, AU-23, DOC-1) | ✅ Done, local commit `a64e3b3` |
 | Batch 2 — portability & hygiene (AU-13, AU-05, AU-06, AU-12, AU-14, DOC-5, DOC-7) | ✅ Done, local commits `4f27d6c`, `1c57118`. CI written and validated but not run (needs a push). DOC-7 was a false positive |
 | AU-15 — LICENSE file | ✅ MIT, at your request |
-| Batch 3 — practice quality (ED-01, ED-02, ED-03, ED-08 computable parts, ED-09) | ✅ Done, local commit, **awaiting your review**. ED-08 only partly (57 hand-written items are not computable) |
-| Batches 4–5 | ⏸ Not started (waiting for approval) |
+| Batch 3 — practice quality (ED-01, ED-02, ED-03, ED-08 computable parts, ED-09) | ✅ Done, local commit `ec2dcb2`. ED-08 only partly (hand-written conceptual items are not computable) |
+| Batch 4 — Stage 1 completeness (AU-07, AU-08) | ✅ Done, local commit, **awaiting your review** |
+| Batch 5 | ⏸ Not started (waiting for approval) |
 
 ## Open items needing the owner
 

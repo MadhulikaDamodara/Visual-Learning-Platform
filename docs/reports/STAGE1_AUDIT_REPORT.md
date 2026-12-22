@@ -3,7 +3,7 @@
 **Date:** 2026-12-21 · **Audited state:** branch `feature/stage1-mvp` @ `3863ccc` (clean tree, 5 commits ahead of `main`, not pushed)
 **Auditor's note:** I built Stage 1 myself, so this audit treats my own documentation as *claims to verify*, not as evidence. Every finding marked **Confirmed** was reproduced by an experiment against the running app or API (throw-away scripts and a separate database in the scratchpad). **No source code, documentation or git branches were modified.**
 
-> **Resolution status (updated after Batch 3, 2026-12-22).** The findings below are kept exactly as audited.
+> **Resolution status (updated after Batch 4, 2026-12-22).** The findings below are kept exactly as audited.
 >
 > | Item | Status | Evidence |
 > |---|---|---|
@@ -26,7 +26,9 @@
 > | ED-03 One generic hint for all predict-next items | ✅ Fixed: hints quote the lesson's note for the current code line | same |
 > | ED-08 Hand-written answers without checks | 🟡 Partly: 31 of 88 now computed by `check()` (was 15); the other 57 are 38 conceptual MCQs and 19 find-the-error items, manually reviewed (no errors found) | `lessons.test.js` (wrong-key test) |
 > | ED-09 Heap sort best case | ✅ Fixed (best case O(n) with all-equal keys); also fixed an ambiguous heap sort option that relied on the same error | `batch3.test.jsx` |
-> | Batches 4–5 | ⏸ Open — awaiting approval | — |
+> | AU-07 Core data structures without lessons | ✅ 8 interactive lessons added (hashing ×2, recursion ×2, strings ×2, heap ×2) | `src/lessons/{hashing,recursion,strings,heaps}.js`, `docs/17_EVIDENCE/batch4/` |
+> | AU-08 Complexity not in the Visualize tab | ✅ Complexity strip with this input's work vs the formula, on all 30 lessons | `src/lessons/complexity.js`, `batch4.test.jsx` |
+> | Batch 5 | ⏸ Open — awaiting approval | — |
 
 ---
 
