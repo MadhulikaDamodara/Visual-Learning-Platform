@@ -18,8 +18,7 @@ All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 - `npm run lint` also checks `scripts/`, `e2e/` and the config files (`.mjs` included).
 - DOC-7: the audit finding was wrong (TC-C9 only had a trailing space).
 
-### Not done
-- **AU-15** LICENSE file: waiting for the owner's choice.
+- **AU-15** `LICENSE` (MIT, the owner's choice); `"license": "MIT"` in `package.json`.
 
 ## [4.1.0] — 2026-12-21 — Batch 1: data integrity (audit remediation)
 

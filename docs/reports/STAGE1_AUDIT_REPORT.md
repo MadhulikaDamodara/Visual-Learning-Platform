@@ -19,7 +19,7 @@
 > | AU-06 Rate-limiter memory | ✅ Fixed | `backend/tests/test_batch2.py` |
 > | AU-12 Guest reset | ✅ Added | `batch2.test.jsx`, `e2e/batch2.spec.js` |
 > | AU-14 CI | ✅ Workflow added and validated (actionlint); ⛔ not run until pushed | `.github/workflows/ci.yml` |
-> | AU-15 LICENSE | ⏸ Needs the owner's decision | — |
+> | AU-15 LICENSE | ✅ MIT added (owner's choice) | `LICENSE` |
 > | DOC-7 TC-C9 column | ❎ **Finding was wrong** (trailing space only) | script check of all tables |
 > | Batches 3–5 | ⏸ Open — awaiting approval | — |
 

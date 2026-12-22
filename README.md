@@ -163,4 +163,4 @@ Full guide: [Module documentation → Adding a lesson](docs/05_MODULE_WISE_DOCUM
 
 ## License
 
-MIT (as stated in the original repository README).
+[MIT](LICENSE) © 2026 Damodara Lakshmi Madhulika.

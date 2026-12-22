@@ -25,6 +25,7 @@ How it works: [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSI
 | AU-06 | Rate-limiter keys were never released | Expired keys swept every 60 s; at most 100,000 keys (least recently used evicted) |
 | AU-12 | Guests could not reset their progress | "Reset progress in this browser" on the Dashboard (with confirmation; all tabs follow) |
 | AU-14 | No CI | `.github/workflows/ci.yml` (Linux, Windows, macOS). Validated with actionlint; **has not run** (branch not pushed) |
+| AU-15 | README said MIT but there was no LICENSE file | `LICENSE` (MIT) added at the owner's request |
 | DOC-7 | TC-C9 table row "missing a column" | **Audit finding was wrong**: the row had the right columns and only a trailing space, now removed |
 
 ## Persistence limitations (after Batch 1)
@@ -35,7 +36,7 @@ How it works: [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSI
 | K-31 | Shared computers: a logged-out/expired user's unsent changes stay in that browser until they log in there again | Lesson keys and right/wrong results visible in browser storage (no credentials) |
 | K-32 | Signed-in tabs see each other's already-saved changes only after a reload | Brief on-screen difference between tabs; server data correct |
 | K-33 | Guest → account merge transfers at most the 300 stored guest attempts | Very active guests' older answers are not counted in account statistics |
-| K-34 | Remaining audit items (Batches 3–5) and AU-15 (licence file, owner decision) are not addressed yet | See the audit report |
+| K-34 | Remaining audit items (Batches 3–5) are not addressed yet | See the audit report |
 
 ## Scope (not implemented)
 
