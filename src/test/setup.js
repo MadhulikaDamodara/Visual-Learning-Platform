@@ -1,6 +1,8 @@
 import '@testing-library/jest-dom/vitest';
-import { afterEach } from 'vitest';
+import { afterEach, beforeEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
+import { resetGuestStoreForTests } from '../context/guestStore';
 
 /**
  * A real, in-memory Storage implementation.
@@ -36,6 +38,18 @@ if (typeof window !== 'undefined') {
   }
   Element.prototype.scrollIntoView = Element.prototype.scrollIntoView || function scrollIntoView() {};
 }
+
+/**
+ * jsdom has no IndexedDB. fake-indexeddb is a spec-conformant in-memory implementation
+ * (including transaction scheduling), so guest-progress tests run against real IndexedDB
+ * semantics (K-59). Every test gets an empty database and a fresh guest store.
+ */
+globalThis.IDBKeyRange = IDBKeyRange;
+beforeEach(() => {
+  localStorage.clear();
+  globalThis.indexedDB = new IDBFactory();
+  resetGuestStoreForTests({ idb: globalThis.indexedDB, locks: undefined });
+});
 
 afterEach(() => {
   cleanup();

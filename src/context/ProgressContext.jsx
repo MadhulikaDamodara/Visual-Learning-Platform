@@ -5,9 +5,10 @@ import { useAuth } from './AuthContext';
 import { describeLesson } from '../data/catalog';
 import {
   GUEST_KEY, applyOp, applyOps, masteryFrom, clearOutbox, describeOp, emptyState, enqueueOp, fromServer, isEmptyState,
-  isTransient, loadGuestState, makeOp, opLesson, outboxKey, readOutbox, removeKey, removeOp, retryDelay,
-  toSyncPayload, updateGuestState,
+  isTransient, loadGuestState, makeOp, opLesson, outboxKey, outboxOpPrefix, readOutbox, removeOp, retryDelay,
+  toSyncPayload,
 } from './progressModel';
+import { applyGuestOp, guestStore } from './guestStore';
 
 export { GUEST_KEY, loadGuestState };
 
@@ -15,9 +16,10 @@ export { GUEST_KEY, loadGuestState };
  * ONE shared store for learning progress, bookmarks, practice attempts,
  * activity history and practice statistics.
  *
- * Guests — data lives in localStorage (GUEST_KEY). Every change is a
- *   read-modify-write on the latest stored data, and changes made in other tabs
- *   arrive through the `storage` event, so tabs never overwrite each other (AU-02).
+ * Guests — data lives in IndexedDB (guestStore.js, K-59). Every change is shown at once and
+ *   committed as ONE atomic transaction, so simultaneous changes in several tabs never overwrite
+ *   each other. A snapshot in localStorage (GUEST_KEY) gives the instant first paint, and its
+ *   `storage` event tells other tabs to reload from IndexedDB.
  *
  * Signed-in users — data lives on the server. Every change is:
  *   1. applied to the screen immediately (optimistic),
@@ -55,12 +57,14 @@ export function ProgressProvider({ children }) {
   const { user, status: authStatus, expireSession } = useAuth();
   const userId = user?.id ?? null;
 
-  const [state, setState] = useState(() => loadGuestState());
+  const [state, setState] = useState(() => guestStore().snapshot());
   const [loading, setLoading] = useState(false);
   const [outbox, setOutboxState] = useState([]);   // mirror of the persisted outbox for the current user
   const [phase, setPhase] = useState('idle');       // 'idle' | 'saving' | 'retrying'
   const [error, setError] = useState(null);         // { message } shown in the save banner
-  const [storageOk, setStorageOk] = useState(true); // false if the browser refuses localStorage
+  // Why guest changes are not being saved: null (they are) | 'storage' (browser refuses storage) |
+  // 'other-tab' (another tab is the only writer, K-59) | 'unsupported' (no safe way to save).
+  const [storageReason, setStorageReason] = useState(null);
 
   // Refs let stable callbacks read the latest values (React may run updaters later).
   const stateRef = useRef(state);
@@ -83,7 +87,7 @@ export function ProgressProvider({ children }) {
     setPhase('idle');
     setError(null);
     if (source === 'guest') {
-      setState(loadGuestState());
+      setState(guestStore().snapshot());
       setOutboxState([]);
       setLoading(false);
     } else {
@@ -104,9 +108,8 @@ export function ProgressProvider({ children }) {
     const uid = userRef.current?.id;
     if (!uid) return false;
     try {
-      const guest = loadGuestState();
-      const data = isEmptyState(guest) ? await api.state() : await api.sync(toSyncPayload(guest));
-      if (!isEmptyState(guest)) removeKey(GUEST_KEY);
+      // Merge guest progress into the account; it is deleted only if no tab changed it meanwhile (K-59).
+      const data = await guestStore().takeForSync((guest) => (guest ? api.sync(toSyncPayload(guest)) : api.state()));
       if (userRef.current?.id !== uid) return false;
       const ops = readOutbox(uid);
       setOutbox(ops);
@@ -201,12 +204,42 @@ export function ProgressProvider({ children }) {
     };
   }, [userId]);
 
-  // Changes made in OTHER tabs of this browser (AU-02).
+  // Guests: replace the instant snapshot with the authoritative data (K-59), and follow the
+  // store when this tab becomes the single writer (browsers without IndexedDB).
+  const guestInFlight = useRef(0);       // local guest changes shown but not yet committed
+  const applyGuestResult = useCallback(({ state: next, persisted, reason }) => {
+    if (userRef.current) return;                                  // signed in meanwhile: not guest data any more
+    setStorageReason(persisted ? null : reason);
+    // Show committed data only when no newer local change is still in flight: the last commit
+    // contains every earlier change (and other tabs' changes), so the screen never steps back.
+    if (guestInFlight.current === 0) setState(next);
+  }, []);
+  /** A guest change (an op): journaled at once, shown at once, then committed atomically (K-59). */
+  const guestChange = useCallback((op) => {
+    guestInFlight.current += 1;
+    const pending = guestStore().update(op);          // synchronous journal write happens here
+    setState((s) => applyGuestOp(s, op));
+    return pending
+      .finally(() => { guestInFlight.current -= 1; })
+      .then(applyGuestResult);
+  }, [applyGuestResult]);
+  useEffect(() => {
+    if (source !== 'guest') return undefined;
+    let live = true;
+    guestStore().read().then((s) => { if (live && !userRef.current && guestInFlight.current === 0) setState(s); }).catch(() => {});
+    const unsubscribe = guestStore().subscribe((ev) => { if (live && ev.type === 'writer') applyGuestResult({ state: ev.state, persisted: ev.persisted, reason: 'storage' }); });
+    return () => { live = false; unsubscribe(); };
+  }, [source, applyGuestResult]);
+
+  // Changes made in OTHER tabs of this browser (AU-02, K-59).
   useEffect(() => {
     const onStorage = (e) => {
       const u = userRef.current;
-      if (!u && (e.key === GUEST_KEY || e.key === null)) setState(loadGuestState());
-      if (u && e.key === outboxKey(u.id)) {
+      if (!u && (e.key === GUEST_KEY || e.key === null)) {
+        // Another tab changed guest data. If a change of ours is in flight, its commit will include theirs.
+        guestStore().read().then((s) => { if (!userRef.current && guestInFlight.current === 0) setState(s); }).catch(() => {});
+      }
+      if (u && (e.key === null || e.key === outboxKey(u.id) || e.key.startsWith(outboxOpPrefix(u.id)))) {
         const ops = readOutbox(u.id);
         const known = new Set(outboxRef.current.map((o) => o.id));
         const added = ops.filter((o) => !known.has(o.id));
@@ -223,22 +256,25 @@ export function ProgressProvider({ children }) {
     const op = makeOp(fields);
     const uid = userRef.current?.id;
     if (!uid) {
-      const { state: next, persisted } = updateGuestState((s) => applyOp(s, op));
-      setState(next);
-      setStorageOk(persisted);
+      guestChange(op);
       return;
     }
     setState((s) => applyOp(s, op));
     setOutbox(enqueueOp(uid, op));
     flush();
-  }, [flush, setOutbox]);
+  }, [flush, setOutbox, guestChange]);
 
   const setStatus = useCallback((key, status) => mutate({ kind: 'progress', key, status }), [mutate]);
 
   const toggleBookmark = useCallback((key) => {
-    const current = userRef.current ? stateRef.current : loadGuestState();
-    mutate({ kind: 'bookmark', key, on: !current.bookmarks[key] });
-  }, [mutate]);
+    if (!userRef.current) {
+      // Decided INSIDE the transaction from the committed value, so two tabs toggling at once
+      // give a consistent result (K-59).
+      guestChange(makeOp({ kind: 'bookmark-toggle', key }));
+      return;
+    }
+    mutate({ kind: 'bookmark', key, on: !stateRef.current.bookmarks[key] });
+  }, [mutate, guestChange]);
 
   const recordAttempt = useCallback((a) => mutate({
     kind: 'attempt', lessonKey: a.lessonKey, questionId: a.questionId, questionType: a.questionType,
@@ -252,9 +288,7 @@ export function ProgressProvider({ children }) {
   const resetAll = useCallback(async () => {
     const uid = userRef.current?.id;
     if (!uid) {
-      const { state: next, persisted } = updateGuestState(() => emptyState());
-      setState(next);
-      setStorageOk(persisted);
+      await guestChange(makeOp({ kind: 'reset' }));
       return true;
     }
     try {
@@ -268,7 +302,7 @@ export function ProgressProvider({ children }) {
       else setError({ kind: 'reset', message: `Could not reset your progress: ${sentence(e.message)}. Nothing was deleted.` });
       return false;
     }
-  }, [expire, setOutbox]);
+  }, [expire, setOutbox, guestChange]);
 
   const retryNow = useCallback(() => { failuresRef.current = 0; syncRef.current(); }, []);
   const dismissError = useCallback(() => setError(null), []);
@@ -277,7 +311,7 @@ export function ProgressProvider({ children }) {
     const statusOf = (key) => state.progress[key]?.status ?? null;
     const isGuest = !userId;
     const saveStatus = isGuest
-      ? (storageOk ? 'local' : 'local-unavailable')
+      ? (storageReason ? 'local-unavailable' : 'local')
       : outbox.length === 0 ? 'saved' : phase === 'retrying' ? 'retrying' : 'saving';
     return {
       ...state,
@@ -293,6 +327,7 @@ export function ProgressProvider({ children }) {
       isEmpty: isEmptyState(state) && !state.activity.length,
       // Save state (AU-01): 'local' | 'local-unavailable' | 'saved' | 'saving' | 'retrying'
       saveStatus,
+      storageReason,          // why guest changes are not saved (see above), or null
       pendingCount: outbox.length,
       isPending: (key) => outbox.some((o) => (o.kind === 'progress' || o.kind === 'bookmark') && opLesson(o) === key),
       error,
@@ -304,7 +339,7 @@ export function ProgressProvider({ children }) {
       recordVisit,
       resetAll,
     };
-  }, [state, loading, userId, storageOk, outbox, phase, error, dismissError, retryNow, setStatus, toggleBookmark, recordAttempt, recordVisit, resetAll]);
+  }, [state, loading, userId, storageReason, outbox, phase, error, dismissError, retryNow, setStatus, toggleBookmark, recordAttempt, recordVisit, resetAll]);
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }

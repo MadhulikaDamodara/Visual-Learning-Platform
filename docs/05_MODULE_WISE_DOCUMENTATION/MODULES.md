@@ -187,7 +187,7 @@ The integrity tests report any missing marker, note, section, invalid preset or 
 **ProgressContext.** *One* shared store (fixing D-04) holding `progress`, `bookmarks`, `attempts` and `activity`.
 - Source switching (`guest` ↔ user id) happens during render. When a user signs in, guest data is sent to `/api/me/sync`, then removed from `localStorage`.
 - Every change is an **operation** applied by the pure function `applyOp` (`progressModel.js`).
-- **Guests:** read-modify-write on the latest `localStorage` data, plus `storage`-event listening, so tabs never overwrite each other (AU-02).
+- **Guests:** `guestStore.js` (K-59): IndexedDB as the authoritative store, every change one atomic transaction; a synchronous per-page journal so changes survive an immediate reload; a `localStorage` snapshot for the first paint and the `storage` event; single-writer (Web Locks) or memory-only tiers where IndexedDB is missing. The outbox stores one key per op.
 - **Signed in:** optimistic on screen, but queued in a per-user **outbox** in `localStorage` and only shown as "Saved to your account" after the server confirms. Transient errors are retried with backoff (2/5/10/30/60 s, on reconnect, on tab focus, or **Retry now**). Rejected changes are rolled back by reloading server data. A 401 expires the session but keeps the outbox for after re-login (AU-01, AU-03, AU-16).
 - Exposes `saveStatus` (`local`, `local-unavailable`, `saved`, `saving`, `retrying`), `pendingCount`, `isPending(key)`, `error`, `retryNow`, `lessonStats(key)` and the all-time `stats` (server totals, AU-04).
 - Attempts and visits carry a `client_id`, so retries are stored once. Visits are "insert if absent" on the server, so a completed lesson is never downgraded (D-12).

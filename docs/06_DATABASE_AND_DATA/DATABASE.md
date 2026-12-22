@@ -105,8 +105,10 @@ Never edit an existing migration: databases that already ran it would not see th
 
 | Store | Key | Shape |
 |---|---|---|
-| Guest progress | `localStorage["vlp_guest_v1"]` | `{progress: {key: {status, updatedAt}}, bookmarks: {key: iso}, attempts: [...≤300], activity: [...≤100], stats: {total, correct, byLesson}}`. Changed only by read-modify-write; `stats` are running all-time totals (derived once for older data) |
-| Unsent account changes (outbox) | `localStorage["vlp_outbox_v1:<userId>"]` | Array of operations waiting for the server (Batch 1). Removed one by one as the server confirms them |
+| Guest progress (authoritative, K-59) | IndexedDB `vlp-progress` → store `guest` → key `state` | `{state, rev, applied: [last 1000 op ids]}`. Every change is one readwrite transaction (atomic across tabs) |
+| Guest change journal (K-59) | `localStorage["vlp_guest_wal:<pageLoadId>"]` | Changes not yet committed by that page load; written only by that page; replayed by the next page if the owner is gone |
+| Guest snapshot | `localStorage["vlp_guest_v1"]` | Snapshot of the IndexedDB state plus `rev` (first paint, `storage` event; never the base of a write; the sole store in browsers without IndexedDB): `{progress: {key: {status, updatedAt}}, bookmarks: {key: iso}, attempts: [...≤300], activity: [...≤100], stats: {total, correct, byLesson}}`. Changed only by read-modify-write; `stats` are running all-time totals (derived once for older data) |
+| Unsent account changes (outbox) | `localStorage["vlp_outbox_v1:<userId>:<opId>"]` (one key per op since K-59; the old single array `vlp_outbox_v1:<userId>` is migrated on read) | Operations waiting for the server (Batch 1). Removed one by one as the server confirms them |
 | Legacy prototype data | `localStorage["visualcs_progress"]` | `{key: true}` → migrated once into `vlp_guest_v1` as `completed`, then removed |
 
 Corrupt `localStorage` JSON is ignored (fresh state) rather than crashing (tested).

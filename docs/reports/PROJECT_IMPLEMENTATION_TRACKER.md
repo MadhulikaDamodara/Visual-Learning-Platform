@@ -38,7 +38,7 @@ Backlog from [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) with final status.
 | ID | Requirement | Priority | Main files | Status | Tests / evidence | Remaining |
 |---|---|---|---|---|---|---|
 | AU-01 | Failed saves never appear saved; visible states; kept locally | P0 | `ProgressContext.jsx`, `progressModel.js`, `SaveStatus.jsx` | ✅ Verified | TC-I1–I3; reproduction B | K-30 |
-| AU-02 | Guest multi-tab safety | P0 | `progressModel.js` (`updateGuestState`), `ProgressContext.jsx` (storage events) | ✅ Verified | TC-I10; reproduction A | — |
+| AU-02 | Guest multi-tab safety | P0 | (Batch 1: `updateGuestState`; superseded by K-59 `guestStore.js`) | ✅ Verified after K-59 | TC-I10, TC-O1–O7 | Batch 1 had only narrowed the race — see K-59 |
 | AU-03 | Expired-session detection and recovery | P0 | `AuthContext.jsx`, `ProgressContext.jsx`, `SaveStatus.jsx`, `AuthPages.jsx` | ✅ Verified | TC-I7–I9; reproduction C | K-31 |
 | AU-04 | Exact practice statistics | P1 | `backend/app/progress.py` (`practice_stats`), `Dashboard.jsx`, `Practice.jsx` | ✅ Verified | TC-I11; reproduction D | K-33 |
 | AU-16 | Retry, rollback, no duplicates | P0 | outbox, `client_id`, migration v2 | ✅ Verified | TC-I2, I4–I6, I12–I14 | — |
@@ -101,4 +101,13 @@ Backlog from [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) with final status.
 | EX-5 | SA-3 message validation (source, origin, runId, type, shape, size) | P0 | `protocol.js`, runner | ✅ Verified | TC-N15 + 17 unit cases | — |
 | EX-6 | Time/output limits, terminate + restart, cancellation, failure states, no unsafe fallback | P1 | runner, provider, page | ✅ Verified in Chromium | TC-N6–N9, N16, N17 | — |
 | EX-7 | Browser matrix | P1 | `playwright.config.js`, CI `python-browsers` | ⏳ Prepared, **not run** | — | Needs installed browsers or a CI run (push approval) |
+
+## K-59 — multi-tab data integrity
+
+| ID | Requirement | Priority | Main files | Status | Tests / evidence | Remaining |
+|---|---|---|---|---|---|---|
+| K-59a | Guest changes from several tabs never lost | P0 | `src/context/guestStore.js`, `ProgressContext.jsx` | ✅ Verified (Chromium) | TC-O1–O5, O8 | Other browsers (K-60) |
+| K-59b | Changes survive an immediate reload or tab close | P0 | write-ahead journal in `guestStore.js` | ✅ Verified (Chromium) | TC-O6, O7, O9 | Browsers without Web Locks (K-62) |
+| K-59c | No racy fallback without IndexedDB | P0 | single-writer / memory tiers, `SaveStatus.jsx` | ✅ Verified (unit) | TC-O10 | — |
+| K-59d | Signed-in outbox keeps every unsent change | P0 | `progressModel.js` (per-op keys) | ✅ Verified (unit) | TC-O11 | — |
 

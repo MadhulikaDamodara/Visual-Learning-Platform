@@ -39,7 +39,7 @@ Find the right document for a question.
 | Sync | Merging guest data into an account (`POST /api/me/sync`) |
 | Session version | Counter that invalidates old sessions after a password change |
 | Operation (op) | One change a student makes (progress, bookmark, attempt, visit) |
-| Outbox | Per-user list of operations not yet confirmed by the server (`vlp_outbox_v1:<id>`) |
+| Outbox | Per-user operations not yet confirmed by the server, one `localStorage` key each (`vlp_outbox_v1:<userId>:<opId>`, K-59) |
 | Idempotency key / `client_id` | Browser-generated id that lets the server store a retried request only once |
 | Rollback | Undoing an optimistic change the server rejected, by reloading server data |
 | Seed / seeded RNG | A number that fixes a practice session's random inputs and option order (`createRng`) |

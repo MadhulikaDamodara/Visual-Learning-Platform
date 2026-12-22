@@ -75,7 +75,8 @@ Next to **Bookmark** and **Mark complete** every lesson shows its save state:
 
 | You see | Meaning |
 |---|---|
-| ✓ **Saved in this browser** | Guest: kept in this browser (all your tabs share it) |
+| ✓ **Saved in this browser** | Guest: kept in this browser. All your tabs share it, and changes made in several tabs at the same moment, or just before you reload or close a tab, are all kept |
+| ⚠ **Not saved** (guest) | The banner says why: the browser refuses to store data; or another VLP tab is the one saving (browsers without IndexedDB: your changes are saved when that tab closes); or the browser has no safe way to save from several tabs. Changes stay visible until you close the tab. Creating an account always saves them |
 | ✓ **Saved to your account** | The server has your latest change for this lesson |
 | ⟳ **Saving…** | Being sent right now |
 | ⚠ **Not saved yet — will retry** | The server could not be reached. The change is kept on this device and sent automatically (or press **Retry now** in the banner), even if you reload the page |

@@ -62,8 +62,9 @@ describe('ProgressProvider (guest)', () => {
     const sorting = () => screen.getByRole('button', { name: /^Sorting Algorithms/ });
     expect(sorting()).toHaveTextContent('0/6');
     await userEvent.click(screen.getByRole('button', { name: 'mark' }));
-    expect(sorting()).toHaveTextContent('1/6');
-    expect(JSON.parse(localStorage.getItem(GUEST_KEY)).progress['sorting/bubble-sort'].status).toBe('completed');
+    expect(sorting()).toHaveTextContent('1/6');                // shown at once…
+    // …and saved once the IndexedDB transaction commits (K-59: guest saves are asynchronous)
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(GUEST_KEY)).progress['sorting/bubble-sort'].status).toBe('completed'));
   });
 
   it('toggles bookmarks and records practice attempts', async () => {

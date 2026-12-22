@@ -1,0 +1,139 @@
+
+Running 4 tests using 1 worker
+
+  ✘  1 [desktop] › e2e/k59.spec.js:76:3 › K-59: simultaneous guest changes in two real tabs › bookmarks: 2 tabs × 51 rapid toggles on different lessons → both end bookmarked (10.6s)
+  ✘  2 [desktop] › e2e/k59.spec.js:86:3 › K-59: simultaneous guest changes in two real tabs › completions: 2 tabs × 31 rapid "Mark complete" toggles → both end completed (10.5s)
+  ✘  3 [desktop] › e2e/k59.spec.js:98:3 › K-59: simultaneous guest changes in two real tabs › practice answers: 2 tabs answering at full speed → every answer counted (10.1s)
+  ✘  4 [desktop] › e2e/k59.spec.js:111:3 › K-59: simultaneous guest changes in two real tabs › the original AU-02 scenario, 15 times: both single completions survive (11.6s)
+
+
+  1) [desktop] › e2e/k59.spec.js:76:3 › K-59: simultaneous guest changes in two real tabs › bookmarks: 2 tabs × 51 rapid toggles on different lessons → both end bookmarked 
+
+    Error: round 1
+
+    round 1
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        "sorting/bubble-sort",
+    -   "sorting/merge-sort",
+      ]
+
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+
+      79 |       await Promise.all([clickToggle(t1, 'Bookmark', 51), clickToggle(t2, 'Bookmark', 51)]);
+      80 |       await expect.poll(async () => Object.keys((await storedGuest(t1))?.bookmarks ?? {}).sort(), { timeout: 10_000, message: `round ${round}` })
+    > 81 |         .toEqual(['sorting/bubble-sort', 'sorting/merge-sort']);
+         |          ^
+      82 |       await ctx.close();
+      83 |     }
+      84 |   });
+        at /tmp/claude-0/s/421942374856/scratchpad/wt-pre-k59/e2e/k59.spec.js:81:10
+
+    Error Context: test-results/k59-K-59-simultaneous-gues-22e8a-ssons-→-both-end-bookmarked-desktop/error-context.md
+
+  2) [desktop] › e2e/k59.spec.js:86:3 › K-59: simultaneous guest changes in two real tabs › completions: 2 tabs × 31 rapid "Mark complete" toggles → both end completed 
+
+    Error: round 1
+
+    round 1
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "completed",
+    -   "completed",
+    +   "in_progress",
+      ]
+
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+
+      91 |         const p = (await storedGuest(t1))?.progress ?? {};
+      92 |         return [p['sorting/insertion-sort']?.status, p['sorting/quick-sort']?.status];
+    > 93 |       }, { timeout: 10_000, message: `round ${round}` }).toEqual(['completed', 'completed']);
+         |                                                          ^
+      94 |       await ctx.close();
+      95 |     }
+      96 |   });
+        at /tmp/claude-0/s/421942374856/scratchpad/wt-pre-k59/e2e/k59.spec.js:93:58
+
+    Error Context: test-results/k59-K-59-simultaneous-gues-bbb5f-oggles-→-both-end-completed-desktop/error-context.md
+
+  3) [desktop] › e2e/k59.spec.js:98:3 › K-59: simultaneous guest changes in two real tabs › practice answers: 2 tabs answering at full speed → every answer counted 
+
+    Error: round 1: answered 40 + 40
+
+    round 1: answered 40 + 40
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Array [
+    -   80,
+    -   40,
+    -   40,
+    +   77,
+    +   38,
+    +   39,
+      ]
+
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+
+      104 |         const s = (await storedGuest(t1))?.stats;
+      105 |         return [s?.total, s?.byLesson?.['sorting/bubble-sort']?.total, s?.byLesson?.['graphs/bfs']?.total];
+    > 106 |       }, { timeout: 10_000, message: `round ${round}: answered ${n1} + ${n2}` }).toEqual([n1 + n2, n1, n2]);
+          |                                                                                  ^
+      107 |       await ctx.close();
+      108 |     }
+      109 |   });
+        at /tmp/claude-0/s/421942374856/scratchpad/wt-pre-k59/e2e/k59.spec.js:106:82
+
+    Error Context: test-results/k59-K-59-simultaneous-gues-952a6-peed-→-every-answer-counted-desktop/error-context.md
+
+  4) [desktop] › e2e/k59.spec.js:111:3 › K-59: simultaneous guest changes in two real tabs › the original AU-02 scenario, 15 times: both single completions survive 
+
+    Error: round 3
+
+    round 3
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+    -   "sorting/bubble-sort",
+        "sorting/merge-sort",
+      ]
+
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+
+      114 |       await Promise.all([t1.getByRole('button', { name: 'Mark complete' }).click(), t2.getByRole('button', { name: 'Mark complete' }).click()]);
+      115 |       await expect.poll(async () => Object.entries((await storedGuest(t1))?.progress ?? {}).filter(([, v]) => v.status === 'completed').map(([k]) => k).sort(), { timeout: 10_000, message: `round ${round}` })
+    > 116 |         .toEqual(['sorting/bubble-sort', 'sorting/merge-sort']);
+          |          ^
+      117 |       // …and a third tab opened afterwards shows both.
+      118 |       const t3 = await ctx.newPage();
+      119 |       await t3.goto('/dsa/sorting/heap-sort');   // a lesson page shows the topic's lessons in the sidebar
+        at /tmp/claude-0/s/421942374856/scratchpad/wt-pre-k59/e2e/k59.spec.js:116:10
+
+    Error Context: test-results/k59-K-59-simultaneous-gues-94f27--single-completions-survive-desktop/error-context.md
+
+  4 failed
+    [desktop] › e2e/k59.spec.js:76:3 › K-59: simultaneous guest changes in two real tabs › bookmarks: 2 tabs × 51 rapid toggles on different lessons → both end bookmarked 
+    [desktop] › e2e/k59.spec.js:86:3 › K-59: simultaneous guest changes in two real tabs › completions: 2 tabs × 31 rapid "Mark complete" toggles → both end completed 
+    [desktop] › e2e/k59.spec.js:98:3 › K-59: simultaneous guest changes in two real tabs › practice answers: 2 tabs answering at full speed → every answer counted 
+    [desktop] › e2e/k59.spec.js:111:3 › K-59: simultaneous guest changes in two real tabs › the original AU-02 scenario, 15 times: both single completions survive 

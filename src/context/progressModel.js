@@ -99,9 +99,11 @@ export function applyOp(state, op) {
 export const applyOps = (state, ops) => ops.reduce(applyOp, state);
 
 /** Creates an operation with its id and timestamp. */
+let opSeq = 0;   // orders ops created in the same millisecond by this tab (K-59: the outbox is sorted, not an array)
 export function makeOp(fields) {
   const clientId = fields.kind === 'attempt' || fields.kind === 'visit' ? (fields.clientId ?? newId()) : undefined;
-  return { ...fields, ...(clientId ? { clientId } : {}), id: clientId ?? newId(), createdAt: now() };
+  opSeq += 1;
+  return { ...fields, ...(clientId ? { clientId } : {}), id: clientId ?? newId(), createdAt: now(), seq: opSeq };
 }
 
 /** The lesson an operation belongs to. */
@@ -177,8 +179,8 @@ export function removeKey(key) {
 }
 
 // ── Guest data ──────────────────────────────────────────────────────────────
-export function loadGuestState() {
-  const parsed = readJson(GUEST_KEY, null);
+/** Turns stored guest data (any version) into a complete state object. */
+export function normalizeGuest(parsed) {
   const state = emptyState();
   if (parsed && typeof parsed === 'object') {
     if (parsed.progress && typeof parsed.progress === 'object') state.progress = parsed.progress;
@@ -190,6 +192,16 @@ export function loadGuestState() {
     // Guest data saved before Batch 5 has no per-question results: derive them from the attempts.
     if (!state.stats.latest) state.stats = { ...state.stats, latest: statsFromAttempts(state.attempts).latest };
   }
+  return state;
+}
+
+/**
+ * The guest SNAPSHOT in localStorage (synchronous; for the first paint and for browsers without
+ * IndexedDB). Since K-59 the authoritative guest data lives in IndexedDB — see guestStore.js;
+ * the snapshot is never used as the base of a write there.
+ */
+export function loadGuestState() {
+  const state = normalizeGuest(readJson(GUEST_KEY, null));
   // One-time migration from the original prototype's format.
   const legacy = readJson(LEGACY_KEY, null);
   if (legacy && typeof legacy === 'object') {
@@ -202,46 +214,73 @@ export function loadGuestState() {
   return state;
 }
 
-/**
- * Read-modify-write of guest data (AU-02). Every change is applied to the
- * LATEST stored data, not to this tab's possibly outdated copy, so two tabs
- * cannot overwrite each other's changes.
- * Returns { state, persisted }.
- */
-export function updateGuestState(fn) {
-  const next = fn(loadGuestState());
-  const persisted = writeJson(GUEST_KEY, next);
-  return { state: next, persisted };
-}
+/** Writes the guest snapshot. Used only by guestStore.js (which decides when that is safe). */
+export const writeGuestSnapshot = (value) => writeJson(GUEST_KEY, value);
 
 // ── Outbox: signed-in changes not yet confirmed by the server ───────────────
-export const outboxKey = (userId) => `${OUTBOX_PREFIX}${userId}`;
+// K-59: ONE localStorage key per op ("<prefix><userId>:<opId>"). Adding or removing an op never
+// reads-modifies-writes a shared value, so two tabs of the same account cannot lose each other's
+// unsent changes. Ops are ordered by (createdAt, seq, id).
+// Before K-59 the outbox was a single array under "<prefix><userId>"; it is migrated on read.
+export const outboxKey = (userId) => `${OUTBOX_PREFIX}${userId}`;            // legacy single-array key
+export const outboxOpPrefix = (userId) => `${OUTBOX_PREFIX}${userId}:`;
+const opKey = (userId, id) => `${outboxOpPrefix(userId)}${id}`;
+
+function storageKeys() {
+  const ls = storage();
+  if (!ls) return [...memory.keys()];
+  try {
+    const keys = [];
+    for (let i = 0; i < ls.length; i += 1) keys.push(ls.key(i));
+    return keys.filter((k) => k !== null);
+  } catch {
+    return [...memory.keys()];
+  }
+}
+
+const isOp = (o) => o && typeof o === 'object' && typeof o.id === 'string' && typeof o.kind === 'string';
+const byOrder = (a, b) => String(a.createdAt).localeCompare(String(b.createdAt)) || (a.seq ?? 0) - (b.seq ?? 0) || a.id.localeCompare(b.id);
+
+/** Moves a pre-K-59 single-array outbox to one key per op (idempotent: same keys, same values). */
+function migrateLegacyOutbox(userId) {
+  const legacy = readJson(outboxKey(userId), null);
+  if (legacy === null) return;
+  if (Array.isArray(legacy)) for (const op of legacy) if (isOp(op)) writeJson(opKey(userId, op.id), op);
+  removeKey(outboxKey(userId));
+}
 
 export function readOutbox(userId) {
-  const ops = readJson(outboxKey(userId), []);
-  return Array.isArray(ops) ? ops : [];
+  migrateLegacyOutbox(userId);
+  const prefix = outboxOpPrefix(userId);
+  return storageKeys().filter((k) => k.startsWith(prefix)).map((k) => readJson(k, null)).filter(isOp).sort(byOrder);
 }
 
 /**
- * Adds an op. Progress, bookmark and visit ops for the same lesson are
- * COALESCED (only the latest matters), so retries never replay outdated changes.
+ * Adds an op. Progress, bookmark and visit ops for the same lesson are COALESCED (only the
+ * latest matters), so retries never replay outdated changes. Coalescing only deletes the
+ * superseded ops' own keys; if two tabs coalesce at once, at worst both ops are kept and sent
+ * in order (requests are idempotent) — nothing is lost.
  */
 export function enqueueOp(userId, op) {
   const coalesce = op.kind === 'progress' || op.kind === 'bookmark' || op.kind === 'visit';
-  const ops = readOutbox(userId).filter((o) => !(coalesce && o.kind === op.kind && opLesson(o) === opLesson(op)));
-  ops.push(op);
-  writeJson(outboxKey(userId), ops);
-  return ops;
+  if (coalesce) {
+    for (const o of readOutbox(userId)) {
+      if (o.kind === op.kind && opLesson(o) === opLesson(op) && byOrder(o, op) < 0) removeKey(opKey(userId, o.id));
+    }
+  }
+  writeJson(opKey(userId, op.id), op);
+  return readOutbox(userId);
 }
 
 export function removeOp(userId, id) {
-  const ops = readOutbox(userId).filter((o) => o.id !== id);
-  writeJson(outboxKey(userId), ops);
-  return ops;
+  removeKey(opKey(userId, id));
+  return readOutbox(userId);
 }
 
 export function clearOutbox(userId) {
   removeKey(outboxKey(userId));
+  const prefix = outboxOpPrefix(userId);
+  for (const k of storageKeys()) if (k.startsWith(prefix)) removeKey(k);
 }
 
 /** Network problems, timeouts, rate limits and server errors are worth retrying. */

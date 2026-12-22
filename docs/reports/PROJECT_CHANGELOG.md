@@ -2,6 +2,26 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.6.1] — 2026-12-22 — K-59: multi-tab data integrity
+
+### Fixed
+- **K-59 (guest progress lost between tabs):**
+  - Guest data now lives in IndexedDB (`src/context/guestStore.js`), and every change is one atomic readwrite transaction.
+  - Changes are journaled synchronously first, so they survive an immediate reload or tab close; replays are applied at most once.
+  - Bookmark toggles are decided inside the transaction.
+  - The `localStorage` snapshot is revision-stamped, and existing data is imported automatically.
+  - Browsers without IndexedDB use a single writer (Web Locks) or memory, with a message; never the racy pattern.
+- **Same root cause in the signed-in outbox:** it now uses one `localStorage` key per op (old outboxes are migrated), so an unsent change can no longer be dropped by another tab.
+
+### Added
+- `src/context/k59.test.jsx` (23) and `e2e/k59.spec.js` (6), with a reproduction on the pre-fix build.
+- `fake-indexeddb` (dev dependency) so unit tests run against spec-conformant IndexedDB.
+- Save banner messages for "another tab is saving" and "no safe way to save".
+
+### Changed
+- Guest saving is asynchronous (milliseconds; the screen updates at once).
+- Four unit tests were adapted to await the commit, with the same assertions.
+
 ## [4.6.0] — 2026-12-22 — Code execution Phase 2: Python in the browser
 
 ### Added

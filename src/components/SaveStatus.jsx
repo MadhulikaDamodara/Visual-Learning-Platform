@@ -6,6 +6,13 @@ import { readOutbox } from '../context/progressModel';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
+/** Why a guest's changes are not being saved (K-59 added the last two cases). */
+const GUEST_NOT_SAVED = {
+  storage: 'This browser is not allowing websites to store data, so your guest progress will be lost when you close this tab. Create an account to keep it.',
+  'other-tab': 'Another VLP tab is saving your guest progress, and this browser cannot let two tabs save safely at the same time. Changes in this tab are kept until you close it and are saved as soon as the other tab is closed. Create an account to save from any tab.',
+  unsupported: 'This browser has no safe way to save guest progress when several tabs are open, so changes are kept only until you close this tab. Create an account to keep them.',
+};
+
 /**
  * Site-wide banner for anything that puts a student's progress at risk (AU-01, AU-03):
  * expired session, a change the server rejected, the server being unreachable,
@@ -13,7 +20,7 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
  */
 export function SaveStatusBanner() {
   const { sessionExpired } = useAuth();
-  const { saveStatus, pendingCount, error, dismissError, retryNow } = useProgress();
+  const { saveStatus, storageReason, pendingCount, error, dismissError, retryNow } = useProgress();
   const { pathname, search } = useLocation();
 
   if (sessionExpired) {
@@ -62,7 +69,7 @@ export function SaveStatusBanner() {
     return (
       <div className="save-banner is-error" role="alert">
         <AlertTriangle size={18} aria-hidden="true" />
-        <span>This browser is not allowing websites to store data, so your guest progress will be lost when you close this tab. Create an account to keep it.</span>
+        <span>{GUEST_NOT_SAVED[storageReason] ?? GUEST_NOT_SAVED.storage}</span>
       </div>
     );
   }

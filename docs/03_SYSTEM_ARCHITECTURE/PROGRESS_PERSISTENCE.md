@@ -82,11 +82,50 @@ When the server rejects a change (a 4xx other than 401 and 429), the change cann
 3. Anything the student does meanwhile is saved as a guest in this browser.
 4. After logging in **as the same user**: guest changes are merged (`POST /api/me/sync`), the account is loaded, the kept outbox is re-applied and sent. If a different user logs in, the first user's outbox is left untouched.
 
-## 5. Guests: safe across tabs
+## 5. Guests: safe across tabs (rebuilt in K-59)
 
-- Every guest change is a **read-modify-write** on the latest data in `localStorage` (`updateGuestState`), never a write of this tab's possibly outdated copy.
-- Tabs listen to the browser's `storage` event and reload guest data when another tab changes it, so all tabs show the same progress.
-- If the browser refuses storage (e.g. privacy settings), changes are kept in memory for the tab, and a banner warns that they will be lost when the tab closes.
+**Why the Batch 1 design was not enough.**
+- Batch 1 did a read-modify-write on one `localStorage` value. Browsers keep a per-process copy of `localStorage` and sync it between tabs asynchronously, so two tabs saving within milliseconds could both read an old value; the later write dropped the other tab's change.
+- Measured in Chromium with two tabs making 300 updates each: **22–31 % lost**.
+- The same spec run against the pre-fix build lost bookmarks, completions and **3 of 80 practice answers** in the first round (`docs/17_EVIDENCE/k59/01-…`).
+- Web Locks around `localStorage` happened to be exact in the same measurement, but nothing guarantees it, because the per-process copies are still synced asynchronously.
+
+**Design (`src/context/guestStore.js`):**
+
+```mermaid
+flowchart LR
+  C[Guest change in a tab] --> J["1. write-ahead journal<br/>localStorage vlp_guest_wal:&lt;pageLoadId&gt;<br/>(only this page writes it; synchronous)"]
+  J --> T["2. ONE IndexedDB readwrite transaction<br/>read committed state → apply op → write<br/>(records the op id: never applied twice)"]
+  T --> S["3. snapshot vlp_guest_v1 {…, rev}<br/>(first paint + storage event for other tabs)"]
+  T --> D[4. remove the journal entry]
+  R[Next page load] --> X["replay journals of gone pages<br/>(Web Locks: owner lock free)"] --> T
+```
+
+1. **Atomic across tabs.** IndexedDB (`vlp-progress` → `guest` → `state`) is the authoritative guest store, and every change is one readwrite transaction. By the IndexedDB specification, readwrite transactions on the same store never overlap, across all tabs, and each one reads committed data, so no change can be lost.
+2. **Durable at once.** A transaction still running when the page unloads is aborted. So every change is first written **synchronously** to this page load's own journal key, which no other page writes (no shared read-modify-write).
+   - The entry is removed after the commit.
+   - Journals of pages that are gone (reload, closed tab, crash) are replayed by the next page. Web Locks tell whether the owner is gone: each page holds `vlp-guest-wal:<id>` for its lifetime, claimed when the store is created. Without Web Locks, only the same tab's previous page load (remembered in `sessionStorage`) is replayed.
+   - The record keeps the ids of the last 1,000 applied changes, so a replay never applies a change twice.
+3. **Changes are data (ops).** Besides progress, bookmark, attempt and visit there are `bookmark-toggle` and `reset`. A toggle is decided **inside** the transaction from the committed value, so two tabs toggling at once stay consistent.
+4. **Snapshot.** After each commit, `vlp_guest_v1` gets the new state plus a revision number. An older snapshot never overwrites a newer one, and any tab reading repairs a stale snapshot. It gives the instant first paint, and its `storage` event tells other tabs to reload from IndexedDB. It is never the base of a write. Existing guest data (any older format, including the prototype's) is imported into IndexedDB on the first change.
+5. **No flicker.** Changes are shown immediately; a committed state replaces the screen only when none of this tab's changes is still in flight, because the last commit contains everything.
+6. **Sign-in merge.** `takeForSync` waits for this page's own changes, uploads the guest data, then empties it **only if no tab changed it meanwhile**. Otherwise it is kept and merged again next time; the merge is idempotent.
+
+**Browsers without IndexedDB — never the racy pattern:**
+
+| Available | Behaviour | Student sees |
+|---|---|---|
+| IndexedDB | As above | "Saved in this browser" |
+| Web Locks only | One tab holds `vlp-guest-writer` and is the **only** writer of `vlp_guest_v1`. Other tabs keep changes in memory and save them when they become the writer (the lock is released when that tab closes) | Other tabs: "Another VLP tab is saving your guest progress…" |
+| Neither | Nothing persisted | "This browser has no safe way to save guest progress…" |
+| Storage refused | Kept in memory | "This browser is not allowing websites to store data…" |
+
+**The signed-in outbox had the same flaw.**
+- It was one array value under `vlp_outbox_v1:<userId>`, and the send loop re-reads it, so an op dropped by a concurrent write was **never sent**.
+- Since K-59 each op has **its own key**, `vlp_outbox_v1:<userId>:<opId>`, written once and removed once, so there is no shared value to overwrite.
+- Ops are ordered by (`createdAt`, `seq`, `id`).
+- Coalescing removes only the superseded ops' own keys. If two tabs coalesce at once, at worst both ops are sent in order; requests are idempotent.
+- Old single-array outboxes are migrated on read, idempotently.
 
 ## 6. Practice statistics
 

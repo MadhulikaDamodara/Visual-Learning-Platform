@@ -1,6 +1,6 @@
 # Test Execution Report
 
-> **Latest run: code execution Phase 2 (Python in the browser), 2026-12-22 — see [§10](#10-code-execution-phase-2-python-in-the-browser-run).** §9 records Batch 5, §8 Batch 4, §7 Batch 3, §6 Batch 2, §5 Batch 1; sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
+> **Latest run: K-59 remediation (multi-tab data integrity), 2026-12-22 — see [§11](#11-k-59-multi-tab-data-integrity-run).** §10 records code-execution Phase 2, §9 Batch 5, §8 Batch 4, §7 Batch 3, §6 Batch 2, §5 Batch 1; sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
 
 **Date of final run:** 2026-12-21 · **Branch:** `feature/stage1-mvp` · **Environment:** see [Testing strategy §3](TESTING_STRATEGY.md#3-test-environments)
 **Raw logs:** [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/)
@@ -246,4 +246,36 @@ The remaining complexity tables of all 22 lessons and all 19 find-the-error item
 | P2-D4 | Memory stayed allocated after a `MemoryError` (WebAssembly never shrinks) | test review | Runtime restarts after `memory_limit` |
 | P2-D5 | A failed runtime download left "Starting Python…" for 90 s (Pyodide does not reject) | e2e | Worker reports start-up errors at once (about 3 s) |
 | P2-D6 | Failed state showed the same message twice; stdin box misaligned with its label | screenshot review | Reason replaces the generic message; column alignment |
+
+## 11. K-59 (multi-tab data integrity) run
+
+**Date:** 2026-12-22 · **Raw logs:** [`docs/17_EVIDENCE/k59/`](../17_EVIDENCE/k59/)
+
+| Suite | Result | Change vs Phase 2 | Log |
+|---|---|---|---|
+| Clean install / npm audit | ✅ / 0 vulnerabilities (+ `fake-indexeddb@6.2.9`, dev only) | +1 dev dependency | `00`, `04` |
+| ESLint | ✅ 0 problems | — | `05` |
+| Vitest | ✅ **685 passed**, 2 skipped — 19 files | +23 (`k59.test.jsx`); 4 existing tests adapted to asynchronous commits (same assertions, now awaited; "other tab" is a second independent store) | `06` |
+| Coverage | Lines **91.94 %** (was 91.67 %) | — | `07` |
+| pytest | ✅ 93 passed | — | `08` |
+| Build / listings | ✅ / 117/117 | — | `09`, `10` |
+| **Reproduction** (pre-fix build `2c9f46c`, same spec) | ❌ **4/4 race scenarios fail**: bookmark lost, completion lost, 77 of 80 answers kept, AU-02 failed in round 3 | — | `01` |
+| K-59 spec, fixed build | ✅ **60/60** (6 tests × 10 repeats) | new | `02` |
+| AU-02 test | ✅ **80/80** (before: 79/80) | — | `03` |
+| Playwright full suite | ✅ **93/93 in 5 of 5 runs** (Phase 2: 2 of 5 runs had a failure) | +6 (`e2e/k59.spec.js`) | `11-run1`…`run5` |
+
+**Sabotage checks (the tests detect the bug, not just pass):**
+- A non-atomic store (read in one transaction, write in another) fails 7 unit tests, including every concurrency test.
+- With the journal disabled, 2 unit tests fail, and both browser durability tests fail (reload in round 1, tab close in round 3).
+- The unit harness's negative control loses updates by design.
+
+### Defects found while building K-59 (fixed before completion)
+
+| ID | Defect in the new work | Found by | Fix |
+|---|---|---|---|
+| K59-D1 | Changes made just before a reload were lost, because the IndexedDB transaction is aborted on unload (`guest.spec` "persists for guests") | full browser suite | Synchronous per-page write-ahead journal, replayed by the next page; applied-id list prevents double application |
+| K59-D2 | Registering right after a guest change could merge data without that change | full browser suite (`account.spec`) | `takeForSync` waits for this page's own changes |
+| K59-D3 | An older committed state could briefly replace a newer optimistic one (screen stepping back) | unit test | A commit replaces the screen only when no local change is in flight |
+| K59-D4 | Unit race tests stopped overlapping once each tab's changes were queued, so they no longer detected a sabotaged store | sabotage check | Seeded random start times and four tabs; re-verified with the sabotage |
+| K59-D5 | Late commits from a previous test leaked into the next test's storage | unit test | Replaced stores become inert; storage cleared before each test |
 

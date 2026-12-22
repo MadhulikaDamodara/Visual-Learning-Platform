@@ -179,7 +179,7 @@ sequenceDiagram
 | Bookmark | `toggleBookmark` | `PUT` / `DELETE /api/me/bookmarks/<key>` (idempotent) |
 | Answer a question | `recordAttempt` | `POST /api/me/attempts` |
 
-Guests do the same in `localStorage` (`vlp_guest_v1`), with a read-modify-write on every change so several tabs cannot overwrite each other.
+Guests keep their data in IndexedDB: every change is one atomic transaction (so several tabs cannot overwrite each other), first written to a synchronous journal so it survives an immediate reload, with a `localStorage` snapshot (`vlp_guest_v1`) for the first paint. See [PROGRESS_PERSISTENCE.md §5](PROGRESS_PERSISTENCE.md#5-guests-safe-across-tabs-rebuilt-in-k-59) (K-59).
 
 **Reliability (Batch 1).** Signed-in changes are shown immediately but are only reported as **saved** after the server confirms. Until then they wait in a per-user outbox in `localStorage`, which survives reloads and is retried with backoff. Rejected changes are rolled back and explained. A 401 logs the student out but keeps the outbox and sends it after they log in again. Retries cannot create duplicates (`client_id`). Full description: [PROGRESS_PERSISTENCE.md](PROGRESS_PERSISTENCE.md).
 

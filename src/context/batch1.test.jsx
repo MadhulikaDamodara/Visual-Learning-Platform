@@ -10,8 +10,9 @@ import { AuthProvider, useAuth } from './AuthContext';
 import { ProgressProvider, useProgress } from './ProgressContext';
 import {
   GUEST_KEY, applyOp, emptyState, enqueueOp, fromServer, isTransient, loadGuestState, makeOp, outboxKey,
-  readOutbox, removeOp, retryDelay, statsFromAttempts, toSyncPayload, updateGuestState,
+  readOutbox, removeOp, retryDelay, statsFromAttempts, toSyncPayload,
 } from './progressModel';
+import { createGuestStore } from './guestStore';
 import { summarize } from '../pages/Dashboard';
 import { SaveStatusBanner } from '../components/SaveStatus';
 
@@ -130,12 +131,15 @@ describe('progress model', () => {
     expect(readOutbox(1)).toEqual([]);
   });
 
-  it('guest read-modify-write keeps changes made by another tab', () => {
-    const staleCopyInThisTab = loadGuestState();
+  it('guest read-modify-write keeps changes made by another tab', async () => {
+    // Two tabs = two independent stores on the same IndexedDB database (K-59).
+    const thisTab = createGuestStore({ idb: globalThis.indexedDB });
+    const otherTab = createGuestStore({ idb: globalThis.indexedDB });
+    const staleCopyInThisTab = thisTab.snapshot();
     // Another tab completes Merge Sort meanwhile:
-    updateGuestState((s) => applyOp(s, makeOp({ kind: 'progress', key: 'sorting/merge-sort', status: 'completed' })));
-    // This tab completes Bubble Sort — applied to the LATEST stored data, not to its stale copy:
-    const { state } = updateGuestState((s) => applyOp(s, makeOp({ kind: 'progress', key: KEY, status: 'completed' })));
+    await otherTab.update(makeOp({ kind: 'progress', key: 'sorting/merge-sort', status: 'completed' }));
+    // This tab completes Bubble Sort — applied to the LATEST committed data, not to its stale copy:
+    const { state } = await thisTab.update(makeOp({ kind: 'progress', key: KEY, status: 'completed' }));
     expect(Object.keys(staleCopyInThisTab.progress)).toEqual([]);
     expect(Object.keys(state.progress).sort()).toEqual(['sorting/bubble-sort', 'sorting/merge-sort']);
   });
@@ -302,15 +306,21 @@ describe('guests in several tabs (AU-02)', () => {
     mount();
     await waitFor(() => expect(auth.status).toBe('ready'));
     await waitFor(() => expect(ctx.isGuest).toBe(true));
+    const tab2 = createGuestStore({ idb: globalThis.indexedDB });   // an independent second tab (K-59)
     // Tab 2 writes Merge Sort as completed and the browser notifies this tab:
-    updateGuestState((s) => applyOp(s, makeOp({ kind: 'progress', key: 'sorting/merge-sort', status: 'completed' })));
+    await tab2.update(makeOp({ kind: 'progress', key: 'sorting/merge-sort', status: 'completed' }));
     await act(async () => { window.dispatchEvent(new StorageEvent('storage', { key: GUEST_KEY })); });
-    expect(ctx.isCompleted('sorting/merge-sort')).toBe(true);
+    await waitFor(() => expect(ctx.isCompleted('sorting/merge-sort')).toBe(true));
     // Tab 2 completes Quick Sort but this tab misses the event; this tab then completes Bubble Sort:
-    updateGuestState((s) => applyOp(s, makeOp({ kind: 'progress', key: 'sorting/quick-sort', status: 'completed' })));
+    await tab2.update(makeOp({ kind: 'progress', key: 'sorting/quick-sort', status: 'completed' }));
     await act(async () => { ctx.setStatus(KEY, 'completed'); });
-    const stored = JSON.parse(localStorage.getItem(GUEST_KEY)).progress;
-    expect(Object.keys(stored).sort()).toEqual(['sorting/bubble-sort', 'sorting/merge-sort', 'sorting/quick-sort']);
+    await waitFor(() => {
+      const stored = JSON.parse(localStorage.getItem(GUEST_KEY)).progress;
+      expect(Object.keys(stored).sort()).toEqual(['sorting/bubble-sort', 'sorting/merge-sort', 'sorting/quick-sort']);
+    });
+    // …and the authoritative store agrees, and this tab shows all three.
+    expect(Object.keys((await tab2.read()).progress).sort()).toEqual(['sorting/bubble-sort', 'sorting/merge-sort', 'sorting/quick-sort']);
+    expect(['sorting/merge-sort', 'sorting/quick-sort', KEY].every((k) => ctx.isCompleted(k))).toBe(true);
   });
 });
 

@@ -223,6 +223,23 @@ Legend: ✅ Pass · ❌ Fail · ⛔ Blocked. **Issue** refers to the defect IDs 
 | TC-N18 | Phone layout and accessibility | 390 px; axe | open, run | no horizontal overflow; runs; no serious/critical violations | As expected | ✅ | e2e | AU-09 |
 | TC-N19 | Other browsers | Firefox, Edge, WebKit installed | `VLP_BROWSERS=…` | same 23 tests pass | **Not run** | ⏳ | — | K-50 |
 
+## O. Multi-tab data integrity (K-59)
+
+| ID | Objective | Preconditions | Inputs | Expected | Actual | Result | Evidence | Issue |
+|---|---|---|---|---|---|---|---|---|
+| TC-O1 | Reproduce the original race | Pre-fix build `2c9f46c`; two real tabs | `e2e/k59.spec.js` | Losses occur | All 4 race scenarios fail: bookmark lost, completion lost, **77 of 80 answers**, AU-02 round 3 | ✅ reproduced | k59/01 | K-59 |
+| TC-O2 | Rapid simultaneous bookmarks | Fixed build; two tabs | 51 toggles each, different lessons, ×3 rounds | both bookmarked | As expected (10 repeats) | ✅ | k59/02 | K-59 |
+| TC-O3 | Rapid simultaneous completions | Fixed build | 31 toggles each ×3 | both completed | As expected (10 repeats) | ✅ | k59/02 | K-59 |
+| TC-O4 | Simultaneous practice answers | Fixed build | ~40 answers per tab ×3 | stats total = answers; per lesson exact | As expected (10 repeats) | ✅ | k59/02 | K-59 |
+| TC-O5 | Original AU-02 | Fixed build | one completion per tab, ×15; ×80 in `batch1.spec.js` | both kept; third tab shows both | 150/150 and 80/80 | ✅ | k59/02, 03 | AU-02 |
+| TC-O6 | Change then immediate reload | Fixed build | bookmark + reload in the same task ×10 | kept | As expected; **fails with the journal disabled** | ✅ | k59/02 | K-59 |
+| TC-O7 | Change then immediate tab close | Fixed build | complete + close ×10; open a new tab | kept and shown | As expected; **fails with the journal disabled** | ✅ | k59/02 | K-59 |
+| TC-O8 | Atomic under overlap (unit) | fake-indexeddb | 2–4 "tabs", seeded random start times | nothing lost; serial result for reset | As expected; **7 tests fail with atomicity sabotaged** | ✅ | `k59.test.jsx` | K-59 |
+| TC-O9 | Replay at most once | crash between commit and journal clean-up | replayed journal | counted once | As expected | ✅ | `k59.test.jsx` | K-59 |
+| TC-O10 | No racy fallback | no IndexedDB | Web Locks / none | single writer with "other tab" notice / memory with "unsupported" notice | As expected | ✅ | `k59.test.jsx` | K-59 |
+| TC-O11 | Outbox keeps every unsent change | two tabs enqueue at once | 2 × 30 ops interleaved; old array format | all 60 kept in order; migration idempotent | As expected | ✅ | `k59.test.jsx` | K-59 |
+| TC-O12 | Other browsers | Firefox, Edge, WebKit | `VLP_BROWSERS=…` | same | **Not run** | ⏳ | — | K-60 |
+
 ## H. Blocked / not executed
 
 | ID | Objective | Status | Reason |

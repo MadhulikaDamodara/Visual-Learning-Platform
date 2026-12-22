@@ -16,11 +16,20 @@ No automated test fails. Everything below is a scope limit, a deliberate trade-o
 | K-57 | Not a defence against browser vulnerabilities on the student's own machine | Stated in the security model |
 | K-58 | Responses for `/pyodide/*` carry `Vary: Cookie` in Flask (the session is loaded on every request) | Browser caching works; shared caches (CDNs) may cache less effectively |
 
-## Found during Phase 2 regression (pre-existing, not yet fixed)
+## Fixed: K-59 — guest two-tab data integrity (found during the Phase 2 regression)
 
-| ID | Problem | Evidence | Impact | Proposed fix (needs approval) |
-|---|---|---|---|---|
-| K-59 | **Guest progress can still lose a change when two tabs save at almost the same moment.** Batch 1 narrowed this window (AU-02) but did not close it: guest progress is one `localStorage` key updated by read-modify-write, and Chromium syncs `localStorage` between tab processes asynchronously | The AU-02 browser test failed in 2 of 5 full-suite runs on the Phase 2 code, and **1 of 80 repeats on the commit before Phase 2** (`9a86568`), with the same symptom: one tab's "completed" lost. See `docs/17_EVIDENCE/phase2/09-playwright-repeat.txt` | Guests only (accounts save on the server); needs two tabs changing progress within milliseconds | Serialise the read-modify-write across tabs with the Web Locks API (`navigator.locks`), or store one key per lesson; then re-run AU-02 many times |
+| ID | Problem | Now | Evidence |
+|---|---|---|---|
+| K-59 | Guest progress could lose a change when two tabs saved at almost the same moment (one `localStorage` value updated by read-modify-write; tab processes keep their own, asynchronously synced copies). Batch 1's AU-02 fix had only narrowed the window. **The signed-in outbox had the same flaw** (one array per user): an unsent change dropped by a concurrent write was never sent | Guest data lives in IndexedDB; every change is ONE atomic readwrite transaction (serialised across tabs by the spec), first journaled synchronously so it survives an immediate reload or tab close, applied at most once. Bookmark toggles are decided inside the transaction. The outbox stores one key per op (nothing to overwrite). No fallback re-introduces the race (single-writer via Web Locks, or memory-only, with an explanation) | Same two-tab browser spec: **pre-fix build fails all 4 race scenarios** (lost bookmark, lost completion, 3 of 80 answers lost); **fixed build 60/60** over 10 repeats; AU-02 80/80; full suite 5/5 runs green. Unit tests fail when atomicity or the journal is sabotaged. `docs/17_EVIDENCE/k59/` |
+
+### Limitations after K-59
+
+| ID | Limitation | Impact |
+|---|---|---|
+| K-60 | Verified in **Chromium only** (two real tabs, separate processes). IndexedDB and Web Locks are standard in current Firefox, Safari and Edge, but this fix was not run there | Same status as Phase 2's browser matrix |
+| K-61 | A change journaled by a tab that crashed before committing is replayed by the next page load; if another tab changed the same lesson in between, the replayed (older) change is applied after it | Very rare (crash within milliseconds of a change); the student's own last action wins |
+| K-62 | Browsers without Web Locks only replay the same tab's previous page journal (not closed tabs' journals) | Only affects browsers older than 2022; a change made within milliseconds before closing such a tab can be lost |
+| K-63 | Guest saving is now asynchronous (milliseconds). Tests and tools reading `vlp_guest_v1` directly must wait for the commit; the authoritative copy is IndexedDB | Documented in DATABASE.md |
 
 ## Fixed in Batch 1 (data integrity)
 
@@ -29,7 +38,7 @@ The Stage 1 audit (`docs/reports/STAGE1_AUDIT_REPORT.md`) found defects that the
 | ID | Defect (Stage 1) | Now |
 |---|---|---|
 | AU-01 | A failed save showed "Completed" with no warning; lost on reload | Shown as "Not saved yet — will retry", kept on the device, retried, sent after reloads |
-| AU-02 | Guest progress in two tabs overwrote each other | Read-modify-write + `storage` events. **Correction (Phase 2 regression):** this narrowed the race but did not close it; near-simultaneous saves can still lose one change — see K-59 |
+| AU-02 | Guest progress in two tabs overwrote each other | Read-modify-write + `storage` events. **Correction (Phase 2 regression):** this narrowed the race but did not close it — **fixed properly in K-59** (atomic IndexedDB transactions) |
 | AU-03 | Expired session not detected; saves failed silently | 401 → logged out with explanation; unsaved changes kept and sent after re-login |
 | AU-04 | Practice accuracy / all-time counts wrong beyond 300 answers | Server-side SQL totals |
 | AU-16 | No rollback or retry | Backoff retries; rejected changes rolled back; idempotent `client_id` |
