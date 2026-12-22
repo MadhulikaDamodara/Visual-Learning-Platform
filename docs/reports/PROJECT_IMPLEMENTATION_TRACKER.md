@@ -122,3 +122,16 @@ Backlog from [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) with final status.
 | A8 | Sign-in could wait forever | Medium | `guestStore.js` (`takeForSync`) | ✅ Verified (sim.) | TC-O19 |
 | A3, A4, A5, A6, T1 | Reopen, blocked, periodic recovery, "Saving…", test weakness | Medium/Low | `guestStore.js`, `SaveStatus.jsx`, tests | ✅ Verified | `k59-audit.test.jsx` |
 
+## Code execution Phase 3 — server foundation
+
+| ID | Item | Main files | Status | Evidence |
+|---|---|---|---|---|
+| P3-a | Blueprint and API boundaries | `backend/app/execution/__init__.py` | ✅ Verified | TC-P1–P3 |
+| P3-b | Provider-neutral interface, contract mirror, mock | `execution/providers/`, `contract.py` | ✅ Verified (mock = plumbing only) | TC-P2, P11 |
+| P3-c | Migration v4 + rollback; concurrent-start fix | `db.py` | ✅ Verified | TC-P9, P10 |
+| P3-d | Shared SQLite limiter, trusted proxies, configurable sign-up limit | `security.py`, `auth.py`, `__init__.py` | ✅ Verified | TC-P6 |
+| P3-e | Auth, ownership, CSRF, validation | `execution/__init__.py` | ✅ Verified | TC-P3, P4 |
+| P3-f | Admission, queue, cancel, breaker, degradation | `admission.py`, `breaker.py` | ✅ Verified | TC-P5, P7, P8 |
+| P3-g | No-provider mode; frontend server provider | `providers/__init__.py`, `serverProvider.js`, `languages.js` | ✅ Verified (Linux); Windows via CI after a push | TC-P1, e2e |
+| P3-h | SA-4 scan, SA-5 scan, pip-audit, CI steps | `scripts/scan-dist.mjs`, tests, `ci.yml` | ✅ Verified locally; CI not run | TC-P13 |
+| P3-i | Live conformance, engine hardening, deployment check (SA-6/7/15) | — | ⏳ Phase 4 | TC-P12 |

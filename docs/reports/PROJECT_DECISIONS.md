@@ -53,4 +53,8 @@
 | 49 | 2026-12-22 | Replay idempotency by per-page sequence watermark | Bigger id list; time-based expiry | Exact, unbounded, compact; requires in-order commits per page, which the retry guarantees | Engineering (audit A1) |
 | 50 | 2026-12-22 | Retry failed guest commits in order, indefinitely while the page is open, with an honest banner | Give up after N tries; let later changes overtake | Order is part of correctness (complete → un-complete); the journal already makes the change safe across reloads | Engineering (audit A2) |
 | 51 | 2026-12-22 | Serialise the signed-in outbox send across tabs with a Web Lock | Leader election via BroadcastChannel; server-side versioning | Smallest change that removes the stale re-send; server versioning would change the API (out of scope) | Engineering (audit O1) |
-
+| 52 | 2026-12-22 | Synchronous runs (P3-1) | Async jobs with polling | No output stored anywhere (D4); no broker needed; bounded by global concurrency | Owner-approved defaults |
+| 53 | 2026-12-22 | Auth limits moved to the shared limiter; SQLite required in production (P3-2) | Memory limiter per process | Limits would multiply with worker count (shown by a negative-control test) | Owner-approved defaults |
+| 54 | 2026-12-22 | `pip-audit` as a pinned dev dependency (P3-3); gunicorn `gthread` (P3-4); public `/languages` (P3-5) | — | Free; nothing shipped; threads keep the app responsive during runs; guests need to see why C++/Java are unavailable | Owner-approved defaults |
+| 55 | 2026-12-22 | Client may supply the run id | Server-only ids | Stop needs the id before the synchronous call returns; ids are 128-bit random, owner-scoped, and a reuse is a 409 | Engineering |
+| 56 | 2026-12-22 | Migrations take the write lock before reading the version | — | Several workers starting together raced (found by tests) | Engineering |

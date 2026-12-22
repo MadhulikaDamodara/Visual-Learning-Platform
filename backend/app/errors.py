@@ -5,24 +5,35 @@ from werkzeug.exceptions import HTTPException
 
 
 class ApiError(Exception):
-    def __init__(self, status, message, fields=None):
+    """An error the client may see. ``code`` is a stable machine-readable reason
+    (e.g. "busy"); ``headers`` adds response headers such as Retry-After."""
+
+    def __init__(self, status, message, fields=None, code=None, headers=None):
         super().__init__(message)
         self.status = status
         self.message = message
         self.fields = fields or {}
+        self.code = code
+        self.headers = headers or {}
 
 
-def error_response(status, message, fields=None):
+def error_response(status, message, fields=None, code=None, headers=None):
     body = {"error": {"message": message}}
+    if code:
+        body["error"]["code"] = code
     if fields:
         body["error"]["fields"] = fields
-    return jsonify(body), status
+    response = jsonify(body)
+    response.status_code = status
+    for name, value in (headers or {}).items():
+        response.headers[name] = str(value)
+    return response
 
 
 def init_app(app):
     @app.errorhandler(ApiError)
     def handle_api_error(e):
-        return error_response(e.status, e.message, e.fields)
+        return error_response(e.status, e.message, e.fields, e.code, e.headers)
 
     @app.errorhandler(HTTPException)
     def handle_http(e):

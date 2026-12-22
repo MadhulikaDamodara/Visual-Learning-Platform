@@ -2,6 +2,19 @@
 
 No automated test fails. Everything below is a scope limit, a deliberate trade-off, or something this environment could not verify.
 
+## Phase 3 — server execution foundation: limitations
+
+| ID | Limitation | Notes |
+|---|---|---|
+| K-68 | **C++ and Java do not run anywhere yet**: no engine is integrated (Phase 4 evaluates Piston and Judge0) | Reported honestly as "not available on this server" |
+| K-69 | The mock provider and the conformance suite on the mock prove plumbing only, **not** isolation or limits | SA-7 is checked live in Phase 4 |
+| K-70 | The circuit breaker is per process | Each worker learns separately that an engine is down (at most 5 failed calls each) |
+| K-71 | The shared limiter and admission use SQLite: correct for many processes on **one** host, not across hosts | A Redis backend would be needed for several app hosts |
+| K-72 | Fixed rate-limit windows allow up to twice the per-minute quota around a window boundary | Accepted; in-flight and global limits are exact |
+| K-73 | Runs are synchronous: each holds a server thread for up to compile + run + 5 s | Bounded by global concurrency; use gunicorn `gthread` |
+| K-74 | Stop does not abort the browser's request; the server returns a `cancelled` result once the engine stops | Honest result; an engine without cancel support stops at its time limit |
+| K-75 | The legacy `VITE_PISTON_URL` browser hook still exists | Removed in Phase 5; the SA-4 scan requires it to be unset |
+
 ## Phase 2 — browser Python execution: limitations
 
 | ID | Limitation | Impact |

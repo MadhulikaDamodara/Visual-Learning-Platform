@@ -1,4 +1,4 @@
-> **Status (2026-12-22):** approved by the owner after independent review; **Phase 2 (Python in the browser) implemented** — see [CODE_EXECUTION.md](../03_SYSTEM_ARCHITECTURE/CODE_EXECUTION.md). Phases 3–7 not started and need separate approval. Kept as approved; findings since then are recorded in the architecture document.
+> **Status (2026-12-22):** approved by the owner after independent review; **Phase 2 (Python in the browser) and Phase 3 (server foundation) implemented** — see [CODE_EXECUTION.md](../03_SYSTEM_ARCHITECTURE/CODE_EXECUTION.md). Phases 4–7 not started and need separate approval. Kept as approved; findings since then are recorded in the architecture document.
 
 # VLP student code execution — final revised plan (for approval)
 

@@ -59,6 +59,8 @@ erDiagram
 | `bookmarks` | (`user_id`, `lesson_key`) | Saved lessons | composite PK makes bookmarking idempotent |
 | `attempts` | `id` | Every practice answer | `CHECK` on `question_type`, `correct`, `hint_used`; index `(user_id, created_at DESC)` |
 | `activity` | `id` | Learning history | `CHECK event IN (...)`; index `(user_id, created_at DESC)`; pruned to 1,000 rows per user |
+| `execution_runs` (v4) | `id` (random) | Code-execution bookkeeping: in-flight runs, ownership, cancel | **No source, stdin or output columns** (tested); `CHECK status IN (...)`; FK `ON DELETE CASCADE`; purged after 24 h |
+| `rate_limits` (v4) | (`key`, `window_start`) | Shared fixed-window rate limits for every process | `WITHOUT ROWID`; old windows purged |
 
 **Why is `lesson_key` not a foreign key?** Lessons are defined in frontend code, not in the database. The API validates the key's format. Unknown-but-well-formed keys are harmless: the dashboard ignores keys that are not in the catalogue (tested in `summarize`).
 
@@ -98,6 +100,9 @@ Never edit an existing migration: databases that already ran it would not see th
 | v2 (Batch 1) | `client_id` on `attempts` and `activity`; partial UNIQUE indexes `(user_id, client_id) WHERE client_id IS NOT NULL`; index `attempts(user_id, lesson_key)` for statistics | Nullable columns: existing rows get NULL; clients that send no `client_id` keep working (tested) | Back up, then drop the 3 indexes, `DROP COLUMN client_id` on both tables, `PRAGMA user_version = 1` (tested; needs SQLite ≥ 3.35). Roll back the code too. Exact SQL: [PROGRESS_PERSISTENCE.md §7](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSISTENCE.md#7-database-change-migration-v2) |
 
 | v3 (Batch 5) | `attempts.question_type` also allows `'fill-line'`. SQLite cannot alter a `CHECK`, so the table is rebuilt in one transaction: create `attempts_new` with the new constraint, copy every row **with its id**, carry over the `AUTOINCREMENT` counter (ids are never reused; mastery relies on id order), drop the old table, rename, recreate the 3 indexes. The user foreign key (`ON DELETE CASCADE`) is unchanged | Existing rows unchanged (tested: identical rows, indexes, counter, `PRAGMA integrity_check` and `foreign_key_check`); unknown types are still rejected | Back up, then run `db.ROLLBACK_V3` (deletes `fill-line` answers, rebuilds with the v2 constraint, `user_version = 2`) with the previous code version. Tested, including re-applying v3 afterwards |
+| v4 (Phase 3) | Adds `execution_runs` and `rate_limits` (see §2). No existing table is touched | Existing rows unchanged (tested on a populated v3 database) | Back up, then run `db.ROLLBACK_V4` (drops only these two tables, `user_version = 3`). Tested, including re-applying v4 afterwards |
+
+**Several processes starting at once** (e.g. gunicorn workers): since Phase 3 each step takes the write lock first (`BEGIN IMMEDIATE`) and re-reads the version inside the transaction, so a step another process just applied is skipped. Switching a new database to WAL mode is retried briefly. Both are tested (`test_migrations_are_safe_when_several_processes_start_together`).
 
 **Safe upgrade procedure:** stop the server, back up `vlp.sqlite3` (`sqlite3 vlp.sqlite3 ".backup pre-upgrade.sqlite3"`), start the new version (pending migrations run automatically, each in one transaction), and check `GET /api/health`. For v3 the rebuild copies the `attempts` table once; on a small classroom database this takes well under a second, but it briefly needs space for a second copy of the table.
 

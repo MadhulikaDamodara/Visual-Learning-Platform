@@ -1,6 +1,6 @@
 # Test Execution Report
 
-> **Latest run: K-59 audit, 2026-12-22 — see [§12](#12-k-59-audit-run).** §11 records the K-59 remediation, §10 code-execution Phase 2, §9 Batch 5, §8 Batch 4, §7 Batch 3, §6 Batch 2, §5 Batch 1; sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
+> **Latest run: code-execution Phase 3, 2026-12-22 — see [§13](#13-code-execution-phase-3-run).** §12 records the K-59 audit, §11 the K-59 remediation, §10 code-execution Phase 2, §9 Batch 5, §8 Batch 4, §7 Batch 3, §6 Batch 2, §5 Batch 1; sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
 
 **Date of final run:** 2026-12-21 · **Branch:** `feature/stage1-mvp` · **Environment:** see [Testing strategy §3](TESTING_STRATEGY.md#3-test-environments)
 **Raw logs:** [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/)
@@ -299,3 +299,25 @@ The remaining complexity tables of all 22 lessons and all 19 find-the-error item
 
 **Sabotage results:** watermark removed → 2 unit failures; in-order retry removed → 4; snapshot overlay removed → 1 (A7). Earlier, atomicity → 7 and journal → 2 unit + 2 browser.
 
+## 13. Code execution Phase 3 run
+
+**Date:** 2026-12-22 · **Raw logs:** [`docs/17_EVIDENCE/phase3/`](../17_EVIDENCE/phase3/)
+
+| Suite | Result | Change vs K-59 audit | Log |
+|---|---|---|---|
+| Clean install / npm audit / lint | ✅ / 0 / 0 | — | `00`–`02` |
+| Vitest | ✅ **714 passed**, 2 skipped — 21 files | +14 | `03` |
+| Coverage | lines 92.07 % | was 92.09 % | `04` |
+| pytest | ✅ **205 passed** | +112 | `05` |
+| pip-audit | ✅ no known vulnerabilities | new | `06` |
+| Build / SA-4 scan / listings | ✅ / ✅ / 117/117 | scan new | `07`–`09` |
+| Playwright full suite (Chromium) | ✅ **99/99 in 3 of 3 runs** | +1 | `10-run1`…`run3` |
+| Phase 3 backend tests × 3 | ✅ 60/60 each | new | `11` |
+
+**Changed existing tests (no assertion weakened):**
+- `test_auth.py::test_health` now expects the new `execution` field;
+- three migration tests apply `ROLLBACK_V4` first (newest first) and expect the current schema version instead of a hard-coded 3.
+
+**Defects found by the new tests and fixed:**
+- Concurrent start-up migrations failed with "table already exists". Reproduced deterministically; the old code fails the test.
+- Switching a new database to WAL mode failed with "database is locked" when another process held a lock.

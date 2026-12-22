@@ -5,6 +5,7 @@ enough, and every query is visible and parameterised — which keeps SQL
 injection impossible by construction (no string-built SQL anywhere).
 """
 import sqlite3
+import time
 from datetime import datetime, timezone
 
 from flask import current_app, g
@@ -107,6 +108,33 @@ MIGRATIONS = [
     # Every row keeps its id (mastery relies on id order) and the AUTOINCREMENT
     # counter is carried over, so ids are never reused. Rollback: ROLLBACK_V3 below.
     _rebuild_attempts("'mcq', 'predict-next', 'predict-output', 'find-error', 'trace', 'fill-line'"),
+    # v4 — code execution bookkeeping (Phase 3). Deliberately NO student content: no source,
+    # stdin or output columns (retention, SA-12). execution_runs tracks in-flight runs for the
+    # cross-process concurrency limits, ownership and cancel; rows are purged after 24 h.
+    # rate_limits backs the shared SQLite limiter. Rollback: ROLLBACK_V4 below.
+    """
+    CREATE TABLE execution_runs (
+        id           TEXT    PRIMARY KEY,
+        user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        language     TEXT    NOT NULL,
+        provider     TEXT    NOT NULL,
+        provider_ref TEXT,
+        status       TEXT    NOT NULL CHECK (status IN ('queued', 'running', 'cancelling', 'finished', 'cancelled', 'failed', 'expired')),
+        result       TEXT    CHECK (result IS NULL OR length(result) <= 32),
+        created_at   TEXT    NOT NULL,
+        started_at   TEXT,
+        finished_at  TEXT
+    );
+    CREATE INDEX idx_runs_user_status ON execution_runs (user_id, status);
+    CREATE INDEX idx_runs_status_created ON execution_runs (status, created_at);
+
+    CREATE TABLE rate_limits (
+        key          TEXT    NOT NULL,
+        window_start INTEGER NOT NULL,
+        count        INTEGER NOT NULL,
+        PRIMARY KEY (key, window_start)
+    ) WITHOUT ROWID;
+    """,
 ]
 
 # Rolls a v3 database back to v2 (run it after a backup, with the previous code version).
@@ -127,8 +155,22 @@ def connect(path):
     conn = sqlite3.connect(path, detect_types=0, timeout=10)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
-    conn.execute("PRAGMA journal_mode = WAL")
+    _enable_wal(conn)
     return conn
+
+
+def _enable_wal(conn, attempts=200):
+    """Switching a database to WAL needs a moment without other locks, and SQLite does not wait for
+    it (no busy handler), so workers starting together on a new database would fail. Retry briefly;
+    once a database is in WAL mode the statement is a no-op."""
+    for attempt in range(attempts):
+        try:
+            conn.execute("PRAGMA journal_mode = WAL")
+            return
+        except sqlite3.OperationalError as e:
+            if "locked" not in str(e) or attempt == attempts - 1:
+                raise
+            time.sleep(0.05)
 
 
 def get_db():
@@ -147,16 +189,46 @@ def schema_version(conn):
     return conn.execute("PRAGMA user_version").fetchone()[0]
 
 
+# Rolls a v4 database back to v3. Drops only execution bookkeeping; user data is untouched.
+ROLLBACK_V4 = "BEGIN; DROP TABLE execution_runs; DROP TABLE rate_limits; PRAGMA user_version = 3; COMMIT;"
+
+
+def _statements(script):
+    """Splits a migration script into complete SQL statements (semicolons inside quotes are respected)."""
+    buf = ""
+    for part in script.split(";"):
+        buf += part + ";"
+        if sqlite3.complete_statement(buf):
+            if buf.strip(" \n\t;"):
+                yield buf
+            buf = ""
+    if buf.strip(" \n\t;"):
+        raise ValueError("incomplete SQL statement in migration")
+
+
 def migrate(path):
-    """Applies pending migrations inside a transaction each. Safe to run repeatedly."""
+    """Applies pending migrations, one transaction each. Safe to run repeatedly — and from several
+    processes at once (gunicorn workers starting together, Phase 3): each step takes the write lock
+    first (BEGIN IMMEDIATE) and re-reads the version inside the transaction, so a step that another
+    process has just applied is skipped instead of failing with "table already exists"."""
     conn = connect(path)
+    conn.isolation_level = None   # transactions are controlled explicitly below
     try:
-        current = schema_version(conn)
         for version, sql in enumerate(MIGRATIONS, start=1):
-            if version <= current:
+            if version <= schema_version(conn):
                 continue
-            # One transaction per migration: either the whole step applies or none of it.
-            conn.executescript("BEGIN;" + sql + f"PRAGMA user_version = {version};COMMIT;")
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                if version <= schema_version(conn):
+                    conn.execute("ROLLBACK")
+                    continue
+                for statement in _statements(sql):
+                    conn.execute(statement)
+                conn.execute(f"PRAGMA user_version = {version}")
+                conn.execute("COMMIT")
+            except BaseException:
+                conn.execute("ROLLBACK")
+                raise
         return schema_version(conn)
     finally:
         conn.close()

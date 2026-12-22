@@ -21,8 +21,24 @@ export VLP_ENV=production
 export VLP_SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
 export VLP_DATABASE=/var/lib/vlp/vlp.sqlite3
 export VLP_FRONTEND_DIST=../dist
-.venv/bin/gunicorn -w 2 -b 127.0.0.1:8000 wsgi:app
+.venv/bin/gunicorn -w 2 --threads 8 -k gthread -b 127.0.0.1:8000 wsgi:app
 ```
+
+`gthread` keeps other requests flowing while a code run waits for its engine (Phase 3). In production the rate limiter is the **shared SQLite** one by default; `VLP_RATE_LIMIT_BACKEND=memory` is refused, because each worker would count separately.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `VLP_RATE_LIMIT_BACKEND` | `memory` (dev), `sqlite` (prod) | Rate-limit store; `sqlite` is shared by every process on the host |
+| `VLP_TRUSTED_PROXIES` | empty | Proxy IPs/CIDRs whose `X-Forwarded-For` is believed (right-most untrusted address = client) |
+| `VLP_REGISTER_PER_IP_PER_HOUR` | 20 | Sign-ups per IP per hour; raise it for a lab where a class registers together |
+| `VLP_EXEC_PROVIDER` | `none` | Execution engine. Phase 3: `none` or `mock` (tests/dev only; refused in production) |
+| `VLP_EXEC_PROVIDER_URL`, `VLP_EXEC_PROVIDER_TOKEN` | empty | For Phase 4 engines; server-side only, never sent to the browser or logged |
+| `VLP_EXEC_USER_INFLIGHT` / `_USER_PER_MIN` / `_IP_PER_MIN` | 1 / 20 / 300 | Per-user and per-IP quotas |
+| `VLP_EXEC_GLOBAL_CONCURRENCY` / `_QUEUE_MAX` / `_QUEUE_WAIT_S` | 4 / 20 / 3 | Global slots and the bounded queue |
+| `VLP_EXEC_BREAKER_FAILURES` / `_BREAKER_COOLDOWN_S` | 5 / 30 | Circuit breaker (per process) |
+| `VLP_EXEC_SOURCE_BYTES`, `_STDIN_BYTES`, `_COMPILE_S`, `_CPU_S`, `_WALL_S`, `_MEMORY_MB`, `_PROCESSES`, `_OUTPUT_CHARS` | 65536, 65536, 10, 2, 5, 256, 64, 65536 | Limits every engine must enforce |
+
+Invalid values stop start-up with a clear message.
 
 Verified on 2026-12-21: `/api/health` returned ok; `/dsa/sorting/bubble-sort` served `index.html` (client-side routing); the session cookie had `Secure; HttpOnly; SameSite=Lax`; Chromium showed no CSP violations or console errors.
 
@@ -41,7 +57,7 @@ server {
 }
 ```
 
-and wrap the app with `werkzeug.middleware.proxy_fix.ProxyFix(app.wsgi_app, x_for=1, x_proto=1)` so rate limiting sees real client IPs.
+and set `VLP_TRUSTED_PROXIES=127.0.0.1` so rate limiting sees real client IPs (headers from anyone else are ignored). For `https://` in the runner CSP, also wrap the app with `werkzeug.middleware.proxy_fix.ProxyFix(app.wsgi_app, x_proto=1)`.
 
 ### Windows
 
@@ -51,13 +67,14 @@ The **development** scripts (`npm run test:backend`, `npm run e2e`, `npm run ver
 
 ### Continuous integration
 
-`.github/workflows/ci.yml` runs on pushes to `main` and `feature/**`, on pull requests and on demand. On Linux, Windows and macOS it runs: `npm ci`, `npm audit`, lint, unit tests, build, backend tests in a fresh virtualenv, and the Playwright suite; on Linux it also compiles and runs all code listings. It only reads the repository (`permissions: contents: read`), uses no secrets and deploys nothing. **It has not run yet**, because the branch has not been pushed.
+`.github/workflows/ci.yml` runs on pushes to `main` and `feature/**`, on pull requests and on demand. On Linux, Windows and macOS it runs: `npm ci`, `npm audit`, lint, unit tests, build, backend tests in a fresh virtualenv (including the no-provider mode), and the Playwright suite. On Linux it also runs `pip-audit` and the SA-4 build scan, and compiles and runs all code listings. It only reads the repository (`permissions: contents: read`), uses no secrets and deploys nothing. **It has not run yet**, because the branch has not been pushed.
 
 ## 3. Operations
 
 | Task | How |
 |---|---|
-| Health check | `GET /api/health` → `{"status":"ok","database":"ok"}` |
+| Health check | `GET /api/health` → `{"status":"ok","database":"ok","execution":"not_configured"}` |
+| Execution retention | Automatic (at most once a minute); or from cron: `flask --app wsgi purge-execution` |
 | Logs | Flask/gunicorn stderr; unexpected errors are logged with stack traces (clients never see them) |
 | Backup | `sqlite3 vlp.sqlite3 ".backup vlp-$(date +%F).sqlite3"` |
 | Schema upgrades | Automatic on start (`PRAGMA user_version` migrations) |
@@ -70,7 +87,11 @@ The **development** scripts (`npm run test:backend`, `npm run e2e`, `npm run ver
 
 `npm run build` copies the self-hosted Pyodide 314.0.8 runtime to `dist/pyodide/314.0.8/` with `.br`/`.gz` copies (about 5.9 MB transferred with Brotli on first use, then cached for a year). Flask serves them with the right types, compression, caching and CORS, and serves `/runner/*` with the sandbox CSP. If a reverse proxy serves `dist/` instead of Flask, it must send the same headers. Copy them from `backend/app/security.py`: `RUNNER_CSP_TEMPLATE` and `RUNNER_HEADERS` for `/runner/*`, `PYODIDE_ASSET_HEADERS` for `/pyodide/*`, plus `Content-Type: application/wasm` for `.wasm`. Behind TLS, configure ProxyFix so the runner CSP is built with `https://`. Details: [CODE_EXECUTION.md](../03_SYSTEM_ARCHITECTURE/CODE_EXECUTION.md).
 
-### 4.2 Legacy: live "Run" buttons via Piston (to be removed in Phase 5)
+### 4.2 C++ and Java (Phase 3 foundation) — no engine yet
+
+Nothing to install. With `VLP_EXEC_PROVIDER` unset (`none`), C++/Java are reported as "not available on this server" and the rest of VLP, Python included, works normally. This is the supported set-up on Windows. A real engine (Piston or Judge0) is evaluated in Phase 4 and will run on a **separate** host; it is not part of this release.
+
+### 4.3 Legacy: live "Run" buttons via Piston (to be removed in Phase 5)
 
 Run a [Piston](https://github.com/engineer-man/piston) server yourself, then build the frontend with `VITE_PISTON_URL=http://your-piston:2000/api/v2/piston`. "Run" buttons then appear under the Python/C++/Java tabs. Do not point it at a public instance: student code would be sent to a third party.
 

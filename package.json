@@ -16,7 +16,8 @@
     "verify:listings": "node scripts/py.mjs listings",
     "build:fill-bank": "node scripts/py.mjs fill-bank",
     "test:backend": "node scripts/py.mjs test",
-    "perf:traces": "vitest run --config scripts/perf/perf.config.js"
+    "perf:traces": "vitest run --config scripts/perf/perf.config.js",
+    "scan:dist": "node scripts/scan-dist.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",

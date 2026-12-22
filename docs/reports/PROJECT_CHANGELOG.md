@@ -2,6 +2,22 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.7.0] — 2026-12-22 — Code execution Phase 3: server foundation
+
+### Added
+- `/api/execution` (languages, runs, run status, cancel) and a provider-neutral interface (`backend/app/execution/`).
+- Mock provider (tests/dev only; executes nothing).
+- Cross-process admission (per-user in flight, global slots, bounded queue) and migration v4 (`execution_runs`, `rate_limits`; no student content).
+- Shared SQLite rate limiter (required in production), `VLP_TRUSTED_PROXIES`, configurable sign-up limit, circuit breaker, 24 h retention.
+- Frontend `serverProvider.js`; C++/Java registry entries (reported "not available" with no engine).
+- Conformance suite (13 C++/Java fixtures), SA-4 build scan (`npm run scan:dist`), `pip-audit` (dev); CI steps for both.
+
+### Fixed
+- Concurrent start-up migrations and the WAL switch could fail when several processes started together.
+
+### Not included
+- No real engine (Piston and Judge0 remain Phase 4 candidates). No UI change (Phase 5).
+
 ## [4.6.2] — 2026-12-22 — K-59 audit fixes
 
 ### Fixed ([audit report](K59_AUDIT_REPORT.md))

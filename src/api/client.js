@@ -9,11 +9,12 @@
  * - Normalises errors into ApiError { status, message, fields }.
  */
 export class ApiError extends Error {
-  constructor(status, message, fields = {}) {
+  constructor(status, message, fields = {}, code = '') {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.fields = fields;
+    this.code = code;              // stable machine-readable reason, e.g. 'busy' (Phase 3)
   }
 }
 
@@ -43,7 +44,7 @@ export async function request(method, path, body) {
   }
   if (!res.ok) {
     const err = data?.error ?? {};
-    throw new ApiError(res.status, err.message || `Request failed (${res.status})`, err.fields || {});
+    throw new ApiError(res.status, err.message || `Request failed (${res.status})`, err.fields || {}, err.code || '');
   }
   return data;
 }

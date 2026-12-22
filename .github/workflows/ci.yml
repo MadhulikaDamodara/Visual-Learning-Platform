@@ -62,8 +62,16 @@ jobs:
           "$PY" -m pip install --upgrade pip
           "$PY" -m pip install -r backend/requirements-dev.txt
 
-      - name: Backend tests
+      - name: Backend tests (includes the no-provider mode, the default on Windows)
         run: npm run test:backend
+
+      - name: Python dependency audit (SA-14)
+        if: runner.os == 'Linux'
+        run: backend/.venv/bin/pip-audit -r backend/requirements.txt -r backend/requirements-prod.txt
+
+      - name: No engine URL or secret in the built frontend (SA-4)
+        if: runner.os == 'Linux'
+        run: npm run scan:dist
 
       - name: Install Playwright's Chromium
         run: npx playwright install --with-deps chromium

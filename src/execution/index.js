@@ -4,10 +4,12 @@
  */
 import { createExecutionManager } from './ExecutionManager';
 import { createPyodideProvider } from './providers/pyodideProvider';
+import { createServerProvider } from './providers/serverProvider';
 
 export const executionManager = createExecutionManager({
   providers: {
     pyodide: () => createPyodideProvider(),
+    server: () => createServerProvider(),
   },
 });
 

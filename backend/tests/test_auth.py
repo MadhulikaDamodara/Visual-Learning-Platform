@@ -4,7 +4,7 @@ import sqlite3
 def test_health(api):
     r = api.get("/health")
     assert r.status_code == 200
-    assert r.get_json() == {"status": "ok", "database": "ok"}
+    assert r.get_json() == {"status": "ok", "database": "ok", "execution": "not_configured"}   # Phase 3: no provider by default
 
 
 def test_register_logs_in_and_hashes_password(api, app):

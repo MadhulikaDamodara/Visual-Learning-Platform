@@ -5,6 +5,11 @@ Configuration (environment variables):
   VLP_SECRET_KEY    required in production; signs the session cookie
   VLP_DATABASE      path to the SQLite file (default: backend/instance/vlp.sqlite3)
   VLP_FRONTEND_DIST optional path to the built frontend (dist/) to serve the SPA from Flask
+  VLP_RATE_LIMIT_BACKEND  'memory' (development default) or 'sqlite' (shared across processes;
+                    the default and the only option allowed in production)
+  VLP_TRUSTED_PROXIES     comma-separated proxy IPs/CIDRs whose X-Forwarded-For is believed
+  VLP_REGISTER_PER_IP_PER_HOUR  sign-ups per IP per hour (default 20; raise it for a shared lab)
+  VLP_EXEC_*        code execution settings (see app/execution/config.py and DEPLOYMENT.md)
 """
 import logging
 import os
@@ -15,8 +20,17 @@ from pathlib import Path
 from flask import Flask, jsonify, request, send_from_directory
 from werkzeug.exceptions import NotFound
 
-from . import auth, db, errors, progress
-from .security import add_security_headers, csrf_guard
+from . import auth, db, errors, execution, progress
+from .security import RateLimiter, SqliteLimiter, add_security_headers, csrf_guard, limiter, parse_trusted_proxies
+
+
+def _positive_int(name, default):
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    if not raw.isdigit() or int(raw) < 1:
+        raise RuntimeError(f"{name} must be a positive whole number, got {raw!r}")
+    return int(raw)
 
 
 def create_app(test_config=None):
@@ -42,9 +56,18 @@ def create_app(test_config=None):
         PERMANENT_SESSION_LIFETIME=timedelta(days=14),
         MAX_CONTENT_LENGTH=512 * 1024,  # reject very large request bodies
         JSON_SORT_KEYS=False,
+        RATE_LIMIT_BACKEND=os.environ.get("VLP_RATE_LIMIT_BACKEND", "sqlite" if env == "production" else "memory"),
+        TRUSTED_PROXIES=parse_trusted_proxies(os.environ.get("VLP_TRUSTED_PROXIES", "")),
+        REGISTER_PER_IP_PER_HOUR=_positive_int("VLP_REGISTER_PER_IP_PER_HOUR", 20),
     )
     if test_config:
         app.config.update(test_config)
+    backend = app.config["RATE_LIMIT_BACKEND"]
+    if backend not in ("memory", "sqlite"):
+        raise RuntimeError("VLP_RATE_LIMIT_BACKEND must be 'memory' or 'sqlite'.")
+    if backend == "memory" and env == "production":
+        # Several worker processes would each count separately, multiplying every limit.
+        raise RuntimeError("VLP_RATE_LIMIT_BACKEND=memory is not allowed in production; use 'sqlite'.")
 
     if not app.logger.handlers:
         logging.basicConfig(level=logging.INFO)
@@ -53,17 +76,20 @@ def create_app(test_config=None):
     db.migrate(app.config["DATABASE"])
     db.init_app(app)
     errors.init_app(app)
+    limiter.use(SqliteLimiter(app.config["DATABASE"]) if backend == "sqlite" else RateLimiter())
 
     app.before_request(csrf_guard)
     app.before_request(auth.load_current_user)
     app.after_request(add_security_headers)
     app.register_blueprint(auth.bp)
     app.register_blueprint(progress.bp)
+    execution.init_app(app, env)
 
     @app.get("/api/health")
     def health():
         db.get_db().execute("SELECT 1").fetchone()
-        return jsonify({"status": "ok", "database": "ok"})
+        # The app is healthy even when the execution engine is not (graceful degradation).
+        return jsonify({"status": "ok", "database": "ok", "execution": app.extensions["vlp_execution"].health_label()})
 
     dist = app.config.get("FRONTEND_DIST")
     if dist and Path(dist, "index.html").is_file():

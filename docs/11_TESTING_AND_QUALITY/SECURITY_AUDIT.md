@@ -46,6 +46,25 @@
 | F-15 | Low | (Phase 2) `/runner/*` must be framable by the app, unlike every other page (`X-Frame-Options: DENY`) | Narrow exception: `SAMEORIGIN` + `frame-ancestors <origin>` for `/runner/*` only, with its own restrictive CSP including `sandbox allow-scripts` (tested in pytest and e2e) |
 | F-16 | Info | (Phase 2) Pyodide files are served with `Access-Control-Allow-Origin: *` | Required because the Worker's origin is opaque. The files are public, versioned and immutable; no user data is involved (tested) |
 
+### Phase 3 — server execution foundation (SA-4 … SA-15)
+
+| SA | Criterion | Status | Evidence |
+|---|---|---|---|
+| SA-4 | No engine URL, token or internal address in the built frontend | ✅ | `npm run scan:dist` builds with dummy secrets set and scans every file (also checked that a leaked URL is detected) |
+| SA-5 | Flask never executes student code | ✅ | AST scan of `backend/app` (no `subprocess`, `pty`, `os.system/exec*/spawn*/fork`, `eval`, `exec`, `compile`) |
+| SA-6 | Engine reachable only from Flask | ⏳ Phase 4 | Needs a deployed engine |
+| SA-7 | Limits enforced by every engine | ⏳ Phase 4 (live) | Conformance suite and 13 fixtures ready; green on the mock = **plumbing only** |
+| SA-8 | Limits hold across processes; per-IP configurable; trusted proxies | ✅ | Two real server processes on one SQLite file (exact per-user quota; in-flight and global limits); negative control shows the memory limiter fails; proxy tests |
+| SA-9 | Authentication and authorisation | ✅ | 401 guest; 404 for another user's run (indistinguishable from unknown); 403 without CSRF header; 415 non-JSON |
+| SA-10 | Input validation | ✅ | Unknown language, oversize source/stdin, NUL, invalid Unicode, bad run id → 400 |
+| SA-11 | Graceful degradation, no leaks | ✅ | Fake engine down/slow/500/full/invalid JSON → 503 + `Retry-After`, no URL/stack; breaker; app keeps working (pytest + e2e) |
+| SA-12 | Retention | ✅ schema/purge · ⏳ engine-side (Phase 4) · ⏳ Clear drafts (Phase 5) | No content columns (tested); 24 h purge; account deletion cascades |
+| SA-13 | Secrets only from the environment, never logged | ✅ | Dummy token, source and stdin markers never appear in logs or responses on any failure path |
+| SA-14 | Dependencies | ✅ npm, pip · ⏳ image digests (Phase 4) | `npm audit` 0; `pip-audit` 0 (pinned dev dependency) |
+| SA-15 | Engine hardening | ⏳ Phase 4 | No engine configured |
+
+Also found and fixed during Phase 3: concurrent start-up migrations could fail ("table already exists"), and so could the WAL switch ("database is locked"). Both affect multi-process deployments, and both are fixed and tested.
+
 ## 3. Evidence (tests)
 
 `backend/tests/test_auth.py`: hashing, cookie flags, generic login errors, rate limit, CSRF header, content type, session invalidation, cascade delete, tampered cookie.

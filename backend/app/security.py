@@ -1,9 +1,11 @@
-"""Cross-cutting security: CSRF guard, simple rate limiting, response headers."""
+"""Cross-cutting security: CSRF guard, rate limiting (memory or shared SQLite), client IP, headers."""
+import ipaddress
+import sqlite3
 import threading
 import time
 from collections import OrderedDict, deque
 
-from flask import request
+from flask import current_app, request
 
 from .errors import ApiError
 
@@ -109,7 +111,8 @@ class RateLimiter:
                 self._hits[key] = (q, window_seconds)
                 self._hits.move_to_end(key)
                 retry = int(window_seconds - (now - q[0])) + 1
-                raise ApiError(429, f"Too many attempts. Try again in {retry} seconds.")
+                raise ApiError(429, f"Too many attempts. Try again in {retry} seconds.",
+                               code="rate_limited", headers={"Retry-After": retry})
             q.append(now)
             self._hits[key] = (q, window_seconds)
             self._hits.move_to_end(key)
@@ -129,12 +132,133 @@ class RateLimiter:
             return len(self._hits)
 
 
-limiter = RateLimiter()
+class SqliteLimiter:
+    """Fixed-window limiter shared by every process that uses the same SQLite file (Phase 3, D5).
+
+    One atomic statement per hit (INSERT … ON CONFLICT … DO UPDATE … RETURNING), so
+    concurrent processes can never both take the last slot. Table: ``rate_limits`` (migration v4).
+    If the database stays locked past ``busy_timeout`` the request is refused (503), never let through.
+    """
+
+    def __init__(self, path, clock=time.time, busy_timeout=2.0):
+        self._path = path
+        self._clock = clock
+        self._busy_timeout = busy_timeout
+
+    def _connect(self):
+        conn = sqlite3.connect(self._path, timeout=self._busy_timeout, isolation_level=None)
+        conn.execute(f"PRAGMA busy_timeout = {int(self._busy_timeout * 1000)}")
+        return conn
+
+    def hit(self, key, limit, window_seconds):
+        now = self._clock()
+        window_start = int(now // window_seconds * window_seconds)
+        try:
+            conn = self._connect()
+            try:
+                count = conn.execute(
+                    "INSERT INTO rate_limits (key, window_start, count) VALUES (?, ?, 1) "
+                    "ON CONFLICT (key, window_start) DO UPDATE SET count = count + 1 RETURNING count",
+                    (key, window_start),
+                ).fetchone()[0]
+            finally:
+                conn.close()
+        except sqlite3.OperationalError as e:
+            raise ApiError(503, "The server is busy. Please try again in a moment.",
+                           code="busy", headers={"Retry-After": 2}) from e
+        if count > limit:
+            retry = max(1, int(window_start + window_seconds - now) + 1)
+            raise ApiError(429, f"Too many attempts. Try again in {retry} seconds.",
+                           code="rate_limited", headers={"Retry-After": retry})
+
+    def _maintenance(self, sql, args=()):
+        """Housekeeping statements; a missing table (database already removed) is not an error."""
+        try:
+            conn = self._connect()
+            try:
+                return conn.execute(sql, args).fetchone()
+            finally:
+                conn.close()
+        except sqlite3.OperationalError:
+            return None
+
+    def reset(self, key):
+        self._maintenance("DELETE FROM rate_limits WHERE key = ?", (key,))
+
+    def purge(self, older_than_seconds=86_400):
+        self._maintenance("DELETE FROM rate_limits WHERE window_start < ?", (int(self._clock() - older_than_seconds),))
+
+    def clear(self):
+        self._maintenance("DELETE FROM rate_limits")
+
+    def __len__(self):
+        row = self._maintenance("SELECT COUNT(DISTINCT key) FROM rate_limits")
+        return row[0] if row else 0
+
+
+class LimiterProxy:
+    """The object every module imports as ``limiter``; ``create_app`` chooses its backend."""
+
+    def __init__(self, backend):
+        self.backend = backend
+
+    def use(self, backend):
+        self.backend = backend
+
+    def hit(self, key, limit, window_seconds):
+        return self.backend.hit(key, limit, window_seconds)
+
+    def reset(self, key):
+        return self.backend.reset(key)
+
+    def clear(self):
+        return self.backend.clear()
+
+    def __len__(self):
+        return len(self.backend)
+
+
+limiter = LimiterProxy(RateLimiter())
+
+
+def parse_trusted_proxies(value):
+    """'10.0.0.1, 10.1.0.0/16' → list of networks. Invalid entries stop startup (never ignored)."""
+    networks = []
+    for part in (value or "").split(","):
+        part = part.strip()
+        if not part:
+            continue
+        try:
+            networks.append(ipaddress.ip_network(part, strict=False))
+        except ValueError as e:
+            raise RuntimeError(f"VLP_TRUSTED_PROXIES: invalid address or network {part!r}") from e
+    return networks
+
+
+def _ip_in(addr, networks):
+    try:
+        ip = ipaddress.ip_address(addr)
+    except ValueError:
+        return False
+    return any(ip in net for net in networks)
 
 
 def client_ip():
-    # Behind a reverse proxy configure werkzeug's ProxyFix so remote_addr is the real client.
-    return request.remote_addr or "unknown"
+    """The client's address. X-Forwarded-For is used only when the request comes from a configured
+    trusted proxy (VLP_TRUSTED_PROXIES); then the right-most address that is not a trusted proxy is
+    the client. Anything else could be spoofed by the client and is ignored."""
+    remote = request.remote_addr or "unknown"
+    trusted = current_app.config.get("TRUSTED_PROXIES") or []
+    if not trusted or not _ip_in(remote, trusted):
+        return remote
+    chain = [p.strip() for p in request.headers.get("X-Forwarded-For", "").split(",") if p.strip()]
+    for addr in reversed(chain):
+        if not _ip_in(addr, trusted):
+            try:
+                return str(ipaddress.ip_address(addr))
+            except ValueError:
+                return remote
+    return remote
 
 
 def add_security_headers(response):

@@ -63,7 +63,7 @@ def test_migration_v2_to_v3_keeps_rows_ids_indexes_and_counter(tmp_path):
     conn = _v2_database(path)
     before = conn.execute("SELECT * FROM attempts ORDER BY id").fetchall()
     conn.close()
-    assert db.migrate(path) == 3
+    assert db.migrate(path) == len(db.MIGRATIONS)   # v3 and every later migration
     conn = sqlite3.connect(path)
     assert conn.execute("SELECT * FROM attempts ORDER BY id").fetchall() == [tuple(r) for r in before]
     names = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'attempts'")}
@@ -101,12 +101,13 @@ def test_documented_migration_v3_rollback_works(tmp_path):
     conn.execute("INSERT INTO attempts (user_id, lesson_key, question_id, question_type, correct, created_at) "
                  "VALUES (1, 'a/b', 'f', 'fill-line', 1, 'now')")
     conn.commit()
+    conn.executescript(db.ROLLBACK_V4)   # newest first
     conn.executescript(db.ROLLBACK_V3)
     assert conn.execute("PRAGMA user_version").fetchone()[0] == 2
     assert conn.execute("SELECT COUNT(*) FROM attempts WHERE question_type = 'fill-line'").fetchone()[0] == 0
     assert conn.execute("SELECT COUNT(*) FROM attempts").fetchone()[0] == 4
     conn.close()
-    assert db.migrate(path) == 3   # and v3 can be re-applied afterwards
+    assert db.migrate(path) == len(db.MIGRATIONS)   # and v3 (and v4) can be re-applied afterwards
 
 
 def test_fill_line_answers_are_saved_through_the_api(api, user):

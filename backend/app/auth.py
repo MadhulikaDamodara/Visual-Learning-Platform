@@ -7,7 +7,7 @@ changing the password bumps the version, which invalidates every other session.
 import sqlite3
 from functools import wraps
 
-from flask import Blueprint, g, jsonify, request, session
+from flask import Blueprint, current_app, g, jsonify, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from . import validation as v
@@ -57,7 +57,7 @@ def _start_session(row):
 
 @bp.post("/register")
 def register():
-    limiter.hit(f"register:{client_ip()}", limit=20, window_seconds=3600)
+    limiter.hit(f"register:{client_ip()}", limit=current_app.config["REGISTER_PER_IP_PER_HOUR"], window_seconds=3600)
     data = v.require_json_object(request.get_json(silent=True))
     fields = {}
     values = {}

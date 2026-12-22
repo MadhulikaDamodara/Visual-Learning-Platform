@@ -1,11 +1,11 @@
-# Code execution — architecture (Phase 2: Python in the browser)
+# Code execution — architecture (Phase 2: Python in the browser · Phase 3: server foundation)
 
 **Purpose.** Let students run their own code safely. This document describes what is **implemented and verified in Phase 2** (Python in the browser) and the extension points for later phases. The approved overall plan is in [CODE_EXECUTION_PLAN.md](../reports/CODE_EXECUTION_PLAN.md).
 
 **Status (Phase 2):**
 - Python in the browser works and is tested in **Chromium only**.
 - Firefox, Edge and WebKit tests are prepared but **not yet run**.
-- C++/Java server execution is **not implemented** (Phases 3–4).
+- **Phase 3 (server foundation) is implemented** (§10): API, provider interface, cross-process quotas, degradation, mock provider and conformance suite. **No real engine is configured or selected**, so C++/Java report "not available on this server" everywhere. Piston and Judge0 remain Phase 4 candidates.
 - The editor and lesson integration are not built yet (Phases 5–6).
 - The runner is available at `/run/python` as an unlinked preview page.
 
@@ -178,7 +178,7 @@ The design depends on a `data:` URL module Worker inside an opaque-origin iframe
 ## 8. Extending
 
 - **A new browser language:** a registry entry in `languages.js` plus a provider implementing `{ id, getState, subscribe, prepare, reset, run }` that returns `ExecutionResult`s. The UI needs no change.
-- **Server languages (Phases 3–4):** a provider that calls the Flask `/api/exec/*` endpoints. The contract and UI stay the same.
+- **Server languages:** the frontend side is done (`serverProvider.js`, §10). A new **engine** = one Python class implementing `ExecutionProvider` (`backend/app/execution/providers/base.py`) that passes the conformance suite live; register it in `providers/__init__.py`. A new **language** = an entry in `languages.js` and `SERVER_LANGUAGES` plus provider configuration plus fixtures in `conformance_fixtures.py`.
 - **Updating Pyodide:**
   - change `PYODIDE_VERSION` in `runtimeConfig.js` and `security.py`, and the exact version in `package.json`;
   - run `npm install`;
@@ -208,3 +208,49 @@ Then work through these checks:
    ```
 
    The backend virtualenv must exist; see the README.
+
+## 10. Server execution foundation (Phase 3)
+
+**Status:** implemented and tested with a **mock** provider and a test-only HTTP provider. **No real execution engine is integrated** (Phase 4 evaluates Piston and Judge0). Default mode: **no provider**, in which C++/Java are reported as not available and everything else works, Windows included.
+
+```mermaid
+sequenceDiagram
+  participant B as Browser (serverProvider.js)
+  participant F as Flask /api/execution
+  participant D as SQLite (execution_runs, rate_limits)
+  participant P as Provider (none · mock · Phase 4 engine)
+  B->>F: POST /runs {language, source, stdin, run_id} + session + X-Requested-With
+  F->>F: login, CSRF, validation (64 KB, UTF-8, no NUL)
+  F->>D: rate limits (per IP, per user) — atomic upsert
+  F->>D: BEGIN IMMEDIATE: per-user in flight, global slots, bounded FIFO queue
+  F->>P: run(request, limits, ctx{deadline, on_ref, cancelled})
+  P-->>F: partial result (or ProviderError)
+  F->>D: release slot (finished / failed / cancelled)
+  F-->>B: 200 {run_id, result: ExecutionResult} · or 429 / 503 + Retry-After
+```
+
+| Piece | File | Notes |
+|---|---|---|
+| API | `backend/app/execution/__init__.py` | `GET /languages` (public), `POST /runs`, `GET /runs/<id>`, `POST /runs/<id>/cancel` (owner only; another user's run → 404). See [API reference](../07_API_AND_INTEGRATIONS/API_REFERENCE.md#code-execution--apiexecution-phase-3) |
+| Contract | `backend/app/execution/contract.py` | Server copy of `contract.js`; normalises engine output (statuses, UTF-8 replacement, 64 K clipping, `truncated`). A test keeps both copies equal |
+| Configuration | `backend/app/execution/config.py` | Every limit and quota from `VLP_EXEC_*` with safe defaults; invalid values stop start-up |
+| Provider interface | `providers/base.py` | `ExecutionProvider` (`languages`, `run`, `cancel`, `health`), `RunContext`, `ProviderError`, `http_json` (stdlib; errors carry no URL, header or body) |
+| Providers | `providers/__init__.py`, `providers/mock.py` | `none` (default) and `mock` (**executes nothing**; refused in production) |
+| Admission | `admission.py` | Cross-process limits in one `BEGIN IMMEDIATE` transaction; stale rows expire; 24 h retention |
+| Breaker | `breaker.py` | Per process: after 5 consecutive engine failures, 503 for 30 s without calling the engine |
+| Shared limiter | `backend/app/security.py` (`SqliteLimiter`) | Fixed windows in `rate_limits`; required in production; also used for login/sign-up limits |
+| Frontend | `src/execution/providers/serverProvider.js`, `languages.js` | C++/Java registered with `provider: 'server'`; availability from `/languages`; Stop calls the cancel endpoint. No UI change yet (Phase 5) |
+
+**Decisions (P3-1…P3-5, recommended defaults applied):** runs are **synchronous** (no output is stored anywhere); auth limits moved to the shared limiter; `pip-audit` is a development dependency; production uses gunicorn `gthread`; `/languages` is public.
+
+**Admission:**
+1. per-IP cap;
+2. per-user per-minute quota;
+3. per-user runs in flight (429 `run_in_progress`);
+4. global concurrency, waiting in a bounded FIFO queue (`VLP_EXEC_QUEUE_WAIT_S`), otherwise 503 `busy` with `Retry-After`.
+
+Stop on a running program sets `cancelling`; the slot is released only when the engine has stopped, so Stop cannot be used to bypass the limits.
+
+**Graceful degradation:** an engine that is unreachable, slow, broken (5xx, invalid JSON) or full gives `503 provider_unavailable` with `Retry-After`. There is no stack trace, URL or engine message in the response, and the log records no source, input or token. `/api/health` stays 200 and reports `execution: ok | unavailable | not_configured`.
+
+**Conformance suite** (`backend/tests/conformance_fixtures.py`, `test_conformance.py`): 13 real C++/Java programs, compiled locally to prove they are valid. They cover hello, stdin, empty output, compile and runtime errors, CPU and wall timeouts, memory, output flood, process limit, network, filesystem isolation and Unicode. Today they run against the mock, which proves **plumbing only**. At the Phase 4 gate they run live (`VLP_CONFORMANCE_PROVIDERS=<engine>`) for SA-7.

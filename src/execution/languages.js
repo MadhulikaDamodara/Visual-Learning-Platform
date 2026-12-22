@@ -4,8 +4,17 @@
  * language name.
  *
  * Adding a language later = one entry here + a provider that passes the conformance tests.
- * Phase 2 registers Python only: C++ and Java arrive with server providers in Phase 3/4.
+ * Python runs in the browser (Phase 2). C++ and Java are registered for the server provider
+ * (Phase 3); whether they can run is decided by the server (/api/execution/languages): with no
+ * execution engine configured — the default — they report "not available on this server".
  */
+const SERVER_LIMITS = {
+  timeMs: 20_000,                // the server answers within compile + run time limits
+  outputChars: 65_536,
+  sourceChars: 65_536,           // the server re-checks 64 KB in UTF-8 bytes
+  stdinChars: 65_536,
+};
+
 export const LANGUAGES = {
   python: {
     id: 'python',
@@ -19,6 +28,24 @@ export const LANGUAGES = {
       stdinChars: 65_536,
     },
     starter: 'name = input("What is your name? ")\nprint(f"Hello, {name}!")\n',
+    sampleStdin: 'Ada\n',
+  },
+  cpp: {
+    id: 'cpp',
+    label: 'C++',
+    provider: 'server',            // runs on a separate execution engine, never in the browser or Flask
+    fileName: 'main.cpp',
+    limits: SERVER_LIMITS,
+    starter: '#include <iostream>\n#include <string>\n\nint main() {\n    std::string name;\n    std::getline(std::cin, name);\n    std::cout << "Hello, " << name << "!\\n";\n}\n',
+    sampleStdin: 'Ada\n',
+  },
+  java: {
+    id: 'java',
+    label: 'Java',
+    provider: 'server',
+    fileName: 'Main.java',
+    limits: SERVER_LIMITS,
+    starter: 'import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        String name = new Scanner(System.in).nextLine();\n        System.out.println("Hello, " + name + "!");\n    }\n}\n',
     sampleStdin: 'Ada\n',
   },
 };

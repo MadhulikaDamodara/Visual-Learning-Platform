@@ -10,18 +10,18 @@
 | CSRF header | Every `POST`/`PUT`/`PATCH`/`DELETE` must send `X-Requested-With: VLP`, otherwise **403**. |
 | Body type | If a mutating request has a body it must be `Content-Type: application/json`, otherwise **415**. |
 | Size limit | Request bodies over 512 KiB → **413**. |
-| Errors | `{"error": {"message": "...", "fields": {"field": "message"}}}` (`fields` only for validation errors). |
+| Errors | `{"error": {"message": "...", "code": "...", "fields": {"field": "message"}}}` (`fields` only for validation errors; `code` is a stable reason such as `rate_limited`, `busy`, `provider_unavailable`; 429/503 may add a `Retry-After` header). |
 | Lesson key | `topic/subtopic`, lowercase letters/digits/hyphens, ≤ 80 chars, e.g. `sorting/bubble-sort`. Anything else → **400**. |
 | Timestamps | ISO-8601 UTC with milliseconds, e.g. `2026-12-21T10:15:30.123Z`. |
 
-Status codes used: 200, 201, 400, 401, 403, 404, 405, 409, 413, 415, 429, 500.
+Status codes used: 200, 201, 400, 401, 403, 404, 405, 409, 413, 415, 429, 500, 503.
 
 ---
 
 ## Health
 
 ### `GET /api/health`
-Checks the app and the database. → `200 {"status": "ok", "database": "ok"}`
+Checks the app and the database. → `200 {"status": "ok", "database": "ok", "execution": "not_configured"}`. `execution` is `ok`, `unavailable` (engine failing) or `not_configured`; the app stays healthy either way.
 
 ---
 
@@ -126,3 +126,34 @@ curl -b jar -X PUT -H 'X-Requested-With: VLP' -H 'Content-Type: application/json
 | Google Fonts (Inter, Space Grotesk, JetBrains Mono) | Loaded by `index.html`. If unavailable, system fonts are used. |
 | Piston code execution | **Optional, off by default.** The public instance (emkc.org) has returned HTTP 401 since 15 Feb 2026 (verified 2026-12-21). Set `VITE_PISTON_URL` to a self-hosted Piston server to show "Run" buttons. |
 | AI services | None. The core platform needs no paid API. |
+
+---
+
+## Code execution — `/api/execution` (Phase 3)
+
+Flask never runs code itself: it validates, applies quotas and forwards to the configured engine. **No engine is configured by default.**
+
+### `GET /api/execution/languages`
+Public. → `200 {"languages": [{"id": "cpp", "label": "C++", "where": "server", "available": false, "reason": "not_configured", "runtime": ""}, …], "limits": {"sourceBytes": 65536, "stdinBytes": 65536, "compileS": 10, "cpuS": 2, "wallS": 5, "memoryMb": 256, "outputChars": 65536}}`.
+`reason` is one of `not_configured`, `provider_unavailable`, `sign_in_required`, or `null` when available.
+
+### `POST /api/execution/runs` 🔒
+Body `{"language": "cpp" | "java", "source": "…", "stdin": "…", "run_id"?: "[A-Za-z0-9_-]{22,64}"}`.
+- Synchronous: it answers within compile + run limits + 5 s.
+- `200 {"run_id": "…", "result": ExecutionResult}`, with the same fields as `src/execution/contract.js`.
+
+| Status | `code` | When |
+|---|---|---|
+| 400 | `unsupported_language` / — | Unknown language, empty or oversize (64 KB UTF-8) source or stdin, NUL, invalid Unicode, bad `run_id` |
+| 401 | — | Not signed in |
+| 403 / 415 | — | Missing `X-Requested-With` / not JSON |
+| 409 | `run_id_conflict` | `run_id` already used |
+| 429 | `rate_limited` / `run_in_progress` | Per-IP or per-user quota; a run already in flight (+ `Retry-After`) |
+| 503 | `execution_not_configured` | No engine on this server (no `Retry-After`: permanent) |
+| 503 | `busy` / `provider_unavailable` | Queue full or wait exceeded; engine down, slow, broken or full (+ `Retry-After`) |
+
+### `GET /api/execution/runs/<run_id>` 🔒
+Owner only (another user's run is **404**). → `{"run_id", "language", "status": "queued|running|cancelling|finished|cancelled|failed|expired", "result": "<contract status>|null", "created_at", "finished_at"}`. It never includes source, input or output.
+
+### `POST /api/execution/runs/<run_id>/cancel` 🔒
+Owner only. → `{"run_id", "status"}`. A queued run is `cancelled` at once. A running one becomes `cancelling`, and the `POST /runs` call returns a `cancelled` result once the engine stops.

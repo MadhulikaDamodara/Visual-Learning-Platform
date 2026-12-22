@@ -247,6 +247,24 @@ Legend: ✅ Pass · ❌ Fail · ⛔ Blocked. **Issue** refers to the defect IDs 
 | TC-O18 | Change before the login check finishes (sim.) | slow `/auth/me`, failing commit | complete, then auth resolves | change stays on screen, then saved | As expected; fails without the overlay | ✅ | `k59-audit.test.jsx` | A7 |
 | TC-O19 | Sign-in with failing guest storage (sim.) | every commit fails | merge | completes < 2 s, includes pending change | As expected | ✅ | `k59-audit.test.jsx` | A8 |
 
+## P. Server execution foundation (Phase 3)
+
+| ID | Objective | Input | Expected | Actual | Result | Evidence |
+|---|---|---|---|---|---|---|
+| TC-P1 | No-provider mode | default config | C++/Java `not_configured`; `POST /runs` 503 `execution_not_configured`; app works | As expected (pytest + e2e) | ✅ | `test_no_provider_mode`, `execution-server.spec.js` |
+| TC-P2 | Run with mock | hello fixture | 200, normalised result, row has no content | As expected | ✅ | `test_run_returns_…` |
+| TC-P3 | Auth/ownership/CSRF (SA-9) | guest; other user; no header; form body | 401; 404; 403; 415 | As expected | ✅ | `test_authentication_ownership_and_csrf` |
+| TC-P4 | Validation (SA-10) | 10 invalid payloads + lone surrogate | 400 with field | As expected | ✅ | `test_input_validation`, `test_invalid_unicode…` |
+| TC-P5 | Quotas | per minute; in flight; global; queue; bounded wait | 429 / 429 / 503 / queued OK / 503 | As expected | ✅ | 5 tests |
+| TC-P6 | Cross-process (SA-8) | 12 parallel runs over 2 processes, quota 5 | exactly 5 accepted; memory control → 10 | As expected | ✅ | `test_execution_processes.py` |
+| TC-P7 | Cancel | running; queued; slot kept while cancelling | cancelled; cancelled; 429 | As expected | ✅ | 3 tests |
+| TC-P8 | Degradation (SA-11, SA-13) | engine refused/slow/500/busy/invalid JSON; breaker | 503 + Retry-After; no URL/token/source in response or log | As expected | ✅ | 7 tests |
+| TC-P9 | Retention and migration (SA-12) | schema; purge; account deletion; v3→v4→v3→v4 | no content columns; 24 h; cascade; data identical | As expected | ✅ | 4 tests |
+| TC-P10 | Concurrent migrations | 4 migrations held behind a write lock | all succeed | As expected; old code fails ("table users already exists") | ✅ | `test_migrations_are_safe…` |
+| TC-P11 | Conformance (mock) | 13 cases × 2 languages | expectations met (plumbing only) | 26/26 | ✅ | `test_conformance.py` |
+| TC-P12 | Live conformance (SA-7) | real engine | — | **Not run** (Phase 4) | ⏳ | — |
+| TC-P13 | SA-4 / SA-5 / SA-14 | build scan; AST scan; audits | no findings | As expected | ✅ | `08-scan-dist.txt`, pytest, `06-pip-audit.txt` |
+
 ## H. Blocked / not executed
 
 | ID | Objective | Status | Reason |

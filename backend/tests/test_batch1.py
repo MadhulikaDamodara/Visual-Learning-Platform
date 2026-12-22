@@ -111,6 +111,7 @@ def test_documented_migration_v2_rollback_works(tmp_path):
     path = str(tmp_path / "rb.sqlite3")
     db.migrate(path)
     conn = sqlite3.connect(path)
+    conn.executescript(db.ROLLBACK_V4)   # roll back newest first (v4 is execution bookkeeping only)
     conn.executescript(
         "DROP INDEX idx_attempts_client; DROP INDEX idx_activity_client; DROP INDEX idx_attempts_user_lesson;"
         "ALTER TABLE attempts DROP COLUMN client_id; ALTER TABLE activity DROP COLUMN client_id; PRAGMA user_version = 1;")

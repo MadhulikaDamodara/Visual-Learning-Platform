@@ -7,7 +7,9 @@
  * limits, asks the matching provider to run it, and always resolves with a well-formed
  * ExecutionResult (never throws, never returns a fake success).
  *
- * Providers implement: { id, getState(), subscribe(fn), prepare(), reset(), run(request, { signal, limits }) }.
+ * Providers implement: { id, getState(language), subscribe(fn), prepare(language), reset(), run(request, { signal, limits }) }.
+ * One provider instance can serve several languages (the server provider runs C++ and Java), so
+ * the language is passed along; a single-language provider may ignore it.
  * They are created lazily, so importing this module creates no iframe and downloads nothing.
  */
 import { failure, makeResult } from './contract';
@@ -40,14 +42,14 @@ export function createExecutionManager({ languages = getLanguage, providers }) {
     getState(language) {
       const { lang, provider } = providerFor(language);
       if (!lang || !provider) return UNAVAILABLE;      // stable object (safe for useSyncExternalStore)
-      return provider.getState();
+      return provider.getState(lang.id);
     },
     subscribe(language, listener) {
       const { provider } = providerFor(language);
       return provider ? provider.subscribe(listener) : () => {};
     },
     /** Starts loading the runtime early (e.g. when an editor opens). */
-    prepare(language) { providerFor(language).provider?.prepare(); },
+    prepare(language) { providerFor(language).provider?.prepare(language); },
     /** Throws the runtime away and starts a fresh one. */
     reset(language) { providerFor(language).provider?.reset(); },
 
@@ -58,8 +60,8 @@ export function createExecutionManager({ languages = getLanguage, providers }) {
       if (problem) return failure('rejected', problem, { provider: provider.id });
       if (signal?.aborted) return failure('cancelled', 'Stopped.', { provider: provider.id });
       try {
-        const result = await provider.run({ source: request.source, stdin: request.stdin }, { signal, limits: lang.limits });
-        return makeResult({ ...result, provider: provider.id, runtime: result?.runtime || provider.getState().runtime });
+        const result = await provider.run({ language: lang.id, source: request.source, stdin: request.stdin }, { signal, limits: lang.limits });
+        return makeResult({ ...result, provider: provider.id, runtime: result?.runtime || provider.getState(lang.id).runtime });
       } catch (err) {
         return failure('internal_error', `The ${lang.label} runner failed: ${String(err?.message || err).slice(0, 200)}`, { provider: provider.id });
       }
