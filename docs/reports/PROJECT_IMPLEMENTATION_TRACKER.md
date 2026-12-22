@@ -57,3 +57,13 @@ Backlog from [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) with final status.
 | AU-14 | CI pipeline | P3 | `.github/workflows/ci.yml` | 🟡 Written and validated, not run | TC-J11; TC-J12 ⛔ | Needs a push |
 | AU-15 | LICENSE file | P3 | `LICENSE`, `README.md`, `package.json` | ✅ MIT, chosen by the owner | — | — (copyright name confirmed by the owner) |
 | DOC-7 | TC-C9 table row | P4 | `TEST_CASES.md` | ❎ False positive; trailing space removed | table check | — |
+
+## Audit remediation — Batch 3 (practice quality)
+
+| ID | Requirement | Priority | Main files | Status | Tests / evidence | Remaining |
+|---|---|---|---|---|---|---|
+| ED-01 | Different practice on every retake | P2 | `generators.js`, `Practice.jsx`, `LessonPage.jsx`, all lesson files | ✅ Verified | TC-K1–K5, K11, K12, K15 | K-36, K-37 |
+| ED-02 | Misconception-based predict-next options | P2 | `generators.js`, lesson files | ✅ Verified | TC-K6–K9 | K-38 |
+| ED-03 | Lesson-specific hints | P3 | `lessons/index.js`, `generators.js` | ✅ Verified | TC-K10 | — |
+| ED-08 | Computed checks where possible | P2 | `checks.js`, lesson files, `lessons.test.js` | 🟡 31/88 computed; rest reviewed manually | TC-K13 | K-35 |
+| ED-09 | Content corrections | P2 | `sorting.js` | ✅ Verified | TC-K14 | Teacher review recommended |

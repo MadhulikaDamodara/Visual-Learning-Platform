@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CheckCircle2, Lightbulb, RotateCcw, XCircle } from 'lucide-react';
-import { grade } from './generators';
+import { createRng, grade, prepareSession, randomSeed } from './generators';
 import { useProgress } from '../context/ProgressContext';
 
 export const TYPE_LABELS = {
@@ -14,10 +14,18 @@ export const TYPE_LABELS = {
 /**
  * Practice session for one lesson. Parent must key this component by lesson
  * so state never leaks between lessons (the original quiz crashed because of that).
- * Props: lessonKey, questions (array)
+ * Props: lessonKey, and either `build` ((rng) => questions, e.g. lesson.practice) or a
+ * fixed `questions` array. Every session — including "Practise again" — gets a new
+ * random seed, so generated questions use new inputs and options are reshuffled (ED-01).
+ * `seed` fixes the first session (tests).
  */
-export default function Practice({ lessonKey, questions }) {
+export default function Practice({ lessonKey, questions: fixedQuestions, build, seed: initialSeed }) {
   const { recordAttempt, lessonStats } = useProgress();
+  const [seed, setSeed] = useState(() => initialSeed ?? randomSeed());
+  const questions = useMemo(() => {
+    const source = build ? build(createRng(seed)) : fixedQuestions;
+    return source ? prepareSession(source, createRng(seed ^ 0x5bd1e995)) : source;
+  }, [build, fixedQuestions, seed]);
   const [idx, setIdx] = useState(0);
   const [response, setResponse] = useState('');
   const [result, setResult] = useState(null); // { correct, error? }
@@ -53,6 +61,7 @@ export default function Practice({ lessonKey, questions }) {
   };
 
   const restart = () => {
+    setSeed(randomSeed()); // a new session: new inputs, new option order
     setIdx(0); setResponse(''); setResult(null); setHintShown(false); setScore({ correct: 0, answered: 0 }); setFinished(false);
   };
 
@@ -64,6 +73,7 @@ export default function Practice({ lessonKey, questions }) {
         <p className="big-score">{score.correct} / {questions.length} <span className="muted">({pct}%)</span></p>
         <p>{pct === 100 ? 'Excellent — every answer correct.' : pct >= 60 ? 'Good work. Revisit the questions you missed in the Visualize tab.' : 'Review the Learn tab, step through the visualization, then try again.'}</p>
         <button type="button" className="btn btn-primary" onClick={restart}><RotateCcw size={16} aria-hidden="true" /> Practise again</button>
+        <p className="small muted">The next session uses new inputs and a new answer order.</p>
       </div>
     );
   }

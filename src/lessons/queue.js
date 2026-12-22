@@ -1,7 +1,62 @@
 import { traceCircularQueue, traceQueueOps } from '../algorithms/stackQueue';
 import { CircularQueueView, QueueView } from '../engine/views/StructureViews';
 import { intField, opsField } from '../engine/fields';
-import { predictNext } from '../practice/generators';
+import { pickOne, predictNext, shuffled, traceState } from '../practice/generators';
+
+// ── Practice helpers (Stage 1 audit ED-01 / ED-02) ──────────────────────────
+const opsLabel = (ops) => ops.map((o) => (o.arg === undefined ? o.op : `${o.op} ${o.arg}`)).join(', ');
+/** Random operations with distinct values (so every value is traceable), starting with an enqueue. */
+const randomQueueOps = (rng, count, withPeek = true) => {
+  const values = shuffled(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  return Array.from({ length: count }, (_, k) => {
+    const x = rng();
+    return k === 0 || x < 0.55 ? { op: 'enqueue', arg: values.pop() } : { op: withPeek && x > 0.9 ? 'peek' : 'dequeue' };
+  });
+};
+const beforeLines = (lines) => (steps, rng) => {
+  const idx = steps.map((s, k) => (k > 0 && lines.includes(steps[k + 1]?.line) ? k : -1)).filter((k) => k > 0);
+  return idx.length ? pickOne(rng, idx) : -1;
+};
+function queueMisconceptions({ cur, next }) {
+  const q = next.state.items; // contents before the next operation's effect
+  const op = next.vars.op;
+  if (next.line === 'empty-check') {
+    return [
+      q.length ? `${op}: the queue is empty → UNDERFLOW. Nothing to ${op === 'dequeue' ? 'remove' : 'read'}.` : `${op}: the queue is not empty (size 1).`,
+      q.length ? `${op}: the queue is not empty (size ${q.length + 1}).` : null,
+      q.length ? `Remove and return the front element ${q.at(-1)} — the element that has waited longest.` : null, // LIFO thinking
+      q.length ? `Peek returns the front element ${q[0]} without removing it.` : null,
+    ];
+  }
+  // next is the dequeue / peek itself (the check already passed): use the contents before it
+  const before = cur.state.items;
+  const last = before.at(-1);
+  return [
+    `Remove and return the front element ${last} — the element that has waited longest.`, // takes the newest (stack behaviour)
+    op === 'dequeue' ? `Peek returns the front element ${before[0]} without removing it.` : `Remove and return the front element ${before[0]} — the element that has waited longest.`, // confuses dequeue and peek
+    `Peek returns the front element ${last} without removing it.`,
+  ];
+}
+
+function circularMisconceptions({ next }) {
+  const { front, size, k } = next.vars;
+  const wrapNote = (f, s) => (f + s >= k ? ' ← wrapped around to the start!' : '');
+  if (next.line === 'rear') {
+    return [
+      `rear = (front + size) % k = (${front} + ${size}) % ${k} = ${front + size}${wrapNote(front, size)}.`, // forgets the modulo
+      `rear = (front + size) % k = (${front} + ${size + 1}) % ${k} = ${(front + size + 1) % k}${wrapNote(front, size + 1)}.`, // off by one
+      `rear = (front + size) % k = (0 + ${size}) % ${k} = ${size % k}${wrapNote(0, size)}.`, // ignores front
+    ];
+  }
+  // next.line === 'advance': vars hold the values AFTER advancing
+  const old = (front - 1 + k) % k;
+  const wrapped = (o) => (o + 1 === k ? ' ← wrapped around!' : '');
+  return [
+    `front = (${old} + 1) % ${k} = ${old + 1}${wrapped(old)}; size = ${size}. No elements are shifted — that is the point of a circular queue.`, // forgets the modulo
+    `front = (${old} + 1) % ${k} = ${front}${wrapped(old)}; size = ${size + 1}. No elements are shifted — that is the point of a circular queue.`, // forgets to shrink
+    `front = (${old} + 1) % ${k} = ${old}${wrapped(old)}; size = ${size}. No elements are shifted — that is the point of a circular queue.`, // forgets to advance
+  ];
+}
 
 export const simpleQueue = {
   topicId: 'queue',
@@ -142,12 +197,26 @@ public class SimpleQueue {
     dequeue: 'Remove the element that has been waiting longest — the front.',
     peek: 'Look at the front without removing it.',
   },
-  practice: () => [
+  practice: (rng) => [
     { id: 'q-mcq-1', type: 'mcq', prompt: 'enqueue 4, enqueue 7, dequeue, enqueue 2, dequeue — what is at the front now?', options: ['4', '7', '2', 'The queue is empty'], answer: 2, explanation: '[4] → [4,7] → [7] → [7,2] → [2]. Front = 2.', hint: 'Remove from the front, add at the rear.', check: () => traceQueueOps([{ op: 'enqueue', arg: 4 }, { op: 'enqueue', arg: 7 }, { op: 'dequeue' }, { op: 'enqueue', arg: 2 }, { op: 'dequeue' }]).at(-1).state.items[0] === 2 },
     { id: 'q-mcq-2', type: 'mcq', prompt: 'Why is Python\'s list.pop(0) a poor way to dequeue?', options: ['It removes the wrong element', 'It shifts all remaining elements: O(n)', 'It is not allowed on lists', 'It uses recursion'], answer: 1, explanation: 'Removing index 0 moves every other element left. collections.deque.popleft() is O(1).', hint: 'What happens to the remaining elements?' },
     { id: 'q-mcq-3', type: 'mcq', prompt: 'Which algorithm is built on a queue?', options: ['Depth-first search', 'Breadth-first search', 'Binary search', 'Quick sort'], answer: 1, explanation: 'BFS visits vertices in the order they were discovered — FIFO.', hint: 'Which search explores level by level?' },
-    { id: 'q-trace-1', type: 'trace', prompt: 'enqueue 9, enqueue 1, enqueue 6, dequeue, enqueue 3, dequeue, dequeue. Type the dequeued values in order.', answer: traceQueueOps([{ op: 'enqueue', arg: 9 }, { op: 'enqueue', arg: 1 }, { op: 'enqueue', arg: 6 }, { op: 'dequeue' }, { op: 'enqueue', arg: 3 }, { op: 'dequeue' }, { op: 'dequeue' }]).at(-1).state.output, explanation: 'FIFO: elements leave in arrival order — 9, 1, 6.', hint: 'First in, first out.' },
-    predictNext({ id: 'q-next-1', trace: (i) => traceQueueOps(i.ops), input: { ops: [{ op: 'enqueue', arg: 3 }, { op: 'dequeue' }, { op: 'dequeue' }] }, inputLabel: 'enqueue 3, dequeue, dequeue', pickIndex: (s) => s.findIndex((x) => x.line === 'dequeue') }),
+    traceState({
+      id: 'q-trace-1', trace: (i) => traceQueueOps(i.ops), input: { ops: [{ op: 'enqueue', arg: 9 }, { op: 'enqueue', arg: 1 }, { op: 'enqueue', arg: 6 }, { op: 'dequeue' }, { op: 'enqueue', arg: 3 }, { op: 'dequeue' }, { op: 'dequeue' }] }, rng,
+      randomInput: (r) => { const [a, b, c, d] = shuffled(r, [1, 2, 3, 4, 5, 6, 7, 8, 9]); return { ops: [{ op: 'enqueue', arg: a }, { op: 'enqueue', arg: b }, { op: 'enqueue', arg: c }, { op: 'dequeue' }, { op: 'enqueue', arg: d }, { op: 'dequeue' }, { op: 'dequeue' }] }; },
+      pick: (s) => s.at(-1), select: (s) => s.state.output,
+      prompt: (i) => `${opsLabel(i.ops)}. Type the dequeued values in order.`,
+      explanation: (i) => `FIFO: elements leave in arrival order — ${traceQueueOps(i.ops).at(-1).state.output.join(', ')}.`,
+      hint: 'First in, first out: the value that has waited longest leaves first.',
+    }),
+    predictNext({
+      id: 'q-next-1', trace: (i) => traceQueueOps(i.ops), input: { ops: [{ op: 'enqueue', arg: 3 }, { op: 'enqueue', arg: 5 }, { op: 'dequeue' }, { op: 'dequeue' }, { op: 'dequeue' }] }, rng,
+      randomInput: (r) => ({ ops: randomQueueOps(r, 6) }),
+      inputLabel: (i) => opsLabel(i.ops),
+      stateLabel: (cur) => `Queue (front → rear) after this step: [${cur.state.items.join(', ')}].`,
+      pickIndex: beforeLines(['empty-check', 'dequeue', 'peek']),
+      misconceptions: queueMisconceptions,
+    }),
     { id: 'q-err-1', type: 'find-error', prompt: 'This "queue" returns elements in the wrong order. Which line is the bug?', code: `q = []
 def enqueue(x):
     q.append(x)
@@ -324,12 +393,27 @@ int main() {
     dequeue: 'The front slot holds the oldest element.',
     advance: 'Move front forward one slot, wrapping to 0 after the last index. Nothing is shifted.',
   },
-  practice: () => [
-    { id: 'cq-mcq-1', type: 'mcq', prompt: 'Capacity k = 5, front = 3, size = 4. At which index does the next enqueue write?', options: ['7', '2', '4', '0'], answer: 1, explanation: '(front + size) mod k = (3 + 4) mod 5 = 2.', hint: 'Use (front + size) mod k.' },
+  practice: (rng) => [
+    { id: 'cq-mcq-1', type: 'mcq', prompt: 'Capacity k = 5, front = 3, size = 4. At which index does the next enqueue write?', options: ['7', '2', '4', '0'], answer: 1, explanation: '(front + size) mod k = (3 + 4) mod 5 = 2.', hint: 'Use (front + size) mod k.' , check: (q) => { const ops = [1, 2, 3].map((v) => ({ op: 'enqueue', arg: v })).concat([{ op: 'dequeue' }, { op: 'dequeue' }, { op: 'dequeue' }], [4, 5, 6, 7, 8].map((v) => ({ op: 'enqueue', arg: v }))); const s = traceCircularQueue(ops, 5).filter((x) => x.line === 'rear').at(-1); return s.vars.front === 3 && s.vars.size === 4 && s.vars.rear === Number(q.options[q.answer]); } },
     { id: 'cq-mcq-2', type: 'mcq', prompt: 'What is the main advantage of a circular queue over a plain array queue that shifts on dequeue?', options: ['It can grow without limit', 'Dequeue is O(1) because nothing is shifted', 'It sorts the elements', 'It uses less than O(k) memory'], answer: 1, explanation: 'Only the front index moves, so dequeue is constant time.', hint: 'What does dequeue change?' },
     { id: 'cq-mcq-3', type: 'mcq', prompt: 'Why does this implementation keep a size counter instead of only front and rear?', options: ['To make enqueue faster', 'Because front == rear could mean either empty or full', 'To sort the buffer', 'It is required by modulo arithmetic'], answer: 1, explanation: 'With only two indices, a full and an empty queue look identical. A size counter (or one wasted slot) disambiguates.', hint: 'Draw a full queue and an empty one.' },
-    { id: 'cq-trace-1', type: 'trace', prompt: 'k = 3: enqueue 1, enqueue 2, dequeue, enqueue 3, enqueue 4, dequeue, enqueue 5. Type the final buffer contents from index 0 to 2.', answer: traceCircularQueue([{ op: 'enqueue', arg: 1 }, { op: 'enqueue', arg: 2 }, { op: 'dequeue' }, { op: 'enqueue', arg: 3 }, { op: 'enqueue', arg: 4 }, { op: 'dequeue' }, { op: 'enqueue', arg: 5 }], 3).at(-1).state.buffer, explanation: 'Writes go to 0, 1, then 2, then wrap to 0 (4) and 1 (5). Final buffer [4, 5, 3].', hint: 'Track front and size after each step.' },
-    predictNext({ id: 'cq-next-1', trace: (i) => traceCircularQueue(i.ops, i.k), input: { k: 2, ops: [{ op: 'enqueue', arg: 8 }, { op: 'dequeue' }, { op: 'enqueue', arg: 6 }, { op: 'enqueue', arg: 7 }] }, inputLabel: 'k = 2; enqueue 8, dequeue, enqueue 6, enqueue 7', pickIndex: (s) => s.findIndex((x) => x.line === 'full-check' && x.vars.front === 1 && x.vars.size === 1) }),
+    traceState({
+      id: 'cq-trace-1', trace: (i) => traceCircularQueue(i.ops, 3), input: { ops: [{ op: 'enqueue', arg: 1 }, { op: 'enqueue', arg: 2 }, { op: 'dequeue' }, { op: 'enqueue', arg: 3 }, { op: 'enqueue', arg: 4 }, { op: 'dequeue' }, { op: 'enqueue', arg: 5 }] }, rng,
+      randomInput: (r) => ({ ops: randomQueueOps(r, 7, false) }),
+      // Only inputs that end with a full buffer, so the answer is three numbers.
+      pick: (s) => (s.at(-1).state.buffer.every((x) => x !== null) && s.some((x) => x.message.includes('wrapped')) ? s.at(-1) : null), select: (s) => s.state.buffer,
+      prompt: (i) => `k = 3: ${opsLabel(i.ops)}. Type the final buffer contents from index 0 to 2.`,
+      explanation: (i) => traceCircularQueue(i.ops, 3).filter((x) => x.line === 'enqueue' || x.line === 'advance' || x.line === 'full-check').map((x) => x.message.replace(' No elements are shifted — that is the point of a circular queue.', '')).join(' '),
+      hint: 'Track front and size after each step; the next write goes to (front + size) % 3.',
+    }),
+    predictNext({
+      id: 'cq-next-1', trace: (i) => traceCircularQueue(i.ops, i.k), input: { k: 2, ops: [{ op: 'enqueue', arg: 8 }, { op: 'dequeue' }, { op: 'enqueue', arg: 6 }, { op: 'enqueue', arg: 7 }] }, rng,
+      randomInput: (r) => ({ k: 3, ops: randomQueueOps(r, 7, false) }),
+      inputLabel: (i) => `k = ${i.k}; ${opsLabel(i.ops)}`,
+      stateLabel: (cur) => `Buffer after this step: [${cur.state.buffer.map((x) => (x === null ? '·' : x)).join(', ')}], front = ${cur.vars.front}, size = ${cur.vars.size}${cur.line === 'dequeue' ? ' (front and size are not updated yet)' : ''}.`,
+      pickIndex: beforeLines(['rear', 'advance']),
+      misconceptions: circularMisconceptions,
+    }),
     { id: 'cq-err-1', type: 'find-error', prompt: 'This circular queue crashes with an index error after a few operations. Which line is the bug?', code: `def enqueue(self, x):
     if self.size == self.k:
         raise OverflowError("full")

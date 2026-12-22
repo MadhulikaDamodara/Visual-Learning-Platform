@@ -2,7 +2,51 @@ import { inorderValues, traceBstOps, traceTraversal } from '../algorithms/trees'
 import { BstView } from '../engine/views/StructureViews';
 import { listField, opsField, selectField } from '../engine/fields';
 import { randomDistinct } from '../engine/inputs';
-import { predictNext } from '../practice/generators';
+import { pickOne, predictNext, traceState } from '../practice/generators';
+import { treeHeight } from '../practice/checks';
+
+// ── Practice helpers (Stage 1 audit ED-01 / ED-02) ──────────────────────────
+function findNode(root, val) {
+  for (let c = root; c; c = val < c.val ? c.left : c.right) if (c.val === val) return c;
+  return null;
+}
+function parentOf(root, val) {
+  let p = null;
+  for (let c = root; c && c.val !== val; c = val < c.val ? c.left : c.right) p = c;
+  return p;
+}
+const compareMsg = (key, v) => `insert ${key}: ${key} ${key < v ? '<' : '>'} ${v}, go ${key < v ? 'left' : 'right'}.`;
+function bstMisconceptions({ cur }) {
+  const { key, node } = cur.vars;
+  const n = findNode(cur.state.root, node);
+  const dir = key < node ? 'left' : 'right';
+  const opp = dir === 'left' ? 'right' : 'left';
+  const out = [`The ${dir} child of ${node} is empty: attach ${key} there as a new leaf.`]; // attaches too early
+  if (n?.[opp]) out.push(compareMsg(key, n[opp].val)); // went the wrong way
+  else out.push(`The ${opp} child of ${node} is empty: attach ${key} there as a new leaf.`);
+  const child = n?.[dir];
+  if (child) out.push(`insert ${key}: ${key} ${key < child.val ? '>' : '<'} ${child.val}, go ${key < child.val ? 'right' : 'left'}.`); // misreads the comparison
+  return out;
+}
+
+function traversalMisconceptions({ cur, input }) {
+  const order = input.order;
+  const node = findNode(cur.state.root, cur.vars.node);
+  const out = cur.state.lists[1].items;
+  const visit = (v) => `Visit ${v} → output [${[...out, v].join(', ')}].`;
+  const res = [];
+  if (!out.includes(node.val)) res.push(visit(node.val)); // visits at the wrong time
+  if (node.left) res.push(`Recurse into the left subtree of ${node.val} (${node.left.val}).`);
+  if (node.right) res.push(`Recurse into the right subtree of ${node.val} (${node.right.val}).`);
+  for (const c of [node.left, node.right]) if (c && !out.includes(c.val)) res.push(visit(c.val));
+  const parent = parentOf(cur.state.root, node.val);
+  // Visiting the wrong node now (same shape as the right answer, so the output list gives nothing away).
+  const sibling = parent && (parent.left?.val === node.val ? parent.right : parent.left);
+  for (const c of [parent, sibling, cur.state.root]) if (c && !out.includes(c.val)) res.push(visit(c.val));
+  for (const v of inorderValues(cur.state.root)) if (!out.includes(v)) res.push(visit(v)); // any other unvisited node
+  res.push(`${order}(${node.val}) is finished — return to the caller${parent ? ` (${parent.val})` : ''}.`);
+  return res;
+}
 
 const uniqueCheck = (values) => (new Set(values).size !== values.length ? 'Values must be distinct (a BST here stores unique keys).' : null);
 
@@ -252,13 +296,26 @@ int main() {
     'd-successor': 'Two children: the in-order successor is the leftmost node of the right subtree.',
     'd-replace': 'Copy the successor\'s key here, then remove the successor from the right subtree.',
   },
-  practice: () => [
-    { id: 'bst-mcq-1', type: 'mcq', prompt: 'Inserting 10, 20, 30, 40, 50 (in that order) into an empty BST gives a tree of height…', options: ['2 (balanced)', '3', '5 (a chain)', '1'], answer: 2, explanation: 'Each key is larger than all previous ones, so every insert goes right: the tree is a linked list with 5 levels. Operations become O(n).', hint: 'Where does each new key go?' },
+  practice: (rng) => [
+    { id: 'bst-mcq-1', type: 'mcq', prompt: 'Inserting 10, 20, 30, 40, 50 (in that order) into an empty BST gives a tree of height…', options: ['2 (balanced)', '3', '5 (a chain)', '1'], answer: 2, explanation: 'Each key is larger than all previous ones, so every insert goes right: the tree is a linked list with 5 levels. Operations become O(n).', hint: 'Where does each new key go?' , check: (q) => treeHeight(traceBstOps([10, 20, 30, 40, 50], []).at(-1).state.root) === parseInt(q.options[q.answer], 10) },
     { id: 'bst-mcq-2', type: 'mcq', prompt: 'Which traversal of a BST outputs the keys in sorted order?', options: ['Preorder', 'Inorder', 'Postorder', 'Level order'], answer: 1, explanation: 'Inorder visits left subtree, node, right subtree — exactly ascending order by the BST property.', hint: 'Left < node < right.' },
     { id: 'bst-mcq-3', type: 'mcq', prompt: 'Deleting a node with TWO children: what replaces its key?', options: ['Its left child', 'Its parent', 'The smallest key in its right subtree', 'The largest key in its right subtree'], answer: 2, explanation: 'The in-order successor keeps the BST property: it is larger than everything on the left and smaller than everything else on the right.', hint: 'Which key comes right after it in sorted order?' },
     { id: 'bst-out-1', type: 'predict-output', prompt: 'Build a BST from 50, 30, 70, 20, 40, 60, 80, then delete 50. What is the new root?', options: ['40', '60', '70', '30'], answer: 1, explanation: '50 has two children; its in-order successor is 60 (leftmost in the right subtree), which takes its place.', hint: 'Find the smallest key in 50\'s right subtree.', check: () => traceBstOps([50, 30, 70, 20, 40, 60, 80], [{ op: 'delete', arg: 50 }]).at(-1).state.root.val === 60 },
-    { id: 'bst-trace-1', type: 'trace', prompt: 'Insert 45, 12, 67, 3, 25, 50, 90 into an empty BST, then delete 12. Type the inorder traversal of the result.', answer: inorderValues(traceBstOps([45, 12, 67, 3, 25, 50, 90], [{ op: 'delete', arg: 12 }]).at(-1).state.root), explanation: 'Inorder of a BST is always the sorted keys: 3, 25, 45, 50, 67, 90.', hint: 'You don\'t need to draw the result — what does inorder always give?' },
-    predictNext({ id: 'bst-next-1', trace: (i) => traceBstOps(i.initial, i.ops), input: { initial: [8, 3, 10, 1, 6], ops: [{ op: 'insert', arg: 7 }] }, inputLabel: 'BST from 8, 3, 10, 1, 6; insert 7', pickIndex: (s) => s.findIndex((x) => x.line === 'i-compare' && x.vars.node === 3) }),
+    traceState({
+      id: 'bst-trace-1', trace: (i) => traceBstOps(i.values, [{ op: 'delete', arg: i.del }]), input: { values: [45, 12, 67, 3, 25, 50, 90], del: 12 }, rng,
+      randomInput: (r) => { const values = randomDistinct(7, 1, 99, r); return { values, del: pickOne(r, values.slice(1)) }; },
+      pick: (s) => s.at(-1), select: (s) => inorderValues(s.state.root),
+      prompt: (i) => `Insert ${i.values.join(', ')} into an empty BST, then delete ${i.del}. Type the inorder traversal of the result.`,
+      explanation: (i) => `Inorder of a BST is always the sorted keys: ${i.values.filter((v) => v !== i.del).sort((a, b) => a - b).join(', ')}.`,
+      hint: 'You don\'t need to draw the result — what does inorder always give?',
+    }),
+    predictNext({
+      id: 'bst-next-1', trace: (i) => traceBstOps(i.initial, i.ops), input: { initial: [8, 3, 10, 1, 6], ops: [{ op: 'insert', arg: 7 }] }, rng,
+      randomInput: (r) => { const [k, ...initial] = randomDistinct(7, 1, 99, r); return { initial, ops: [{ op: 'insert', arg: k }] }; },
+      inputLabel: (i) => `BST from ${i.initial.join(', ')}; insert ${i.ops[0].arg}`,
+      pickIndex: (steps, r) => { const idx = steps.map((s, k) => (k > 0 && s.line === 'i-compare' ? k : -1)).filter((k) => k > 0); return idx.length ? pickOne(r, idx) : -1; },
+      misconceptions: bstMisconceptions,
+    }),
   ],
 };
 
@@ -520,15 +577,26 @@ public class Traversals {
     'lvl-visit': 'Take the oldest node from the queue and visit it.',
     'lvl-enqueue': 'Its children join the back of the queue, so the next level is visited after this one.',
   },
-  practice: () => {
-    const tree = [50, 30, 70, 20, 40, 60, 80];
+  practice: (rng) => {
+    // One random tree for both tracing questions (they refer to the same tree).
+    const tree = rng ? randomDistinct(7, 10, 99, rng) : [50, 30, 70, 20, 40, 60, 80];
     const out = (order) => traceTraversal(tree, order).at(-1).state.lists[1].items;
+    const label = tree.join(', ');
     return [
       { id: 'trav-mcq-1', type: 'mcq', prompt: 'Which traversal would you use to delete every node of a tree safely (children before parent)?', options: ['Preorder', 'Inorder', 'Postorder', 'Level order'], answer: 2, explanation: 'Postorder visits both children before the node, so a node is only freed after its subtrees.', hint: 'You must not free a parent while you still need its child pointers.' },
       { id: 'trav-mcq-2', type: 'mcq', prompt: 'Level-order traversal is implemented with which data structure?', options: ['Stack', 'Queue', 'Hash table', 'Priority queue'], answer: 1, explanation: 'Nodes must be visited in the order they were discovered, level by level — FIFO.', hint: 'Breadth-first.' },
-      { id: 'trav-trace-1', type: 'trace', prompt: 'BST built from 50, 30, 70, 20, 40, 60, 80. Type its PREORDER traversal.', answer: out('preorder'), explanation: 'Node, then left subtree, then right subtree: 50, 30, 20, 40, 70, 60, 80.', hint: 'Root first.' },
-      { id: 'trav-trace-2', type: 'trace', prompt: 'Same tree (50, 30, 70, 20, 40, 60, 80). Type its POSTORDER traversal.', answer: out('postorder'), explanation: 'Left subtree, right subtree, then node: 20, 40, 30, 60, 80, 70, 50.', hint: 'The root comes last.' },
-      predictNext({ id: 'trav-next-1', trace: (i) => traceTraversal(i.values, i.order), input: { values: [2, 1, 3], order: 'inorder' }, inputLabel: 'BST from 2, 1, 3, inorder', pickIndex: (s) => s.findIndex((x) => x.line === 'in-visit' && x.vars.node === 1) }),
+      { id: 'trav-trace-1', type: 'trace', prompt: `BST built from ${label}. Type its PREORDER traversal.`, answer: out('preorder'), explanation: `Node, then left subtree, then right subtree: ${out('preorder').join(', ')}.`, hint: 'Root first. Draw the tree by inserting the values in the given order.' },
+      { id: 'trav-trace-2', type: 'trace', prompt: `Same tree (${label}). Type its POSTORDER traversal.`, answer: out('postorder'), explanation: `Left subtree, right subtree, then node: ${out('postorder').join(', ')}.`, hint: 'The root comes last.' },
+      predictNext({
+        id: 'trav-next-1', trace: (i) => traceTraversal(i.values, i.order), input: { values: [4, 2, 6, 1, 3], order: 'inorder' }, rng,
+        randomInput: (r) => ({ values: randomDistinct(6, 1, 50, r), order: pickOne(r, ['inorder', 'preorder', 'postorder']) }),
+        inputLabel: (i) => `BST from ${i.values.join(', ')}, ${i.order}`,
+        stateLabel: (cur) => `Output so far: [${cur.state.lists[1].items.join(', ')}]; call stack: [${cur.state.lists[0].items.join(', ')}].`,
+        // Ask about visits and recursive calls (the order-defining moments), not about returns.
+        pickIndex: (steps, r) => { const idx = steps.map((s, k) => (k > 0 && s.vars.node !== undefined && steps[k + 1]?.line && !steps[k + 1].message.includes('is finished') ? k : -1)).filter((k) => k > 0); return idx.length ? pickOne(r, idx) : -1; },
+        misconceptions: traversalMisconceptions,
+        usePastSteps: false, // earlier visits have shorter output lists — too easy to rule out
+      }),
       { id: 'trav-err-1', type: 'find-error', prompt: 'This is supposed to be an INORDER traversal but prints the root first. Which line is in the wrong place?', code: `def inorder(n, out):
     if n is None:
         return

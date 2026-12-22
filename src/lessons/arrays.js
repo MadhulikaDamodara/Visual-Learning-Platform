@@ -2,7 +2,34 @@ import { traceBuildPrefix, traceSlidingWindow } from '../algorithms/searching';
 import ArrayView from '../engine/views/ArrayView';
 import { intField, listField } from '../engine/fields';
 import { randomInts } from '../engine/inputs';
-import { predictNext, traceState } from '../practice/generators';
+import { pickOne, predictNext, randInt, traceState } from '../practice/generators';
+import { range } from '../practice/checks';
+
+// ── Practice helpers (Stage 1 audit ED-01 / ED-02) ──────────────────────────
+const prefixOf = (a) => a.reduce((p, v) => [...p, p.at(-1) + v], [0]);
+function prefixMisconceptions({ cur, input }) {
+  const a = input.array;
+  const p = prefixOf(a);
+  const { i } = cur.vars;
+  const { l, r } = input;
+  const out = [];
+  if (i + 2 < a.length + 1 && i + 2 < a.length) out.push(`P[${i + 2}] = P[${i + 1}] + a[${i + 2}] = ${p[i + 1]} + ${a[i + 2]} = ${p[i + 1] + a[i + 2]}.`); // adds the wrong element
+  if (i + 1 < a.length) out.push(`P[${i + 2}] = P[${i}] + a[${i + 1}] = ${p[i]} + ${a[i + 1]} = ${p[i] + a[i + 1]}.`); // adds to the wrong prefix
+  out.push(`Query sum(a[${l}..${r}]) = P[${r}] − P[${l}] = ${p[r]} − ${p[l]} = ${p[r] - p[l]}. One subtraction, O(1), no matter how long the range is.`); // off by one
+  out.push(`Query sum(a[${l}..${r}]) = P[${r + 1}] − P[${l}] = ${p[r + 1]} − ${p[l]} = ${p[r + 1] - p[l]}. One subtraction, O(1), no matter how long the range is.`); // queries before P is complete
+  return out;
+}
+
+function windowMisconceptions({ cur, steps }) {
+  const { window: w, best } = cur.vars; // best = the best BEFORE this window is considered
+  const first = steps[0].vars.window;
+  const out = [];
+  if (w > best) out.push(`${w} is not larger than best = ${best}; keep the old best.`);
+  else out.push(`${w} is larger than the previous best — best = ${w}.`);
+  if (first !== best) out.push(w > first ? `${w} is larger than the previous best — best = ${w}.` : `${w} is not larger than best = ${first}; keep the old best.`); // compares with the first window only
+  out.push(`${w} is not larger than best = ${Math.max(w, best) + 1}; keep the old best.`);
+  return out;
+}
 
 export const prefixSum = {
   topicId: 'arrays',
@@ -119,12 +146,18 @@ int main() {
     add: 'Each prefix extends the previous one by exactly one element.',
     query: 'Sum of a[l..r] = (sum of the first r+1 elements) − (sum of the first l elements).',
   },
-  practice: () => [
-    { id: 'pre-mcq-1', type: 'mcq', prompt: 'With P[0] = 0 and P[i+1] = P[i] + a[i], which expression gives the sum of a[l..r] (inclusive)?', options: ['P[r] − P[l]', 'P[r+1] − P[l]', 'P[r+1] − P[l+1]', 'P[r] − P[l−1]'], answer: 1, explanation: 'P[r+1] includes a[0..r] and P[l] includes a[0..l−1]; their difference is exactly a[l..r].', hint: 'What range does P[k] cover?' },
+  practice: (rng) => [
+    { id: 'pre-mcq-1', type: 'mcq', prompt: 'With P[0] = 0 and P[i+1] = P[i] + a[i], which expression gives the sum of a[l..r] (inclusive)?', options: ['P[r] − P[l]', 'P[r+1] − P[l]', 'P[r+1] − P[l+1]', 'P[r] − P[l−1]'], answer: 1, explanation: 'P[r+1] includes a[0..r] and P[l] includes a[0..l−1]; their difference is exactly a[l..r].', hint: 'What range does P[k] cover?' , check: () => { const a = [3, -1, 4, 1, 5, -9, 2]; const P = traceBuildPrefix(a, 0, 0).at(-1).state.rows[0].values; const sum = (l, r) => a.slice(l, r + 1).reduce((x, y) => x + y, 0); const ok = []; for (let l = 1; l < a.length; l++) for (let r = l; r < a.length; r++) ok.push([P[r + 1] - P[l] === sum(l, r), P[r] - P[l] === sum(l, r), P[r + 1] - P[l + 1] === sum(l, r), P[r] - P[l - 1] === sum(l, r)]); return ok.every((x) => x[0]) && [1, 2, 3].every((k) => ok.some((x) => !x[k])); } },
     { id: 'pre-mcq-2', type: 'mcq', prompt: 'You need 100,000 range-sum queries on an array of 100,000 numbers that never changes. Total time with prefix sums?', options: ['O(n)', 'O(n + q)', 'O(n · q)', 'O(q log n)'], answer: 1, explanation: 'O(n) to build plus O(1) per query.', hint: 'Build once, then each query is constant.' },
     { id: 'pre-mcq-3', type: 'mcq', prompt: 'Why can a prefix-sum array NOT answer range-minimum queries?', options: ['It uses too much memory', 'Minimum has no inverse operation to "subtract" a prefix', 'It only works for positive numbers', 'It needs sorted data'], answer: 1, explanation: 'Sums can be undone by subtraction; min cannot.', hint: 'Think about what P[r+1] − P[l] relies on.' },
-    traceState({ id: 'pre-trace-1', trace: (a) => traceBuildPrefix(a, 0, 0), input: [2, 5, -1, 3, 4], pick: (s) => s.at(-1), select: (s) => s.state.rows[0].values, prompt: 'Type the full prefix array P (length n + 1) for a = [2, 5, -1, 3, 4].', hint: 'Start with 0 and keep adding.' }),
-    predictNext({ id: 'pre-next-1', trace: (i) => traceBuildPrefix(i.array, i.l, i.r), input: { array: [4, 2, 7], l: 0, r: 1 }, inputLabel: 'a = [4, 2, 7], query sum(0..1)', pickIndex: (s) => s.findIndex((x) => x.line === 'add') }),
+    traceState({ id: 'pre-trace-1', trace: (a) => traceBuildPrefix(a, 0, 0), input: [2, 5, -1, 3, 4], randomInput: (r) => randomInts(5, -5, 9, r), rng, pick: (s) => s.at(-1), select: (s) => s.state.rows[0].values, prompt: (a) => `Type the full prefix array P (length n + 1) for a = [${a.join(', ')}].`, hint: 'Start with 0 and keep adding the next element of a.' }),
+    predictNext({
+      id: 'pre-next-1', trace: (i) => traceBuildPrefix(i.array, i.l, i.r), input: { array: [4, 2, 7, 5], l: 1, r: 2 }, rng,
+      randomInput: (r) => { const a = randomInts(5, 1, 9, r); const l = randInt(r, 0, 3); return { array: a, l, r: randInt(r, l, 4) }; },
+      inputLabel: (i) => `a = [${i.array.join(', ')}], query sum(${i.l}..${i.r})`,
+      pickIndex: (s, r) => { const idx = s.map((x, k) => (x.line === 'add' && x.vars.i >= 1 ? k : -1)).filter((k) => k > 0); return idx.length ? pickOne(r, idx) : -1; },
+      misconceptions: prefixMisconceptions,
+    }),
     { id: 'pre-err-1', type: 'find-error', prompt: 'range_sum returns the wrong answer. Which line is buggy?', code: `def build_prefix(a):
     p = [0] * (len(a) + 1)
     for i in range(len(a)):
@@ -248,12 +281,25 @@ int main() {
     best: 'Keep the largest window sum seen so far.',
     done: 'Every window has been considered exactly once.',
   },
-  practice: () => [
-    { id: 'win-mcq-1', type: 'mcq', prompt: 'How many windows of size k = 3 does an array of n = 10 elements have?', options: ['3', '7', '8', '10'], answer: 2, explanation: 'n − k + 1 = 10 − 3 + 1 = 8.', hint: 'The window can start at index 0 … n − k.' },
+  practice: (rng) => [
+    { id: 'win-mcq-1', type: 'mcq', prompt: 'How many windows of size k = 3 does an array of n = 10 elements have?', options: ['3', '7', '8', '10'], answer: 2, explanation: 'n − k + 1 = 10 − 3 + 1 = 8.', hint: 'The window can start at index 0 … n − k.' , check: (q) => traceSlidingWindow(range(1, 10), 3).filter((s) => s.line === 'init' || s.line === 'slide').length === Number(q.options[q.answer]) },
     { id: 'win-mcq-2', type: 'mcq', prompt: 'When the window moves so that it ends at index i, which element leaves it?', options: ['a[i − 1]', 'a[i − k]', 'a[i − k + 1]', 'a[k]'], answer: 1, explanation: 'The new window is a[i−k+1..i], so a[i−k] just dropped out.', hint: 'Write out the old and new window ranges.' },
     { id: 'win-out-1', type: 'predict-output', prompt: 'max_window_sum([2, 1, 5, 1, 3, 2, 7, 1], 3) returns?', options: ['9', '10', '12', '11'], answer: 2, explanation: 'Window sums: 8, 7, 9, 6, 12, 10. The maximum is 12 (3 + 2 + 7).', hint: 'Compute the six window sums.', check: () => traceSlidingWindow([2, 1, 5, 1, 3, 2, 7, 1], 3).at(-1).vars.best === 12 },
-    { id: 'win-trace-1', type: 'trace', prompt: 'List every window sum, in order, for a = [4, -1, 2, 6, -3], k = 2.', answer: [3, 1, 8, 3], explanation: '4−1 = 3, −1+2 = 1, 2+6 = 8, 6−3 = 3.', hint: 'There are n − k + 1 = 4 windows.' },
-    predictNext({ id: 'win-next-1', trace: (i) => traceSlidingWindow(i.array, i.k), input: { array: [1, 3, 2, 6, 4], k: 2 }, inputLabel: 'a = [1, 3, 2, 6, 4], k = 2', pickIndex: (s) => s.findIndex((x) => x.line === 'slide') }),
+    traceState({
+      id: 'win-trace-1', trace: (i) => traceSlidingWindow(i.array, i.k), input: { array: [4, -1, 2, 6, -3], k: 2 }, rng,
+      randomInput: (r) => ({ array: randomInts(5, -3, 9, r), k: 2 }),
+      pick: (steps) => steps, select: (steps) => steps.filter((s) => s.line === 'init' || s.line === 'slide').map((s) => s.vars.window),
+      prompt: (i) => `List every window sum, in order, for a = [${i.array.join(', ')}], k = ${i.k}.`,
+      explanation: (i) => i.array.slice(0, i.array.length - i.k + 1).map((v, x) => `${i.array.slice(x, x + i.k).join(' + ')} = ${i.array.slice(x, x + i.k).reduce((p, q) => p + q, 0)}`).join('; ').replace(/\+ -/g, '− ') + '.',
+      hint: (i) => `There are n − k + 1 = ${i.array.length - i.k + 1} windows.`,
+    }),
+    predictNext({
+      id: 'win-next-1', trace: (i) => traceSlidingWindow(i.array, i.k), input: { array: [1, 3, 2, 6, 4], k: 2 }, rng,
+      randomInput: (r) => ({ array: randomInts(6, 1, 9, r), k: randInt(r, 2, 3) }),
+      inputLabel: (i) => `a = [${i.array.join(', ')}], k = ${i.k}`,
+      pickIndex: (s, r) => { const idx = s.map((x, k) => (x.line === 'slide' ? k : -1)).filter((k) => k > 0); return idx.length ? pickOne(r, idx) : -1; },
+      misconceptions: windowMisconceptions,
+    }),
     { id: 'win-err-1', type: 'find-error', prompt: 'This returns 0 for an all-negative array. Which line is wrong?', code: `def max_window_sum(a, k):
     window = sum(a[:k])
     best = 0

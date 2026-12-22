@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LESSONS, getLesson, lessonKey } from './index';
+import { createRng, prepareSession } from '../practice/generators';
 import { parseCodeSet } from '../engine/codeMarkers';
 import { CURRICULUM, catalogStats, lessonStatus } from '../data/catalog';
 import LEGACY_CONTENT from '../data/legacyContent';
@@ -98,6 +99,17 @@ describe.each(LESSONS.map((l) => [lessonKey(l.topicId, l.subtopicId), l]))('less
     }
   });
 
+  it('answer checks still hold after the options are shuffled, and catch a wrong answer key (ED-08)', () => {
+    for (const seed of [1, 2, 3]) {
+      for (const q of prepareSession(lesson.practice(createRng(seed)), createRng(seed))) {
+        if (!q.check || q.check.length === 0) continue; // checks that do not read the key are covered below
+        expect(q.check(q), `${q.id} after shuffling`).toBe(true);
+        const wrong = { ...q, answer: (q.answer + 1) % q.options.length };
+        expect(q.check(wrong), `${q.id} must reject a wrong key`).toBe(false);
+      }
+    }
+  });
+
   it('has at least 5 practice questions of at least 3 different types, all well-formed', () => {
     const qs = lesson.practice();
     expect(qs.length).toBeGreaterThanOrEqual(5);
@@ -114,7 +126,7 @@ describe.each(LESSONS.map((l) => [lessonKey(l.topicId, l.subtopicId), l]))('less
         expect(q.type).toBe('trace');
         expect(Array.isArray(q.answer) && q.answer.every(Number.isFinite), q.id).toBe(true);
       }
-      if (q.check) expect(q.check(), `${q.id} answer check`).toBe(true);
+      if (q.check) expect(q.check(q), `${q.id} answer check`).toBe(true);
     }
   });
 });

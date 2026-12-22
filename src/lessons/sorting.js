@@ -4,8 +4,106 @@ import {
 import ArrayView from '../engine/views/ArrayView';
 import HeapView from '../engine/views/HeapView';
 import { listField } from '../engine/fields';
-import { randomInts } from '../engine/inputs';
-import { predictNext, traceState } from '../practice/generators';
+import { randomDistinct, randomInts } from '../engine/inputs';
+import { pickOne, predictNext, randInt, traceState } from '../practice/generators';
+import { mergeComparisons, permutations, range } from '../practice/checks';
+
+// ── Practice helpers (Stage 1 audit ED-01 / ED-02) ──────────────────────────
+// Random inputs are small distinct values so a student can work them by hand.
+// Misconception options reuse the tracers' exact wording (a test checks this), so the
+// right answer cannot be spotted from the phrasing — only by following the algorithm.
+const smallArray = (n, hi = 9) => (rng) => randomDistinct(n, 1, hi, rng);
+const listLabel = (a) => `[${a.join(', ')}]`;
+const pickAny = (line) => (steps, rng) => {
+  const idx = steps.map((s, i) => (s.line === line ? i : -1)).filter((i) => i > 0 && i < steps.length - 1);
+  return idx.length ? pickOne(rng, idx) : -1;
+};
+
+const bubbleCompare = (j, p, q) => `Compare a[${j}]=${p} and a[${j + 1}]=${q}: ${p > q ? `${p} > ${q}, so they are out of order` : `${p} ≤ ${q}, already in order — no swap`}.`;
+function bubbleMisconceptions({ cur }) {
+  const a = cur.state.array;
+  const { n, i, j } = cur.vars;
+  const [x, y] = [a[j], a[j + 1]];
+  const out = [];
+  if (x > y) {
+    out.push(`Swap them: ${y} moves right, ${x} moves left.`); // swaps the wrong way round
+    if (j + 2 < n) out.push(bubbleCompare(j + 1, y, a[j + 2])); // moves on without swapping
+  } else {
+    out.push(`Swap them: ${x} moves right, ${y} moves left.`); // swaps pairs that are already in order
+    if (j + 2 < n) out.push(bubbleCompare(j + 1, y, a[j + 2])); // ignores that the pass has ended
+  }
+  out.push(`No swaps in pass ${i + 1}, so every neighbour pair is in order — the array is sorted. Stop early.`);
+  out.push(`End of pass ${i + 1}: ${a[n - 1 - i]} is now fixed at index ${n - 1 - i}. There were swaps, so continue.`);
+  return out;
+}
+
+const selectionCompare = (j, v, min) => `Is a[${j}]=${v} smaller than the current minimum ${min}? ${v < min ? 'Yes.' : 'No.'}`;
+function selectionMisconceptions({ cur }) {
+  const a = cur.state.array;
+  const { i, j, minIdx } = cur.vars;
+  const min = a[minIdx];
+  const out = [];
+  if (a[j] < min) {
+    out.push(`Swap the minimum ${a[j]} into position ${i} (it trades places with ${a[i]}).`); // swaps at once instead of finishing the scan
+    if (j + 1 < a.length) out.push(selectionCompare(j + 1, a[j + 1], min)); // forgets to update the minimum
+  } else {
+    out.push(`New minimum found: ${a[j]} at index ${j}.`); // compares the wrong way round
+    if (j + 1 < a.length) out.push(selectionCompare(j + 1, a[j + 1], a[j]));
+  }
+  out.push(minIdx === i ? `The minimum is already at index ${i}; no swap needed.` : `Swap the minimum ${min} into position ${i} (it trades places with ${a[i]}).`); // stops scanning early
+  return out;
+}
+
+const insertionCompare = (j, v, key, greater = v > key) => `Is a[${j}]=${v} > key ${key}? ${greater ? `Yes — shift ${v} one place right.` : 'No — the key goes just after it.'}`;
+function insertionMisconceptions({ cur }) {
+  const a = cur.state.array;
+  const { i, key } = cur.vars;
+  return [
+    insertionCompare(i - 1, a[i - 1], key, !(a[i - 1] > key)), // misjudges the comparison
+    i - 1 > 0 ? insertionCompare(0, a[0], key) : null, // scans the prefix from the left
+    `Place key ${key} at index ${i}. Now a[0..${i}] is sorted.`, // assumes the key is already in place
+    `Place key ${key} at index 0. Now a[0..${i}] is sorted.`,
+  ];
+}
+
+function mergeMisconceptions({ cur }) {
+  const a = cur.state.array;
+  const { lo, mid, hi } = cur.vars;
+  const out = [];
+  // Sorts the right half first.
+  out.push(mid + 1 < hi ? `Split a[${mid + 1}..${hi}] into a[${mid + 1}..${Math.floor((mid + 1 + hi) / 2)}] and a[${Math.floor((mid + 1 + hi) / 2) + 1}..${hi}] (mid = ${Math.floor((mid + 1 + hi) / 2)}).` : `a[${hi}..${hi}] has 1 element — already sorted (base case).`);
+  // Merges before the halves are sorted.
+  out.push(`Merge: copy the sorted halves left=[${a.slice(lo, mid + 1).join(', ')}] and right=[${a.slice(mid + 1, hi + 1).join(', ')}].`);
+  // Uses the wrong midpoint.
+  const m2 = Math.floor((lo + mid) / 2) + 1;
+  if (m2 < mid) out.push(`Split a[${lo}..${mid}] into a[${lo}..${m2}] and a[${m2 + 1}..${mid}] (mid = ${m2}).`);
+  return out;
+}
+
+const quickCompare = (j, v, pivot, le = v <= pivot) => `a[${j}]=${v} ${le ? '≤' : '>'} pivot ${pivot}${le ? ' → grow the left zone and swap it in.' : ' → leave it on the right side.'}`;
+function quickMisconceptions({ cur }) {
+  const a = cur.state.array;
+  const { lo, hi, pivot } = cur.vars;
+  return [
+    quickCompare(lo, a[lo], pivot, !(a[lo] <= pivot)), // misjudges the comparison
+    hi - 1 > lo ? quickCompare(hi - 1, a[hi - 1], pivot) : null, // scans from the right end
+    quickCompare(lo, a[lo], a[lo]), // uses the first element as the pivot
+    `i = ${lo}; swap a[${lo}] and a[${hi}] → ${pivot} joins the left zone.`, // moves the pivot before partitioning
+    `Put the pivot ${pivot} at index ${lo}: everything left is ≤ ${pivot}, everything right is > ${pivot}. Its position is final.`,
+  ];
+}
+
+function heapMisconceptions({ cur }) {
+  const a = cur.state.array;
+  const { end } = cur.vars;
+  const out = [
+    `Move the maximum ${a[0]} from the root to index ${end - 1} (its final place). The heap shrinks to size ${end - 1}.`, // forgets to sift down
+    `Extract: a[0]=${a[0]} is at least as large as its children — heap property holds here.`, // assumes the heap is still valid
+  ];
+  if (end > 1) out.push(`Extract: left child a[1]=${a[1]} ${a[1] > a[0] ? '≤' : '>'} a[0]=${a[0]}.`); // misjudges the comparison
+  if (end > 2) out.push(`Extract: right child a[2]=${a[2]} ${a[2] > a[0] ? '>' : '≤'} current largest a[0]=${a[0]}.`); // checks the right child first
+  return out;
+}
 
 // Shared visual configuration for every sorting lesson.
 const sortingVisual = (trace, View = ArrayView, legend = []) => ({
@@ -165,12 +263,12 @@ public class BubbleSort {
     check: 'If this whole pass made no swaps, every neighbour pair is in order, so the array is sorted and we can stop early.',
     done: 'The array is sorted.',
   },
-  practice: () => [
-    { id: 'bubble-mcq-1', type: 'mcq', prompt: 'After the FIRST pass of bubble sort (ascending), which statement is always true?', options: ['The smallest element is at index 0', 'The largest element is at the last index', 'The array is half sorted', 'Exactly one swap was made'], answer: 1, explanation: 'Each comparison carries the larger value forward, so the maximum is carried all the way to the end during pass 1.', hint: 'Follow the largest value: what happens to it every time it is compared?' },
+  practice: (rng) => [
+    { id: 'bubble-mcq-1', type: 'mcq', prompt: 'After the FIRST pass of bubble sort (ascending), which statement is always true?', options: ['The smallest element is at index 0', 'The largest element is at the last index', 'The array is half sorted', 'Exactly one swap was made'], answer: 1, explanation: 'Each comparison carries the larger value forward, so the maximum is carried all the way to the end during pass 1.', hint: 'Follow the largest value: what happens to it every time it is compared?' , check: () => permutations(range(1, 5)).every((p) => traceBubbleSort(p).find((s) => s.line === 'check').state.array.at(-1) === 5) },
     { id: 'bubble-mcq-2', type: 'mcq', prompt: 'Why does bubble sort compare with ">" rather than ">="?', options: ['It is faster', 'To keep equal elements in their original order (stability)', 'To avoid an infinite loop', 'It makes no difference'], answer: 1, explanation: 'With ">=", equal neighbours would be swapped, changing their relative order — the sort would no longer be stable.', hint: 'Think about two equal values with different labels, e.g. 3a and 3b.' },
     { id: 'bubble-out-1', type: 'predict-output', prompt: 'How many swaps does bubble sort make on [5, 1, 4, 2, 8]?', options: ['2', '3', '4', '6'], answer: 2, explanation: 'Pass 1 swaps (5,1), (5,4), (5,2) — 3 swaps. Pass 2 swaps (4,2) — 1 swap. Pass 3 makes none, so it stops. Total = 4.', hint: 'Count the inversions: pairs (i<j) with a[i] > a[j].', check: () => traceBubbleSort([5, 1, 4, 2, 8]).at(-1).counters.swaps === 4 },
-    traceState({ id: 'bubble-trace-1', trace: traceBubbleSort, input: [6, 2, 9, 1, 5], pick: (s) => s.find((x) => x.line === 'check'), prompt: 'Trace bubble sort on [6, 2, 9, 1, 5]. Type the array after the FIRST pass (comma-separated).', hint: 'Compare (6,2), (6,9), (9,1), (9,5) in that order, swapping when the left is bigger.' }),
-    predictNext({ id: 'bubble-next-1', trace: traceBubbleSort, input: [3, 1, 2], pickIndex: (s) => s.findIndex((x) => x.line === 'compare') }),
+    traceState({ id: 'bubble-trace-1', trace: traceBubbleSort, input: [6, 2, 9, 1, 5], randomInput: smallArray(5), rng, pick: (s) => s.find((x) => x.line === 'check'), prompt: (a) => `Trace bubble sort on ${listLabel(a)}. Type the array after the FIRST pass (comma-separated).`, hint: (a) => `Compare (a[0], a[1]), then (a[1], a[2]), … up to (a[${a.length - 2}], a[${a.length - 1}]), swapping whenever the left value is bigger. Swaps change what the next pair contains.` }),
+    predictNext({ id: 'bubble-next-1', trace: traceBubbleSort, input: [3, 1, 2, 5, 4], randomInput: smallArray(5), rng, pickIndex: pickAny('compare'), misconceptions: bubbleMisconceptions }),
     { id: 'bubble-err-1', type: 'find-error', prompt: 'This bubble sort sometimes crashes with an index error. Which line is wrong?', code: `def bubble_sort(a):
     n = len(a)
     for i in range(n - 1):
@@ -295,12 +393,12 @@ public class SelectionSort {
     swap: 'One swap per pass puts the minimum at the boundary of the sorted prefix.',
     done: 'All passes complete; the array is sorted.',
   },
-  practice: () => [
+  practice: (rng) => [
     { id: 'sel-mcq-1', type: 'mcq', prompt: 'How many comparisons does selection sort make on an already sorted array of 6 elements?', options: ['5', '6', '15', '36'], answer: 2, explanation: 'Selection sort is not adaptive: it always makes n(n−1)/2 = 6·5/2 = 15 comparisons.', hint: 'Pass i scans n−1−i elements. Add them up.', check: () => traceSelectionSort([1, 2, 3, 4, 5, 6]).at(-1).counters.comparisons === 15 },
-    { id: 'sel-mcq-2', type: 'mcq', prompt: 'What is the maximum number of swaps selection sort performs on n elements?', options: ['n − 1', 'n', 'n log n', 'n(n−1)/2'], answer: 0, explanation: 'Exactly one (possibly trivial) swap per pass and there are n − 1 passes.', hint: 'How many swaps happen in one pass?' },
+    { id: 'sel-mcq-2', type: 'mcq', prompt: 'What is the maximum number of swaps selection sort performs on n elements?', options: ['n − 1', 'n', 'n log n', 'n(n−1)/2'], answer: 0, explanation: 'Exactly one (possibly trivial) swap per pass and there are n − 1 passes.', hint: 'How many swaps happen in one pass?' , check: () => Math.max(...permutations(range(1, 5)).map((p) => traceSelectionSort(p).at(-1).counters.swaps)) === 5 - 1 },
     { id: 'sel-mcq-3', type: 'mcq', prompt: 'Sorting [2a, 2b, 1] with selection sort gives [1, 2b, 2a]. What property does this show it lacks?', options: ['In-place', 'Stability', 'Adaptivity', 'Correctness'], answer: 1, explanation: 'The two equal keys 2a and 2b swapped relative order, so the algorithm is not stable.', hint: 'Look at the two 2s.' },
-    traceState({ id: 'sel-trace-1', trace: traceSelectionSort, input: [29, 10, 14, 37, 13], pick: (s) => s.filter((x) => x.line === 'swap')[1], prompt: 'Trace selection sort on [29, 10, 14, 37, 13]. Type the array after the SECOND pass.', hint: 'Pass 1 brings the minimum (10) to index 0. Pass 2 finds the minimum of the rest.' }),
-    predictNext({ id: 'sel-next-1', trace: traceSelectionSort, input: [4, 2, 3, 1], pickIndex: (s) => s.findIndex((x) => x.line === 'compare') }),
+    traceState({ id: 'sel-trace-1', trace: traceSelectionSort, input: [29, 10, 14, 37, 13], randomInput: (rng) => randomDistinct(5, 10, 40, rng), rng, pick: (s) => s.filter((x) => x.line === 'swap')[1], prompt: (a) => `Trace selection sort on ${listLabel(a)}. Type the array after the SECOND pass.`, hint: (a) => `Pass 1 brings the minimum (${Math.min(...a)}) to index 0. Pass 2 finds the minimum of the rest and swaps it to index 1.` }),
+    predictNext({ id: 'sel-next-1', trace: traceSelectionSort, input: [4, 2, 3, 1, 5], randomInput: smallArray(5), rng, pickIndex: pickAny('compare'), misconceptions: selectionMisconceptions }),
     { id: 'sel-err-1', type: 'find-error', prompt: 'This selection sort returns a wrong order. Which line has the bug?', code: `for i in range(n - 1):
     min_idx = i
     for j in range(i + 1, n):
@@ -418,12 +516,12 @@ public class InsertionSort {
     insert: 'Drop the key into the gap. The prefix is now one element longer and still sorted.',
     done: 'Every element has been inserted; the array is sorted.',
   },
-  practice: () => [
-    { id: 'ins-mcq-1', type: 'mcq', prompt: 'On which input is insertion sort fastest?', options: ['Reversed', 'Random', 'Already sorted', 'All the same speed'], answer: 2, explanation: 'Each key is compared once with its left neighbour and never shifted: O(n).', hint: 'How many shifts does a key need if it is already larger than everything to its left?' },
+  practice: (rng) => [
+    { id: 'ins-mcq-1', type: 'mcq', prompt: 'On which input is insertion sort fastest?', options: ['Reversed', 'Random', 'Already sorted', 'All the same speed'], answer: 2, explanation: 'Each key is compared once with its left neighbour and never shifted: O(n).', hint: 'How many shifts does a key need if it is already larger than everything to its left?' , check: () => { const cmp = (a) => traceInsertionSort(a).at(-1).counters.comparisons; const sorted = cmp(range(1, 6)); return sorted === 5 && permutations(range(1, 6)).every((p) => cmp(p) >= sorted) && cmp([6, 5, 4, 3, 2, 1]) > sorted; } },
     { id: 'ins-mcq-2', type: 'mcq', prompt: 'Why do library sorts such as Timsort use insertion sort for small runs?', options: ['It is O(n log n)', 'Low overhead and very fast on short or nearly sorted data', 'It uses less memory than O(1)', 'It is the only stable sort'], answer: 1, explanation: 'For small n the constant factors dominate, and insertion sort has tiny overhead and adapts to existing order.', hint: 'Think constant factors, not Big-O.' },
     { id: 'ins-out-1', type: 'predict-output', prompt: 'How many shifts does insertion sort perform on [4, 3, 2, 1]?', options: ['3', '4', '6', '10'], answer: 2, explanation: 'Keys 3, 2, 1 shift past 1, 2 and 3 elements respectively: 1 + 2 + 3 = 6 (equal to the number of inversions).', hint: 'Count inversions: pairs that are out of order.', check: () => traceInsertionSort([4, 3, 2, 1]).at(-1).counters.shifts === 6 },
-    traceState({ id: 'ins-trace-1', trace: traceInsertionSort, input: [7, 4, 9, 2, 6], pick: (s) => s.filter((x) => x.line === 'insert')[2], prompt: 'Trace insertion sort on [7, 4, 9, 2, 6]. Type the array after the THIRD key (2) has been inserted.', hint: 'After key 4: [4,7,9,2,6]. After key 9: unchanged. Now insert 2.' }),
-    predictNext({ id: 'ins-next-1', trace: traceInsertionSort, input: [3, 5, 1], pickIndex: (s) => s.findIndex((x) => x.line === 'key' && x.vars.key === 1) }),
+    traceState({ id: 'ins-trace-1', trace: traceInsertionSort, input: [7, 4, 9, 2, 6], randomInput: smallArray(5), rng, pick: (s) => s.filter((x) => x.line === 'insert')[2], prompt: (a) => `Trace insertion sort on ${listLabel(a)}. Type the array after the THIRD key (${a[3]}) has been inserted.`, hint: (a) => `Insert ${a[1]}, then ${a[2]}, then ${a[3]} into the sorted prefix on their left. Each key shifts the larger values one place right.` }),
+    predictNext({ id: 'ins-next-1', trace: traceInsertionSort, input: [3, 5, 1, 4], randomInput: smallArray(5), rng, pickIndex: (s, rng) => { const k = pickAny('key')(s, rng); return s[k]?.vars.i >= 2 ? k : s.findLastIndex((x) => x.line === 'key'); }, misconceptions: insertionMisconceptions }),
     { id: 'ins-err-1', type: 'find-error', prompt: 'This insertion sort loses values. Which line is wrong?', code: `for i in range(1, len(a)):
     key = a[i]
     j = i - 1
@@ -609,12 +707,12 @@ public class MergeSort {
     'merge-call': 'Both halves are sorted; merging combines them into a sorted range.',
     done: 'The whole array is sorted.',
   },
-  practice: () => [
+  practice: (rng) => [
     { id: 'merge-mcq-1', type: 'mcq', prompt: 'What is the recurrence for merge sort\'s running time?', options: ['T(n) = T(n−1) + O(n)', 'T(n) = 2T(n/2) + O(n)', 'T(n) = T(n/2) + O(1)', 'T(n) = 2T(n/2) + O(1)'], answer: 1, explanation: 'Two recursive calls on halves plus a linear-time merge. By the Master Theorem this is O(n log n).', hint: 'How many recursive calls, on what size, and how much work to merge?' },
     { id: 'merge-mcq-2', type: 'mcq', prompt: 'Which statement about merge sort on arrays is TRUE?', options: ['It is in-place', 'Its worst case is O(n²)', 'It needs O(n) extra memory', 'It is not stable'], answer: 2, explanation: 'The array version copies halves into temporary arrays: O(n) extra space. It is stable and always O(n log n).', hint: 'Look at the merge step: where are the halves stored?' },
-    { id: 'merge-out-1', type: 'predict-output', prompt: 'Merging left = [2, 5, 9] and right = [3, 4, 10] — how many comparisons are made?', options: ['3', '4', '5', '6'], answer: 2, explanation: '2v3 (take 2), 5v3 (take 3), 5v4 (take 4), 5v10 (take 5), 9v10 (take 9) — then left is empty and 10 is copied without comparing: 5 comparisons.', hint: 'Each comparison writes exactly one element until a half runs out.' },
-    traceState({ id: 'merge-trace-1', trace: traceMergeSort, input: [8, 3, 5, 1], pick: (s) => s.filter((x) => x.line === 'merge-call')[1], prompt: 'Trace merge sort on [8, 3, 5, 1]. Type the whole array right after the SECOND merge finishes (both halves sorted, before the final merge).', hint: 'First [8,3] → [3,8]; then [5,1] → [1,5].' }),
-    predictNext({ id: 'merge-next-1', trace: traceMergeSort, input: [4, 1, 3], pickIndex: (s) => s.findIndex((x) => x.line === 'split') }),
+    { id: 'merge-out-1', type: 'predict-output', prompt: 'Merging left = [2, 5, 9] and right = [3, 4, 10] — how many comparisons are made?', options: ['3', '4', '5', '6'], answer: 2, explanation: '2v3 (take 2), 5v3 (take 3), 5v4 (take 4), 5v10 (take 5), 9v10 (take 9) — then left is empty and 10 is copied without comparing: 5 comparisons.', hint: 'Each comparison writes exactly one element until a half runs out.' , check: (q) => mergeComparisons([2, 5, 9], [3, 4, 10]) === Number(q.options[q.answer]) },
+    traceState({ id: 'merge-trace-1', trace: traceMergeSort, input: [8, 3, 5, 1], randomInput: smallArray(4), rng, pick: (s) => s.filter((x) => x.line === 'merge-call')[1], prompt: (a) => `Trace merge sort on ${listLabel(a)}. Type the whole array right after the SECOND merge finishes (both halves sorted, before the final merge).`, hint: (a) => `First [${a[0]}, ${a[1]}] is sorted, then [${a[2]}, ${a[3]}]. The final merge has not happened yet.` }),
+    predictNext({ id: 'merge-next-1', trace: traceMergeSort, input: [4, 1, 3, 2, 5], randomInput: (rng) => randomDistinct(randInt(rng, 4, 6), 1, 9, rng), rng, pickIndex: pickAny('split'), misconceptions: mergeMisconceptions }),
     { id: 'merge-err-1', type: 'find-error', prompt: 'This merge loses elements for some inputs. Which line is missing/wrong?', code: `def merge(a, lo, mid, hi):
     left, right = a[lo:mid + 1], a[mid + 1:hi + 1]
     i = j = 0; k = lo
@@ -771,12 +869,12 @@ public class QuickSort {
     'place-pivot': 'Swap the pivot just after the ≤ zone. It is now in its final sorted position.',
     done: 'All partitions are done; the array is sorted.',
   },
-  practice: () => [
-    { id: 'quick-mcq-1', type: 'mcq', prompt: 'With the last element as pivot, which input causes quick sort\'s worst case?', options: ['Random data', 'An already sorted array', 'All distinct values', 'An array of length 2'], answer: 1, explanation: 'Each pivot is the maximum, so partitions are of size n−1 and 0: n + (n−1) + … = O(n²).', hint: 'How balanced are the partitions when the pivot is always the largest value?' },
-    { id: 'quick-mcq-2', type: 'mcq', prompt: 'After one partition step, what is guaranteed?', options: ['Both halves are sorted', 'The pivot is at its final sorted index', 'The array is half sorted', 'The smallest element is first'], answer: 1, explanation: 'Everything left of the pivot is ≤ it and everything right is >, so the pivot will never move again.', hint: 'Focus on the pivot itself.' },
+  practice: (rng) => [
+    { id: 'quick-mcq-1', type: 'mcq', prompt: 'With the last element as pivot, which input causes quick sort\'s worst case?', options: ['Random data', 'An already sorted array', 'All distinct values', 'An array of length 2'], answer: 1, explanation: 'Each pivot is the maximum, so partitions are of size n−1 and 0: n + (n−1) + … = O(n²).', hint: 'How balanced are the partitions when the pivot is always the largest value?' , check: () => { const cmp = (a) => traceQuickSort(a).at(-1).counters.comparisons; const worst = Math.max(...permutations(range(1, 6)).map(cmp)); return cmp(range(1, 6)) === worst && worst === (6 * 5) / 2; } },
+    { id: 'quick-mcq-2', type: 'mcq', prompt: 'After one partition step, what is guaranteed?', options: ['Both halves are sorted', 'The pivot is at its final sorted index', 'The array is half sorted', 'The smallest element is first'], answer: 1, explanation: 'Everything left of the pivot is ≤ it and everything right is >, so the pivot will never move again.', hint: 'Focus on the pivot itself.' , check: () => permutations(range(1, 5)).every((p) => { const s = traceQuickSort(p).find((x) => x.line === 'place-pivot'); return s.vars.p === s.vars.pivot - 1; }) },
     { id: 'quick-out-1', type: 'predict-output', prompt: 'Lomuto partition of [3, 8, 2, 5, 4] with pivot 4 — at what index does the pivot end up?', options: ['1', '2', '3', '4'], answer: 1, explanation: 'Elements ≤ 4 are 3 and 2, so i ends at 1 and the pivot goes to index i+1 = 2. Result: [3, 2, 4, 5, 8].', hint: 'Count how many elements are ≤ the pivot.', check: () => traceQuickSort([3, 8, 2, 5, 4]).find((s) => s.line === 'place-pivot').vars.p === 2 },
-    traceState({ id: 'quick-trace-1', trace: traceQuickSort, input: [7, 2, 9, 1, 5], pick: (s) => s.find((x) => x.line === 'place-pivot'), prompt: 'Run the FIRST Lomuto partition on [7, 2, 9, 1, 5] (pivot = 5). Type the array after the pivot is placed.', hint: 'Elements ≤ 5 (2 and 1) get swapped into the left zone in the order they are met.' }),
-    predictNext({ id: 'quick-next-1', trace: traceQuickSort, input: [2, 6, 1, 4], pickIndex: (s) => s.findIndex((x) => x.line === 'pivot') }),
+    traceState({ id: 'quick-trace-1', trace: traceQuickSort, input: [7, 2, 9, 1, 5], randomInput: smallArray(5), rng, pick: (s) => s.find((x) => x.line === 'place-pivot'), prompt: (a) => `Run the FIRST Lomuto partition on ${listLabel(a)} (pivot = ${a.at(-1)}). Type the array after the pivot is placed.`, hint: (a) => { const small = a.slice(0, -1).filter((v) => v <= a.at(-1)); return small.length ? `Elements ≤ ${a.at(-1)} (${small.join(', ')}) get swapped into the left zone in the order they are met; then the pivot goes right after them.` : `No element is ≤ ${a.at(-1)}, so the left zone stays empty and the pivot moves to index 0.`; } }),
+    predictNext({ id: 'quick-next-1', trace: traceQuickSort, input: [2, 6, 1, 4, 3], randomInput: smallArray(5), rng, pickIndex: (s, rng) => { const k = pickAny('pivot')(s, rng); return k > 0 && s[k].vars.hi - s[k].vars.lo >= 2 ? k : s.findIndex((x) => x.line === 'pivot'); }, misconceptions: quickMisconceptions }),
     { id: 'quick-err-1', type: 'find-error', prompt: 'This quick sort never terminates on some inputs. Which line is the bug?', code: `def quick_sort(a, lo, hi):
     if lo < hi:
         p = partition(a, lo, hi)
@@ -804,8 +902,8 @@ export const heapSort = {
     ],
     complexity: {
       rows: [
-        { label: 'Best case', value: 'O(n log n)', note: 'Each of n extractions sifts down up to log n levels.' },
-        { label: 'Average case', value: 'O(n log n)', note: 'Same as best.' },
+        { label: 'Best case', value: 'O(n)', note: 'Only when all keys are equal: every sift-down stops at once. With distinct keys even the best input needs Θ(n log n).' },
+        { label: 'Average case', value: 'O(n log n)', note: 'Each of the n extractions sifts down about log n levels.' },
         { label: 'Worst case', value: 'O(n log n)', note: 'Guaranteed.' },
         { label: 'Extra space', value: 'O(1)', note: 'In-place (iterative sift-down).' },
       ],
@@ -933,12 +1031,12 @@ public class HeapSort {
     extract: 'The root is the maximum of the heap: swap it to the end, where it is in its final sorted place.',
     done: 'The heap is empty; the array is sorted in ascending order.',
   },
-  practice: () => [
-    { id: 'heap-mcq-1', type: 'mcq', prompt: 'In a 0-indexed array heap, what are the children of index 3?', options: ['6 and 7', '7 and 8', '4 and 5', '3 and 4'], answer: 1, explanation: 'Children are 2i+1 = 7 and 2i+2 = 8.', hint: 'Use 2i + 1 and 2i + 2.' },
+  practice: (rng) => [
+    { id: 'heap-mcq-1', type: 'mcq', prompt: 'In a 0-indexed array heap, what are the children of index 3?', options: ['6 and 7', '7 and 8', '4 and 5', '3 and 4'], answer: 1, explanation: 'Children are 2i+1 = 7 and 2i+2 = 8.', hint: 'Use 2i + 1 and 2i + 2.' , check: (q) => traceHeapSort(range(1, 9)).some((s) => s.line === 'compare' && s.vars.i === 3 && `${s.vars.l} and ${s.vars.r}` === q.options[q.answer]) },
     { id: 'heap-mcq-2', type: 'mcq', prompt: 'Why does heap construction loop i from ⌊n/2⌋ − 1 DOWN to 0?', options: ['To save memory', 'Leaves are already heaps; sift-down needs both subtrees to be heaps first', 'Because the root must be processed first', 'It could equally go upwards'], answer: 1, explanation: 'Indices ≥ ⌊n/2⌋ are leaves. Processing parents from the bottom up guarantees each sift-down starts with valid sub-heaps.', hint: 'What does sift-down assume about the children\'s subtrees?' },
-    { id: 'heap-mcq-3', type: 'mcq', prompt: 'Which advantage does heap sort have over merge sort for arrays?', options: ['It is stable', 'O(1) extra memory', 'Better cache behaviour', 'O(n) best case'], answer: 1, explanation: 'Heap sort sorts in-place; array merge sort needs O(n) temporary memory.', hint: 'Compare the space column.' },
-    traceState({ id: 'heap-trace-1', trace: traceHeapSort, input: [4, 10, 3, 5, 1], pick: (s) => s.find((x) => x.message.startsWith('Max-heap built')), prompt: 'Build a max-heap (bottom-up) from [4, 10, 3, 5, 1]. Type the array once the heap is built.', hint: 'Sift down index 1 first (10 vs 5, 1 — already fine), then index 0 (4 vs 10, 3).' }),
-    predictNext({ id: 'heap-next-1', trace: traceHeapSort, input: [2, 7, 5, 9], pickIndex: (s) => s.findIndex((x) => x.line === 'extract') }),
+    { id: 'heap-mcq-3', type: 'mcq', prompt: 'Which advantage does heap sort have over merge sort for arrays?', options: ['It is stable', 'O(1) extra memory', 'Better cache behaviour', 'Fewer comparisons on average'], answer: 1, explanation: 'Heap sort sorts in-place; array merge sort needs O(n) temporary memory. (Heap sort is not stable, jumps around the array, and makes MORE comparisons than merge sort on average.)', hint: 'Compare the space column.' },
+    traceState({ id: 'heap-trace-1', trace: traceHeapSort, input: [4, 10, 3, 5, 1], randomInput: (rng) => randomDistinct(5, 1, 12, rng), rng, pick: (s) => s.find((x) => x.message.startsWith('Max-heap built')), prompt: (a) => `Build a max-heap (bottom-up) from ${listLabel(a)}. Type the array once the heap is built.`, hint: (a) => `Sift down index 1 first (${a[1]} vs its children ${a[3]} and ${a[4]}), then index 0 (${a[0]} vs its children). A parent swaps with its LARGER child and keeps sifting down.` }),
+    predictNext({ id: 'heap-next-1', trace: traceHeapSort, input: [2, 7, 5, 9, 4], randomInput: smallArray(5), rng, pickIndex: (s, rng) => { const k = pickAny('extract')(s, rng); return k > 0 && s[k].vars.end >= 2 ? k : s.findIndex((x) => x.line === 'extract'); }, misconceptions: heapMisconceptions }),
     { id: 'heap-err-1', type: 'find-error', prompt: 'This heap sort produces an unsorted result. Which line is wrong?', code: `def heap_sort(a):
     n = len(a)
     for i in range(n // 2 - 1, -1, -1):

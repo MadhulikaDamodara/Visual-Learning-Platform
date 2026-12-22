@@ -2,6 +2,21 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.3.0] — 2026-12-22 — Batch 3: practice quality (audit remediation)
+
+### Changed
+- **ED-01** Practice is generated per session from a seed (`createRng`). All 22 predict-next and 19 tracing questions use new random inputs each time; answer options are reshuffled (find-the-error options keep code order, numbers stay ascending). **Practise again** starts a new session. Question ids, types and order are unchanged, so attempt history stays comparable.
+- **ED-02** Predict-next wrong options come from lesson-specific misconceptions written in the tracer's wording; the opening/closing narration and real later steps are never used; ambiguous steps are rejected. Prompts now show the relevant state (array, stack, queue, list, call stack, DP rows).
+- **ED-03** Predict-next hints quote the lesson's note for the current code line.
+- `LessonPage` passes `lesson.practice` to `Practice` (which builds sessions); `lesson.practice(rng)` signature.
+
+### Added
+- `src/practice/checks.js`; `check(q)` on 16 more hand-written answers (31 of 88 now computed). Numeric checks compare with the option marked correct.
+- Tests: `src/practice/batch3.test.jsx` (31, with independent reference implementations) and a per-lesson wrong-key test (22).
+
+### Fixed
+- **ED-09** Heap sort best case is O(n) (all keys equal), not O(n log n); `heap-mcq-3` no longer offers that true statement as a wrong option.
+
 ## [4.2.0] — 2026-12-22 — Batch 2: portability and hygiene (audit remediation)
 
 ### Fixed

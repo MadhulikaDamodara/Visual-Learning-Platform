@@ -1,6 +1,6 @@
 # Test Cases
 
-This document lists the **key test cases** in the required format. The complete list of automated tests is in the raw logs: Stage 1 (399 tests: 308 Vitest, 60 pytest, 31 Playwright) under [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/), after Batch 1 (445 tests: 331 Vitest, 75 pytest, 39 Playwright) under [`docs/17_EVIDENCE/batch1/`](../17_EVIDENCE/batch1/), and after Batch 2 (462 tests: 341 Vitest, 80 pytest, 41 Playwright) under [`docs/17_EVIDENCE/batch2/`](../17_EVIDENCE/batch2/). Section I covers Batch 1 and section J Batch 2; all other sections were re-run green in the Batch 2 run.
+This document lists the **key test cases** in the required format. The complete list of automated tests is in the raw logs: Stage 1 (399 tests: 308 Vitest, 60 pytest, 31 Playwright) under [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/), after Batch 1 (445 tests: 331 Vitest, 75 pytest, 39 Playwright) under [`docs/17_EVIDENCE/batch1/`](../17_EVIDENCE/batch1/), after Batch 2 (462 tests: 341 Vitest, 80 pytest, 41 Playwright) under [`docs/17_EVIDENCE/batch2/`](../17_EVIDENCE/batch2/), and after Batch 3 (515 tests: 394 Vitest, 80 pytest, 41 Playwright) under [`docs/17_EVIDENCE/batch3/`](../17_EVIDENCE/batch3/). Sections I, J and K cover Batches 1, 2 and 3; all other sections were re-run green in the Batch 3 run.
 
 Legend: ✅ Pass · ❌ Fail · ⛔ Blocked. **Issue** refers to the defect IDs in the [execution report](TEST_EXECUTION_REPORT.md#3-defects-found-and-fixed-during-stage-1).
 
@@ -137,6 +137,26 @@ Legend: ✅ Pass · ❌ Fail · ⛔ Blocked. **Issue** refers to the defect IDs 
 | TC-J10 | Guest reset | Guest with progress, 2 tabs | Cancel, then confirm | Cancel keeps data; confirm clears it in both tabs and after reload; button disabled when empty | As expected | ✅ | `batch2.test.jsx`, e2e | AU-12 |
 | TC-J11 | CI workflow is valid | — | `actionlint .github/workflows/ci.yml` | No problems | No problems | ✅ | batch2/11 | AU-14 |
 | TC-J12 | CI workflow runs on GitHub (Linux/Windows/macOS) | Branch pushed | push / PR | All jobs green | — | ⛔ Blocked | — | Needs push approval |
+
+## K. Practice quality (Batch 3)
+
+| ID | Objective | Preconditions | Inputs | Expected | Actual | Result | Evidence | Issue |
+|---|---|---|---|---|---|---|---|---|
+| TC-K1 | Same seed → same session | — | every lesson, seed 7 twice | Identical prompts and answers | As expected | ✅ | `src/practice/batch3.test.jsx` | ED-01 |
+| TC-K2 | Retakes differ | — | 41 generated questions × 10 seeds | ≥ 8 distinct prompts each (fib-trace-1: ≥ 4) | As expected | ✅ | same | ED-01 |
+| TC-K3 | Random inputs are really used | — | 60 seeds | ≥ 95% of sessions use a random (not authored) input, per question | As expected | ✅ | same | ED-01 |
+| TC-K4 | Attempt history stays meaningful | — | 15 seeds | Same ids, types and count in every session | As expected | ✅ | same | ED-01 |
+| TC-K5 | Generated answers are right | — | 19 tracing questions × 60 seeds | Equal to INDEPENDENT reference implementations written in the test (bubble pass, Lomuto, heapify, BFS/DFS, brute-force knapsack, …) | As expected | ✅ | same | ED-01 |
+| TC-K6 | Predict-next answer is the real next step | — | 22 × 60 sessions | The marked option follows the quoted step in the trace | As expected | ✅ | same | ED-02 |
+| TC-K7 | No unfair or ambiguous wrong options | — | 22 × 60 sessions | Never the opening/closing narration, the current step or a real later step; options distinct; ≥ 3 options | As expected | ✅ | same | ED-02 |
+| TC-K8 | Wording gives nothing away | — | 22 × 60 sessions | Every option matches the shape of a real step message (numbers, brackets and lists normalised) | As expected | ✅ | same | ED-02 |
+| TC-K9 | Misconceptions are actually used | — | 22 × 60 sessions | > 80% have 4 options and > 80% include a misconception option | As expected | ✅ | same | ED-02 |
+| TC-K10 | Lesson-specific hints | — | predict-next questions | Hint contains the lesson's note for a code line; never the old generic hint | As expected | ✅ | same | ED-03 |
+| TC-K11 | Option shuffling | — | bubble sort, 20 seeds | Concept options vary; find-the-error keeps code order; numbers ascending; the correct text stays correct | As expected | ✅ | same | ED-01 |
+| TC-K12 | "Practise again" is a new session | Component | answer, finish, restart | New trace input; note "new inputs and a new answer order" | As expected | ✅ | same | ED-01 |
+| TC-K13 | Answer checks catch a wrong key | — | every question with `check(q)`, 3 seeds | true for the real key after shuffling; false for a shifted key | As expected | ✅ | `src/lessons/lessons.test.js` | ED-08 |
+| TC-K14 | Heap sort complexity | — | all-equal keys n = 8…64; distinct keys | ≤ 3n comparisons for equal keys; super-linear for distinct; lesson says best case O(n) | As expected | ✅ | `batch3.test.jsx` | ED-09 |
+| TC-K15 | Practice in a real browser | Built app | answer a random trace question wrong then right | "Expected: …" equals a bubble pass computed in the test; correct answer accepted | As expected | ✅ | `e2e/guest.spec.js` | ED-01 |
 
 ## H. Blocked / not executed
 

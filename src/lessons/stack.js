@@ -1,7 +1,70 @@
 import { traceBalanced, traceStackOps } from '../algorithms/stackQueue';
 import { BracketView, StackView } from '../engine/views/StructureViews';
 import { intField, opsField, textField } from '../engine/fields';
-import { predictNext } from '../practice/generators';
+import { pickOne, predictNext, randInt, shuffled, traceState } from '../practice/generators';
+
+// ── Practice helpers (Stage 1 audit ED-01 / ED-02) ──────────────────────────
+const opsLabel = (ops) => ops.map((o) => (o.arg === undefined ? o.op : `${o.op} ${o.arg}`)).join(', ');
+/** Random operations with distinct values, starting with a push. */
+function randomStackOps(rng, count) {
+  const values = shuffled(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  return Array.from({ length: count }, (_, k) => { const x = rng(); return k === 0 || x < 0.6 ? { op: 'push', arg: values.pop() } : { op: x < 0.9 ? 'pop' : 'peek' }; });
+}
+/** Steps right before the check of the next operation: "what does the next operation do?" */
+const beforeCheck = (lines) => (steps, rng) => {
+  const idx = steps.map((s, k) => (k > 0 && lines.includes(steps[k + 1]?.line) ? k : -1)).filter((k) => k > 0);
+  return idx.length ? pickOne(rng, idx) : -1;
+};
+function stackMisconceptions({ next }) {
+  const { items, capacity } = next.state;
+  const size = items.length;
+  const op = next.vars.op;
+  if (op.startsWith('push')) {
+    const v = op.split(' ')[1];
+    return [
+      size === capacity ? `${op}: size ${size} < capacity ${capacity}, so there is room.` : `${op}: the stack is full (size ${capacity} = capacity) → STACK OVERFLOW. The push is rejected.`,
+      `Place ${v} on top. top = ${size}. Push is O(1): only the top changes.`, // skips the capacity check
+      `${op}: size ${size + 1} < capacity ${capacity + 1}, so there is room.`,
+    ];
+  }
+  return [
+    size ? `${op}: the stack is empty → STACK UNDERFLOW. There is nothing to ${op === 'pop' ? 'remove' : 'read'}.` : `${op}: the stack is not empty (size 1).`,
+    size ? `Remove and return the top element ${items[0]}. Last In, First Out. top = ${size - 2}.` : null, // takes the bottom (FIFO thinking)
+    size > 1 ? `${op}: the stack is not empty (size ${size - 1}).` : null,
+    size ? `Peek returns the top element ${items[0]} without removing it.` : null,
+  ];
+}
+
+const BRACKETS = ['()', '[]', '{}'];
+function randomBrackets(rng) {
+  const n = randInt(rng, 4, 6);
+  let s = '';
+  const open = [];
+  for (let k = 0; k < n; k++) {
+    if (open.length && (rng() < 0.5 || n - k <= open.length)) {
+      const want = open.pop();
+      s += rng() < 0.8 ? want : pickOne(rng, BRACKETS.map((b) => b[1]).filter((c) => c !== want));
+    } else {
+      const b = pickOne(rng, BRACKETS);
+      open.push(b[1]);
+      s += b[0];
+    }
+  }
+  return s;
+}
+const PAIR = { ')': '(', ']': '[', '}': '{' };
+function bracketMisconceptions({ next }) {
+  const { ch, stack } = next.vars; // stack before this closer is handled
+  const top = stack.at(-1);
+  const bottom = stack[0];
+  const out = [];
+  if (top === PAIR[ch]) out.push(`'${ch}' needs '${PAIR[ch]}' on top, but the top is '${top}' → NOT balanced.`);
+  else if (top) out.push(`'${ch}' — the top of the stack is '${top}', which matches.`);
+  else out.push(`'${ch}' — the top of the stack is '${PAIR[ch]}', which matches.`);
+  if (bottom && bottom !== top) out.push(bottom === PAIR[ch] ? `'${ch}' — the top of the stack is '${bottom}', which matches.` : `'${ch}' needs '${PAIR[ch]}' on top, but the top is '${bottom}' → NOT balanced.`); // looks at the bottom
+  if (top) out.push(`Pop '${top}': the pair at positions ${next.vars.i - 1} and ${next.vars.i} is matched.`); // skips the check
+  return out;
+}
 
 const STACK_OPS = { push: 1, pop: 0, peek: 0 };
 
@@ -168,12 +231,26 @@ int main() {
     pop: 'Return the top element and shrink the stack by one.',
     peek: 'Read the top element without changing the stack.',
   },
-  practice: () => [
+  practice: (rng) => [
     { id: 'stk-mcq-1', type: 'mcq', prompt: 'After push 1, push 2, pop, push 3, push 4, pop — what is on top?', options: ['1', '2', '3', '4'], answer: 2, explanation: 'Stack: [1] → [1,2] → [1] → [1,3] → [1,3,4] → [1,3]. Top = 3.', hint: 'Write the stack after every operation.', check: () => traceStackOps([{ op: 'push', arg: 1 }, { op: 'push', arg: 2 }, { op: 'pop' }, { op: 'push', arg: 3 }, { op: 'push', arg: 4 }, { op: 'pop' }], 5).at(-1).state.items.at(-1) === 3 },
     { id: 'stk-mcq-2', type: 'mcq', prompt: 'Which of these is NOT a typical use of a stack?', options: ['Undo history', 'Function calls', 'Printer job queue served in arrival order', 'Checking balanced brackets'], answer: 2, explanation: 'Serving jobs in arrival order is FIFO — that is a queue.', hint: 'Which one is "first come, first served"?' },
-    { id: 'stk-mcq-3', type: 'mcq', prompt: 'In an array-based stack with top = −1 when empty, what is the condition for "full"?', options: ['top = 0', 'top = capacity', 'top = capacity − 1', 'top = −1'], answer: 2, explanation: 'Indices run 0 … capacity − 1, so the stack is full when top reaches the last index.', hint: 'What is the last valid index?' },
-    { id: 'stk-trace-1', type: 'trace', prompt: 'Push 5, 8, 2 and then pop three times. Type the popped values in order.', answer: traceStackOps([{ op: 'push', arg: 5 }, { op: 'push', arg: 8 }, { op: 'push', arg: 2 }, { op: 'pop' }, { op: 'pop' }, { op: 'pop' }], 5).at(-1).state.output, explanation: 'LIFO reverses the order: 2, 8, 5.', hint: 'Last in, first out.' },
-    predictNext({ id: 'stk-next-1', trace: (i) => traceStackOps(i.ops, i.capacity), input: { capacity: 2, ops: [{ op: 'push', arg: 7 }, { op: 'push', arg: 9 }, { op: 'push', arg: 4 }] }, inputLabel: 'capacity 2; push 7, push 9, push 4', pickIndex: (s) => s.findIndex((x) => x.line === 'push' && x.vars.size === 2) }),
+    { id: 'stk-mcq-3', type: 'mcq', prompt: 'In an array-based stack with top = −1 when empty, what is the condition for "full"?', options: ['top = 0', 'top = capacity', 'top = capacity − 1', 'top = −1'], answer: 2, explanation: 'Indices run 0 … capacity − 1, so the stack is full when top reaches the last index.', hint: 'What is the last valid index?' , check: () => traceStackOps([1, 2, 3, 4].map((v) => ({ op: 'push', arg: v })), 3).find((s) => s.message.includes('OVERFLOW')).vars.top === 3 - 1 },
+    traceState({
+      id: 'stk-trace-1', trace: (i) => traceStackOps(i.ops, 8), input: { ops: [{ op: 'push', arg: 5 }, { op: 'push', arg: 8 }, { op: 'push', arg: 2 }, { op: 'pop' }, { op: 'pop' }, { op: 'pop' }] }, rng,
+      randomInput: (r) => { const vals = shuffled(r, [1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, randInt(r, 3, 4)); const ops = vals.map((v) => ({ op: 'push', arg: v })); ops.splice(randInt(r, 2, vals.length - 1), 0, { op: 'pop' }); return { ops: [...ops, { op: 'pop' }, { op: 'pop' }] }; },
+      pick: (s) => s.at(-1), select: (s) => s.state.output,
+      prompt: (i) => `Apply: ${opsLabel(i.ops)}. Type the popped values in order.`,
+      explanation: (i) => `LIFO: every pop takes the most recently pushed value that is still there — ${traceStackOps(i.ops, 8).at(-1).state.output.join(', ')}.`,
+      hint: 'Last in, first out: write the stack down after every operation.',
+    }),
+    predictNext({
+      id: 'stk-next-1', trace: (i) => traceStackOps(i.ops, i.capacity), input: { capacity: 2, ops: [{ op: 'push', arg: 7 }, { op: 'push', arg: 9 }, { op: 'push', arg: 4 }] }, rng,
+      randomInput: (r) => ({ capacity: randInt(r, 2, 3), ops: randomStackOps(r, 6) }),
+      inputLabel: (i) => `capacity ${i.capacity}; ${opsLabel(i.ops)}`,
+      stateLabel: (cur) => `Stack (bottom → top) after this step: [${cur.state.items.join(', ')}].`,
+      pickIndex: beforeCheck(['overflow-check', 'underflow-check']),
+      misconceptions: stackMisconceptions,
+    }),
     { id: 'stk-err-1', type: 'find-error', prompt: 'This pop crashes with an IndexError on an empty stack instead of reporting underflow. Which line is missing a check?', code: `class Stack:
     def __init__(self):
         self.items = []
@@ -302,12 +379,19 @@ public class Balanced {
     match: 'The pair is complete; remove the opener from the stack.',
     final: 'Leftover openers mean some brackets were never closed.',
   },
-  practice: () => [
+  practice: (rng) => [
     { id: 'bal-mcq-1', type: 'mcq', prompt: 'Why is a single counter not enough to check "([)]"?', options: ['The counter would overflow', 'The counter ignores bracket types and nesting order', 'Counters cannot be negative', 'It is enough'], answer: 1, explanation: 'A counter sees two openers and two closers and says "balanced", but the pairs cross. A stack remembers which opener is innermost.', hint: 'Track which bracket each closer should match.' },
-    { id: 'bal-mcq-2', type: 'mcq', prompt: 'What is the maximum stack size while checking "(()(()))"?', options: ['2', '3', '4', '8'], answer: 1, explanation: 'The deepest nesting is three levels: ( ( ( … at positions 0, 3, 4.', hint: 'Track the stack size after each character.' },
+    { id: 'bal-mcq-2', type: 'mcq', prompt: 'What is the maximum stack size while checking "(()(()))"?', options: ['2', '3', '4', '8'], answer: 1, explanation: 'The deepest nesting is three levels: ( ( ( … at positions 0, 3, 4.', hint: 'Track the stack size after each character.' , check: (q) => Math.max(...traceBalanced('(()(()))').map((s) => s.vars.stack?.length ?? 0)) === Number(q.options[q.answer]) },
     { id: 'bal-out-1', type: 'predict-output', prompt: 'What does is_balanced("{[]}(") return, and why?', options: ['True — all pairs match', 'False — the last "(" is never closed', 'False — wrong nesting', 'It raises an error'], answer: 1, explanation: 'Everything matches until the end, but the stack still holds "(" — so the final emptiness check fails.', hint: 'What is left on the stack at the end?', check: () => traceBalanced('{[]}(').at(-1).state.result === false },
-    predictNext({ id: 'bal-next-1', trace: (i) => traceBalanced(i.text), input: { text: '[(])' }, inputLabel: '"[(])"', pickIndex: (s) => s.findIndex((x) => x.line === 'open' && x.vars.i === 1) }),
-    { id: 'bal-mcq-3', type: 'mcq', prompt: 'At which position (0-based) does checking "(a]b)" fail?', options: ['0', '2', '4', 'It does not fail'], answer: 1, explanation: "At position 2, ']' arrives but the stack top is '('.", hint: 'Ignore the letters.' },
+    predictNext({
+      id: 'bal-next-1', trace: (i) => traceBalanced(i.text), input: { text: '[(])' }, rng,
+      randomInput: (r) => ({ text: randomBrackets(r) }),
+      inputLabel: (i) => `"${i.text}"`,
+      // The next character is a closing bracket: does it match the stack top?
+      pickIndex: (steps, r) => { const idx = steps.map((s, k) => (k > 0 && steps[k + 1]?.line === 'mismatch' ? k : -1)).filter((k) => k > 0); return idx.length ? pickOne(r, idx) : -1; },
+      misconceptions: bracketMisconceptions,
+    }),
+    { id: 'bal-mcq-3', type: 'mcq', prompt: 'At which position (0-based) does checking "(a]b)" fail?', options: ['0', '2', '4', 'It does not fail'], answer: 1, explanation: "At position 2, ']' arrives but the stack top is '('.", hint: 'Ignore the letters.' , check: (q) => traceBalanced('(a]b)').find((s) => s.message.includes('NOT balanced')).vars.i === Number(q.options[q.answer]) },
     { id: 'bal-err-1', type: 'find-error', prompt: 'This checker says "((" is balanced. Which line is wrong?', code: `def is_balanced(s):
     pairs = {')': '(', ']': '[', '}': '{'}
     stack = []

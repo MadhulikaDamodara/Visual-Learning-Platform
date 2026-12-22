@@ -116,7 +116,25 @@ test('trace question validates typed numbers', async ({ page }) => {
     await page.getByRole('button', { name: 'Check answer' }).click();
     await page.getByRole('button', { name: 'Next question' }).click();
   }
-  await page.getByRole('textbox', { name: /Your answer/ }).fill('2, 6, 1, 5, 9');
+  // The input is random in every session (Batch 3, ED-01): read it from the prompt and do one bubble pass.
+  const prompt = await page.getByText(/Trace bubble sort on/).textContent();
+  const a = prompt.match(/\[([^\]]+)\]/)[1].split(', ').map(Number);
+  for (let j = 0; j < a.length - 1; j++) if (a[j] > a[j + 1]) [a[j], a[j + 1]] = [a[j + 1], a[j]];
+  await page.getByRole('textbox', { name: /Your answer/ }).fill('9, 9');
+  await page.getByRole('button', { name: 'Check answer' }).click();
+  await expect(page.getByText('Not quite.')).toBeVisible();
+  await expect(page.getByText(`Expected: ${a.join(', ')}`)).toBeVisible();
+  await page.getByRole('button', { name: 'Next question' }).click();
+  await page.goto('/dsa/sorting/bubble-sort?tab=practice');
+  for (let i = 0; i < 3; i++) {
+    await page.locator('.option').first().click();
+    await page.getByRole('button', { name: 'Check answer' }).click();
+    await page.getByRole('button', { name: 'Next question' }).click();
+  }
+  const p2 = await page.getByText(/Trace bubble sort on/).textContent();
+  const b = p2.match(/\[([^\]]+)\]/)[1].split(', ').map(Number);
+  for (let j = 0; j < b.length - 1; j++) if (b[j] > b[j + 1]) [b[j], b[j + 1]] = [b[j + 1], b[j]];
+  await page.getByRole('textbox', { name: /Your answer/ }).fill(b.join(', '));
   await page.getByRole('button', { name: 'Check answer' }).click();
   await expect(page.getByText('Correct!')).toBeVisible();
 });

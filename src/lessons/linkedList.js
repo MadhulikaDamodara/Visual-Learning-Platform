@@ -1,8 +1,69 @@
 import { listValues, traceLinkedListOps, traceReverse } from '../algorithms/linkedList';
 import { LinkedListView } from '../engine/views/StructureViews';
 import { listField, opsField } from '../engine/fields';
-import { randomInts } from '../engine/inputs';
-import { predictNext } from '../practice/generators';
+import { randomDistinct, randomInts } from '../engine/inputs';
+import { pickOne, predictNext, randInt, shuffled, traceState } from '../practice/generators';
+
+// ── Practice helpers (Stage 1 audit ED-01 / ED-02) ──────────────────────────
+const arrow = (vals) => (vals.length ? `${vals.join(' → ')} → null` : 'null (empty)');
+const opsLabel = (ops) => ops.map((o) => `${o.op} ${o.arg}`).join(', ');
+function randomListOps(rng) {
+  const [a, b, c, x, y] = shuffled(rng, Array.from({ length: 20 }, (_, k) => k + 1));
+  const initial = [a, b, c];
+  const op = () => pickOne(rng, [
+    { op: 'insertHead', arg: x }, { op: 'insertTail', arg: y },
+    { op: 'delete', arg: pickOne(rng, [b, c, x]) }, { op: 'search', arg: pickOne(rng, [b, c, y]) },
+  ]);
+  return { initial, ops: [op(), op()] };
+}
+const beforeLines = (lines) => (steps, rng) => {
+  const idx = steps.map((s, k) => (k > 0 && lines.includes(steps[k + 1]?.line) && !steps[k + 1].message.startsWith('Deleted') ? k : -1)).filter((k) => k > 0);
+  return idx.length ? pickOne(rng, idx) : -1;
+};
+function listMisconceptions({ cur, next }) {
+  const vals = listValues(cur.state);
+  const out = [];
+  if (next.line === 'h-link') {
+    const v = next.vars.val;
+    out.push(`Move head to the new node. Done in O(1) — no traversal needed. List: ${arrow([v])}.`); // moves head first and loses the list
+    out.push(`Point the new node's next at the current head (null).`);
+    if (vals.length > 1) out.push(`Point the new node's next at the current head (${vals[1]}).`);
+  } else if (next.line === 'h-set') {
+    const v = next.vars.val;
+    out.push(`Move head to the new node. Done in O(1) — no traversal needed. List: ${arrow([v])}.`);
+    out.push(`Move head to the new node. Done in O(1) — no traversal needed. List: ${arrow([...vals.filter((x) => x !== v), v])}.`); // thinks it went to the end
+  } else if (next.line === 's-compare') {
+    const { target, curr, index } = next.vars;
+    out.push(`search ${target}: node ${index} holds ${curr} — ${curr === target ? 'not it.' : 'match!'}`);
+    out.push(`search ${target}: node ${index + 1} holds ${curr} — ${curr === target ? 'match!' : 'not it.'}`); // miscounts positions
+    if (index > 0) out.push(`search ${target}: node 0 holds ${vals[0]} — ${vals[0] === target ? 'match!' : 'not it.'}`); // restarts at the head
+  } else if (next.line === 'd-compare') {
+    const { target, prev } = next.vars;
+    const pn = next.vars['prev.next'];
+    out.push(`prev.next holds ${pn} — ${pn === target ? 'not it.' : 'that is the node to delete.'}`);
+    out.push(`prev.next holds ${prev} — ${prev === target ? 'that is the node to delete.' : 'not it.'}`); // checks prev instead of prev.next
+    out.push(`Advance prev to ${pn}.`); // moves without checking
+  } else if (next.line === 'd-unlink') {
+    const { target, prev } = next.vars;
+    out.push(`Deleted. List: ${arrow(vals.filter((x) => x !== prev))}.`); // removes prev instead
+    out.push(`Advance prev to ${target}.`);
+    out.push(`Move head to the next node; the old head is unlinked (garbage-collected / freed). O(1). List: ${arrow(vals.slice(1))}.`);
+  }
+  return out;
+}
+
+function reverseMisconceptions({ cur, next }) {
+  const { prev: P, curr: C, nxt: N } = cur.vars;
+  const nul = (v) => (v === null ? 'null' : v);
+  const curr = (v) => (v === null ? 'Move curr to nxt, which is null — every link has been reversed.' : `Move curr forward to ${v}.`);
+  switch (next.line) {
+    case 'save-next': return [`Reverse the link: curr.next = prev, so ${C} now points to ${nul(P)}.`, `Save nxt = curr.next (${nul(P)}) — once we redirect curr.next we would otherwise lose the rest of the list.`, `Move prev forward to ${C}.`];
+    case 'reverse-link': return [N !== P ? `Reverse the link: curr.next = prev, so ${C} now points to ${nul(N)}.` : null, `Move prev forward to ${C}.`, curr(N)];
+    case 'advance-prev': return [curr(N), N !== null ? `Move prev forward to ${N}.` : null, P !== null ? `Move prev forward to ${P}.` : null];
+    case 'advance-curr': return [N === null ? `Move curr forward to ${C}.` : curr(null), `curr (${C}) is not null, so process it.`, N !== null ? `Move curr forward to ${C}.` : null];
+    default: return [];
+  }
+}
 
 const LL_OPS = { insertHead: 1, insertTail: 1, delete: 1, search: 1 };
 
@@ -290,12 +351,26 @@ int main() {
     'd-unlink': 'Skip over the target node by rewiring prev.next.',
     'd-walk': 'Advance prev by one node.',
   },
-  practice: () => [
+  practice: (rng) => [
     { id: 'll-mcq-1', type: 'mcq', prompt: 'What is the time complexity of accessing the 50th node of a singly linked list?', options: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'], answer: 2, explanation: 'There is no index formula; you follow 49 next pointers from the head.', hint: 'How do you get from the head to node 50?' },
     { id: 'll-mcq-2', type: 'mcq', prompt: 'To delete a node in a singly linked list, which node do you need a pointer to?', options: ['The node itself only', 'The node before it', 'The tail', 'The head only'], answer: 1, explanation: 'You must change the previous node\'s next pointer to skip the target.', hint: 'Whose pointer changes?' },
     { id: 'll-mcq-3', type: 'mcq', prompt: 'Which operation is O(1) on a singly linked list (with only a head pointer)?', options: ['Insert at tail', 'Search', 'Insert at head', 'Delete the last node'], answer: 2, explanation: 'Insert at head only rewires two pointers. The others must walk the list.', hint: 'Which end do you have direct access to?' },
-    { id: 'll-trace-1', type: 'trace', prompt: 'Start with 7 → 3 → 9. Apply: insertHead 1, delete 3, insertTail 4. Type the final list values in order.', answer: listValues(traceLinkedListOps([7, 3, 9], [{ op: 'insertHead', arg: 1 }, { op: 'delete', arg: 3 }, { op: 'insertTail', arg: 4 }]).at(-1).state), explanation: '1 → 7 → 3 → 9, then 1 → 7 → 9, then 1 → 7 → 9 → 4.', hint: 'Apply the operations one at a time.' },
-    predictNext({ id: 'll-next-1', trace: (i) => traceLinkedListOps(i.initial, i.ops), input: { initial: [2, 4], ops: [{ op: 'insertHead', arg: 9 }] }, inputLabel: 'list 2 → 4, then insertHead 9', pickIndex: (s) => s.findIndex((x) => x.line === 'h-new') }),
+    traceState({
+      id: 'll-trace-1', trace: (i) => traceLinkedListOps(i.initial, i.ops), input: { initial: [7, 3, 9], ops: [{ op: 'insertHead', arg: 1 }, { op: 'delete', arg: 3 }, { op: 'insertTail', arg: 4 }] }, rng,
+      randomInput: (r) => { const [a, b, c, x, y] = shuffled(r, Array.from({ length: 20 }, (_, k) => k + 1)); return { initial: [a, b, c], ops: shuffled(r, [{ op: 'insertHead', arg: x }, { op: 'delete', arg: pickOne(r, [a, b, c]) }, { op: 'insertTail', arg: y }]) }; },
+      pick: (s) => s.at(-1), select: (s) => listValues(s.state),
+      prompt: (i) => `Start with ${i.initial.join(' → ')}. Apply: ${opsLabel(i.ops)}. Type the final list values in order.`,
+      explanation: (i) => traceLinkedListOps(i.initial, i.ops).filter((s) => /List: /.test(s.message)).map((s) => s.message.slice(s.message.indexOf('List: ') + 6)).join(' Then ') || 'Apply the operations one at a time.',
+      hint: 'Apply the operations one at a time and redraw the list after each.',
+    }),
+    predictNext({
+      id: 'll-next-1', trace: (i) => traceLinkedListOps(i.initial, i.ops), input: { initial: [2, 4, 6], ops: [{ op: 'insertHead', arg: 9 }, { op: 'delete', arg: 6 }] }, rng,
+      randomInput: randomListOps,
+      inputLabel: (i) => `list ${i.initial.join(' → ')}, then ${opsLabel(i.ops)}`,
+      stateLabel: (cur) => `List from the head at this point: ${arrow(listValues(cur.state))}.`,
+      pickIndex: beforeLines(['h-link', 'h-set', 's-compare', 'd-compare', 'd-unlink']),
+      misconceptions: listMisconceptions,
+    }),
     { id: 'll-err-1', type: 'find-error', prompt: 'After insert_head, the list contains only the new node (everything else is lost). Which line is wrong?', code: `def insert_head(self, val):
     node = Node(val)
     self.head = node
@@ -445,12 +520,26 @@ int main() {
     'advance-curr': 'Move on to the saved next node.',
     done: 'prev is the old tail — the head of the reversed list.',
   },
-  practice: () => [
+  practice: (rng) => [
     { id: 'rev-mcq-1', type: 'mcq', prompt: 'Why must nxt = curr.next be saved before curr.next = prev?', options: ['For speed', 'Otherwise the rest of the list becomes unreachable', 'Because prev might be null', 'It does not matter'], answer: 1, explanation: 'After curr.next = prev, the only reference to the remaining nodes is gone unless we saved it.', hint: 'What does curr.next point to after the reversal line?' },
     { id: 'rev-mcq-2', type: 'mcq', prompt: 'After the loop finishes, which pointer is the new head?', options: ['head', 'curr', 'prev', 'nxt'], answer: 2, explanation: 'curr is null; prev points to the last node processed, which is the old tail.', hint: 'curr is null when the loop ends.' },
     { id: 'rev-mcq-3', type: 'mcq', prompt: 'What is the extra space used by the iterative reversal?', options: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'], answer: 0, explanation: 'Only three pointer variables, no matter how long the list is.', hint: 'Does it allocate anything per node?' },
-    { id: 'rev-trace-1', type: 'trace', prompt: 'Reverse 4 → 8 → 15 → 16. Type the values of the reversed list from the new head.', answer: listValues(traceReverse([4, 8, 15, 16]).at(-1).state), explanation: 'The reversed list is 16 → 15 → 8 → 4.', hint: 'Every arrow turns around.' },
-    predictNext({ id: 'rev-next-1', trace: (i) => traceReverse(i.values), input: { values: [6, 7, 8] }, inputLabel: '6 → 7 → 8', pickIndex: (s) => s.findIndex((x) => x.line === 'save-next') }),
+    traceState({
+      id: 'rev-trace-1', trace: (i) => traceReverse(i.values), input: { values: [4, 8, 15, 16] }, rng,
+      randomInput: (r) => ({ values: randomDistinct(randInt(r, 4, 5), 1, 30, r) }),
+      pick: (s) => s.at(-1), select: (s) => listValues(s.state),
+      prompt: (i) => `Reverse ${i.values.join(' → ')}. Type the values of the reversed list from the new head.`,
+      explanation: (i) => `The reversed list is ${[...i.values].reverse().join(' → ')}.`,
+      hint: 'Every arrow turns around, so the old tail becomes the new head.',
+    }),
+    predictNext({
+      id: 'rev-next-1', trace: (i) => traceReverse(i.values), input: { values: [6, 7, 8] }, rng,
+      randomInput: (r) => ({ values: randomDistinct(randInt(r, 3, 4), 1, 30, r) }),
+      inputLabel: (i) => i.values.join(' → '),
+      stateLabel: (cur) => `prev = ${cur.vars.prev ?? 'null'}, curr = ${cur.vars.curr ?? 'null'}, nxt = ${cur.vars.nxt ?? 'null'}.`,
+      pickIndex: (steps, r) => { const idx = steps.map((s, k) => (k > 0 && ['save-next', 'reverse-link', 'advance-prev', 'advance-curr'].includes(steps[k + 1]?.line) ? k : -1)).filter((k) => k > 0); return idx.length ? pickOne(r, idx) : -1; },
+      misconceptions: reverseMisconceptions,
+    }),
     { id: 'rev-err-1', type: 'find-error', prompt: 'This reversal returns a list with only one node. Which line is the bug?', code: `def reverse(head):
     prev, curr = None, head
     while curr is not None:

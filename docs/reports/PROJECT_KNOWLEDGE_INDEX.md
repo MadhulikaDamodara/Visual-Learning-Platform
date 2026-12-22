@@ -39,3 +39,5 @@ Find the right document for a question.
 | Outbox | Per-user list of operations not yet confirmed by the server (`vlp_outbox_v1:<id>`) |
 | Idempotency key / `client_id` | Browser-generated id that lets the server store a retried request only once |
 | Rollback | Undoing an optimistic change the server rejected, by reloading server data |
+| Seed / seeded RNG | A number that fixes a practice session's random inputs and option order (`createRng`) |
+| Misconception distractor | A wrong option describing what a student with a typical misunderstanding would expect next |

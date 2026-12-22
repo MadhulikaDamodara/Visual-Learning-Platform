@@ -7,77 +7,183 @@
  * {
  *   id, type: 'mcq' | 'predict-next' | 'predict-output' | 'find-error' | 'trace',
  *   prompt, code?, options?: string[], answer: number | number[],
- *   explanation, hint
+ *   explanation, hint, check?: () => boolean
  * }
  *  - choice types: `answer` is the index of the correct option
  *  - 'trace': `answer` is a number list the student types (order matters)
+ *
+ * Randomised practice (Stage 1 audit ED-01): a lesson's `practice(rng)` receives a
+ * seeded random generator. Generated questions then use a fresh random input
+ * (`randomInput(rng)`) and `prepareSession` shuffles the answer options, so a
+ * retake is a new exercise rather than the same one memorised. The same seed always
+ * gives the same session, which keeps tests and bug reports reproducible.
  */
 import { parseIntList } from '../engine/inputs';
 
-/** Deterministic shuffle so a question looks the same on every visit. */
-function shuffleWithAnswer(options, answerIndex, seed) {
-  const idx = options.map((_, i) => i);
-  let s = seed >>> 0 || 1;
-  for (let i = idx.length - 1; i > 0; i--) {
-    s = (s * 1103515245 + 12345) >>> 0;
-    const j = s % (i + 1);
-    [idx[i], idx[j]] = [idx[j], idx[i]];
+// ── Seeded randomness ───────────────────────────────────────────────────────
+
+/** mulberry32: small, fast, good enough for exercises (not for security). Returns () => [0, 1). */
+export function createRng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export const randomSeed = () => Math.floor(Math.random() * 4294967296) >>> 0;
+export const randInt = (rng, lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
+export const pickOne = (rng, items) => items[Math.floor(rng() * items.length)];
+
+export function shuffled(rng, items) {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
   }
-  return { options: idx.map((i) => options[i]), answer: idx.indexOf(answerIndex) };
+  return out;
 }
 
 const hash = (str) => [...str].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
+/** Reorders options with `rng`, returning the new options and the new index of the answer. */
+function reorder(options, answerIndex, rng) {
+  const order = shuffled(rng, options.map((_, i) => i));
+  return { options: order.map((i) => options[i]), answer: order.indexOf(answerIndex) };
+}
+
+const resolve = (value, input) => (typeof value === 'function' ? value(input) : value);
+/** For array algorithms, show the array as it is at the current step (earlier steps may have changed it). */
+const stateLine = (step, input) => {
+  const arr = step.state?.array;
+  const original = Array.isArray(input) ? input : input?.array;
+  if (!Array.isArray(arr) || !arr.every((v) => typeof v === 'number')) return '';
+  return Array.isArray(original) && original.join() === arr.join() ? '' : ` Array at this point: [${arr.join(', ')}].`;
+};
+const defaultLabel = (input) => (Array.isArray(input) ? `[${input.join(', ')}]` : JSON.stringify(input));
+
 /**
- * "What happens next?" — pick a step and offer the true next step's message
- * among messages from other points of the same trace.
- * @param pickIndex (steps) => index of the "current" step
+ * Calls `build(input)` with random inputs until it returns a question (up to 40 tries),
+ * then falls back to the authored `input`. `meta` records the input used, whether it was
+ * random, and the tracer (tests re-run it to check answers and distractors independently).
  */
-export function predictNext({ id, trace, input, pickIndex, context = '', inputLabel }) {
-  const label = inputLabel ?? (Array.isArray(input) ? `[${input.join(', ')}]` : JSON.stringify(input));
-  const steps = trace(input);
-  const i = pickIndex(steps);
-  const cur = steps[i];
-  const next = steps[i + 1];
-  if (!cur || !next) throw new Error(`predictNext(${id}): no step after index ${i}`);
-  const pool = [];
-  for (const s of steps) {
-    if (s.message !== next.message && s.message !== cur.message && !pool.includes(s.message)) pool.push(s.message);
+function generate({ id, input, randomInput, rng, build, trace }) {
+  if (rng && randomInput) {
+    for (let tries = 0; tries < 40; tries++) {
+      const candidate = randomInput(rng);
+      const q = build(candidate);
+      if (q) return { ...q, meta: { input: candidate, random: true, trace } };
+    }
   }
-  // Prefer distractors of the same kind (same code line) so the choice is about reasoning, not wording.
-  pool.sort((a, b) => {
-    const la = steps.find((s) => s.message === a).line === next.line ? 0 : 1;
-    const lb = steps.find((s) => s.message === b).line === next.line ? 0 : 1;
-    return la - lb;
+  const q = build(input);
+  if (!q) throw new Error(`${id}: the authored input does not produce a valid question`);
+  return { ...q, meta: { input, random: false, trace } };
+}
+
+// ── Question generators ─────────────────────────────────────────────────────
+
+/**
+ * "What happens next?" — pick a step and offer the true next step's message among
+ * plausible wrong ones (ED-02):
+ *  1. `misconceptions(ctx)` — what a student with a typical misconception would
+ *     expect, written in the tracer's own wording (so wording gives nothing away);
+ *  2. earlier steps of the same kind (same code line) with other operands;
+ *  3. other earlier steps.
+ * Never used as distractors: the opening and closing narration, the current step,
+ * and anything that really happens later (that would make the question ambiguous).
+ *
+ * @param pickIndex (steps, rng) => index of the "current" step (−1 = this input does not fit)
+ * @param misconceptions ({ cur, next, steps, i, input }) => string[]
+ * @param inputLabel string or (input) => string
+ * @param stateLabel optional (currentStep) => string describing the data structure at this point
+ * @param usePastSteps false = only misconception options (when earlier steps would differ in an obvious way)
+ */
+export function predictNext({ id, trace, input, randomInput, rng, pickIndex, context = '', inputLabel, misconceptions, stateLabel, usePastSteps = true }) {
+  return generate({
+    id, input, randomInput, rng, trace,
+    build: (inp) => {
+      const steps = trace(inp);
+      const i = pickIndex(steps, rng ?? createRng(hash(id)));
+      const cur = steps[i];
+      const next = steps[i + 1];
+      if (i < 1 || !cur || !next) return null;
+      // The current step must be unambiguous: if its text occurs elsewhere, "what happens next" has two answers.
+      if (steps.some((s, k) => k !== i && s.message === cur.message)) return null;
+      const banned = new Set([next.message, cur.message, steps[0].message, steps.at(-1).message, ...steps.slice(i + 2).map((s) => s.message)]);
+      const pool = [];
+      const add = (m) => { if (m && !banned.has(m) && !pool.includes(m)) pool.push(m); };
+      for (const m of misconceptions?.({ cur, next, steps, i, input: inp }) ?? []) add(m);
+      if (usePastSteps) {
+        for (let j = i - 1; j >= 1; j--) if (steps[j].line === next.line) add(steps[j].message);
+        for (let j = i - 1; j >= 1; j--) if (steps[j].line !== null) add(steps[j].message);
+      }
+      if (pool.length < 2) return null;
+      const label = inputLabel === undefined ? defaultLabel(inp) : resolve(inputLabel, inp);
+      const { options, answer } = reorder([next.message, ...pool.slice(0, 3)], 0, rng ?? createRng(hash(id)));
+      return {
+        id,
+        type: 'predict-next',
+        prompt: `${context}Input: ${label}.${stateLabel ? ` ${stateLabel(cur)}` : stateLine(cur, inp)} The current step is:\n“${cur.message}”\nWhat happens next?`,
+        options,
+        answer,
+        explanation: `The next recorded step is: “${next.message}”. Open the Visualize tab with this input and step through to check.`,
+        hint: 'Find this step in your head (or in the visualizer) and ask which line of code runs next.',
+        hintLine: cur.line, // replaced by the lesson's own note for this line (ED-03), see lessons/index.js
+      };
+    },
   });
-  const distractors = pool.slice(0, 3);
-  const { options, answer } = shuffleWithAnswer([next.message, ...distractors], 0, hash(id));
-  return {
-    id,
-    type: 'predict-next',
-    prompt: `${context}Input: ${label}. The current step is:\n“${cur.message}”\nWhat happens next?`,
-    options,
-    answer,
-    explanation: `The next recorded step is: “${next.message}”. Open the Visualize tab with this input and step through to check.`,
-    hint: 'Find this step in your head (or in the visualizer) and ask which line of code runs next.',
-  };
 }
 
 /**
  * Tracing exercise: the student types the array/list at a chosen point.
+ * `prompt`, `hint` and `explanation` may be functions of the input.
  * @param pick (steps) => the step whose `select(step)` is the answer
  */
-export function traceState({ id, trace, input, pick, select = (s) => s.state.array, prompt, explanation, hint }) {
-  const step = pick(trace(input));
-  if (!step) throw new Error(`traceState(${id}): pick returned no step`);
-  return {
-    id,
-    type: 'trace',
-    prompt,
-    answer: select(step),
-    explanation: explanation ?? `Recorded state: [${select(step).join(', ')}] — “${step.message}”`,
-    hint: hint ?? 'Work through it on paper one comparison at a time.',
-  };
+export function traceState({ id, trace, input, randomInput, rng, pick, select = (s) => s.state.array, prompt, explanation, hint }) {
+  return generate({
+    id, input, randomInput, rng, trace,
+    build: (inp) => {
+      const step = pick(trace(inp));
+      if (!step) return null;
+      return {
+        id,
+        type: 'trace',
+        prompt: resolve(prompt, inp),
+        answer: select(step),
+        explanation: resolve(explanation, inp) ?? `Recorded state: [${select(step).join(', ')}] — “${step.message}”`,
+        hint: resolve(hint, inp) ?? 'Work through it on paper one comparison at a time.',
+      };
+    },
+  });
+}
+
+/** The lesson's note for a code line, turned into a predict-next hint (ED-03). */
+export function lineHint(note) {
+  return `The current step is this line: ${note} Which line does the program reach next, and with which values?`;
+}
+
+// ── Sessions ────────────────────────────────────────────────────────────────
+
+const isNumeric = (s) => /^-?\d+(\.\d+)?$/.test(String(s).trim());
+
+/**
+ * Prepares one practice session: answer options are shuffled with `rng`, except
+ * "find the error" options (they follow the code's line order) and all-numeric
+ * options (shown in ascending order). Question order stays as authored — lessons
+ * go from concepts to tracing to debugging on purpose.
+ */
+export function prepareSession(questions, rng) {
+  return questions.map((q) => {
+    if (!Array.isArray(q.options) || q.type === 'find-error' || q.fixedOrder) return q;
+    if (q.options.every(isNumeric)) {
+      const order = q.options.map((_, i) => i).sort((x, y) => Number(q.options[x]) - Number(q.options[y]));
+      return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) };
+    }
+    return { ...q, ...reorder(q.options, q.answer, rng) };
+  });
 }
 
 /** Grades an answer. Returns { correct, normalized }. */

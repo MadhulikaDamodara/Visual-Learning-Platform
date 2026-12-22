@@ -146,9 +146,17 @@ The integrity tests report any missing marker, note, section, invalid preset or 
 
 **Problem.** Assess understanding, not only recall.
 **Inside.**
-- `generators.js`: `predictNext` picks a step and offers the *real* next step's message among messages from the same trace (preferring the same code line, so the choice requires reasoning). `traceState` asks the student to type the array at a chosen point; the answer is computed by the tracer. `grade(question, response)` checks indices or number sequences (tolerant of spacing).
-- `Practice.jsx`: one question at a time; radio options or a text answer; hint button; feedback with explanation; score summary; records each attempt (`recordAttempt`) with `hintUsed`; shows all-time results for the lesson.
-**Concepts.** Deterministic shuffling (seeded by question id, so options stay in the same order between visits), assessment design (distractors), controlled forms.
+- `generators.js` (rewritten in Batch 3):
+  - `createRng(seed)` (mulberry32) — a session is fully determined by its seed.
+  - `predictNext({ input, randomInput, rng, pickIndex, misconceptions, stateLabel, usePastSteps })` runs the tracer on a random input, picks a step whose text is unique in the trace, and builds wrong options: first the lesson's `misconceptions(ctx)` (what a student with a typical misconception would expect, phrased exactly like the tracer), then earlier steps of the same kind. It never uses the opening/closing narration or anything that really happens later. It retries up to 40 random inputs and falls back to the authored one.
+  - `traceState({ … prompt(input), explanation(input), hint(input) })` — tracing questions on random inputs.
+  - `prepareSession(questions, rng)` shuffles answer options (find-the-error options keep code order; numeric options are sorted).
+  - `lineHint(note)` — `lessons/index.js` turns each predict-next question's `hintLine` into a hint quoting the lesson's note for that line.
+  - `grade(question, response)` checks indices or number sequences (tolerant of spacing).
+- Each lesson's `practice(rng)` passes `rng` to its generators and defines its `misconceptions` next to the lesson (e.g. bubble sort: swaps the wrong way, moves on without swapping; knapsack: reads the current row, i.e. unbounded knapsack).
+- `checks.js`: helpers for hand-written answers' `check(q)` (permutations, tree height, merge comparisons). Numeric checks compare with `q.options[q.answer]`.
+- `Practice.jsx`: builds a session from `build(createRng(seed))`; **Practise again** draws a new seed. One question at a time; radio options or a text answer; hint button; feedback with explanation; score summary; records each attempt (`recordAttempt`) with `hintUsed`; shows all-time results for the lesson.
+**Concepts.** Seeded pseudo-random generation (reproducible randomness), assessment design (misconception-based distractors), independent verification (tests re-derive answers with separate code), controlled forms.
 **If it fails.** A wrong answer key would teach the wrong thing. Generated answers come from tracers, and hand-written ones carry `check()` functions that the tests run.
 
 ## 11. Catalogue (`src/data/`)

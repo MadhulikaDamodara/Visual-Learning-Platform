@@ -107,7 +107,8 @@ function LessonHeader({ topic, subtopic, status, lessonKeyValue, onOpenContents 
 function InteractiveLesson({ lesson, lessonKeyValue }) {
   const [params, setParams] = useSearchParams();
   const tab = TABS.some((t) => t.id === params.get('tab')) ? params.get('tab') : 'learn';
-  const questions = useMemo(() => lesson.practice(), [lesson]);
+  // Only the count is needed here; Practice builds a fresh randomised session itself (ED-01).
+  const questionCount = useMemo(() => lesson.practice().length, [lesson]);
   const setTab = (id) => setParams(id === 'learn' ? {} : { tab: id }, { replace: true });
 
   return (
@@ -126,14 +127,14 @@ function InteractiveLesson({ lesson, lessonKeyValue }) {
             onClick={() => setTab(id)}
           >
             <Icon size={16} aria-hidden="true" /> {label}
-            {id === 'practice' && <span className="tab-count">{questions.length}</span>}
+            {id === 'practice' && <span className="tab-count">{questionCount}</span>}
           </button>
         ))}
       </div>
       <section role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="tab-panel">
-        {tab === 'learn' && <LearnTab lesson={lesson} onGo={setTab} questionCount={questions.length} />}
+        {tab === 'learn' && <LearnTab lesson={lesson} onGo={setTab} questionCount={questionCount} />}
         {tab === 'visualize' && <Visualizer lesson={lesson} />}
-        {tab === 'practice' && <Practice lessonKey={lessonKeyValue} questions={questions} />}
+        {tab === 'practice' && <Practice lessonKey={lessonKeyValue} build={lesson.practice} />}
       </section>
     </>
   );

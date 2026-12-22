@@ -1,6 +1,6 @@
 # Test Execution Report
 
-> **Latest run: Batch 2 (portability and hygiene), 2026-12-22 — see [§6](#6-batch-2-portability-and-hygiene-run).** §5 records Batch 1; sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
+> **Latest run: Batch 3 (practice quality), 2026-12-22 — see [§7](#7-batch-3-practice-quality-run).** §6 records Batch 2, §5 Batch 1; sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
 
 **Date of final run:** 2026-12-21 · **Branch:** `feature/stage1-mvp` · **Environment:** see [Testing strategy §3](TESTING_STRATEGY.md#3-test-environments)
 **Raw logs:** [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/)
@@ -119,3 +119,36 @@ None of the open issues is a failing test. They are limitations of scope or envi
 **Harness note (not a product defect).** Starting a second Playwright run within about a second of the previous one can fail with Vite's own message "Found another Vite preview process for this project": the previous run's `vite preview` has not exited yet. Waiting a few seconds avoids it; CI runs once per job and is unaffected. The `vite preview` command was not changed in Batch 2.
 
 **Audit correction.** DOC-7 ("TC-C9 missing a column") was a false positive: every table in the docs was checked by script and has consistent column counts. The row only had a trailing space, now removed.
+
+## 7. Batch 3 (practice quality) run
+
+**Date:** 2026-12-22 · **Raw logs:** [`docs/17_EVIDENCE/batch3/`](../17_EVIDENCE/batch3/)
+
+| Suite | Result | Change vs Batch 2 | Log |
+|---|---|---|---|
+| Clean install / npm audit | ✅ success / 0 vulnerabilities | — | `00`, `01` |
+| ESLint | ✅ 0 problems | — | `02` |
+| Vitest | ✅ **392 passed**, 2 skipped (intentional), 0 failed — 11 files | +53: `src/practice/batch3.test.jsx` (31), new per-lesson wrong-key test in `lessons.test.js` (22) | `03` |
+| Frontend coverage | Lines **89.39%**, statements 86.80%, functions 88.49%, branches 79.20% | was 87.26% lines | `04` |
+| pytest | ✅ **80 passed** | unchanged | `05` |
+| Production build | ✅ initial JS 247.1 kB (80.0 kB gzip, unchanged); lesson chunk 392.2 kB (113.7 kB gzip, +8.0 kB) | misconception generators live in the lesson modules | `07` |
+| Playwright | ✅ **41 passed**, repeated **41/41** | trace test now reads the random input from the prompt | `08`, `09` |
+| Code listings | not re-run (no listing changed) | — | — |
+
+### Defects found by the new tests during Batch 3 development (fixed before completion)
+
+| ID | Defect in the new code | Found by | Fix |
+|---|---|---|---|
+| D-26 | A queue option read "front element undefined" (used the queue after the removal) | wording-shape test | use the contents before the operation |
+| D-27 | When the current step's text occurred twice in a trace, "what happens next" had two answers, and a wrong option could be a real later step | ambiguity test | reject such inputs (the generator retries) |
+| D-28 | Traversal options were visits of earlier nodes with shorter output lists, so the right one could be spotted by length | manual review of generated questions | offer only same-length wrong visits for that question |
+| D-29 | DFS option said "finishing undefined" (wrong variable) | manual review | per-step-type misconception functions |
+
+### Content corrections (ED-09)
+
+| Where | Before | After |
+|---|---|---|
+| Heap sort, complexity table | Best case O(n log n) | Best case O(n) when all keys are equal; Θ(n log n) for distinct keys |
+| Heap sort, `heap-mcq-3` | "O(n) best case" offered as a *wrong* advantage — but it is true for equal keys, so the item was ambiguous | replaced with "Fewer comparisons on average" (false: heap sort makes more) |
+
+The remaining complexity tables of all 22 lessons and all 19 find-the-error items were reviewed by reading them; no other errors were found. This is a single reviewer's check, not a substitute for a teacher's review.

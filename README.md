@@ -97,7 +97,7 @@ Open http://localhost:5173. The dev server forwards `/api/*` to Flask. **The fro
 | Command | What it does |
 |---|---|
 | `npm run dev` / `npm run build` / `npm run preview` | Develop / build / preview the frontend |
-| `npm test` | 339 Vitest unit & component tests (+2 intentionally skipped) |
+| `npm test` | 392 Vitest unit & component tests (+2 intentionally skipped) |
 | `npm run lint` | ESLint (incl. React Hooks rules) on `src/`, `scripts/`, `e2e/` and the configs |
 | `npm run test:backend` | 80 pytest API tests (needs `backend/.venv`) |
 | `npm run e2e` | 41 Playwright end-to-end, failure-path, responsive and accessibility tests (run `npm run build` first) |

@@ -16,7 +16,8 @@
 | Level | Tool | Location | What it covers | Count |
 |---|---|---|---|---:|
 | Algorithm unit | Vitest | `src/algorithms/*.test.js` | Correctness, invariants and exact counters of all tracers | 114 (112 run + 2 intentionally skipped) |
-| Lesson integrity | Vitest | `src/lessons/lessons.test.js` | 22 lessons: 10 sections, 4 languages, marker ↔ step ↔ note consistency, presets/random/defaults valid, practice well-formed, answer checks | 116 |
+| Lesson integrity | Vitest | `src/lessons/lessons.test.js` | 22 lessons: 10 sections, 4 languages, marker ↔ step ↔ note consistency, presets/random/defaults valid, practice well-formed, answer checks (and that they reject a wrong key) | 138 |
+| Practice quality (Batch 3) | Vitest + independent reference implementations | `src/practice/batch3.test.jsx` | Seeded sessions, retakes differ, generated answers vs independent code, distractor rules, wording shape, lesson hints, option shuffling, "Practise again", heap sort complexity | 31 |
 | Engine & components | Vitest + RTL + jsdom | `src/engine/engine.test.jsx`, `src/components/components.test.jsx` | Parsers, code markers, trace recorder, `usePlayer` (fake timers), Visualizer, CodePanel, Markdown safety, ErrorBoundary, grading, validation | 36 |
 | State & pages | Vitest + RTL | `src/context/context.test.jsx`, `src/pages/pages.test.jsx` | Guest storage & migration, offline mode, shared progress store, Practice flow, dashboard summary, page rendering, every lesson view at three steps | 42 |
 | Persistence & failure paths (Batch 1) | Vitest + RTL + in-memory fake API | `src/context/batch1.test.jsx` | Outbox, retry/backoff, rollback, lost responses, coalescing, reload persistence, 401 expiry and replay, guest multi-tab, statistics beyond 300 | 23 |

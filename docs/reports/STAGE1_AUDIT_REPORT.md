@@ -3,7 +3,7 @@
 **Date:** 2026-12-21 · **Audited state:** branch `feature/stage1-mvp` @ `3863ccc` (clean tree, 5 commits ahead of `main`, not pushed)
 **Auditor's note:** I built Stage 1 myself, so this audit treats my own documentation as *claims to verify*, not as evidence. Every finding marked **Confirmed** was reproduced by an experiment against the running app or API (throw-away scripts and a separate database in the scratchpad). **No source code, documentation or git branches were modified.**
 
-> **Resolution status (updated after Batch 2, 2026-12-22).** The findings below are kept exactly as audited.
+> **Resolution status (updated after Batch 3, 2026-12-22).** The findings below are kept exactly as audited.
 >
 > | Item | Status | Evidence |
 > |---|---|---|
@@ -21,7 +21,12 @@
 > | AU-14 CI | ✅ Workflow added and validated (actionlint); ⛔ not run until pushed | `.github/workflows/ci.yml` |
 > | AU-15 LICENSE | ✅ MIT added (owner's choice) | `LICENSE` |
 > | DOC-7 TC-C9 column | ❎ **Finding was wrong** (trailing space only) | script check of all tables |
-> | Batches 3–5 | ⏸ Open — awaiting approval | — |
+> | ED-01 Identical practice on every retake | ✅ Fixed: seeded random inputs for all 41 generated questions; options reshuffled per session | `src/practice/batch3.test.jsx` |
+> | ED-02 Predict-next answerable by pattern matching | ✅ Fixed: misconception-based options in the tracer's own wording; no opening/closing narration or real later steps as options; ambiguous current steps rejected | same (wording-shape test) |
+> | ED-03 One generic hint for all predict-next items | ✅ Fixed: hints quote the lesson's note for the current code line | same |
+> | ED-08 Hand-written answers without checks | 🟡 Partly: 31 of 88 now computed by `check()` (was 15); the other 57 are 38 conceptual MCQs and 19 find-the-error items, manually reviewed (no errors found) | `lessons.test.js` (wrong-key test) |
+> | ED-09 Heap sort best case | ✅ Fixed (best case O(n) with all-equal keys); also fixed an ambiguous heap sort option that relied on the same error | `batch3.test.jsx` |
+> | Batches 4–5 | ⏸ Open — awaiting approval | — |
 
 ---
 

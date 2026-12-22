@@ -2,8 +2,14 @@
  * Registry of fully interactive lessons (Stage 1).
  * A lesson definition contains: topicId, subtopicId, title, summary,
  * content (10 learning sections), visual (inputs + tracer + view), code,
- * lineNotes and practice(). See docs for the full schema.
+ * lineNotes and practice(rng). See docs for the full schema.
+ *
+ * `practice(rng)` builds one practice session. With a seeded `rng` (see
+ * practice/generators.js) generated questions use random inputs (ED-01);
+ * without one they use the authored inputs. Predict-next hints are filled in here
+ * from the lesson's own note for the current code line (ED-03).
  */
+import { lineHint } from '../practice/generators';
 import sorting from './sorting';
 import searching from './searching';
 import arrays from './arrays';
@@ -14,7 +20,18 @@ import trees from './trees';
 import graphs from './graphs';
 import dp from './dp';
 
-export const LESSONS = [...sorting, ...searching, ...arrays, ...stack, ...queue, ...linkedList, ...trees, ...graphs, ...dp];
+function withLineHints(lesson) {
+  const build = lesson.practice;
+  return {
+    ...lesson,
+    practice: (rng) => build(rng).map(({ hintLine, ...q }) => {
+      const note = hintLine && lesson.lineNotes[hintLine];
+      return note ? { ...q, hint: lineHint(note) } : q;
+    }),
+  };
+}
+
+export const LESSONS = [...sorting, ...searching, ...arrays, ...stack, ...queue, ...linkedList, ...trees, ...graphs, ...dp].map(withLineHints);
 
 export const lessonKey = (topicId, subtopicId) => `${topicId}/${subtopicId}`;
 

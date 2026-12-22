@@ -2,7 +2,40 @@ import { naiveCalls, traceFibonacci, traceKnapsack } from '../algorithms/dp';
 import { DPView } from '../engine/views/StructureViews';
 import { intField, listField, selectField } from '../engine/fields';
 import { randomInts } from '../engine/inputs';
-import { predictNext } from '../practice/generators';
+import { pickOne, predictNext, randInt, traceState } from '../practice/generators';
+
+// ── Practice helpers (Stage 1 audit ED-01 / ED-02) ──────────────────────────
+const F = (k) => { let a = 0; let b = 1; for (let i = 0; i < k; i++) [a, b] = [b, a + b]; return a; };
+const nextOf = (lines) => (steps, rng) => {
+  const idx = steps.map((s, k) => (k > 0 && k < steps.length - 2 && lines.includes(steps[k + 1]?.line) ? k : -1)).filter((k) => k > 0);
+  return idx.length ? pickOne(rng, idx) : -1;
+};
+function fibMisconceptions({ next, input }) {
+  const k = next.vars.k;
+  const hit = (x) => `fib(${x}): already in memo (${F(x)}) — return it immediately, no recursion.`;
+  const miss = (x) => (x >= 2 ? `fib(${x}) is not in memo yet — compute fib(${x - 1}) + fib(${x - 2}).` : `fib(${x}) is a base case: ${x}. Store it in memo.`);
+  const out = [hit(k), miss(k)]; // assumes it is (not) cached
+  for (const x of [k - 1, k + 1]) if (x >= 0 && x <= input.n) out.push(hit(x), miss(x)); // calls the wrong subproblem
+  return out;
+}
+function knapsackMisconceptions({ cur, next }) {
+  const dp = cur.state.table;
+  const { i, w, weight: wi, value: vi, skip } = next.vars;
+  const out = [];
+  if (next.line === 'take') {
+    const reuse = (dp[i][w - wi] ?? 0) + vi; // reads the current row: the item could be taken twice
+    out.push(`Item ${i} fits. Skip it → ${skip}; take it → dp[${i}][${w - wi}] + ${vi} = ${reuse}. Best: ${Math.max(skip, reuse)}${reuse > skip ? ' (take)' : ' (skip)'}.`);
+    const take = next.vars.take;
+    out.push(`Item ${i} fits. Skip it → ${skip}; take it → dp[${i - 1}][${w - wi}] + ${vi} = ${take}. Best: ${Math.min(skip, take)}${take > skip ? ' (skip)' : ' (take)'}.`); // picks the worse option
+    out.push(`Item ${i} (weight ${wi}) does not fit in capacity ${w}: copy the value from above, dp[${i}][${w}] = ${skip}.`);
+  } else {
+    if (w > 0) out.push(`Item ${i} (weight ${wi}) does not fit in capacity ${w}: copy the value from above, dp[${i}][${w}] = ${dp[i][w - 1]}.`); // copies from the left
+    out.push(`Item ${i} (weight ${wi}) does not fit in capacity ${w}: copy the value from above, dp[${i}][${w}] = ${skip + vi}.`); // adds the value anyway
+    out.push(`Item ${i} (weight ${wi}) does not fit in capacity ${w}: copy the value from above, dp[${i}][${w}] = 0.`);
+  }
+  return out;
+}
+const row = (r) => `[${r.map((x) => (x === null ? '·' : x)).join(', ')}]`;
 
 export const fibonacci = {
   topicId: 'dp',
@@ -151,12 +184,25 @@ public class Fibonacci {
     'm-base': 'Base cases are answered directly (and cached).',
     'm-store': 'Combine the two subproblem answers and cache the result before returning.',
   },
-  practice: () => [
+  practice: (rng) => [
     { id: 'fib-mcq-1', type: 'mcq', prompt: 'Why is naive recursive Fibonacci slow?', options: ['Recursion is always slow', 'The same subproblems are recomputed many times', 'Addition is expensive', 'It uses too much memory'], answer: 1, explanation: 'fib(n) calls fib(n−1) and fib(n−2), and fib(n−1) calls fib(n−2) again — the duplication grows exponentially.', hint: 'Draw the call tree for fib(5).' },
     { id: 'fib-mcq-2', type: 'mcq', prompt: `Naive recursion makes ${naiveCalls(10)} calls for fib(10). How many calls does the memoised version make?`, options: ['10', '19', '55', '89'], answer: 1, explanation: 'Each of fib(2..10) makes two calls and fib(1)/fib(0) are reached once each: 2n − 1 = 19 calls in total.', hint: 'Count the calls in the visualizer with n = 10, memoisation.', check: () => traceFibonacci(10, 'memo').at(-1).counters.calls === 19 },
     { id: 'fib-mcq-3', type: 'mcq', prompt: 'What is the difference between memoisation and tabulation?', options: ['Memoisation is iterative, tabulation is recursive', 'Memoisation is top-down with a cache; tabulation is bottom-up filling a table', 'Tabulation is always slower', 'They solve different problems'], answer: 1, explanation: 'Both compute each subproblem once; they differ in the order: on demand from the top vs systematically from the base cases.', hint: 'Which one starts from the base cases?' },
-    { id: 'fib-trace-1', type: 'trace', prompt: 'Fill the tabulation table for n = 8. Type dp[0] … dp[8].', answer: traceFibonacci(8, 'tab').at(-1).state.table[0], explanation: '0, 1, 1, 2, 3, 5, 8, 13, 21.', hint: 'Each value is the sum of the previous two.' },
-    predictNext({ id: 'fib-next-1', trace: (i) => traceFibonacci(i.n, i.method), input: { n: 4, method: 'memo' }, inputLabel: 'fib(4), memoisation', pickIndex: (s) => s.findIndex((x) => x.line === 'm-store' && x.vars.k === 3) }),
+    traceState({
+      id: 'fib-trace-1', trace: (n) => traceFibonacci(n, 'tab'), input: 8, rng, randomInput: (r) => randInt(r, 6, 12),
+      pick: (s) => s.at(-1), select: (s) => s.state.table[0],
+      prompt: (n) => `Fill the tabulation table for n = ${n}. Type dp[0] … dp[${n}].`,
+      explanation: (n) => `${Array.from({ length: n + 1 }, (_, k) => F(k)).join(', ')} — each value is the sum of the two before it.`,
+      hint: 'dp[0] = 0, dp[1] = 1, and each later value is the sum of the previous two.',
+    }),
+    predictNext({
+      id: 'fib-next-1', trace: (i) => traceFibonacci(i.n, i.method), input: { n: 4, method: 'memo' }, rng,
+      randomInput: (r) => ({ n: randInt(r, 4, 6), method: 'memo' }),
+      inputLabel: (i) => `fib(${i.n}), memoisation`,
+      stateLabel: (cur) => `Memo after this step: ${row(cur.state.table[0])}; call stack: [${cur.state.lists[0].items.join(', ')}].`,
+      pickIndex: nextOf(['m-hit', 'm-base']),
+      misconceptions: fibMisconceptions,
+    }),
     { id: 'fib-err-1', type: 'find-error', prompt: 'This "memoised" function is still exponentially slow. Which line is the problem?', code: `def fib(k, memo):
     if k < 2:
         return k
@@ -317,12 +363,26 @@ public class Knapsack {
     traceback: 'If the value changed from the row above, item i must have been taken.',
     done: 'The bottom-right cell is the best achievable value.',
   },
-  practice: () => [
+  practice: (rng) => [
     { id: 'ks-mcq-1', type: 'mcq', prompt: 'What does dp[i][w] mean?', options: ['The weight of item i', 'The best value using the first i items with capacity w', 'Whether item i is taken', 'The number of items that fit in w'], answer: 1, explanation: 'This state definition is what makes the recurrence work.', hint: 'Read the table caption in the visualizer.' },
     { id: 'ks-mcq-2', type: 'mcq', prompt: 'Weights [1, 2, 3], values [6, 10, 12], W = 5. Greedy by value/weight picks items 1 and 2 (value 16). What is the true optimum?', options: ['16', '18', '22', '28'], answer: 2, explanation: 'Taking items 2 and 3 (weights 2 + 3 = 5) gives 10 + 12 = 22. Greedy is not optimal for 0/1 knapsack.', hint: 'Try all subsets that fit.', check: () => traceKnapsack([1, 2, 3], [6, 10, 12], 5).at(-1).vars.best === 22 },
     { id: 'ks-mcq-3', type: 'mcq', prompt: 'Why is O(n·W) called "pseudo-polynomial"?', options: ['It is exponential in n', 'It is polynomial in the numeric value W, not in the number of bits needed to write W', 'It only works for small n', 'It uses recursion'], answer: 1, explanation: 'W can be exponentially large compared to its input size (log W bits).', hint: 'How many bits does it take to write W = 1,000,000,000?' },
-    { id: 'ks-trace-1', type: 'trace', prompt: 'Weights [1, 3, 4, 5], values [1, 4, 5, 7], W = 7. Type the LAST row of the table, dp[4][0..7].', answer: traceKnapsack([1, 3, 4, 5], [1, 4, 5, 7], 7).at(-1).state.table[4], explanation: 'Best values for capacities 0–7 using all four items: 0, 1, 1, 4, 5, 7, 8, 9.', hint: 'Fill the table row by row in the visualizer to check.' },
-    predictNext({ id: 'ks-next-1', trace: (i) => traceKnapsack(i.weights, i.values, i.W), input: { weights: [2, 3], values: [3, 4], W: 4 }, inputLabel: 'weights [2, 3], values [3, 4], W = 4', pickIndex: (s) => s.findIndex((x) => x.vars.i === 2 && x.vars.w === 2) }),
+    traceState({
+      id: 'ks-trace-1', trace: (i) => traceKnapsack(i.weights, i.values, i.W), input: { weights: [1, 3, 4, 5], values: [1, 4, 5, 7], W: 7 }, rng,
+      randomInput: (r) => ({ weights: randomInts(3, 1, 4, r), values: randomInts(3, 1, 9, r), W: randInt(r, 5, 6) }),
+      pick: (s) => s.at(-1), select: (s) => s.state.table.at(-1),
+      prompt: (i) => `Weights [${i.weights.join(', ')}], values [${i.values.join(', ')}], W = ${i.W}. Type the LAST row of the table, dp[${i.weights.length}][0..${i.W}].`,
+      explanation: (i) => `Best values for capacities 0–${i.W} using all ${i.weights.length} items: ${traceKnapsack(i.weights, i.values, i.W).at(-1).state.table.at(-1).join(', ')}.`,
+      hint: 'Fill the table row by row: dp[i][w] = max(dp[i−1][w], dp[i−1][w − weight] + value) when the item fits.',
+    }),
+    predictNext({
+      id: 'ks-next-1', trace: (i) => traceKnapsack(i.weights, i.values, i.W), input: { weights: [2, 3], values: [3, 4], W: 4 }, rng,
+      randomInput: (r) => ({ weights: randomInts(3, 1, 3, r), values: randomInts(3, 1, 9, r), W: randInt(r, 3, 5) }),
+      inputLabel: (i) => `weights [${i.weights.join(', ')}], values [${i.values.join(', ')}], W = ${i.W}`,
+      stateLabel: (cur) => { const t = cur.state.table; const i = cur.vars.i; return `Row ${i - 1}: ${row(t[i - 1])}; row ${i} so far: ${row(t[i])}.`; },
+      pickIndex: (steps, r) => { const idx = steps.map((s, k) => (k > 0 && s.vars.i >= 2 && ['take', 'skip'].includes(steps[k + 1]?.line) && steps[k + 1].vars.i === s.vars.i ? k : -1)).filter((k) => k > 0); return idx.length ? pickOne(r, idx) : -1; },
+      misconceptions: knapsackMisconceptions,
+    }),
     { id: 'ks-err-1', type: 'find-error', prompt: 'This 0/1 knapsack sometimes takes the same item twice. Which line is wrong?', code: `for i in range(1, n + 1):
     for c in range(W + 1):
         dp[i][c] = dp[i - 1][c]

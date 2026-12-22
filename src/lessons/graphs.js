@@ -1,7 +1,83 @@
-import { graphSize, traceBfs, traceDfs } from '../algorithms/graphs';
+import { adjacency, graphSize, traceBfs, traceDfs } from '../algorithms/graphs';
 import { GraphView } from '../engine/views/StructureViews';
 import { edgesField, intField } from '../engine/fields';
-import { predictNext } from '../practice/generators';
+import { pickOne, predictNext, traceState } from '../practice/generators';
+
+// ── Practice helpers (Stage 1 audit ED-01 / ED-02) ──────────────────────────
+/** Random connected graph on n nodes: a random tree plus a few extra edges. */
+function seededGraph(rng, n = 6, extra = 2) {
+  const edges = [];
+  for (let v = 1; v < n; v++) edges.push([Math.floor(rng() * v), v]);
+  for (let k = 0; k < extra; k++) {
+    const u = Math.floor(rng() * n);
+    const v = Math.floor(rng() * n);
+    if (u !== v && !edges.some(([a, b]) => (a === u && b === v) || (a === v && b === u))) edges.push([u, v]);
+  }
+  return edges.map(([a, b]) => (a < b ? [a, b] : [b, a])).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+}
+const edgeLabel = (edges) => edges.map(([a, b]) => `${a}-${b}`).join(', ');
+const beforeLines = (lines) => (steps, rng) => {
+  const idx = steps.map((s, k) => (k > 0 && lines.includes(steps[k + 1]?.line) ? k : -1)).filter((k) => k > 0);
+  return idx.length ? pickOne(rng, idx) : -1;
+};
+
+function bfsMisconceptions({ cur, next }) {
+  const adj = adjacency(cur.state.n, cur.state.edges);
+  const queue = cur.state.lists[0].items;
+  const dist = Object.fromEntries(Object.entries(cur.state.sub).map(([k, v]) => [k, Number(v.slice(2))]));
+  const dequeueMsg = (u) => `Dequeue ${u} (distance ${dist[u]}) and visit it. Neighbours of ${u}: [${adj[u].join(', ')}].`;
+  const out = [];
+  if (next.line === 'check' || next.line === 'enqueue') {
+    const { u, v } = next.vars;
+    out.push(next.line === 'check' ? `Edge ${u}–${v}: ${v} is new. Mark it visited, distance ${dist[u] + 1}, and enqueue it.` : `Edge ${u}–${v}: ${v} is already visited/queued — skip it.`); // misreads visited
+    out.push(`Edge ${u}–${v}: ${v} is new. Mark it visited, distance ${dist[u] + 2}, and enqueue it.`); // wrong distance
+    if (dist[v] !== undefined || next.line === 'enqueue') out.push(`Dequeue ${v} (distance ${dist[u] + 1}) and visit it. Neighbours of ${v}: [${adj[v].join(', ')}].`); // goes deeper at once (DFS thinking)
+  } else if (next.line === 'dequeue') {
+    if (queue.length > 1) out.push(dequeueMsg(queue.at(-1))); // takes the newest (stack behaviour)
+    for (const v of queue.slice(1, -1)) out.push(dequeueMsg(v));
+  }
+  return out;
+}
+
+function dfsMisconceptions({ cur, next }) {
+  const adj = adjacency(cur.state.n, cur.state.edges);
+  const visited = new Set(cur.state.lists[1].items);
+  const stack = cur.state.lists[0].items; // call stack after the current step
+  const edgeMsg = (u, v, seen = visited.has(v)) => (seen ? `Edge ${u}–${v}: ${v} already visited — skip.` : `Edge ${u}–${v}: ${v} is unvisited — go deeper: call dfs(${v}). ${u} waits on the call stack.`);
+  const backtrack = (u, to) => `All neighbours of ${u} explored — return (backtrack)${to !== undefined ? ` to ${to}` : ''}.`;
+  const visitMsg = (v) => `Visit ${v}: mark it visited. Neighbours: [${adj[v].join(', ')}].`;
+  const out = [];
+  if (next.line === 'check' || next.line === 'recurse') {
+    const { u, v } = next.vars;
+    out.push(edgeMsg(u, v, !visited.has(v))); // misreads visited
+    const later = adj[u].find((w) => w > v && !visited.has(w));
+    if (later !== undefined) out.push(edgeMsg(u, later)); // skips a neighbour
+    out.push(backtrack(u, stack.at(-2))); // gives up on u too early
+  } else if (next.line === 'visit') {
+    const v = next.vars.u;
+    const u = cur.vars.u;
+    const sibling = adj[u].find((w) => w !== v && !visited.has(w));
+    if (sibling !== undefined) out.push(visitMsg(sibling)); // BFS thinking: finish u's neighbours first
+    out.push(`Back in dfs(${u}) after finishing ${v}; continue with ${u}'s remaining neighbours.`); // returns before exploring v
+    const after = adj[u].find((w) => w > v);
+    if (after !== undefined) out.push(edgeMsg(u, after)); // keeps scanning u instead of going deeper
+  } else if (next.line === 'scan') {
+    // cur = backtrack out of a child; the parent p is now on top of the stack
+    const p = stack.at(-1);
+    out.push(backtrack(p, stack.at(-2))); // forgets p's remaining neighbours
+    const unvisited = [...Array(cur.state.n).keys()].find((w) => !visited.has(w));
+    if (unvisited !== undefined) out.push(visitMsg(unvisited)); // jumps to an unrelated node
+    if (stack.length > 1) out.push(`Back in dfs(${stack.at(-2)}) after finishing ${p}; continue with ${stack.at(-2)}'s remaining neighbours.`); // returns two levels
+  } else if (next.line === 'backtrack') {
+    const u = stack.at(-1);
+    const seen = adj[u].find((w) => visited.has(w));
+    if (seen !== undefined) out.push(edgeMsg(u, seen, false)); // forgets the visited check
+    if (stack.length > 2) out.push(backtrack(u, stack[0])); // returns to the start instead of the caller
+    const unvisited = [...Array(cur.state.n).keys()].find((w) => !visited.has(w));
+    if (unvisited !== undefined) out.push(visitMsg(unvisited));
+  }
+  return out;
+}
 
 const graphFields = [
   edgesField('edges', 'Edges (undirected)', { maxNodes: 8, maxEdges: 14 }),
@@ -178,13 +254,27 @@ public class BFS {
     enqueue: 'A newly discovered vertex is one edge further than u; mark it now so it is queued only once.',
     done: 'The queue is empty: everything reachable has been explored.',
   },
-  practice: () => [
+  practice: (rng) => [
     { id: 'bfs-mcq-1', type: 'mcq', prompt: 'Which data structure gives BFS its level-by-level order?', options: ['Stack', 'Queue', 'Priority queue', 'Hash map'], answer: 1, explanation: 'First discovered, first processed — all distance-k vertices are processed before any distance-(k+1) vertex.', hint: 'FIFO or LIFO?' },
     { id: 'bfs-mcq-2', type: 'mcq', prompt: 'On which kind of graph does BFS directly give shortest paths?', options: ['Weighted with positive weights', 'Unweighted (or all edges equal weight)', 'Graphs with negative weights', 'Only trees'], answer: 1, explanation: 'BFS minimises the number of edges. With different weights, use Dijkstra.', hint: 'What does BFS count?' },
     { id: 'bfs-mcq-3', type: 'mcq', prompt: 'What is the time complexity of BFS with adjacency lists?', options: ['O(V)', 'O(E)', 'O(V + E)', 'O(V · E)'], answer: 2, explanation: 'Every vertex is dequeued once and every adjacency list is scanned once.', hint: 'Count vertex work and edge work separately.' },
-    { id: 'bfs-trace-1', type: 'trace', prompt: 'Edges 0-1, 0-2, 1-3, 1-4, 2-5, 2-6 (neighbours in ascending order). Type the BFS visit order from 0.', answer: traceBfs([[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]], 0).at(-1).state.lists[1].items, explanation: 'Level 0: 0; level 1: 1, 2; level 2: 3, 4, 5, 6.', hint: 'Finish each level before the next.' },
+    traceState({
+      id: 'bfs-trace-1', trace: (i) => traceBfs(i.edges, 0), input: { edges: [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]] }, rng,
+      randomInput: (r) => ({ edges: seededGraph(r, 7, 2) }),
+      pick: (s) => s.at(-1), select: (s) => s.state.lists[1].items,
+      prompt: (i) => `Edges ${edgeLabel(i.edges)} (undirected; neighbours in ascending order). Type the BFS visit order from 0.`,
+      explanation: (i) => { const s = traceBfs(i.edges, 0).at(-1).state; const by = {}; for (const v of s.lists[1].items) (by[s.sub[v]] ??= []).push(v); return Object.entries(by).map(([d, vs]) => `${d.replace('d=', 'distance ')}: ${vs.join(', ')}`).join('; ') + '.'; },
+      hint: 'Finish each level before the next: visit all neighbours of a node before going further.',
+    }),
     { id: 'bfs-out-1', type: 'predict-output', prompt: 'Edges 0-1, 1-2, 2-3, 3-4, 4-5, 5-0 (a 6-cycle). What is the BFS distance from 0 to 3?', options: ['1', '2', '3', '5'], answer: 2, explanation: 'Both ways around the cycle take 3 edges.', hint: 'Count edges along the shorter way.', check: () => traceBfs([[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]], 0).at(-1).state.sub[3] === 'd=3' },
-    predictNext({ id: 'bfs-next-1', trace: (i) => traceBfs(i.edges, i.start), input: { edges: [[0, 1], [0, 2], [1, 2], [2, 3]], start: 0 }, inputLabel: 'edges 0-1, 0-2, 1-2, 2-3; start 0', pickIndex: (s) => s.findIndex((x) => x.line === 'dequeue' && x.vars.u === 1) }),
+    predictNext({
+      id: 'bfs-next-1', trace: (i) => traceBfs(i.edges, i.start), input: { edges: [[0, 1], [0, 2], [1, 2], [2, 3], [3, 4]], start: 0 }, rng,
+      randomInput: (r) => ({ edges: seededGraph(r), start: 0 }),
+      inputLabel: (i) => `edges ${edgeLabel(i.edges)}; start ${i.start}`,
+      stateLabel: (cur) => `Queue (front → rear) after this step: [${cur.state.lists[0].items.join(', ')}]; visited so far: [${cur.state.lists[1].items.join(', ')}].`,
+      pickIndex: beforeLines(['check', 'enqueue', 'dequeue']),
+      misconceptions: bfsMisconceptions,
+    }),
   ],
 };
 
@@ -314,13 +404,27 @@ public class DFS {
     backtrack: 'No unvisited neighbours left: return to the caller (backtrack).',
     done: 'The initial call has returned; DFS from the start is complete.',
   },
-  practice: () => [
+  practice: (rng) => [
     { id: 'dfs-mcq-1', type: 'mcq', prompt: 'What stores "where to go back to" in recursive DFS?', options: ['A queue', 'The call stack', 'A heap', 'The visited set'], answer: 1, explanation: 'Each recursive call waits on the call stack; returning from a call is backtracking.', hint: 'What happens when a function returns?' },
     { id: 'dfs-mcq-2', type: 'mcq', prompt: 'Which task is DFS NOT suitable for on its own?', options: ['Detecting a cycle', 'Topological sorting', 'Finding the fewest-edge path', 'Counting connected components'], answer: 2, explanation: 'DFS finds some path, not necessarily the shortest. BFS gives fewest edges.', hint: 'Which search explores by distance?' },
     { id: 'dfs-mcq-3', type: 'mcq', prompt: 'What happens if DFS forgets to check "visited" on a graph with a cycle?', options: ['It is just slower', 'It recurses forever (stack overflow)', 'It skips some vertices', 'Nothing'], answer: 1, explanation: 'It keeps going around the cycle, calling itself without end.', hint: 'Follow 0 → 1 → 2 → 0 → …' },
-    { id: 'dfs-trace-1', type: 'trace', prompt: 'Edges 0-1, 0-2, 1-3, 1-4, 2-5, 2-6 (neighbours ascending). Type the DFS visit order from 0.', answer: traceDfs([[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]], 0).at(-1).state.lists[1].items, explanation: 'Go deep: 0 → 1 → 3, back to 1 → 4, back to 0 → 2 → 5, back → 6.', hint: 'Always take the smallest unvisited neighbour and go deeper.' },
+    traceState({
+      id: 'dfs-trace-1', trace: (i) => traceDfs(i.edges, 0), input: { edges: [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]] }, rng,
+      randomInput: (r) => ({ edges: seededGraph(r, 7, 2) }),
+      pick: (s) => s.at(-1), select: (s) => s.state.lists[1].items,
+      prompt: (i) => `Edges ${edgeLabel(i.edges)} (undirected; neighbours ascending). Type the DFS visit order from 0.`,
+      explanation: (i) => `Go as deep as possible, always taking the smallest unvisited neighbour, and backtrack when stuck: ${traceDfs(i.edges, 0).at(-1).state.lists[1].items.join(' → ')}.`,
+      hint: 'Always take the smallest unvisited neighbour and go deeper; backtrack only when every neighbour is visited.',
+    }),
     { id: 'dfs-out-1', type: 'predict-output', prompt: 'Edges 0-1, 0-2, 1-3, 2-3, 3-4 from 0: compare BFS and DFS visit orders. Which is the DFS order?', options: ['0, 1, 2, 3, 4', '0, 1, 3, 2, 4', '0, 2, 3, 1, 4', '0, 1, 3, 4, 2'], answer: 1, explanation: 'DFS: 0 → 1 → 3 → (2 is unvisited, smaller than 4) 2, back to 3 → 4. BFS would be 0, 1, 2, 3, 4.', hint: 'From 3, the neighbours are 1, 2, 4 — which unvisited one comes first?', check: () => traceDfs([[0, 1], [0, 2], [1, 3], [2, 3], [3, 4]], 0).at(-1).state.lists[1].items.join() === '0,1,3,2,4' },
-    predictNext({ id: 'dfs-next-1', trace: (i) => traceDfs(i.edges, i.start), input: { edges: [[0, 1], [1, 2], [0, 3]], start: 0 }, inputLabel: 'edges 0-1, 1-2, 0-3; start 0', pickIndex: (s) => s.findIndex((x) => x.line === 'visit' && x.vars.u === 2) }),
+    predictNext({
+      id: 'dfs-next-1', trace: (i) => traceDfs(i.edges, i.start), input: { edges: [[0, 1], [1, 2], [0, 3], [2, 3], [3, 4]], start: 0 }, rng,
+      randomInput: (r) => ({ edges: seededGraph(r), start: 0 }),
+      inputLabel: (i) => `edges ${edgeLabel(i.edges)}; start ${i.start}`,
+      stateLabel: (cur) => `Call stack (bottom → top) after this step: [${cur.state.lists[0].items.join(', ')}]; visited so far: [${cur.state.lists[1].items.join(', ')}].`,
+      pickIndex: beforeLines(['check', 'recurse', 'visit', 'scan', 'backtrack']),
+      misconceptions: dfsMisconceptions,
+    }),
   ],
 };
 

@@ -28,6 +28,25 @@ How it works: [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSI
 | AU-15 | README said MIT but there was no LICENSE file | `LICENSE` (MIT) added at the owner's request |
 | DOC-7 | TC-C9 table row "missing a column" | **Audit finding was wrong**: the row had the right columns and only a trailing space, now removed |
 
+## Fixed in Batch 3 (practice quality)
+
+| ID | Problem (Stage 1) | Now |
+|---|---|---|
+| ED-01 | Every retake showed the same questions with the same inputs and option order | Each session has its own seed: the 41 generated questions (22 predict-next, 19 tracing) use new random inputs, and answer options are reshuffled. Same seed → same session (reproducible) |
+| ED-02 | Predict-next options could be spotted by wording (opening narration as an option; only one option naming the right item; a real later step as a "wrong" option) | Wrong options come first from lesson-specific misconceptions written in the tracer's own wording (checked by a test), never from the opening/closing narration or from anything that really happens later; questions whose current step text repeats are rejected |
+| ED-03 | One generic hint for all predict-next questions | Hints quote the lesson's own explanation of the current code line |
+| ED-08 | 73 of 88 hand-written answers unchecked | 16 more answers are recomputed from the tracers (31 of 88 now). Numeric checks compare with the option marked correct, and a test confirms they reject a wrong key |
+| ED-09 | Heap sort "best case O(n log n)" | Best case O(n) (all keys equal); the heap sort MCQ no longer offers "O(n) best case" as a wrong option |
+
+## Practice limitations (after Batch 3)
+
+| ID | Limitation | Impact |
+|---|---|---|
+| K-35 | 38 conceptual MCQs and 19 find-the-error questions are hand-written (not computable) | Reviewed manually in Batch 3; no automated guarantee. A teacher's review is still recommended |
+| K-36 | Concept MCQs are a fixed pool (only their option order changes) | A student can still memorise them; more questions per lesson would help (Batch 5) |
+| K-37 | `fib-trace-1` can only vary n (6–12) | Repeats more often than other questions |
+| K-38 | Some predict-next questions have 3 options instead of 4 when no further honest wrong option exists | Slightly easier to guess (about 1 in 10 sessions) |
+
 ## Persistence limitations (after Batch 1)
 
 | ID | Limitation | Impact |
@@ -36,7 +55,7 @@ How it works: [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSI
 | K-31 | Shared computers: a logged-out/expired user's unsent changes stay in that browser until they log in there again | Lesson keys and right/wrong results visible in browser storage (no credentials) |
 | K-32 | Signed-in tabs see each other's already-saved changes only after a reload | Brief on-screen difference between tabs; server data correct |
 | K-33 | Guest → account merge transfers at most the 300 stored guest attempts | Very active guests' older answers are not counted in account statistics |
-| K-34 | Remaining audit items (Batches 3–5) are not addressed yet | See the audit report |
+| K-34 | Remaining audit items (Batches 4–5) are not addressed yet | See the audit report |
 
 ## Scope (not implemented)
 

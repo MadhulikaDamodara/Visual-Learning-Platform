@@ -2,7 +2,41 @@ import { traceBinarySearch, traceLinearSearch } from '../algorithms/searching';
 import ArrayView from '../engine/views/ArrayView';
 import { intField, listField } from '../engine/fields';
 import { randomDistinct, randomInts } from '../engine/inputs';
-import { predictNext } from '../practice/generators';
+import { pickOne, predictNext, randInt, traceState } from '../practice/generators';
+import { range } from '../practice/checks';
+
+// ── Practice helpers (Stage 1 audit ED-01 / ED-02) ──────────────────────────
+const linearCompare = (i, v, target, hit = v === target) => `Is a[${i}] = ${v} equal to ${target}? ${hit ? 'Yes!' : 'No — move to the next element.'}`;
+function linearMisconceptions({ cur }) {
+  const a = cur.state.array;
+  const { i, target } = cur.vars;
+  const out = [`Found ${target} at index ${i} after ${i + 1} comparison${i ? 's' : ''}.`]; // reports a match that is not there
+  if (i + 1 < a.length) out.push(linearCompare(i + 1, a[i + 1], target, a[i + 1] !== target)); // misjudges the next comparison
+  if (i + 2 < a.length) out.push(linearCompare(i + 2, a[i + 2], target)); // skips an element
+  out.push(`Checked all ${i + 1} elements — ${target} is not in the array. Return -1.`); // gives up too early
+  return out;
+}
+
+function binaryMisconceptions({ cur }) {
+  const a = cur.state.array;
+  const { lo, hi, mid, target } = cur.vars;
+  const v = a[mid];
+  const out = [];
+  if (v < target) {
+    out.push(`a[${mid}] = ${v} < ${target}: the target can only be to the right. Discard a[${lo}..${mid - 1}] and set lo = ${mid}.`); // keeps mid in the range (can loop forever)
+    out.push(`a[${mid}] = ${v} > ${target}: the target can only be to the left. Discard a[${mid}..${hi}] and set hi = ${mid - 1}.`); // misreads the comparison
+  } else if (v > target) {
+    out.push(`a[${mid}] = ${v} > ${target}: the target can only be to the left. Discard a[${mid + 1}..${hi}] and set hi = ${mid}.`);
+    out.push(`a[${mid}] = ${v} < ${target}: the target can only be to the right. Discard a[${lo}..${mid}] and set lo = ${mid + 1}.`);
+  }
+  if (v !== target) out.push(`a[${mid}] = ${v} equals ${target}.`);
+  if (mid < hi) out.push(`Range a[${mid}..${hi}] has ${hi - mid + 1} element${hi === mid ? '' : 's'}. mid = ⌊(${mid} + ${hi}) / 2⌋ = ${Math.floor((mid + hi) / 2)}.`); // skips the comparison
+  return out;
+}
+// Worst-case comparisons of binary search over 1..1000, for every present and absent target (computed once).
+let worstBinaryCache;
+const worstBinary1000 = () => (worstBinaryCache ??= Math.max(...range(0, 1001).map((t) => traceBinarySearch(range(1, 1000), t).at(-1).counters.comparisons)));
+const sortedDistinct = (rng, n, lo, hi) => randomDistinct(n, lo, hi, rng).sort((x, y) => x - y);
 
 const legend = [
   { mark: 'compare', label: 'Being compared' },
@@ -110,11 +144,17 @@ int main() {
     found: 'Match: stop immediately and return the index.',
     'not-found': 'The loop finished without a match, so the target is not in the array.',
   },
-  practice: () => [
-    { id: 'lin-mcq-1', type: 'mcq', prompt: 'How many comparisons does linear search make on an array of 50 elements when the target is NOT present?', options: ['1', '25', '49', '50'], answer: 3, explanation: 'Every element must be checked before concluding the target is absent.', hint: 'When can it stop early?' },
+  practice: (rng) => [
+    { id: 'lin-mcq-1', type: 'mcq', prompt: 'How many comparisons does linear search make on an array of 50 elements when the target is NOT present?', options: ['1', '25', '49', '50'], answer: 3, explanation: 'Every element must be checked before concluding the target is absent.', hint: 'When can it stop early?' , check: (q) => traceLinearSearch(range(1, 50), 99).at(-1).counters.comparisons === Number(q.options[q.answer]) },
     { id: 'lin-mcq-2', type: 'mcq', prompt: 'Which situation favours linear search over binary search?', options: ['A large sorted array searched millions of times', 'A small unsorted list searched once', 'A sorted array with no duplicates', 'Searching for the minimum of a sorted array'], answer: 1, explanation: 'Binary search needs sorted data; sorting first costs O(n log n), which is more than a single O(n) scan.', hint: 'What does binary search require, and what does that cost?' },
     { id: 'lin-out-1', type: 'predict-output', prompt: 'What does linear_search([3, 7, 1, 7, 2], 7) return?', options: ['1', '3', '2', '-1'], answer: 0, explanation: 'It returns the FIRST match, at index 1.', hint: 'It stops at the first match.', check: () => traceLinearSearch([3, 7, 1, 7, 2], 7).at(-1).vars.result === 1 },
-    predictNext({ id: 'lin-next-1', trace: (i) => traceLinearSearch(i.array, i.target), input: { array: [5, 8, 2], target: 2 }, inputLabel: '[5, 8, 2], target 2', pickIndex: (s) => s.findIndex((x) => x.line === 'compare' && x.vars.i === 1) }),
+    predictNext({
+      id: 'lin-next-1', trace: (i) => traceLinearSearch(i.array, i.target), input: { array: [5, 8, 2, 9, 4], target: 9 }, rng,
+      randomInput: (r) => { const a = randomDistinct(6, 1, 20, r); return { array: a, target: r() < 0.75 ? a[randInt(r, 2, 5)] : 21 + randInt(r, 0, 9) }; },
+      inputLabel: (i) => `[${i.array.join(', ')}], target ${i.target}`,
+      pickIndex: (s, r) => { const idx = s.map((x, k) => (x.line === 'compare' && x.vars.i >= 1 && !x.message.endsWith('Yes!') ? k : -1)).filter((k) => k > 0); return idx.length ? pickOne(r, idx) : -1; },
+      misconceptions: linearMisconceptions,
+    }),
     { id: 'lin-err-1', type: 'find-error', prompt: 'This function wrongly reports "not found" for most targets. Which line is the bug?', code: `def linear_search(a, target):
     for i in range(len(a)):
         if a[i] == target:
@@ -257,12 +297,25 @@ int main() {
     'go-left': 'Middle is too large: search only the left part.',
     'not-found': 'The range became empty (lo > hi): the target is not in the array.',
   },
-  practice: () => [
-    { id: 'bin-mcq-1', type: 'mcq', prompt: 'What is the maximum number of comparisons binary search needs for 1,000 sorted elements?', options: ['10', '20', '500', '1000'], answer: 0, explanation: '⌊log₂ 1000⌋ + 1 = 9 + 1 = 10.', hint: '2¹⁰ = 1024.' },
+  practice: (rng) => [
+    { id: 'bin-mcq-1', type: 'mcq', prompt: 'What is the maximum number of comparisons binary search needs for 1,000 sorted elements?', options: ['10', '20', '500', '1000'], answer: 0, explanation: '⌊log₂ 1000⌋ + 1 = 9 + 1 = 10.', hint: '2¹⁰ = 1024.' , check: (q) => worstBinary1000() === Number(q.options[q.answer]) },
     { id: 'bin-mcq-2', type: 'mcq', prompt: 'Why is binary search not suitable for a singly linked list?', options: ['Linked lists cannot be sorted', 'Reaching the middle element takes O(n) time', 'Linked lists contain duplicates', 'It would use too much memory'], answer: 1, explanation: 'Binary search needs O(1) access to the middle; a linked list must walk node by node.', hint: 'How do you reach element number k in a linked list?' },
     { id: 'bin-out-1', type: 'predict-output', prompt: 'Searching for 9 in [2, 4, 6, 8, 10, 12, 14]: which values of mid are examined (in order)?', options: ['3, 5, 4', '3, 1, 2', '3, 5, 6', '3, 4'], answer: 0, explanation: 'mid=3 (8 < 9 → lo=4), mid=5 (12 > 9 → hi=4), mid=4 (10 > 9 → hi=3). Now lo > hi: not found.', hint: 'Start with lo=0, hi=6.', check: () => traceBinarySearch([2, 4, 6, 8, 10, 12, 14], 9).filter((s) => s.line === 'mid').map((s) => s.vars.mid).join() === '3,5,4' },
-    predictNext({ id: 'bin-next-1', trace: (i) => traceBinarySearch(i.array, i.target), input: { array: [1, 4, 7, 10, 13, 16, 19], target: 16 }, inputLabel: '[1, 4, 7, 10, 13, 16, 19], target 16', pickIndex: (s) => s.findIndex((x) => x.line === 'mid') }),
-    { id: 'bin-trace-1', type: 'trace', prompt: 'Binary search for 27 in [5, 11, 17, 23, 27, 31, 37, 43]. Type the sequence of mid INDICES examined.', answer: traceBinarySearch([5, 11, 17, 23, 27, 31, 37, 43], 27).filter((s) => s.line === 'mid').map((s) => s.vars.mid), explanation: 'lo=0, hi=7 → mid=3 (23 < 27 → lo=4); mid=5 (31 > 27 → hi=4); mid=4 → found.', hint: 'mid = ⌊(lo + hi) / 2⌋.' },
+    predictNext({
+      id: 'bin-next-1', trace: (i) => traceBinarySearch(i.array, i.target), input: { array: [1, 4, 7, 10, 13, 16, 19], target: 16 }, rng,
+      randomInput: (r) => { const a = sortedDistinct(r, 7, 1, 40); return { array: a, target: pickOne(r, [a[0], a[1], a[2], a[4], a[5], a[6]]) }; },
+      inputLabel: (i) => `[${i.array.join(', ')}], target ${i.target}`,
+      pickIndex: (s, r) => { const idx = s.map((x, k) => (x.line === 'mid' ? k : -1)).filter((k) => k > 0); return idx.length ? pickOne(r, idx) : -1; },
+      misconceptions: binaryMisconceptions,
+    }),
+    traceState({
+      id: 'bin-trace-1', trace: (i) => traceBinarySearch(i.array, i.target), input: { array: [5, 11, 17, 23, 27, 31, 37, 43], target: 27 }, rng,
+      randomInput: (r) => { const a = sortedDistinct(r, 8, 5, 60); return { array: a, target: a[randInt(r, 0, 7)] }; },
+      pick: (steps) => steps, select: (steps) => steps.filter((s) => s.line === 'mid').map((s) => s.vars.mid),
+      prompt: (i) => `Binary search for ${i.target} in [${i.array.join(', ')}]. Type the sequence of mid INDICES examined.`,
+      explanation: (i) => traceBinarySearch(i.array, i.target).filter((s) => ['mid', 'go-left', 'go-right', 'compare'].includes(s.line)).map((s) => s.message).join(' '),
+      hint: 'Start with lo = 0 and hi = 7. mid = ⌊(lo + hi) / 2⌋; then move lo or hi past mid.',
+    }),
     { id: 'bin-err-1', type: 'find-error', prompt: 'This binary search hangs forever for some inputs. Which line is the bug?', code: `lo, hi = 0, len(a) - 1
 while lo <= hi:
     mid = (lo + hi) // 2
