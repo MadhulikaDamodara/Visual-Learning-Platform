@@ -105,11 +105,14 @@ flowchart LR
 2. **Durable at once.** A transaction still running when the page unloads is aborted. So every change is first written **synchronously** to this page load's own journal key, which no other page writes (no shared read-modify-write).
    - The entry is removed after the commit.
    - Journals of pages that are gone (reload, closed tab, crash) are replayed by the next page. Web Locks tell whether the owner is gone: each page holds `vlp-guest-wal:<id>` for its lifetime, claimed when the store is created. Without Web Locks, only the same tab's previous page load (remembered in `sessionStorage`) is replayed.
-   - The record keeps the ids of the last 1,000 applied changes, so a replay never applies a change twice.
+   - Each page numbers its changes, and the record keeps, per journal, the highest number applied (a **watermark**), so a replay never applies a change twice, however long ago it was journaled (audit A1). Watermarks of finished journals are pruned.
+   - A commit that fails is **retried in order** (250 ms → 30 s). Later changes wait behind it, and the banner says "not saved" until it succeeds (audit A2). A connection closed by the browser is reopened (A3).
+   - Open pages also check every 15 s for journals of tabs that closed meanwhile (A5).
 3. **Changes are data (ops).** Besides progress, bookmark, attempt and visit there are `bookmark-toggle` and `reset`. A toggle is decided **inside** the transaction from the committed value, so two tabs toggling at once stay consistent.
 4. **Snapshot.** After each commit, `vlp_guest_v1` gets the new state plus a revision number. An older snapshot never overwrites a newer one, and any tab reading repairs a stale snapshot. It gives the instant first paint, and its `storage` event tells other tabs to reload from IndexedDB. It is never the base of a write. Existing guest data (any older format, including the prototype's) is imported into IndexedDB on the first change.
 5. **No flicker.** Changes are shown immediately; a committed state replaces the screen only when none of this tab's changes is still in flight, because the last commit contains everything.
-6. **Sign-in merge.** `takeForSync` waits for this page's own changes, uploads the guest data, then empties it **only if no tab changed it meanwhile**. Otherwise it is kept and merged again next time; the merge is idempotent.
+6. **Sign-in merge.** `takeForSync` waits up to 3 s for this page's own changes, then uploads the committed data plus any still-pending journaled changes (A8). It empties the data **only if no tab changed it meanwhile**; otherwise, or if the clean-up fails, the data is kept and merged again next time (the merge is idempotent).
+7. **Never "saved" too early.** `snapshot()` overlays this page's journaled but uncommitted changes, so a change cannot disappear from the screen while it is being saved (A7). If the journal write itself was refused, the lesson indicator says "Saving…" until the commit (A6).
 
 **Browsers without IndexedDB — never the racy pattern:**
 
@@ -124,6 +127,7 @@ flowchart LR
 - It was one array value under `vlp_outbox_v1:<userId>`, and the send loop re-reads it, so an op dropped by a concurrent write was **never sent**.
 - Since K-59 each op has **its own key**, `vlp_outbox_v1:<userId>:<opId>`, written once and removed once, so there is no shared value to overwrite.
 - Ops are ordered by (`createdAt`, `seq`, `id`).
+- **One tab sends at a time** (Web Lock `vlp-outbox-send:<userId>`), so a slow duplicate of an older change can never reach the server after a newer one (audit O1). Without Web Locks the old behaviour remains (K-64).
 - Coalescing removes only the superseded ops' own keys. If two tabs coalesce at once, at worst both ops are sent in order; requests are idempotent.
 - Old single-array outboxes are migrated on read, idempotently.
 

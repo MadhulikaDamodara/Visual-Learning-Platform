@@ -22,13 +22,21 @@ No automated test fails. Everything below is a scope limit, a deliberate trade-o
 |---|---|---|---|
 | K-59 | Guest progress could lose a change when two tabs saved at almost the same moment (one `localStorage` value updated by read-modify-write; tab processes keep their own, asynchronously synced copies). Batch 1's AU-02 fix had only narrowed the window. **The signed-in outbox had the same flaw** (one array per user): an unsent change dropped by a concurrent write was never sent | Guest data lives in IndexedDB; every change is ONE atomic readwrite transaction (serialised across tabs by the spec), first journaled synchronously so it survives an immediate reload or tab close, applied at most once. Bookmark toggles are decided inside the transaction. The outbox stores one key per op (nothing to overwrite). No fallback re-introduces the race (single-writer via Web Locks, or memory-only, with an explanation) | Same two-tab browser spec: **pre-fix build fails all 4 race scenarios** (lost bookmark, lost completion, 3 of 80 answers lost); **fixed build 60/60** over 10 repeats; AU-02 80/80; full suite 5/5 runs green. Unit tests fail when atomicity or the journal is sabotaged. `docs/17_EVIDENCE/k59/` |
 
+### K-59 audit (fixed; see [K59_AUDIT_REPORT.md](../reports/K59_AUDIT_REPORT.md))
+
+High: A1 replay protection capped at 1,000 ids; A2 a failed commit was never retried and the warning cleared too early; O1 two signed-in tabs could re-send an older change after a newer one. Medium: A7 a change made before the login check finished could vanish from the screen; A8 sign-in could wait forever on failing guest storage; A3 a closed connection was not reopened; A5 closed tabs' journals were replayed only at the next load. Low: A4, A6, T1. All fixed, with tests that fail when each fix is removed.
+
 ### Limitations after K-59
 
 | ID | Limitation | Impact |
 |---|---|---|
 | K-60 | Verified in **Chromium only** (two real tabs, separate processes). IndexedDB and Web Locks are standard in current Firefox, Safari and Edge, but this fix was not run there | Same status as Phase 2's browser matrix |
-| K-61 | A change journaled by a tab that crashed before committing is replayed by the next page load; if another tab changed the same lesson in between, the replayed (older) change is applied after it | Very rare (crash within milliseconds of a change); the student's own last action wins |
+| K-61 | A change journaled by a tab that crashed before committing is replayed later (by any open page within about 15 s, or at the next load); if another tab changed the same lesson in between, the replayed (older) change is applied after it | Very rare (crash within milliseconds of a change) |
 | K-62 | Browsers without Web Locks only replay the same tab's previous page journal (not closed tabs' journals) | Only affects browsers older than 2022; a change made within milliseconds before closing such a tab can be lost |
+| K-64 | Without Web Locks, the signed-in outbox can be sent by two tabs at once; a slow duplicate of an older change can reach the server last (shown by the negative control) | Browsers older than 2022 only |
+| K-65 | During an upgrade, a tab still running the pre-K-59 code writes only `vlp_guest_v1`, which is no longer authoritative | Until that tab is reloaded |
+| K-66 | Without IndexedDB, a non-writer tab does not see the writer's new changes until it becomes the writer | Display only |
+| K-67 | Lifetime Web Locks make pages ineligible for Chromium's back/forward cache | Performance only |
 | K-63 | Guest saving is now asynchronous (milliseconds). Tests and tools reading `vlp_guest_v1` directly must wait for the commit; the authoritative copy is IndexedDB | Documented in DATABASE.md |
 
 ## Fixed in Batch 1 (data integrity)

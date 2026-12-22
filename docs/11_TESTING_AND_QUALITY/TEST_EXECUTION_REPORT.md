@@ -1,6 +1,6 @@
 # Test Execution Report
 
-> **Latest run: K-59 remediation (multi-tab data integrity), 2026-12-22 — see [§11](#11-k-59-multi-tab-data-integrity-run).** §10 records code-execution Phase 2, §9 Batch 5, §8 Batch 4, §7 Batch 3, §6 Batch 2, §5 Batch 1; sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
+> **Latest run: K-59 audit, 2026-12-22 — see [§12](#12-k-59-audit-run).** §11 records the K-59 remediation, §10 code-execution Phase 2, §9 Batch 5, §8 Batch 4, §7 Batch 3, §6 Batch 2, §5 Batch 1; sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
 
 **Date of final run:** 2026-12-21 · **Branch:** `feature/stage1-mvp` · **Environment:** see [Testing strategy §3](TESTING_STRATEGY.md#3-test-environments)
 **Raw logs:** [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/)
@@ -278,4 +278,24 @@ The remaining complexity tables of all 22 lessons and all 19 find-the-error item
 | K59-D3 | An older committed state could briefly replace a newer optimistic one (screen stepping back) | unit test | A commit replaces the screen only when no local change is in flight |
 | K59-D4 | Unit race tests stopped overlapping once each tab's changes were queued, so they no longer detected a sabotaged store | sabotage check | Seeded random start times and four tabs; re-verified with the sabotage |
 | K59-D5 | Late commits from a previous test leaked into the next test's storage | unit test | Replaced stores become inert; storage cleared before each test |
+
+## 12. K-59 audit run
+
+**Date:** 2026-12-22 · **Raw logs:** [`docs/17_EVIDENCE/k59-audit/`](../17_EVIDENCE/k59-audit/) · **Findings:** [K59_AUDIT_REPORT.md](../reports/K59_AUDIT_REPORT.md)
+
+| Suite | Result | Change vs K-59 | Log |
+|---|---|---|---|
+| Clean install / npm audit / lint | ✅ / 0 / 0 | — | `00`–`02` |
+| Vitest | ✅ **700 passed**, 2 skipped — 20 files | +15 | `03` |
+| Coverage | lines **92.09 %** (`guestStore.js` 96.71 %) | was 91.94 % | `04` |
+| pytest | ✅ 93 | — | `05` |
+| Build / listings | ✅ / 117/117 | — | `06`, `07` |
+| Playwright full suite (Chromium) | ✅ **98/98 in 5 of 5 runs** | +5 | `08-run1`…`run5` |
+| K-59 + fault-injection specs × 5 | ✅ 50/50 | — | `09` |
+| Signed-in two-tab spec × 3 | ✅ 3/3 | new | `10` |
+| AU-02 × 80 | ✅ 80/80 | — | `11` |
+
+**Simulated vs real:** the 14 `k59-audit.test.jsx` tests are simulated (jsdom + fake-indexeddb); the 5 `k59-audit.spec.js` / `k59-signed-in.spec.js` tests are real Chromium. Firefox, Edge and Safari: not run.
+
+**Sabotage results:** watermark removed → 2 unit failures; in-order retry removed → 4; snapshot overlay removed → 1 (A7). Earlier, atomicity → 7 and journal → 2 unit + 2 browser.
 

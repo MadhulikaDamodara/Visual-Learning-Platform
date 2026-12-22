@@ -111,3 +111,14 @@ Backlog from [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) with final status.
 | K-59c | No racy fallback without IndexedDB | P0 | single-writer / memory tiers, `SaveStatus.jsx` | ✅ Verified (unit) | TC-O10 | — |
 | K-59d | Signed-in outbox keeps every unsent change | P0 | `progressModel.js` (per-op keys) | ✅ Verified (unit) | TC-O11 | — |
 
+## K-59 audit
+
+| ID | Finding | Severity | Main files | Status | Tests / evidence |
+|---|---|---|---|---|---|
+| A1 | Replay protection capped at 1,000 ids | High | `guestStore.js` (watermark) | ✅ Verified | TC-O13 |
+| A2 | Failed commit not retried; warning cleared too early | High | `guestStore.js` (`commit`), `ProgressContext.jsx` | ✅ Verified (sim. + real) | TC-O14–O16 |
+| O1 | Outbox re-send of an older change by another tab | High | `ProgressContext.jsx` (`flush`/`sendQueued`) | ✅ Verified (sim.); without Web Locks: K-64 | TC-O17 |
+| A7 | Change vanished before the login check finished | Medium | `guestStore.js` (`snapshot`) | ✅ Verified (sim.) | TC-O18 |
+| A8 | Sign-in could wait forever | Medium | `guestStore.js` (`takeForSync`) | ✅ Verified (sim.) | TC-O19 |
+| A3, A4, A5, A6, T1 | Reopen, blocked, periodic recovery, "Saving…", test weakness | Medium/Low | `guestStore.js`, `SaveStatus.jsx`, tests | ✅ Verified | `k59-audit.test.jsx` |
+

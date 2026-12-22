@@ -2,6 +2,24 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.6.2] — 2026-12-22 — K-59 audit fixes
+
+### Fixed ([audit report](K59_AUDIT_REPORT.md))
+- **A1:** replay protection is a per-page sequence watermark (was the last 1,000 ids).
+- **A2:** failed commits are retried in order, and the "not saved" banner stays until they succeed.
+- **A3:** a closed IndexedDB connection is reopened.
+- **A4:** a "blocked" open is no longer a failure.
+- **A5:** open pages replay journals of tabs that closed meanwhile.
+- **A6:** "Saving…" is shown until a change is durable.
+- **A7:** a change made before the login check finished no longer vanishes from the screen.
+- **A8:** sign-in never waits forever on failing guest storage.
+- **O1:** the signed-in outbox is sent by one tab at a time (Web Lock), so an older change can never be re-sent after a newer one.
+
+### Added
+- `src/context/k59-audit.test.jsx` (14, simulated fault injection).
+- `e2e/k59-audit.spec.js` (4, real-browser fault injection).
+- `e2e/k59-signed-in.spec.js` (1).
+
 ## [4.6.1] — 2026-12-22 — K-59: multi-tab data integrity
 
 ### Fixed

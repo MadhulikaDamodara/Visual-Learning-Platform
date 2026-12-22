@@ -132,14 +132,8 @@ export function ProgressProvider({ children }) {
     }
   }, [expire, setOutbox]);
 
-  /** Sends queued changes in order. Safe to call often: only one flush runs at a time. */
-  const flush = useCallback(async () => {
-    const uid = userRef.current?.id;
-    if (!uid || flushingRef.current) return;
-    flushingRef.current = true;
-    clearTimeout(timerRef.current);
-    timerRef.current = null;
-    try {
+  const sendQueued = useCallback(async (uid) => {
+    {
       for (;;) {
         if (userRef.current?.id !== uid) break;            // user changed: never send under another account
         const ops = readOutbox(uid);
@@ -165,10 +159,28 @@ export function ProgressProvider({ children }) {
           await loadFromServer();
         }
       }
+    }
+  }, [expire, loadFromServer, setOutbox]);
+
+  /**
+   * Sends queued changes in order. Safe to call often: only one flush runs at a time in this tab,
+   * and — with Web Locks — only one tab of this browser sends an account's outbox at a time, so an
+   * older change can never be re-sent by another tab after a newer one (K-59 audit O1).
+   */
+  const flush = useCallback(async () => {
+    const uid = userRef.current?.id;
+    if (!uid || flushingRef.current) return;
+    flushingRef.current = true;
+    clearTimeout(timerRef.current);
+    timerRef.current = null;
+    try {
+      const locks = globalThis.navigator?.locks;
+      if (locks?.request) await locks.request(`vlp-outbox-send:${uid}`, () => sendQueued(uid));
+      else await sendQueued(uid);
     } finally {
       flushingRef.current = false;
     }
-  }, [expire, loadFromServer, setOutbox]);
+  }, [sendQueued]);
 
   const syncNow = useCallback(async () => {
     if (!userRef.current) return;
@@ -207,6 +219,7 @@ export function ProgressProvider({ children }) {
   // Guests: replace the instant snapshot with the authoritative data (K-59), and follow the
   // store when this tab becomes the single writer (browsers without IndexedDB).
   const guestInFlight = useRef(0);       // local guest changes shown but not yet committed
+  const [guestUndurable, setGuestUndurable] = useState(0);   // shown, but not yet in persistent storage
   const applyGuestResult = useCallback(({ state: next, persisted, reason }) => {
     if (userRef.current) return;                                  // signed in meanwhile: not guest data any more
     setStorageReason(persisted ? null : reason);
@@ -218,8 +231,13 @@ export function ProgressProvider({ children }) {
   const guestChange = useCallback((op) => {
     guestInFlight.current += 1;
     const pending = guestStore().update(op);          // synchronous journal write happens here
+    // Normally the journal write already made it durable. If not (storage full, or no IndexedDB
+    // tier), say "Saving…" until it commits — never "saved" before it is (K-59 audit A6).
+    const undurable = !pending.journaled;
+    if (undurable) setGuestUndurable((n) => n + 1);
     setState((s) => applyGuestOp(s, op));
     return pending
+      .finally(() => { if (undurable) setGuestUndurable((n) => n - 1); })
       .finally(() => { guestInFlight.current -= 1; })
       .then(applyGuestResult);
   }, [applyGuestResult]);
@@ -227,7 +245,14 @@ export function ProgressProvider({ children }) {
     if (source !== 'guest') return undefined;
     let live = true;
     guestStore().read().then((s) => { if (live && !userRef.current && guestInFlight.current === 0) setState(s); }).catch(() => {});
-    const unsubscribe = guestStore().subscribe((ev) => { if (live && ev.type === 'writer') applyGuestResult({ state: ev.state, persisted: ev.persisted, reason: 'storage' }); });
+    const unsubscribe = guestStore().subscribe((ev) => {
+      if (!live || userRef.current) return;
+      if (ev.type === 'writer') applyGuestResult({ state: ev.state, persisted: ev.persisted, reason: 'storage' });
+      if (ev.type === 'status') setStorageReason(ev.reason);       // a commit is failing / recovered (retried in order)
+      if (ev.type === 'replayed') {                                 // another tab's abandoned changes were applied
+        guestStore().read().then((s) => { if (live && !userRef.current && guestInFlight.current === 0) setState(s); }).catch(() => {});
+      }
+    });
     return () => { live = false; unsubscribe(); };
   }, [source, applyGuestResult]);
 
@@ -311,7 +336,7 @@ export function ProgressProvider({ children }) {
     const statusOf = (key) => state.progress[key]?.status ?? null;
     const isGuest = !userId;
     const saveStatus = isGuest
-      ? (storageReason ? 'local-unavailable' : 'local')
+      ? (storageReason ? 'local-unavailable' : guestUndurable > 0 ? 'local-saving' : 'local')
       : outbox.length === 0 ? 'saved' : phase === 'retrying' ? 'retrying' : 'saving';
     return {
       ...state,
@@ -339,7 +364,7 @@ export function ProgressProvider({ children }) {
       recordVisit,
       resetAll,
     };
-  }, [state, loading, userId, storageReason, outbox, phase, error, dismissError, retryNow, setStatus, toggleBookmark, recordAttempt, recordVisit, resetAll]);
+  }, [state, loading, userId, storageReason, guestUndurable, outbox, phase, error, dismissError, retryNow, setStatus, toggleBookmark, recordAttempt, recordVisit, resetAll]);
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }

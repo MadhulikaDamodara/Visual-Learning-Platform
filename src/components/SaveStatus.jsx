@@ -83,7 +83,9 @@ export function LessonSaveIndicator({ lessonKey }) {
   if (isGuest) {
     content = saveStatus === 'local-unavailable'
       ? <span className="save-ind is-error"><AlertTriangle size={14} aria-hidden="true" /> Not saved</span>
-      : <span className="save-ind"><CheckCircle2 size={14} aria-hidden="true" /> Saved in this browser</span>;
+      : saveStatus === 'local-saving'
+        ? <span className="save-ind"><Loader2 size={14} aria-hidden="true" className="spin" /> Saving…</span>
+        : <span className="save-ind"><CheckCircle2 size={14} aria-hidden="true" /> Saved in this browser</span>;
   } else if (isPending(lessonKey)) {
     content = saveStatus === 'retrying'
       ? <span className="save-ind is-warning"><CloudOff size={14} aria-hidden="true" /> Not saved yet — will retry</span>

@@ -239,6 +239,13 @@ Legend: ✅ Pass · ❌ Fail · ⛔ Blocked. **Issue** refers to the defect IDs 
 | TC-O10 | No racy fallback | no IndexedDB | Web Locks / none | single writer with "other tab" notice / memory with "unsupported" notice | As expected | ✅ | `k59.test.jsx` | K-59 |
 | TC-O11 | Outbox keeps every unsent change | two tabs enqueue at once | 2 × 30 ops interleaved; old array format | all 60 kept in order; migration idempotent | As expected | ✅ | `k59.test.jsx` | K-59 |
 | TC-O12 | Other browsers | Firefox, Edge, WebKit | `VLP_BROWSERS=…` | same | **Not run** | ⏳ | — | K-60 |
+| TC-O13 | Replay after >1,000 later changes (sim.) | crash between commit and clean-up | toggle, then 1,100 changes, then replay | toggle not re-applied | As expected; fails without the watermark | ✅ | `k59-audit.test.jsx` | A1 |
+| TC-O14 | Aborted transactions (sim. + real) | 2–3 writes aborted | complete, then another change | "not saved" shown, retried in order, then saved; survives reload | As expected | ✅ | `k59-audit.test.jsx`, `k59-audit.spec.js` E1 | A2 |
+| TC-O15 | Reload while commits fail (real) | all writes fail, then storage recovers | complete, reload | replayed and saved | As expected | ✅ | E2 | A2 |
+| TC-O16 | No IndexedDB / no Web Locks (real) | APIs removed before load | two tabs; one tab | single writer + "another tab" notice, saved on takeover / "no safe way" notice, nothing stored | As expected | ✅ | E3, E4 | A2 |
+| TC-O17 | Two signed-in tabs (sim. with delays) | shared outbox; delayed network | complete → (other tab flushes) → un-complete | each change sent once, server = last action; without locks the stale re-send occurs (negative control) | As expected | ✅ | `k59-audit.test.jsx` | O1 |
+| TC-O18 | Change before the login check finishes (sim.) | slow `/auth/me`, failing commit | complete, then auth resolves | change stays on screen, then saved | As expected; fails without the overlay | ✅ | `k59-audit.test.jsx` | A7 |
+| TC-O19 | Sign-in with failing guest storage (sim.) | every commit fails | merge | completes < 2 s, includes pending change | As expected | ✅ | `k59-audit.test.jsx` | A8 |
 
 ## H. Blocked / not executed
 

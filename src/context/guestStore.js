@@ -17,8 +17,11 @@
  *                   every change is FIRST written synchronously to this page load's own journal
  *                   (a localStorage key no other page writes — no shared read-modify-write). The
  *                   entry is removed after commit. Journals left by pages that are gone (reload,
- *                   closed tab, crash) are replayed by the next page; the record keeps the ids of
- *                   applied changes, so a replay never applies a change twice.
+ *                   closed tab, crash) are replayed at the next page load and periodically by open
+ *                   pages. Each page numbers its changes; the record keeps, per journal, the
+ *                   highest number applied (a watermark), so a replay never applies a change twice,
+ *                   however long ago it was journaled. A commit that fails is retried in order;
+ *                   later changes wait behind it, so the order of a page's changes is kept.
  *                   A revision-stamped SNAPSHOT is written to localStorage (GUEST_KEY) after each
  *                   commit: instant first paint + the `storage` event other tabs listen to. It is
  *                   never the base of a write.
@@ -43,7 +46,8 @@ const WRITER_LOCK = 'vlp-guest-writer';
 export const JOURNAL_PREFIX = 'vlp_guest_wal:';
 const JOURNAL_LOCK = (id) => `vlp-guest-wal:${id}`;
 const SESSION_JOURNAL = 'vlp_guest_wal_id';
-const APPLIED_KEEP = 1000;   // ids of recently applied changes kept for idempotent replay
+// Retrying a commit that failed (e.g. the connection was closed or the transaction aborted).
+const RETRY_DELAYS = [250, 1000, 3000, 10000, 30000];
 
 /** Applies one guest change (an op) to a state. */
 export function applyGuestOp(state, op) {
@@ -63,7 +67,10 @@ function storageKeys() {
   } catch { return []; }
 }
 
-export function createGuestStore({ idb = globalThis.indexedDB, locks = globalThis.navigator?.locks, session = globalThis.sessionStorage } = {}) {
+export function createGuestStore({
+  idb = globalThis.indexedDB, locks = globalThis.navigator?.locks, session = globalThis.sessionStorage,
+  retryDelays = RETRY_DELAYS, recoverEveryMs = 15_000, syncWaitMs = 3000,
+} = {}) {
   let tierPromise = null;
   let tier = null;
   let dbPromise = null;
@@ -72,15 +79,19 @@ export function createGuestStore({ idb = globalThis.indexedDB, locks = globalThi
   let pending = [];                 // single-writer: ops made while not the writer, in order
   let disposed = false;             // a replaced store (tests) must not write any more
   let last = Promise.resolve();     // this page's changes, in order
+  let seq = 0;                      // numbers this page's changes (journal watermark)
+  let recoverTimer = null;
   const listeners = new Set();
   const emit = (event) => listeners.forEach((fn) => fn(event));
+  const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
   // ── This page load's journal (only this page writes this key) ──
   const journalId = newId();
   const journalKey = `${JOURNAL_PREFIX}${journalId}`;
   const useJournal = Boolean(idb?.open);
   const journal = () => { const j = readJson(journalKey, []); return Array.isArray(j) ? j : []; };
-  const journalAdd = (op) => { if (useJournal && !disposed) writeJson(journalKey, [...journal(), op]); };
+  /** Returns true only if the change is now in persistent storage (localStorage). */
+  const journalAdd = (op) => (useJournal && !disposed ? writeJson(journalKey, [...journal(), op]) : false);
   const journalDone = (id) => {
     if (!useJournal || disposed) return;
     const rest = journal().filter((o) => o.id !== id);
@@ -103,29 +114,37 @@ export function createGuestStore({ idb = globalThis.indexedDB, locks = globalThi
         req.onsuccess = () => {
           const db = req.result;
           db.onversionchange = () => { db.close(); dbPromise = null; };
+          db.onclose = () => { dbPromise = null; };     // closed by the browser (e.g. storage cleared): reopen next time
           resolve(db);
         };
         req.onerror = () => reject(req.error);
-        req.onblocked = () => reject(new Error('IndexedDB is blocked'));
+        // onblocked (another tab still has an older version open) is not a failure: the open
+        // completes once that tab lets go, so keep waiting instead of falling back.
       });
       dbPromise.catch(() => { dbPromise = null; });
     }
     return dbPromise;
   }
 
-  /** Writes the snapshot unless a newer revision is already there (snapshots may arrive out of order). */
-  function writeSnapshot(state, rev) {
+  /**
+   * Writes the snapshot unless a newer revision is already there (snapshots may arrive out of order).
+   * It carries the watermarks, so snapshot() can tell which journaled changes it already contains.
+   */
+  function writeSnapshot(state, rev, wal) {
     if (disposed) return true;
     const current = readJson(GUEST_KEY, null);
     if (current && typeof current.rev === 'number' && current.rev >= rev) return true;
-    return writeGuestSnapshot({ ...state, rev });
+    return writeGuestSnapshot({ ...state, rev, wal: wal ?? {} });
   }
 
   async function idbGet() {
     const db = await openDb();
     const rec = await reqDone(db.transaction(STORE, 'readonly').objectStore(STORE).get(RECORD));
-    return rec ? { state: normalizeGuest(rec.state), rev: rec.rev, applied: rec.applied ?? [] } : null;
+    return rec ? { state: normalizeGuest(rec.state), rev: rec.rev, wal: rec.wal ?? {} } : null;
   }
+
+  /** Already applied? Every page's changes carry (journal id, increasing number). */
+  const alreadyApplied = (wal, op) => Boolean(op.jid) && typeof op.jseq === 'number' && (wal[op.jid] ?? 0) >= op.jseq;
 
   /** ONE atomic transaction: read the committed value, apply the op (once), write. */
   async function idbCommit(op) {
@@ -139,26 +158,51 @@ export function createGuestStore({ idb = globalThis.indexedDB, locks = globalThi
         const rec = get.result;
         // First change ever in this browser: import the existing snapshot (and prototype data).
         const base = rec ? normalizeGuest(rec.state) : loadGuestState();
-        const applied = rec?.applied ?? [];
-        if (applied.includes(op.id)) { result = { state: base, rev: rec.rev }; return; }   // replay of an applied change
+        const wal = rec?.wal ?? {};
+        if (alreadyApplied(wal, op)) { result = { state: base, rev: rec.rev, wal }; return; }   // replay of an applied change
         const next = applyGuestOp(base, op);
-        result = { state: next, rev: (rec?.rev ?? 0) + 1 };
-        store.put({ state: next, rev: result.rev, applied: [...applied, op.id].slice(-APPLIED_KEEP) }, RECORD);
+        const nextWal = op.jid ? { ...wal, [op.jid]: op.jseq } : wal;
+        result = { state: next, rev: (rec?.rev ?? 0) + 1, wal: nextWal };
+        store.put({ state: next, rev: result.rev, wal: nextWal }, RECORD);
       };
       tx.oncomplete = () => resolve(result);
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'));
     });
-    writeSnapshot(out.state, out.rev);
+    writeSnapshot(out.state, out.rev, out.wal);
     return out;
   }
 
-  /** Replays journals of page loads that are gone (their journal lock is free). */
+  /**
+   * Forgets watermarks of journals that no longer exist. Safe: a journal key exists from before a
+   * change is committed until after it is cleaned up, so a missing key means nothing to replay.
+   */
+  async function pruneWatermarks() {
+    const db = await openDb();
+    const live = new Set(storageKeys().filter((k) => k.startsWith(JOURNAL_PREFIX)).map((k) => k.slice(JOURNAL_PREFIX.length)));
+    live.add(journalId);
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      const store = tx.objectStore(STORE);
+      const get = store.get(RECORD);
+      get.onsuccess = () => {
+        const rec = get.result;
+        if (!rec?.wal) return;
+        const wal = Object.fromEntries(Object.entries(rec.wal).filter(([id]) => live.has(id)));
+        if (Object.keys(wal).length !== Object.keys(rec.wal).length) store.put({ ...rec, wal }, RECORD);
+      };
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  /** Replays journals of page loads that are gone (their journal lock is free). Returns how many changes were replayed. */
   async function recoverJournals() {
     const others = storageKeys().filter((k) => k.startsWith(JOURNAL_PREFIX) && k !== journalKey);
+    let replayed = 0;
     const replay = async (key) => {
       const ops = readJson(key, []);
-      for (const op of Array.isArray(ops) ? ops : []) if (op?.id && op?.kind) await idbCommit(op);
+      for (const op of Array.isArray(ops) ? ops : []) if (op?.id && op?.kind) { await idbCommit(op); replayed += 1; }
       removeKey(key);
     };
     if (locks?.request) {
@@ -171,6 +215,18 @@ export function createGuestStore({ idb = globalThis.indexedDB, locks = globalThi
       // No Web Locks: only this tab's previous page load is known to be gone (e.g. a reload).
       await replay(`${JOURNAL_PREFIX}${previousJournal}`);
     }
+    await pruneWatermarks().catch(() => {});
+    return replayed;
+  }
+
+  /** Open pages also pick up journals of tabs that closed or crashed meanwhile. */
+  function startPeriodicRecovery() {
+    if (!recoverEveryMs || recoverTimer || disposed) return;
+    recoverTimer = setInterval(() => {
+      if (disposed) return;
+      const run = last.then(() => recoverJournals()).then((n) => { if (n) emit({ type: 'replayed', count: n }); }).catch(() => {});
+      last = run;
+    }, recoverEveryMs);
   }
 
   function becomeWriter() {
@@ -193,6 +249,7 @@ export function createGuestStore({ idb = globalThis.indexedDB, locks = globalThi
           try {
             await openDb();
             await recoverJournals().catch(() => {});
+            startPeriodicRecovery();
             return 'idb';
           } catch { /* e.g. storage disabled: try the next tier */ }
         }
@@ -206,14 +263,20 @@ export function createGuestStore({ idb = globalThis.indexedDB, locks = globalThi
   async function commit(op) {
     const t = await init();
     if (t === 'idb') {
-      try {
-        const { state } = await idbCommit(op);
-        journalDone(op.id);
-        return { state, persisted: true, reason: null };
-      } catch {
-        // Not committed (the journal entry stays and is replayed later). Keep it on screen, say so.
-        memoryState = applyGuestOp(memoryState ?? loadGuestState(), op);
-        return { state: memoryState, persisted: false, reason: 'storage' };
+      // Retried until it commits: later changes of this page wait behind it, so their order is
+      // kept (the watermark relies on that). The journal entry keeps it safe across a reload.
+      for (let attempt = 0; ; attempt += 1) {
+        try {
+          const { state } = await idbCommit(op);
+          journalDone(op.id);
+          if (attempt > 0) emit({ type: 'status', reason: null });
+          return { state, persisted: true, reason: null };
+        } catch {
+          if (disposed) return { state: memoryState ?? loadGuestState(), persisted: false, reason: 'storage' };
+          if (attempt === 0) emit({ type: 'status', reason: 'storage' });
+          dbPromise = null;                                  // reopen: the connection may have been closed
+          await wait(retryDelays[Math.min(attempt, retryDelays.length - 1)]);
+        }
       }
     }
     if (t === 'single-writer' && isWriter) {
@@ -230,12 +293,22 @@ export function createGuestStore({ idb = globalThis.indexedDB, locks = globalThi
     /** For tests and diagnostics. */
     tier: () => tier,
     journalKey,
-    dispose() { disposed = true; listeners.clear(); },
+    dispose() { disposed = true; listeners.clear(); clearInterval(recoverTimer); },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     init,
 
-    /** Instant, synchronous best guess (the snapshot) — corrected by read(). */
-    snapshot() { return memoryState ?? loadGuestState(); },
+    /**
+     * Instant, synchronous best guess — corrected by read(): the snapshot plus this page's changes
+     * that are journaled but not committed yet (e.g. still being retried), so a change never
+     * disappears from the screen while it is being saved.
+     */
+    snapshot() {
+      if (memoryState) return memoryState;
+      let state = loadGuestState();
+      const wal = readJson(GUEST_KEY, null)?.wal ?? {};
+      for (const op of useJournal ? journal() : []) if (!alreadyApplied(wal, op)) state = applyGuestOp(state, op);
+      return state;
+    },
 
     /** The authoritative guest state (after replaying left-over journals). Repairs a stale snapshot. */
     async read() {
@@ -244,7 +317,7 @@ export function createGuestStore({ idb = globalThis.indexedDB, locks = globalThi
       if (t === 'idb') {
         const rec = await idbGet();
         if (!rec) return loadGuestState();
-        writeSnapshot(rec.state, rec.rev);
+        writeSnapshot(rec.state, rec.rev, rec.wal);
         return rec.state;
       }
       return memoryState ?? loadGuestState();
@@ -256,10 +329,12 @@ export function createGuestStore({ idb = globalThis.indexedDB, locks = globalThi
      * Resolves { state, persisted, reason } — reason: null | 'other-tab' | 'unsupported' | 'storage'.
      */
     update(op) {
-      const change = op.id ? op : { ...op, id: newId() };
-      journalAdd(change);
+      seq += 1;
+      const change = { ...op, id: op.id ?? newId(), jid: journalId, jseq: seq };
+      const journaled = journalAdd(change);
       const p = last.then(() => commit(change));
       last = p.catch(() => {});
+      p.journaled = journaled;      // true: already durable (survives a reload) before it commits
       return p;
     },
 
@@ -270,19 +345,24 @@ export function createGuestStore({ idb = globalThis.indexedDB, locks = globalThi
      */
     async takeForSync(send) {
       const t = await init();
-      await last;
+      // Wait for this page's own changes — but not forever: if guest storage keeps failing, signing
+      // in must still work (K-59 audit A8). Pending changes are then included from the journal.
+      await Promise.race([last, wait(syncWaitMs)]);
       if (t !== 'idb') {
         const guest = memoryState ?? loadGuestState();
         const result = await send(isEmptyState(guest) ? null : guest);
         if (!isEmptyState(guest) && (t === 'memory' || isWriter)) { removeKey(GUEST_KEY); memoryState = null; pending = []; }
         return result;
       }
-      const rec = await idbGet();
-      const guest = rec?.state ?? loadGuestState();
+      const rec = await idbGet().catch(() => null);
+      let guest = rec?.state ?? loadGuestState();
+      for (const op of journal()) if (!alreadyApplied(rec?.wal ?? {}, op)) guest = applyGuestOp(guest, op);   // still pending
       const result = await send(isEmptyState(guest) ? null : guest);
       if (!isEmptyState(guest)) {
-        const db = await openDb();
-        const emptied = await new Promise((resolve, reject) => {
+        // Empty the record only if it is still exactly what was read. If that fails (storage
+        // trouble), the data is simply kept and merged again next time — the upload already succeeded.
+        const db = await openDb().catch(() => null);
+        const emptied = !db ? false : await new Promise((resolve) => {
           const tx = db.transaction(STORE, 'readwrite');
           const store = tx.objectStore(STORE);
           const get = store.get(RECORD);
@@ -291,13 +371,14 @@ export function createGuestStore({ idb = globalThis.indexedDB, locks = globalThi
             const current = get.result;
             if ((current?.rev ?? 0) === (rec?.rev ?? 0)) {
               // Empty it, keeping the revision increasing so snapshots stay ordered.
-              store.put({ state: emptyState(), rev: (current?.rev ?? 0) + 1, applied: current?.applied ?? [] }, RECORD);
+              store.put({ state: emptyState(), rev: (current?.rev ?? 0) + 1, wal: current?.wal ?? {} }, RECORD);
               done = true;
             }
           };
           tx.oncomplete = () => resolve(done);
-          tx.onerror = () => reject(tx.error);
-        });
+          tx.onerror = () => resolve(false);
+          tx.onabort = () => resolve(false);
+        }).catch(() => false);
         if (emptied) removeKey(GUEST_KEY);
       }
       return result;

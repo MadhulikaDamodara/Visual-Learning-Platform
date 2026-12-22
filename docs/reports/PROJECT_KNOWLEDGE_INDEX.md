@@ -12,6 +12,7 @@ Find the right document for a question.
 | What changed? | [Changelog](PROJECT_CHANGELOG.md), [History](../01_PROJECT_HISTORY/PROJECT_HISTORY.md) |
 | How are progress and saving made reliable? What happens offline or when a session expires? | [Progress persistence](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSISTENCE.md) |
 | What did the Stage 1 audit find, and what is fixed? | [Stage 1 audit report](STAGE1_AUDIT_REPORT.md) |
+| How was multi-tab saving audited, and what was found? | [K-59 audit report](K59_AUDIT_REPORT.md) |
 | How does running students' code work, and why is it safe? | [Code execution](../03_SYSTEM_ARCHITECTURE/CODE_EXECUTION.md), [approved plan](CODE_EXECUTION_PLAN.md) |
 | How do mastery, predict mode, the comparison page, worked examples and fill-in-the-line questions work? | [Modules §10a](../05_MODULE_WISE_DOCUMENTATION/MODULES.md#10a-learning-experience-features-batch-5), [User guide](../10_UI_UX_AND_WORKFLOWS/USER_GUIDE.md) |
 | How do I change a lesson's Python code without breaking fill-in-the-line questions? | Run `npm run build:fill-bank` ([README scripts](../../README.md#scripts)); the test in `src/lessons/batch5.test.jsx` tells you if the bank is stale |

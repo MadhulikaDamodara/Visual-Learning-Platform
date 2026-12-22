@@ -50,4 +50,7 @@
 | 46 | 2026-12-22 | Synchronous per-page write-ahead journal + applied-id list | Accept losing changes made milliseconds before unload | Keeps the pre-K-59 guarantee that a click is saved immediately; replay is idempotent | Engineering (found by the regression suite) |
 | 47 | 2026-12-22 | Signed-in outbox: one `localStorage` key per op instead of moving it to IndexedDB | IndexedDB outbox (async everywhere in the sync loop) | No shared value left to race on; the synchronous API and its tests stay | Engineering |
 | 48 | 2026-12-22 | Without IndexedDB: single writer (Web Locks) or memory-only, with a message | Keep `localStorage` read-modify-write as a fallback | The owner ruled out a fallback that silently reintroduces the race | Owner's constraint |
+| 49 | 2026-12-22 | Replay idempotency by per-page sequence watermark | Bigger id list; time-based expiry | Exact, unbounded, compact; requires in-order commits per page, which the retry guarantees | Engineering (audit A1) |
+| 50 | 2026-12-22 | Retry failed guest commits in order, indefinitely while the page is open, with an honest banner | Give up after N tries; let later changes overtake | Order is part of correctness (complete → un-complete); the journal already makes the change safe across reloads | Engineering (audit A2) |
+| 51 | 2026-12-22 | Serialise the signed-in outbox send across tabs with a Web Lock | Leader election via BroadcastChannel; server-side versioning | Smallest change that removes the stale re-send; server versioning would change the API (out of scope) | Engineering (audit O1) |
 

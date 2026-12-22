@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-22
-**Current state:** Stage 1 complete; Stage 1 audit done; Batch 1 (data integrity) done; Batches 2, 3 and 4 done; Batch 5 done (all five audit batches complete). Code execution: plan approved; Phase 2 (Python in the browser) conditionally approved. **K-59 (multi-tab data integrity) fixed and awaiting your review** — Phase 3 not started. All work is on local branch `feature/stage1-mvp`, **not pushed** (needs the owner's approval and write access).
+**Current state:** Stage 1 complete; Stage 1 audit done; Batch 1 (data integrity) done; Batches 2, 3 and 4 done; Batch 5 done (all five audit batches complete). Code execution: plan approved; Phase 2 (Python in the browser) conditionally approved. K-59 fixed and conditionally approved; **K-59 audit done (3 high, 4 medium, 3 low findings, all fixed) and awaiting your review** — Phase 3 not started. All work is on local branch `feature/stage1-mvp`, **not pushed** (needs the owner's approval and write access).
 
 | Phase | Deliverable | Status |
 |---|---|---|
@@ -19,7 +19,7 @@
 
 ## Headline numbers (final run)
 
-30 interactive + 9 reading lessons · 204 + 27 practice questions · 17 API endpoints · after K-59: 685 Vitest (+2 skipped) + 93 pytest + 93 Playwright tests passing (Chromium; full suite 5/5 runs) · 117/117 code listings compile and run · 0 npm vulnerabilities · initial JS 80.8 kB gzip.
+30 interactive + 9 reading lessons · 204 + 27 practice questions · 17 API endpoints · after the K-59 audit: 700 Vitest (+2 skipped) + 93 pytest + 98 Playwright tests passing (Chromium; full suite 5/5 runs) · 117/117 code listings compile and run · 0 npm vulnerabilities · initial JS 80.8 kB gzip.
 
 ## Audit and remediation
 
@@ -34,7 +34,8 @@
 | Batch 5 — learning experience (ED-04, ED-05, ED-06, ED-07, ED-10, AU-09 short-term) | ✅ Done, local commit `9a86568` |
 | Code execution — plan ([approved](CODE_EXECUTION_PLAN.md)) | ✅ Approved by the owner after independent review |
 | Code execution — Phase 2: Python in the browser | ✅ Done in Chromium, local commit `2c9f46c`; conditionally approved. Firefox/Edge/WebKit prepared, not run |
-| K-59 — multi-tab data integrity (guest progress and signed-in outbox) | ✅ Fixed and verified in Chromium, local commit, **awaiting your review** |
+| K-59 — multi-tab data integrity (guest progress and signed-in outbox) | ✅ Fixed and verified in Chromium, local commit `24e4a26`; conditionally approved |
+| K-59 audit ([report](K59_AUDIT_REPORT.md)) | ✅ 10 findings fixed (none critical), local commit, **awaiting your review** |
 | Code execution — Phases 3–7 (server providers, gate, editor, exercises, docs) | ⏸ Not started (each needs approval) |
 
 ## Open items needing the owner
@@ -43,4 +44,4 @@
 2. Complete the contribution record.
 3. Hosting decisions (HTTPS, secret key).
 4. Approve Phase 3 of code execution (server execution foundation), or request changes to Phase 2.
-5. Review the K-59 fix.
+5. Review the K-59 audit.
