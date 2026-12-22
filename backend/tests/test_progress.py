@@ -126,7 +126,7 @@ def test_reset(api, user):
     assert api.post("/me/reset").status_code == 200
     s = api.get("/me/state").get_json()
     assert s == {"progress": [], "bookmarks": [], "attempts": [], "activity": [],
-                 "stats": {"total": 0, "correct": 0, "by_lesson": {}}}
+                 "stats": {"total": 0, "correct": 0, "by_lesson": {}, "latest": {}}}
 
 
 def test_users_cannot_see_each_others_data(api, make_api, user):

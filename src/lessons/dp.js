@@ -184,6 +184,8 @@ public class Fibonacci {
     'm-base': 'Base cases are answered directly (and cached).',
     'm-store': 'Combine the two subproblem answers and cache the result before returning.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: fibMisconceptions },
   practice: (rng) => [
     { id: 'fib-mcq-1', type: 'mcq', prompt: 'Why is naive recursive Fibonacci slow?', options: ['Recursion is always slow', 'The same subproblems are recomputed many times', 'Addition is expensive', 'It uses too much memory'], answer: 1, explanation: 'fib(n) calls fib(n−1) and fib(n−2), and fib(n−1) calls fib(n−2) again — the duplication grows exponentially.', hint: 'Draw the call tree for fib(5).' },
     { id: 'fib-mcq-2', type: 'mcq', prompt: `Naive recursion makes ${naiveCalls(10)} calls for fib(10). How many calls does the memoised version make?`, options: ['10', '19', '55', '89'], answer: 1, explanation: 'Each of fib(2..10) makes two calls and fib(1)/fib(0) are reached once each: 2n − 1 = 19 calls in total.', hint: 'Count the calls in the visualizer with n = 10, memoisation.', check: () => traceFibonacci(10, 'memo').at(-1).counters.calls === 19 },
@@ -363,6 +365,8 @@ public class Knapsack {
     traceback: 'If the value changed from the row above, item i must have been taken.',
     done: 'The bottom-right cell is the best achievable value.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: knapsackMisconceptions },
   practice: (rng) => [
     { id: 'ks-mcq-1', type: 'mcq', prompt: 'What does dp[i][w] mean?', options: ['The weight of item i', 'The best value using the first i items with capacity w', 'Whether item i is taken', 'The number of items that fit in w'], answer: 1, explanation: 'This state definition is what makes the recurrence work.', hint: 'Read the table caption in the visualizer.' },
     { id: 'ks-mcq-2', type: 'mcq', prompt: 'Weights [1, 2, 3], values [6, 10, 12], W = 5. Greedy by value/weight picks items 1 and 2 (value 16). What is the true optimum?', options: ['16', '18', '22', '28'], answer: 2, explanation: 'Taking items 2 and 3 (weights 2 + 3 = 5) gives 10 + 12 = 22. Greedy is not optimal for 0/1 knapsack.', hint: 'Try all subsets that fit.', check: () => traceKnapsack([1, 2, 3], [6, 10, 12], 5).at(-1).vars.best === 22 },

@@ -254,6 +254,8 @@ public class BFS {
     enqueue: 'A newly discovered vertex is one edge further than u; mark it now so it is queued only once.',
     done: 'The queue is empty: everything reachable has been explored.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: bfsMisconceptions },
   practice: (rng) => [
     { id: 'bfs-mcq-1', type: 'mcq', prompt: 'Which data structure gives BFS its level-by-level order?', options: ['Stack', 'Queue', 'Priority queue', 'Hash map'], answer: 1, explanation: 'First discovered, first processed — all distance-k vertices are processed before any distance-(k+1) vertex.', hint: 'FIFO or LIFO?' },
     { id: 'bfs-mcq-2', type: 'mcq', prompt: 'On which kind of graph does BFS directly give shortest paths?', options: ['Weighted with positive weights', 'Unweighted (or all edges equal weight)', 'Graphs with negative weights', 'Only trees'], answer: 1, explanation: 'BFS minimises the number of edges. With different weights, use Dijkstra.', hint: 'What does BFS count?' },
@@ -404,6 +406,8 @@ public class DFS {
     backtrack: 'No unvisited neighbours left: return to the caller (backtrack).',
     done: 'The initial call has returned; DFS from the start is complete.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: dfsMisconceptions },
   practice: (rng) => [
     { id: 'dfs-mcq-1', type: 'mcq', prompt: 'What stores "where to go back to" in recursive DFS?', options: ['A queue', 'The call stack', 'A heap', 'The visited set'], answer: 1, explanation: 'Each recursive call waits on the call stack; returning from a call is backtracking.', hint: 'What happens when a function returns?' },
     { id: 'dfs-mcq-2', type: 'mcq', prompt: 'Which task is DFS NOT suitable for on its own?', options: ['Detecting a cycle', 'Topological sorting', 'Finding the fewest-edge path', 'Counting connected components'], answer: 2, explanation: 'DFS finds some path, not necessarily the shortest. BFS gives fewest edges.', hint: 'Which search explores by distance?' },

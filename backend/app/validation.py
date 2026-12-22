@@ -10,7 +10,7 @@ QUESTION_ID_RE = re.compile(r"^[A-Za-z0-9#/_.-]{1,100}$")
 CLIENT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 CONTROL_RE = re.compile(r"[\x00-\x1f\x7f]")
 
-QUESTION_TYPES = {"mcq", "predict-next", "predict-output", "find-error", "trace"}
+QUESTION_TYPES = {"mcq", "predict-next", "predict-output", "find-error", "trace", "fill-line"}  # must match the attempts CHECK (db.py)
 STATUSES = {"in_progress", "completed"}
 EVENTS = {"viewed", "completed"}
 

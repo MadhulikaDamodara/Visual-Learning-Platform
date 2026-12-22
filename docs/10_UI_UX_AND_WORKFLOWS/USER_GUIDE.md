@@ -15,11 +15,14 @@ Ten sections: definition, why it matters, key concepts, step-by-step working, a 
 
 ![Learn tab](../17_EVIDENCE/screenshots/03-lesson-learn-tab.png)
 
+Above the code section you see a **worked example**: four snapshots of the algorithm on the lesson's example input (start, two middle steps and the end). Under the lesson title, **Before this lesson** links to lessons worth knowing first (for BFS: queues), and **Builds towards** links to lessons that use this one. Sorting lessons also link to the **comparison page**.
+
 ## 3. Visualize tab
 
 1. **Input**: type your own values and press **Apply input**, choose a **Preset** (best case, worst case, duplicates…) or press **Random**. Invalid input shows a message explaining what is wrong.
 2. **Controls**: ⏮ reset · ◀ step back · ▶/⏸ play/pause · ▶ step forward · ⏭ last step · speed 0.25×–4× · drag the slider to jump to any step.
 3. **Keyboard** (click the visualization first): `Space` play/pause, `←`/`→` step, `Home`/`End`.
+   - **Predict before you step** (checkbox under the controls): before some steps you are asked what happens next. Pick an answer, see whether you were right, then press **Continue** to watch the step. Play is switched off while this mode is on; your score is shown next to the checkbox.
 4. **Read the step**: the step counter, counters (comparisons, swaps…) and a sentence explaining what happened and why.
 5. **Code panel**: switch between Pseudocode, Python, C++ and Java. The running line is highlighted and explained under the code. The **Variables** table shows i, j, lo, hi, etc.
 
@@ -53,11 +56,17 @@ Every session is different: *predict the next step* and *trace* questions use ne
 
 ![Practice](../17_EVIDENCE/screenshots/12-practice-feedback.png)
 
+**Fill in the missing line** questions show the lesson's Python code with one line blanked out. Every wrong option was actually run in the program and changes its result, so if an option looks almost right, look for the small difference.
+
+**Mastery.** A lesson is *mastered* when at least 80 % of its questions are right on your **latest** answer to each, so you can practise until you get there. The lesson header shows "Mastery 3/7" or "Mastered". When you reach mastery, the results screen offers **Mark lesson complete**; marking complete is always your choice.
+
+**Compare sorting algorithms** (`/compare`, linked from every sorting lesson): pick two sorts, type an input or choose a preset, and step both together. The table below shows comparisons, moves and steps for all six sorts on that input. Try *already sorted* and *reversed* inputs: the best algorithm changes.
+
 ## 5. Accounts and the dashboard
 
 - Without an account, progress is kept **in this browser** ("guest").
 - **Sign up** to keep progress on any device. Your guest progress is merged into the account automatically.
-- **Dashboard**: lessons completed, in progress, practice accuracy, bookmarks, continue-learning link, progress by topic, practice results per lesson and recent activity. Guests also get **Reset progress in this browser** (asks for confirmation; your other tabs update too; it never touches an account).
+- **Dashboard**: lessons completed, lessons mastered, lessons opened but not completed, practice accuracy, bookmarks, continue-learning link, progress by topic, practice results per lesson and recent activity. Guests also get **Reset progress in this browser** (asks for confirmation; your other tabs update too; it never touches an account).
 - **Profile**: change display name or password (this logs out your other devices), reset progress, or delete the account.
 
 ### Is my progress saved?

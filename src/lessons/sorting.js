@@ -263,6 +263,8 @@ public class BubbleSort {
     check: 'If this whole pass made no swaps, every neighbour pair is in order, so the array is sorted and we can stop early.',
     done: 'The array is sorted.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: bubbleMisconceptions },
   practice: (rng) => [
     { id: 'bubble-mcq-1', type: 'mcq', prompt: 'After the FIRST pass of bubble sort (ascending), which statement is always true?', options: ['The smallest element is at index 0', 'The largest element is at the last index', 'The array is half sorted', 'Exactly one swap was made'], answer: 1, explanation: 'Each comparison carries the larger value forward, so the maximum is carried all the way to the end during pass 1.', hint: 'Follow the largest value: what happens to it every time it is compared?' , check: () => permutations(range(1, 5)).every((p) => traceBubbleSort(p).find((s) => s.line === 'check').state.array.at(-1) === 5) },
     { id: 'bubble-mcq-2', type: 'mcq', prompt: 'Why does bubble sort compare with ">" rather than ">="?', options: ['It is faster', 'To keep equal elements in their original order (stability)', 'To avoid an infinite loop', 'It makes no difference'], answer: 1, explanation: 'With ">=", equal neighbours would be swapped, changing their relative order — the sort would no longer be stable.', hint: 'Think about two equal values with different labels, e.g. 3a and 3b.' },
@@ -393,6 +395,8 @@ public class SelectionSort {
     swap: 'One swap per pass puts the minimum at the boundary of the sorted prefix.',
     done: 'All passes complete; the array is sorted.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: selectionMisconceptions },
   practice: (rng) => [
     { id: 'sel-mcq-1', type: 'mcq', prompt: 'How many comparisons does selection sort make on an already sorted array of 6 elements?', options: ['5', '6', '15', '36'], answer: 2, explanation: 'Selection sort is not adaptive: it always makes n(n−1)/2 = 6·5/2 = 15 comparisons.', hint: 'Pass i scans n−1−i elements. Add them up.', check: () => traceSelectionSort([1, 2, 3, 4, 5, 6]).at(-1).counters.comparisons === 15 },
     { id: 'sel-mcq-2', type: 'mcq', prompt: 'What is the maximum number of swaps selection sort performs on n elements?', options: ['n − 1', 'n', 'n log n', 'n(n−1)/2'], answer: 0, explanation: 'Exactly one (possibly trivial) swap per pass and there are n − 1 passes.', hint: 'How many swaps happen in one pass?' , check: () => Math.max(...permutations(range(1, 5)).map((p) => traceSelectionSort(p).at(-1).counters.swaps)) === 5 - 1 },
@@ -516,6 +520,8 @@ public class InsertionSort {
     insert: 'Drop the key into the gap. The prefix is now one element longer and still sorted.',
     done: 'Every element has been inserted; the array is sorted.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: insertionMisconceptions },
   practice: (rng) => [
     { id: 'ins-mcq-1', type: 'mcq', prompt: 'On which input is insertion sort fastest?', options: ['Reversed', 'Random', 'Already sorted', 'All the same speed'], answer: 2, explanation: 'Each key is compared once with its left neighbour and never shifted: O(n).', hint: 'How many shifts does a key need if it is already larger than everything to its left?' , check: () => { const cmp = (a) => traceInsertionSort(a).at(-1).counters.comparisons; const sorted = cmp(range(1, 6)); return sorted === 5 && permutations(range(1, 6)).every((p) => cmp(p) >= sorted) && cmp([6, 5, 4, 3, 2, 1]) > sorted; } },
     { id: 'ins-mcq-2', type: 'mcq', prompt: 'Why do library sorts such as Timsort use insertion sort for small runs?', options: ['It is O(n log n)', 'Low overhead and very fast on short or nearly sorted data', 'It uses less memory than O(1)', 'It is the only stable sort'], answer: 1, explanation: 'For small n the constant factors dominate, and insertion sort has tiny overhead and adapts to existing order.', hint: 'Think constant factors, not Big-O.' },
@@ -707,6 +713,8 @@ public class MergeSort {
     'merge-call': 'Both halves are sorted; merging combines them into a sorted range.',
     done: 'The whole array is sorted.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: mergeMisconceptions },
   practice: (rng) => [
     { id: 'merge-mcq-1', type: 'mcq', prompt: 'What is the recurrence for merge sort\'s running time?', options: ['T(n) = T(n−1) + O(n)', 'T(n) = 2T(n/2) + O(n)', 'T(n) = T(n/2) + O(1)', 'T(n) = 2T(n/2) + O(1)'], answer: 1, explanation: 'Two recursive calls on halves plus a linear-time merge. By the Master Theorem this is O(n log n).', hint: 'How many recursive calls, on what size, and how much work to merge?' },
     { id: 'merge-mcq-2', type: 'mcq', prompt: 'Which statement about merge sort on arrays is TRUE?', options: ['It is in-place', 'Its worst case is O(n²)', 'It needs O(n) extra memory', 'It is not stable'], answer: 2, explanation: 'The array version copies halves into temporary arrays: O(n) extra space. It is stable and always O(n log n).', hint: 'Look at the merge step: where are the halves stored?' },
@@ -869,6 +877,8 @@ public class QuickSort {
     'place-pivot': 'Swap the pivot just after the ≤ zone. It is now in its final sorted position.',
     done: 'All partitions are done; the array is sorted.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: quickMisconceptions },
   practice: (rng) => [
     { id: 'quick-mcq-1', type: 'mcq', prompt: 'With the last element as pivot, which input causes quick sort\'s worst case?', options: ['Random data', 'An already sorted array', 'All distinct values', 'An array of length 2'], answer: 1, explanation: 'Each pivot is the maximum, so partitions are of size n−1 and 0: n + (n−1) + … = O(n²).', hint: 'How balanced are the partitions when the pivot is always the largest value?' , check: () => { const cmp = (a) => traceQuickSort(a).at(-1).counters.comparisons; const worst = Math.max(...permutations(range(1, 6)).map(cmp)); return cmp(range(1, 6)) === worst && worst === (6 * 5) / 2; } },
     { id: 'quick-mcq-2', type: 'mcq', prompt: 'After one partition step, what is guaranteed?', options: ['Both halves are sorted', 'The pivot is at its final sorted index', 'The array is half sorted', 'The smallest element is first'], answer: 1, explanation: 'Everything left of the pivot is ≤ it and everything right is >, so the pivot will never move again.', hint: 'Focus on the pivot itself.' , check: () => permutations(range(1, 5)).every((p) => { const s = traceQuickSort(p).find((x) => x.line === 'place-pivot'); return s.vars.p === s.vars.pivot - 1; }) },
@@ -1031,6 +1041,8 @@ public class HeapSort {
     extract: 'The root is the maximum of the heap: swap it to the end, where it is in its final sorted place.',
     done: 'The heap is empty; the array is sorted in ascending order.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: heapMisconceptions },
   practice: (rng) => [
     { id: 'heap-mcq-1', type: 'mcq', prompt: 'In a 0-indexed array heap, what are the children of index 3?', options: ['6 and 7', '7 and 8', '4 and 5', '3 and 4'], answer: 1, explanation: 'Children are 2i+1 = 7 and 2i+2 = 8.', hint: 'Use 2i + 1 and 2i + 2.' , check: (q) => traceHeapSort(range(1, 9)).some((s) => s.line === 'compare' && s.vars.i === 3 && `${s.vars.l} and ${s.vars.r}` === q.options[q.answer]) },
     { id: 'heap-mcq-2', type: 'mcq', prompt: 'Why does heap construction loop i from ⌊n/2⌋ − 1 DOWN to 0?', options: ['To save memory', 'Leaves are already heaps; sift-down needs both subtrees to be heaps first', 'Because the root must be processed first', 'It could equally go upwards'], answer: 1, explanation: 'Indices ≥ ⌊n/2⌋ are leaves. Processing parents from the bottom up guarantees each sift-down starts with valid sub-heaps.', hint: 'What does sift-down assume about the children\'s subtrees?' },

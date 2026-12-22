@@ -279,6 +279,8 @@ public class MinHeap {
     'sift-down': 'Find the smaller child. If it is smaller than the current value, swap and continue downward; otherwise stop.',
     peek: 'The minimum is always at index 0 — O(1).',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: minHeapMisconceptions },
   practice: (rng) => [
     { id: 'mh-mcq-1', type: 'mcq', prompt: 'In a min-heap stored in an array (root at index 0), what is the parent of index 9?', options: ['4', '5', '3', '8'], answer: 0, explanation: 'parent(i) = ⌊(i − 1)/2⌋ = ⌊8/2⌋ = 4. (⌊9/2⌋ = 4 here too, but i/2 is wrong in general: for i = 2 it gives 1 instead of 0.)', hint: 'Use ⌊(i − 1)/2⌋.', check: (q) => Math.floor((9 - 1) / 2) === Number(q.options[q.answer]) },
     { id: 'mh-mcq-2', type: 'mcq', prompt: 'Which statement about a min-heap array is always true?', options: ['a[0] is the smallest value, but the rest is not necessarily sorted', 'The array is sorted in ascending order', 'a[n − 1] is the largest value', 'Every left child is smaller than its right sibling'], answer: 0, explanation: 'Only parent ≤ child is guaranteed. For example [1, 5, 2] is a valid min-heap but not sorted.', hint: 'Try [1, 5, 2].' },
@@ -490,6 +492,8 @@ public class Heapify {
     'sift-up': 'One-by-one method: let the new value climb while it is smaller than its parent.',
     done: 'Every node now satisfies parent ≤ children: the array is a min-heap.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: heapifyMisconceptions },
   practice: (rng) => [
     { id: 'hp-mcq-1', type: 'mcq', prompt: 'Why does bottom-up heapify start at index ⌊n/2⌋ − 1?', options: ['Every index from ⌊n/2⌋ on is a leaf, and a leaf is already a heap', 'Because the root must be processed last for efficiency only', 'To skip the smallest values', 'It is arbitrary — any starting index works'], answer: 0, explanation: 'A node i has a child only if 2i + 1 < n, i.e. i ≤ ⌊n/2⌋ − 1. The rest are leaves and need no work.', hint: 'Which indices have at least one child?' },
     { id: 'hp-mcq-2', type: 'mcq', prompt: 'What is the worst-case time to build a heap of n values bottom-up, compared with inserting them one at a time?', options: ['O(n) vs O(n log n)', 'O(n log n) vs O(n)', 'Both O(n log n)', 'Both O(n)'], answer: 0, explanation: 'Bottom-up: the sum of node heights is at most n. Insertion: each of n values may climb ⌊log₂ n⌋ levels.', hint: 'Try the two "Decreasing values" presets and compare the swap counters.' },

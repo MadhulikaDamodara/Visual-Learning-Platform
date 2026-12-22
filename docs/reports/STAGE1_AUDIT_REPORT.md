@@ -3,7 +3,7 @@
 **Date:** 2026-12-21 · **Audited state:** branch `feature/stage1-mvp` @ `3863ccc` (clean tree, 5 commits ahead of `main`, not pushed)
 **Auditor's note:** I built Stage 1 myself, so this audit treats my own documentation as *claims to verify*, not as evidence. Every finding marked **Confirmed** was reproduced by an experiment against the running app or API (throw-away scripts and a separate database in the scratchpad). **No source code, documentation or git branches were modified.**
 
-> **Resolution status (updated after Batch 4, 2026-12-22).** The findings below are kept exactly as audited.
+> **Resolution status (updated after Batch 5, 2026-12-22).** The findings below are kept exactly as audited.
 >
 > | Item | Status | Evidence |
 > |---|---|---|
@@ -28,6 +28,12 @@
 > | ED-09 Heap sort best case | ✅ Fixed (best case O(n) with all-equal keys); also fixed an ambiguous heap sort option that relied on the same error | `batch3.test.jsx` |
 > | AU-07 Core data structures without lessons | ✅ 8 interactive lessons added (hashing ×2, recursion ×2, strings ×2, heap ×2) | `src/lessons/{hashing,recursion,strings,heaps}.js`, `docs/17_EVIDENCE/batch4/` |
 > | AU-08 Complexity not in the Visualize tab | ✅ Complexity strip with this input's work vs the formula, on all 30 lessons | `src/lessons/complexity.js`, `batch4.test.jsx` |
+> | ED-04 Completion unrelated to mastery | ✅ Mastery (≥ 80 %, latest answer per question) shown separately; "Mark lesson complete" offered once mastered (completion stays the student's choice) | `src/lessons/batch5.test.jsx`, `backend/tests/test_batch5.py` |
+> | ED-05 No comparison mode | ✅ `/compare` for the six sorts | `batch5.test.jsx`, `e2e/batch5.spec.js` |
+> | ED-06 No predict mode in the visualizer | ✅ Optional "Predict before you step" | same |
+> | ED-07 Text-only Learn tab, no prerequisites | ✅ Worked example from the real trace; prerequisite links | same |
+> | ED-10 Uneven reading lessons | ✅ ≥ 3 questions each; minified listings rewritten (same output) | `docs/17_EVIDENCE/batch5/10-listings.txt` |
+> | AU-09 No practical exercise | 🟡 Short-term done: verified fill-in-the-line in 23 lessons. Long-term (running student code) needs a decision | `scripts/build_fill_line_bank.py`, `docs/17_EVIDENCE/batch5/11-fill-bank.txt` |
 > | Batch 5 | ⏸ Open — awaiting approval | — |
 
 ---

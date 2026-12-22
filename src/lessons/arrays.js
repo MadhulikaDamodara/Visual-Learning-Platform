@@ -146,6 +146,8 @@ int main() {
     add: 'Each prefix extends the previous one by exactly one element.',
     query: 'Sum of a[l..r] = (sum of the first r+1 elements) − (sum of the first l elements).',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: prefixMisconceptions },
   practice: (rng) => [
     { id: 'pre-mcq-1', type: 'mcq', prompt: 'With P[0] = 0 and P[i+1] = P[i] + a[i], which expression gives the sum of a[l..r] (inclusive)?', options: ['P[r] − P[l]', 'P[r+1] − P[l]', 'P[r+1] − P[l+1]', 'P[r] − P[l−1]'], answer: 1, explanation: 'P[r+1] includes a[0..r] and P[l] includes a[0..l−1]; their difference is exactly a[l..r].', hint: 'What range does P[k] cover?' , check: () => { const a = [3, -1, 4, 1, 5, -9, 2]; const P = traceBuildPrefix(a, 0, 0).at(-1).state.rows[0].values; const sum = (l, r) => a.slice(l, r + 1).reduce((x, y) => x + y, 0); const ok = []; for (let l = 1; l < a.length; l++) for (let r = l; r < a.length; r++) ok.push([P[r + 1] - P[l] === sum(l, r), P[r] - P[l] === sum(l, r), P[r + 1] - P[l + 1] === sum(l, r), P[r] - P[l - 1] === sum(l, r)]); return ok.every((x) => x[0]) && [1, 2, 3].every((k) => ok.some((x) => !x[k])); } },
     { id: 'pre-mcq-2', type: 'mcq', prompt: 'You need 100,000 range-sum queries on an array of 100,000 numbers that never changes. Total time with prefix sums?', options: ['O(n)', 'O(n + q)', 'O(n · q)', 'O(q log n)'], answer: 1, explanation: 'O(n) to build plus O(1) per query.', hint: 'Build once, then each query is constant.' },
@@ -281,6 +283,8 @@ int main() {
     best: 'Keep the largest window sum seen so far.',
     done: 'Every window has been considered exactly once.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: windowMisconceptions },
   practice: (rng) => [
     { id: 'win-mcq-1', type: 'mcq', prompt: 'How many windows of size k = 3 does an array of n = 10 elements have?', options: ['3', '7', '8', '10'], answer: 2, explanation: 'n − k + 1 = 10 − 3 + 1 = 8.', hint: 'The window can start at index 0 … n − k.' , check: (q) => traceSlidingWindow(range(1, 10), 3).filter((s) => s.line === 'init' || s.line === 'slide').length === Number(q.options[q.answer]) },
     { id: 'win-mcq-2', type: 'mcq', prompt: 'When the window moves so that it ends at index i, which element leaves it?', options: ['a[i − 1]', 'a[i − k]', 'a[i − k + 1]', 'a[k]'], answer: 1, explanation: 'The new window is a[i−k+1..i], so a[i−k] just dropped out.', hint: 'Write out the old and new window ranges.' },

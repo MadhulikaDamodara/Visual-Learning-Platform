@@ -78,3 +78,15 @@ Backlog from [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) with final status.
 | AU-07c | Strings: palindrome + frequency/anagrams | P1 | `algorithms/strings.js`, `lessons/strings.js`, `StringView` | ✅ Verified | TC-L8, L9, L12–L14 | Pattern matching (planned) |
 | AU-07d | Heap: min-heap/priority queue + heapify | P1 | `algorithms/heaps.js`, `lessons/heaps.js` | ✅ Verified | TC-L10, L11, L12–L14 | Max-heap lesson (planned) |
 | — | Bundle size after 30 lessons | P3 | `LessonPage` chunk | 🟡 Documented (K-39) | build log | Per-topic code-splitting |
+
+## Audit remediation — Batch 5 (learning experience)
+
+| ID | Requirement | Priority | Main files | Status | Tests / evidence | Remaining |
+|---|---|---|---|---|---|---|
+| ED-07 | Worked examples and prerequisite links | P2 | `LessonPage.jsx` (`WorkedExample`, `LessonLinks`), `lessons/prerequisites.js` | ✅ Verified | TC-M1–M3 | Snapshots of wide inputs are small on phones (K-46) |
+| ED-04 | Mastery separate from visited/completed | P2 | `progress.py` (`latest`), `progressModel.js` (`masteryFrom`), `ProgressContext.jsx`, `Practice.jsx`, `Dashboard.jsx`, `lessonKeys.js` | ✅ Verified | TC-M4–M6 | Completion stays a student choice (decision 36) |
+| ED-06 | Predict-before-you-step mode | P2 | `Visualizer.jsx`, `practice/generators.js` (`predictOptions`), lesson `predict` configs | ✅ Verified | TC-M7, M8 | Uneven density (K-47) |
+| ED-05 | Sorting comparison mode | P2 | `pages/ComparePage.jsx`, `App.jsx` | ✅ Verified | TC-M9, M14 | Sorting only (K-48) |
+| AU-09s | Fill in the missing line | P2 | `scripts/build_fill_line_bank.py`, `practice/fillLineBank.json`, `generators.js` (`fillLine`), `lessons/index.js` | ✅ Verified | TC-M10–M12 | 23/30 lessons (K-42); proven on one input (K-43); long-term code running needs a decision (K-44) |
+| ED-10 | Reading lessons quality | P3 | `data/legacyContent.js` | ✅ Verified | TC-M13 | Still reading lessons (not converted) |
+

@@ -165,9 +165,20 @@ The integrity tests report any missing marker, note, section, invalid preset or 
 **Concepts.** Seeded pseudo-random generation (reproducible randomness), assessment design (misconception-based distractors), independent verification (tests re-derive answers with separate code), controlled forms.
 **If it fails.** A wrong answer key would teach the wrong thing. Generated answers come from tracers, and hand-written ones carry `check()` functions that the tests run.
 
+### 10a. Learning-experience features (Batch 5)
+
+| Feature | Files | How it works |
+|---|---|---|
+| Fill in the missing line (AU-09) | `scripts/build_fill_line_bank.py`, `src/practice/fillLineBank.json`, `generators.js` → `fillLine` | The script exports each lesson's Python listing with its marker lines, applies small mutations to each marked line (flip `<`/`<=`, `==`/`!=`, `and`/`or`, `±1`, mixed-up variables such as `i`/`j`, `pop()`/`pop(0)`, negation) and **runs the whole program** for each. A mutation is kept only if it compiles, uses no undefined name, and changes the output (or crashes or hangs). Lines that occur twice in a listing are skipped (the other copy would give the answer away). `fillLine` picks one bank line per session, blanks it in the code and offers the real line plus up to 3 verified wrong lines. Rebuild with `npm run build:fill-bank`; CI fails if the committed bank differs from a fresh build. |
+| Mastery (ED-04) | `backend/app/progress.py` (`latest`), `progressModel.js` (`masteryFrom`, `MASTERY_THRESHOLD = 0.8`), `ProgressContext.jsx` (`masteryOf`), `lessonKeys.js` (`QUESTION_COUNTS`) | The latest answer to each question is kept (server: highest attempt id per question; guest: newest attempt). Mastered = correct latest answers ≥ ⌈0.8 × number of questions⌉. Shown in the lesson header, practice summary (with **Mark lesson complete**) and dashboard. Completion stays a student action. |
+| Predict before you step (ED-06) | `engine/Visualizer.jsx`, `generators.js` → `predictOptions`, each lesson's `predict.misconceptions` | When the mode is on and the next step has an honest misconception-based wrong option in the tracer's own wording, stepping forward first shows the question; Play is disabled; the score is counted. Steps without such an option are stepped through without a question. |
+| Worked example and prerequisites (ED-07) | `LessonPage.jsx` (`WorkedExample`, `FitSnapshot`, `LessonLinks`), `lessons/prerequisites.js` | Four snapshots (start, ⅓, ⅔, end) of the default trace rendered with the lesson's own view, scaled down with CSS `zoom` until they fit (they are static pictures). Prerequisite links are data with a no-cycle test. |
+| Comparison (ED-05) | `pages/ComparePage.jsx` | Runs two sorting tracers on the same input; one `usePlayer` over the longer trace drives both panels (the shorter stays on its last step); a table runs all six tracers and shows their counters. |
+| Reading lessons (ED-10) | `data/legacyContent.js` | Readable Dijkstra, searching and binary-tree code; ≥ 3 quiz questions each. |
+
 ## 11. Catalogue (`src/data/`)
 
-`curriculum.js` lists 27 topics and 134 subtopics. `lessonKeys.js` lists which are interactive (22) and reading (11). `catalog.js` provides `lessonStatus`, `catalogStats`, `availableLessons` and `describeLesson`. Everything that shows counts uses `catalogStats()`, so the numbers in the UI are always true. A test checks that `lessonKeys.js` matches the real lesson modules.
+`curriculum.js` lists 27 topics and 134 subtopics. `lessonKeys.js` lists which are interactive (30) and reading (9), and `QUESTION_COUNTS` (questions per lesson, used for mastery and checked by a test). `catalog.js` provides `lessonStatus`, `catalogStats`, `availableLessons` and `describeLesson`. Everything that shows counts uses `catalogStats()`, so the numbers in the UI are always true. A test checks that `lessonKeys.js` matches the real lesson modules.
 
 ## 12. Auth and progress state (`src/context/`)
 

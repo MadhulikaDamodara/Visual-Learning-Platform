@@ -281,6 +281,8 @@ public class ChainedHashTable {
     insert: 'Insert = search first (keys are unique), then append to the end of the bucket\'s chain. A collision just makes the chain longer.',
     delete: 'Unlink k from its bucket\'s chain. No other key moves.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: chainingMisconceptions },
   practice: (rng) => [
     { id: 'hash-mcq-1', type: 'mcq', prompt: 'With m = 10 buckets and h(k) = k mod 10, which keys collide with 23?', options: ['13 and 33', '24 and 22', '32', '230'], answer: 0, explanation: '13, 23 and 33 all leave remainder 3 when divided by 10, so they share bucket 3.', hint: 'Compute k mod 10 for each key.', check: (q) => q.options.every((o, i) => o.match(/\d+/g).map(Number).every((x) => hashOf(x, 10) === hashOf(23, 10)) === (i === q.answer)) },
     { id: 'hash-mcq-2', type: 'mcq', prompt: 'With n keys in m buckets and a good hash function, what is the AVERAGE cost of a search with chaining?', options: ['O(1 + α), where α = n/m', 'O(log n)', 'O(n)', 'O(m)'], answer: 0, explanation: 'Hashing is O(1); the expected chain length is the load factor α. Keeping α bounded keeps searches O(1).', hint: 'How long is the average chain?' },
@@ -546,6 +548,8 @@ public class LinearProbingTable {
     insert: 'Keys are unique, so search first. Then store k in the first tombstone or empty slot on its probe path.',
     delete: 'Replace k with a tombstone. An empty slot here would stop later searches too early.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: probingMisconceptions },
   practice: (rng) => [
     { id: 'probe-mcq-1', type: 'mcq', prompt: 'Why does deletion in linear probing leave a tombstone instead of emptying the slot?', options: ['An empty slot would stop searches for keys placed further along the same probe path', 'To save memory', 'Because the key might be inserted again', 'Tombstones make insertion faster'], answer: 0, explanation: 'Search stops at the first empty slot. If a key that was "in the way" is simply removed, keys stored after it on the probe path become unreachable.', hint: 'When does a search give up?' },
     { id: 'probe-mcq-2', type: 'mcq', prompt: 'What is "primary clustering" in linear probing?', options: ['Runs of occupied slots that grow, because any key hashing into a run extends it', 'Several keys with the same hash value', 'Keys stored in the first half of the table', 'Chains in a bucket'], answer: 0, explanation: 'A key that hashes anywhere into a run of occupied slots is placed at its end, making the run longer — long runs get longer faster.', hint: 'Where does a key go if its home slot is inside a run of occupied slots?' },

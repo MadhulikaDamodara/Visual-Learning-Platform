@@ -45,6 +45,30 @@ How it works: [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSI
 | AU-07 | Core data structures without interactive lessons (hashing 0, recursion 0, strings 0 interactive, heap topic 0) | 8 new interactive lessons: hash tables (chaining), collision handling (linear probing), recursion & the call stack, backtracking (subset sum), palindrome, frequency counting & anagrams, min-heap / priority queue, heapify. The palindrome and frequency-counting reading lessons were replaced (their quiz questions kept) |
 | AU-08 | The Visualize tab did not show complexity | A complexity strip on every lesson: time, extra space, and this input's measured work against the formula |
 
+## Fixed in Batch 5 (learning experience)
+
+| ID | Problem (Stage 1) | Now |
+|---|---|---|
+| ED-04 | "Completed" was a manual click unrelated to practice; "in progress" meant only "opened" | Mastery (≥ 80 % of questions right on their latest answer) is shown separately in the header, practice summary and dashboard; "Mark lesson complete" is offered once mastered; "in progress" is labelled "opened, not completed" |
+| ED-05 | No way to compare algorithms | `/compare`: two sorts in lockstep on one input, and a table for all six |
+| ED-06 | No active prediction inside the visualizer | Optional "Predict before you step" mode with scoring |
+| ED-07 | Learn tab text-only; no prerequisite links | Worked example from the real trace; "Before this lesson" / "Builds towards" links |
+| ED-10 | Reading lessons had 1–2 questions; minified Java/C++ | ≥ 3 questions each (27 in total); Dijkstra, searching and binary-tree code rewritten readably (same output, verified) |
+| AU-09 (short-term) | No practical code exercise | "Fill in the missing line" in 23 lessons; every wrong option was executed and changes the output |
+
+## Limitations after Batch 5
+
+| ID | Limitation | Impact |
+|---|---|---|
+| K-42 | Fill-in-the-line covers 23 of 30 lessons; 7 (linear search, sliding window, simple queue, singly linked list, tree traversals, hash tables, collision handling) had fewer than 2 verified wrong options per line, or only lines that repeat elsewhere in the listing | Those lessons have no fill-in-the-line question; 16 of the 57 lines have only 2 wrong options (3 choices) |
+| K-43 | Fill-in-the-line options are proven wrong only on the lesson's own example input | A wrong option could still be right for other inputs in rare cases; it is never shown as the answer, but it is not "wrong for every input". Python only |
+| K-44 | Students still cannot write and run their own code (AU-09 long-term) | Needs a decision: in-browser Python (Pyodide) or a self-hosted runner |
+| K-45 | Mastery needs a lesson's question count in `QUESTION_COUNTS`; it is checked by a test, but adding questions without updating it fails the build | Intended: keeps mastery honest |
+| K-46 | Worked-example snapshots of wide inputs are scaled down (to about 50 % for prefix sum and binary search on a phone) | Small but complete; the Visualize tab shows them full size |
+| K-47 | Predict mode only asks where an honest wrong option exists (2 questions in a palindrome run, up to 31 in knapsack) | Uneven question density between lessons |
+| K-48 | Comparison mode covers the six sorting algorithms only | Searching and graph comparisons are not built |
+| K-49 | Upgrading an existing database runs migration v3, which rebuilds the `attempts` table | Back up first (see DATABASE.md); the rebuild needs space for a second copy of the table for a moment |
+
 ## Limitations after Batch 4
 
 | ID | Limitation | Impact |
@@ -58,7 +82,7 @@ How it works: [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSI
 | ID | Limitation | Impact |
 |---|---|---|
 | K-35 | 38 conceptual MCQs and 19 find-the-error questions are hand-written (not computable) | Reviewed manually in Batch 3; no automated guarantee. A teacher's review is still recommended |
-| K-36 | Concept MCQs are a fixed pool (only their option order changes) | A student can still memorise them; more questions per lesson would help (Batch 5) |
+| K-36 | Concept MCQs are a fixed pool (only their option order changes) | A student can still memorise them. Batch 5 added fill-in-the-line questions (randomised line per session) but no new concept MCQs |
 | K-37 | `fib-trace-1` can only vary n (6–12) | Repeats more often than other questions |
 | K-38 | Some predict-next questions have 3 options instead of 4 when no further honest wrong option exists | Slightly easier to guess (about 1 in 10 sessions) |
 

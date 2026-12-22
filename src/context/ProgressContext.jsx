@@ -1,9 +1,10 @@
+import { QUESTION_COUNTS } from '../data/lessonKeys';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api/client';
 import { useAuth } from './AuthContext';
 import { describeLesson } from '../data/catalog';
 import {
-  GUEST_KEY, applyOp, applyOps, clearOutbox, describeOp, emptyState, enqueueOp, fromServer, isEmptyState,
+  GUEST_KEY, applyOp, applyOps, masteryFrom, clearOutbox, describeOp, emptyState, enqueueOp, fromServer, isEmptyState,
   isTransient, loadGuestState, makeOp, opLesson, outboxKey, readOutbox, removeKey, removeOp, retryDelay,
   toSyncPayload, updateGuestState,
 } from './progressModel';
@@ -287,6 +288,8 @@ export function ProgressProvider({ children }) {
       isBookmarked: (key) => Boolean(state.bookmarks[key]),
       countCompleted: (topicId, subtopics) => subtopics.filter((s) => statusOf(`${topicId}/${s.id}`) === 'completed').length,
       lessonStats: (key) => state.stats.byLesson[key] ?? { total: 0, correct: 0 },
+      // Mastery (ED-04): ≥ 80% of the lesson's questions answered correctly the last time they were answered.
+      masteryOf: (key) => masteryFrom(state.stats.latest?.[key], QUESTION_COUNTS[key] ?? 0),
       isEmpty: isEmptyState(state) && !state.activity.length,
       // Save state (AU-01): 'local' | 'local-unavailable' | 'saved' | 'saving' | 'retrying'
       saveStatus,

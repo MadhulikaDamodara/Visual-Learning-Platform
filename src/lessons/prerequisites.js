@@ -1,0 +1,40 @@
+/**
+ * "Before this lesson" links (Stage 1 audit ED-07). Keys are lesson keys; values are
+ * lessons (interactive or reading) a student should know first. A test checks that
+ * every key exists and that the graph has no cycles.
+ */
+export const PREREQUISITES = {
+  'sorting/selection-sort': ['sorting/bubble-sort'],
+  'sorting/insertion-sort': ['sorting/bubble-sort'],
+  'sorting/merge-sort': ['recursion/call-stack', 'sorting/insertion-sort'],
+  'sorting/quick-sort': ['recursion/call-stack', 'sorting/merge-sort'],
+  'sorting/heap-sort': ['heap/min-heap', 'heap/heapify'],
+  'searching-algos/linear-search': ['arrays/traversal'],
+  'searching-algos/binary-search': ['searching-algos/linear-search'],
+  'arrays/prefix-sum': ['arrays/traversal'],
+  'arrays/sliding-window': ['arrays/prefix-sum'],
+  'stack/implementation': ['arrays/introduction'],
+  'stack/balanced-parentheses': ['stack/implementation'],
+  'queue/simple-queue': ['arrays/introduction'],
+  'queue/circular-queue': ['queue/simple-queue'],
+  'linked-lists/singly-linked-list': ['arrays/introduction'],
+  'linked-lists/reversal': ['linked-lists/singly-linked-list'],
+  'trees/bst': ['trees/binary-tree', 'searching-algos/binary-search'],
+  'trees/tree-traversals': ['trees/bst', 'recursion/call-stack', 'queue/simple-queue'],
+  'graphs/bfs': ['queue/simple-queue', 'trees/tree-traversals'],
+  'graphs/dfs': ['recursion/call-stack', 'stack/implementation'],
+  'dp/fibonacci': ['recursion/call-stack'],
+  'dp/knapsack': ['dp/fibonacci', 'recursion/backtracking'],
+  'hashing/hash-tables': ['arrays/introduction', 'linked-lists/singly-linked-list'],
+  'hashing/collision-handling': ['hashing/hash-tables'],
+  'recursion/call-stack': ['stack/implementation'],
+  'recursion/backtracking': ['recursion/call-stack'],
+  'strings/palindrome': ['strings/string-operations'],
+  'strings/frequency-counting': ['hashing/hash-tables'],
+  'heap/min-heap': ['trees/binary-tree'],
+  'heap/heapify': ['heap/min-heap'],
+};
+
+export const prerequisitesOf = (key) => PREREQUISITES[key] ?? [];
+/** Lessons that list `key` as a prerequisite ("builds towards"). */
+export const dependentsOf = (key) => Object.keys(PREREQUISITES).filter((k) => PREREQUISITES[k].includes(key));

@@ -415,7 +415,7 @@ kbd { color: var(--text-2); background: #f3f4f6; border: 1px solid var(--border-
 .form-card { display: grid; gap: .75rem; margin-bottom: 1rem; justify-items: start; }
 .form-card .field { width: 100%; max-width: 420px; }
 .danger-zone { border-color: var(--red-100); }
-.stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1rem; }
+.stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
 .stat { display: grid; gap: .2rem; }
 .stat svg { color: var(--blue); }
 .stat strong { font-family: var(--font-display); font-size: 1.8rem; }
@@ -508,3 +508,32 @@ kbd { color: var(--text-2); background: #f3f4f6; border: 1px solid var(--border-
 .tape .t { position: relative; }
 .tape-ptr { position: absolute; left: 50%; transform: translateX(-50%); top: 100%; font-size: .7rem; color: var(--blue-700); font-weight: 700; }
 .tape:has(.tape-ptr) { padding-bottom: 1.1rem; }
+
+/* Worked example and related lessons (Batch 5, ED-07) */
+.lesson-links { display: flex; flex-wrap: wrap; gap: .5rem 2rem; padding: .6rem .9rem; margin-bottom: 1rem; background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius); }
+.lesson-links h3 { margin: 0 0 .3rem; font-size: .85rem; }
+.worked-example { margin-top: 1rem; }
+.worked-steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .8rem; }
+.worked-step { border: 1px solid var(--border); border-radius: var(--radius); padding: .6rem; background: #fff; }
+.worked-view { overflow: hidden; pointer-events: none; }
+.worked-inner { min-width: 0; }
+
+/* Mastery (Batch 5, ED-04) */
+.badge.mastery { background: #f1f5f9; color: var(--text-2); }
+.badge.mastery.is-mastered { background: #fef3c7; color: #92400e; display: inline-flex; align-items: center; gap: .25rem; }
+.mastery-note { display: grid; gap: .4rem; justify-items: center; margin: .5rem 0; }
+
+/* Predict-before-you-step mode (Batch 5, ED-06) */
+.predict-bar { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-top: .4rem; }
+.predict-quiz { margin-top: .6rem; padding: .7rem .8rem; border: 2px solid var(--blue); border-radius: var(--radius); background: var(--blue-50); }
+.predict-quiz .option { width: 100%; text-align: left; cursor: pointer; }
+
+/* Comparison mode (Batch 5, ED-05) */
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+.compare-panel .field select { max-width: 100%; }
+.compare-stage { min-height: 180px; overflow-x: auto; }
+.compare-table td { position: relative; }
+.compare-table .cmp-bar { position: absolute; left: 0; top: 15%; height: 70%; background: var(--blue-50); z-index: 0; border-radius: 3px; }
+.compare-table td > *:not(.cmp-bar) { position: relative; }
+.compare-table tr.is-best th, .compare-table tr.is-best td { font-weight: 700; }
+@media (max-width: 760px) { .compare-grid { grid-template-columns: 1fr; } }

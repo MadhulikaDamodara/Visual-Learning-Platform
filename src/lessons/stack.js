@@ -16,6 +16,7 @@ const beforeCheck = (lines) => (steps, rng) => {
   return idx.length ? pickOne(rng, idx) : -1;
 };
 function stackMisconceptions({ next }) {
+  if (next.line !== 'overflow-check' && next.line !== 'underflow-check') return []; // only about the next operation's check
   const { items, capacity } = next.state;
   const size = items.length;
   const op = next.vars.op;
@@ -231,6 +232,8 @@ int main() {
     pop: 'Return the top element and shrink the stack by one.',
     peek: 'Read the top element without changing the stack.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: stackMisconceptions },
   practice: (rng) => [
     { id: 'stk-mcq-1', type: 'mcq', prompt: 'After push 1, push 2, pop, push 3, push 4, pop — what is on top?', options: ['1', '2', '3', '4'], answer: 2, explanation: 'Stack: [1] → [1,2] → [1] → [1,3] → [1,3,4] → [1,3]. Top = 3.', hint: 'Write the stack after every operation.', check: () => traceStackOps([{ op: 'push', arg: 1 }, { op: 'push', arg: 2 }, { op: 'pop' }, { op: 'push', arg: 3 }, { op: 'push', arg: 4 }, { op: 'pop' }], 5).at(-1).state.items.at(-1) === 3 },
     { id: 'stk-mcq-2', type: 'mcq', prompt: 'Which of these is NOT a typical use of a stack?', options: ['Undo history', 'Function calls', 'Printer job queue served in arrival order', 'Checking balanced brackets'], answer: 2, explanation: 'Serving jobs in arrival order is FIFO — that is a queue.', hint: 'Which one is "first come, first served"?' },
@@ -379,6 +382,8 @@ public class Balanced {
     match: 'The pair is complete; remove the opener from the stack.',
     final: 'Leftover openers mean some brackets were never closed.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: bracketMisconceptions },
   practice: (rng) => [
     { id: 'bal-mcq-1', type: 'mcq', prompt: 'Why is a single counter not enough to check "([)]"?', options: ['The counter would overflow', 'The counter ignores bracket types and nesting order', 'Counters cannot be negative', 'It is enough'], answer: 1, explanation: 'A counter sees two openers and two closers and says "balanced", but the pairs cross. A stack remembers which opener is innermost.', hint: 'Track which bracket each closer should match.' },
     { id: 'bal-mcq-2', type: 'mcq', prompt: 'What is the maximum stack size while checking "(()(()))"?', options: ['2', '3', '4', '8'], answer: 1, explanation: 'The deepest nesting is three levels: ( ( ( … at positions 0, 3, 4.', hint: 'Track the stack size after each character.' , check: (q) => Math.max(...traceBalanced('(()(()))').map((s) => s.vars.stack?.length ?? 0)) === Number(q.options[q.answer]) },

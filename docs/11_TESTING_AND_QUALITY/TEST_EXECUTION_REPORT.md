@@ -1,6 +1,6 @@
 # Test Execution Report
 
-> **Latest run: Batch 4 (Stage 1 completeness), 2026-12-22 — see [§8](#8-batch-4-stage-1-completeness-run).** §7 records Batch 3, §6 Batch 2, §5 Batch 1; sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
+> **Latest run: Batch 5 (learning experience), 2026-12-22 — see [§9](#9-batch-5-learning-experience-run).** §8 records Batch 4, §7 Batch 3, §6 Batch 2, §5 Batch 1; sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
 
 **Date of final run:** 2026-12-21 · **Branch:** `feature/stage1-mvp` · **Environment:** see [Testing strategy §3](TESTING_STRATEGY.md#3-test-environments)
 **Raw logs:** [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/)
@@ -180,3 +180,37 @@ The remaining complexity tables of all 22 lessons and all 19 find-the-error item
 | D-31 | Two heap find-the-error questions claimed failures that do not happen (`i // 2` never breaks a heap for ≤ 6 values; top-down heapify does not break [3, 2, 1]) | brute-force search over all permutations | replaced with a real crash (one-element `extract_min`) and a verified counter-example ([2, 3, 4, 1]), now tested |
 | D-32 | A backtracking distractor claimed "sum = 9 > 10" | generated-question review | removed (the prune branch is never a plausible wrong option) |
 | D-33 | Wording test treated quoted letters and the rare "duplicate insert" message as unknown wording | wording test | normalise quoted characters; learn wording from presets too (and add a "duplicate insert" preset) |
+
+## 9. Batch 5 (learning experience) run
+
+**Date:** 2026-12-22 · **Raw logs:** [`docs/17_EVIDENCE/batch5/`](../17_EVIDENCE/batch5/)
+
+| Suite | Result | Change vs Batch 4 | Log |
+|---|---|---|---|
+| Clean install / npm audit | ✅ success / 0 vulnerabilities | — | `00`, `01` |
+| ESLint | ✅ 0 problems | — | `02` |
+| Vitest | ✅ **617 passed**, 2 skipped, 0 failed — 17 files | +79: `batch5.test.jsx` (77: prerequisites, worked examples, mastery, predict-mode fairness for all 30 lessons, comparison, fill-in-the-line bank, client–server contract), mastery/`latest` tests in the context suites | `03` |
+| Frontend coverage | Lines **91.63 %**, statements 89.27 %, functions 91.02 %, branches 82.70 % | was 91.48 % lines | `04` |
+| pytest | ✅ **88 passed** | +8 (`test_batch5.py`: latest answer per question, per user, beyond the 300-attempt window, in sync; migration v3 keeps rows/ids/indexes/counter, keeps the foreign key, documented rollback; `fill-line` answers saved through the API) | `05` |
+| Production build | ✅ initial JS 249.7 kB (80.8 kB gzip, +0.8 kB); lessons now in a shared chunk: `lessons` 126.6 kB + `LessonPage` 30.0 kB gzip (156.6 kB to open a lesson, +7.9 kB); `ComparePage` 2.4 kB gzip | — | `07` |
+| Playwright | ✅ **63 passed**, twice (+12: `e2e/batch5.spec.js` 10, 2 new accessibility pages) | — | `08`, `09` |
+| Code listings | ✅ **117/117** (6 legacy listings reformatted, same output) | — | `10` |
+| Fill-in-the-line bank | ✅ rebuilt from scratch: 57 lines for 23 lessons, byte-identical to the committed bank | new | `11` |
+| CI workflow | ✅ actionlint: no problems (new step: bank reproducibility) | — | `12` |
+
+**Visual check.** Screenshots of the worked example, predict mode, comparison page, fill-in-the-line question and mastery badge were reviewed. Two layout defects were found and fixed (D-38, D-39 below). After the fix, a browser script checked the worked example of all 30 lessons at 1280 px and 390 px: nothing is cut off.
+
+**Proof that the new tests catch the defects.** With the old markup restored, the comparison-table test fails (the count is hidden behind its bar) and the worked-example clipping test fails on collision handling. With the old id and type list restored, both contract tests fail, and the signed-in E2E save test fails against the old server rule.
+
+### Defects found while building Batch 5 (fixed before completion)
+
+| ID | Defect in the new work | Found by | Fix |
+|---|---|---|---|
+| D-34 | Predict mode crashed on the stack lesson (a step without an `op` variable) | predict-mode test over all 30 lessons | guard in the stack misconception builder |
+| D-35 | Old guest attempts without a question id produced an `"undefined"` question in mastery | unit test | such attempts are skipped when deriving `latest` |
+| D-36 | First fill-in-the-line options included implausible or equivalent lines: undefined names, attribute typos, double negations, `not a == b` (same as `a != b`), `-0` | review of generated samples | options that raise `NameError`/`AttributeError`/`UnboundLocalError` are rejected; no `not` on comparisons; no `-0` |
+| D-37 | The fill-in-the-line answer was visible when the same line appears twice in a listing (merge sort `a[k] = left[i]`) | unit test | only lines that occur once are used (builder and generator) |
+| D-38 | Comparison table: the comparison count was hidden behind its bar | screenshot review | the number is drawn above the bar; E2E checks hit-testing |
+| D-40 | **Signed-in students' fill-in-the-line answers were rejected by the server** (400): the API's type list and the database `CHECK` allowed only the 5 old types. They would never have been saved or counted towards mastery. Guests were unaffected, which is why the browser tests (all guest) missed it | review of the database documentation, confirmed by a new API test | migration v3 (table rebuild, tested with rollback); `fill-line` added to the API's list; E2E test as a signed-in student |
+| D-41 | The fill-in-the-line question id (`fill:<lesson>`) contained `:`, which the server's id rule rejects | the new API test (after D-40 was fixed) | id is now `<topic>-<subtopic>-fill` (allowed characters, and unique across lessons as the existing uniqueness test requires); a contract test reads the server's id rule and type list and checks every question the app can produce (interactive and reading lessons), and that the API and database allow the same types |
+| D-39 | Worked-example snapshots were cut off (collision handling slots 5–6, knapsack's last row) and could not be scrolled | screenshot review, then a browser script over 30 lessons | snapshots are scaled down to fit; E2E checks three lessons |

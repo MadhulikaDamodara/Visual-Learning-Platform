@@ -93,3 +93,5 @@ jobs:
       - run: npm ci
       - name: Compile and run every listing (g++ is preinstalled on ubuntu-latest)
         run: npm run verify:listings
+      - name: The fill-in-the-line bank is reproducible (every wrong option re-run)
+        run: npm run build:fill-bank && git diff --exit-code src/practice/fillLineBank.json

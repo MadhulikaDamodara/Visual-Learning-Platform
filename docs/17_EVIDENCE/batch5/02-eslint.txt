@@ -1,0 +1,5 @@
+
+> visual-learning-platform@4.0.0 lint
+> eslint src scripts e2e playwright.config.js vite.config.js
+
+eslint: 0 problems

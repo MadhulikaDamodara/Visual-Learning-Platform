@@ -141,16 +141,19 @@ test('trace question validates typed numbers', async ({ page }) => {
 
 test('regression: switching lessons mid-practice never blanks the app', async ({ page }) => {
   // Original bug: on question 2+ of one quiz, opening a lesson with fewer questions crashed the whole app.
+  // Reach question 4, beyond the 3 questions of the lesson we switch to (keeps the original bug's condition).
   await page.goto('/dsa/sorting/bubble-sort?tab=practice');
-  await page.locator('.option').first().click();
-  await page.getByRole('button', { name: 'Check answer' }).click();
-  await page.getByRole('button', { name: 'Next question' }).click();
-  await expect(page.getByText('Question 2 of')).toBeVisible();
+  for (let k = 0; k < 3; k++) {
+    await page.locator('.option').first().click();
+    await page.getByRole('button', { name: 'Check answer' }).click();
+    await page.getByRole('button', { name: 'Next question' }).click();
+  }
+  await expect(page.getByText('Question 4 of')).toBeVisible();
   // Client-side navigation (no page reload), exactly like a student clicking the sidebar.
   await page.locator('.sidebar-topic-btn', { hasText: 'Arrays' }).click();
   await page.locator('a.sidebar-sub[href="/dsa/arrays/deletion"]').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Deletion');
-  await expect(page.getByText('Question 1 of 1')).toBeVisible();
+  await expect(page.getByText('Question 1 of 3')).toBeVisible();
   await page.getByRole('link', { name: 'Selection Sort' }).first().click();
   await page.getByRole('tab', { name: /Practice/ }).click();
   await expect(page.getByText('Question 1 of')).toBeVisible();

@@ -9,6 +9,7 @@ export const TYPE_LABELS = {
   'predict-output': 'Predict the output',
   'find-error': 'Find the error',
   trace: 'Trace the algorithm',
+  'fill-line': 'Fill in the missing line',
 };
 
 /**
@@ -20,7 +21,7 @@ export const TYPE_LABELS = {
  * `seed` fixes the first session (tests).
  */
 export default function Practice({ lessonKey, questions: fixedQuestions, build, seed: initialSeed }) {
-  const { recordAttempt, lessonStats } = useProgress();
+  const { recordAttempt, lessonStats, masteryOf, isCompleted, setStatus } = useProgress();
   const [seed, setSeed] = useState(() => initialSeed ?? randomSeed());
   const questions = useMemo(() => {
     const source = build ? build(createRng(seed)) : fixedQuestions;
@@ -72,6 +73,7 @@ export default function Practice({ lessonKey, questions: fixedQuestions, build, 
         <h3>Session complete</h3>
         <p className="big-score">{score.correct} / {questions.length} <span className="muted">({pct}%)</span></p>
         <p>{pct === 100 ? 'Excellent — every answer correct.' : pct >= 60 ? 'Good work. Revisit the questions you missed in the Visualize tab.' : 'Review the Learn tab, step through the visualization, then try again.'}</p>
+        <MasteryNote mastery={masteryOf(lessonKey)} completed={isCompleted(lessonKey)} onComplete={() => setStatus(lessonKey, 'completed')} />
         <button type="button" className="btn btn-primary" onClick={restart}><RotateCcw size={16} aria-hidden="true" /> Practise again</button>
         <p className="small muted">The next session uses new inputs and a new answer order.</p>
       </div>
@@ -105,7 +107,7 @@ export default function Practice({ lessonKey, questions: fixedQuestions, build, 
                   <label key={i} className={cls}>
                     <input type="radio" name={`q-${q.id}`} value={i} checked={String(i) === String(response)} onChange={() => setResponse(String(i))} />
                     <span className="opt-letter" aria-hidden="true">{String.fromCharCode(65 + i)}</span>
-                    <span className={q.type === 'find-error' ? 'mono' : ''}>{opt}</span>
+                    <span className={q.type === 'find-error' || q.type === 'fill-line' ? 'mono' : ''}>{opt}</span>
                   </label>
                 );
               })}
@@ -147,6 +149,20 @@ export default function Practice({ lessonKey, questions: fixedQuestions, build, 
       {history.total > 0 && (
         <p className="muted small practice-history">All-time on this lesson: {history.correct} correct of {history.total} attempts.</p>
       )}
+    </div>
+  );
+}
+
+/** After a session: how close the student is to mastery, and a shortcut to mark the lesson complete (ED-04). */
+function MasteryNote({ mastery, completed, onComplete }) {
+  if (!mastery.total) return null;
+  if (!mastery.mastered) {
+    return <p className="small muted">Mastery: {mastery.correct} of {mastery.total} questions answered correctly the last time ({mastery.needed} needed to master this lesson).</p>;
+  }
+  return (
+    <div className="mastery-note">
+      <p><strong>Lesson mastered</strong> — {mastery.correct} of {mastery.total} questions correct on your latest answers.</p>
+      {!completed && <button type="button" className="btn btn-ghost btn-sm" onClick={onComplete}>Mark lesson complete</button>}
     </div>
   );
 }

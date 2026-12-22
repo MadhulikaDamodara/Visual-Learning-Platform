@@ -74,8 +74,10 @@ Body: `{"password"}` → `200 {"ok": true}`. Deletes the user and, by `ON DELETE
 Attempts: newest 300. Activity: newest 100 (at most 1,000 are stored per user). Each attempt also includes `client_id` (or `null`).
 `stats` holds **all-time** totals over every stored attempt (not just the 300 returned), computed in SQL:
 ```json
-"stats": {"total": 310, "correct": 10, "by_lesson": {"sorting/bubble-sort": {"total": 310, "correct": 10}}}
+"stats": {"total": 310, "correct": 10, "by_lesson": {"sorting/bubble-sort": {"total": 310, "correct": 10}},
+          "latest": {"sorting/bubble-sort": {"bubble-mcq-1": true, "sorting-bubble-sort-fill": false}}}
 ```
+`stats.latest` (Batch 5, ED-04) is the **most recent** answer to each question of each lesson, over all stored attempts (one SQL query: the row with the highest `id` per `(lesson_key, question_id)`). The client uses it for mastery: a lesson is mastered when at least 80 % of its questions are `true`.
 
 ### `PUT /api/me/progress/<lesson_key>`
 Body: `{"status": "in_progress" | "completed"}` → `200`. Upsert. Changing to `completed` logs one `completed` activity.
@@ -87,7 +89,7 @@ Body: `{"status": "in_progress" | "completed"}` → `200`. Upsert. Changing to `
 Idempotent add/remove → `200 {"lesson_key", "bookmarked": true|false}`.
 
 ### `POST /api/me/attempts`
-Body: `{"lesson_key", "question_id", "question_type": "mcq"|"predict-next"|"predict-output"|"find-error"|"trace", "correct": bool, "hint_used": bool, "client_id"?: string}` → `201 {"ok": true, "duplicate": bool}`.
+Body: `{"lesson_key", "question_id", "question_type": "mcq"|"predict-next"|"predict-output"|"find-error"|"trace"|"fill-line", "correct": bool, "hint_used": bool, "client_id"?: string}` → `201 {"ok": true, "duplicate": bool}`.
 `question_id`: 1–100 chars of `A-Z a-z 0-9 # / _ . -`. Booleans must be real JSON booleans.
 `client_id` (optional, 8–64 chars of `A-Z a-z 0-9 _ -`): an **idempotency key**. Sending the same `client_id` again (e.g. a retry after a lost response) stores nothing new and returns `"duplicate": true`.
 

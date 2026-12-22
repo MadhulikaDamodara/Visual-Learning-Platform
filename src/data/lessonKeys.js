@@ -27,3 +27,50 @@ export const READING_KEYS = [
   'trees/binary-tree',
   'network-flow/ford-fulkerson',
 ];
+
+/**
+ * Number of practice questions per lesson (interactive and reading). Used for mastery
+ * (ED-04) on pages that should not load the lesson modules. A unit test checks that
+ * these numbers match the real lessons.
+ */
+export const QUESTION_COUNTS = {
+  'sorting/bubble-sort': 7,
+  'sorting/selection-sort': 7,
+  'sorting/insertion-sort': 7,
+  'sorting/merge-sort': 7,
+  'sorting/quick-sort': 7,
+  'sorting/heap-sort': 7,
+  'searching-algos/linear-search': 5,
+  'searching-algos/binary-search': 7,
+  'arrays/prefix-sum': 7,
+  'arrays/sliding-window': 6,
+  'stack/implementation': 7,
+  'stack/balanced-parentheses': 7,
+  'queue/simple-queue': 6,
+  'queue/circular-queue': 7,
+  'linked-lists/singly-linked-list': 6,
+  'linked-lists/reversal': 7,
+  'trees/bst': 7,
+  'trees/tree-traversals': 6,
+  'graphs/bfs': 7,
+  'graphs/dfs': 7,
+  'dp/fibonacci': 7,
+  'dp/knapsack': 7,
+  'hashing/hash-tables': 7,
+  'hashing/collision-handling': 7,
+  'recursion/call-stack': 7,
+  'recursion/backtracking': 7,
+  'strings/palindrome': 7,
+  'strings/frequency-counting': 7,
+  'heap/min-heap': 7,
+  'heap/heapify': 7,
+  'arrays/introduction': 3,
+  'arrays/traversal': 3,
+  'arrays/insertion': 3,
+  'arrays/deletion': 3,
+  'arrays/searching': 3,
+  'graph-algorithms/dijkstra': 3,
+  'strings/string-operations': 3,
+  'trees/binary-tree': 3,
+  'network-flow/ford-fulkerson': 3,
+};

@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, CheckCircle2, Clock, RotateCcw, Target } from 'lucide-react';
+import { Award, Bookmark, CheckCircle2, Clock, RotateCcw, Target } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useProgress } from '../context/ProgressContext';
 import { CURRICULUM, availableLessons, describeLesson, lessonStatus } from '../data/catalog';
+import { QUESTION_COUNTS } from '../data/lessonKeys';
+import { masteryFrom } from '../context/progressModel';
 import ProgressBar from '../components/ProgressBar';
 
 /** Pure summary used by the dashboard (unit-tested separately). */
@@ -12,16 +14,19 @@ export function summarize({ progress, bookmarks, stats }) {
   const availableKeys = new Set(available.map((l) => l.key));
   const completed = Object.entries(progress).filter(([k, v]) => v.status === 'completed' && availableKeys.has(k)).map(([k]) => k);
   const inProgress = Object.entries(progress).filter(([k, v]) => v.status === 'in_progress' && availableKeys.has(k)).map(([k]) => k);
+  // Mastery (ED-04) is independent of opening a lesson or marking it complete.
+  const mastered = available.filter((l) => masteryFrom(stats.latest?.[l.key], QUESTION_COUNTS[l.key] ?? 0).mastered).map((l) => l.key);
   // All-time totals (server-side aggregation for accounts), not the capped list of recent attempts (AU-04).
   const byLesson = stats.byLesson;
   const topics = CURRICULUM.map((t) => {
     const keys = t.subtopics.filter((s) => lessonStatus(t.id, s.id) !== 'planned').map((s) => `${t.id}/${s.id}`);
-    return { topic: t, available: keys.length, completed: keys.filter((k) => progress[k]?.status === 'completed').length };
+    return { topic: t, available: keys.length, completed: keys.filter((k) => progress[k]?.status === 'completed').length, mastered: keys.filter((k) => mastered.includes(k)).length };
   }).filter((x) => x.available > 0);
   return {
     availableCount: available.length,
     completed,
     inProgress,
+    mastered,
     bookmarks: Object.keys(bookmarks),
     attempts: stats.total,
     accuracy: stats.total ? Math.round((stats.correct / stats.total) * 100) : null,
@@ -61,7 +66,8 @@ export default function Dashboard() {
 
       <section className="stat-cards" aria-label="Summary">
         <div className="card stat"><CheckCircle2 aria-hidden="true" /><strong>{s.completed.length}<small>/{s.availableCount}</small></strong><span>lessons completed</span></div>
-        <div className="card stat"><Clock aria-hidden="true" /><strong>{s.inProgress.length}</strong><span>in progress</span></div>
+        <div className="card stat"><Award aria-hidden="true" /><strong>{s.mastered.length}</strong><span>lessons mastered (≥ 80% correct)</span></div>
+        <div className="card stat"><Clock aria-hidden="true" /><strong>{s.inProgress.length}</strong><span>opened, not completed</span></div>
         <div className="card stat"><Target aria-hidden="true" /><strong>{s.accuracy === null ? '—' : `${s.accuracy}%`}</strong><span>practice accuracy ({s.attempts} answers)</span></div>
         <div className="card stat"><Bookmark aria-hidden="true" /><strong>{s.bookmarks.length}</strong><span>bookmarks</span></div>
       </section>
@@ -83,11 +89,11 @@ export default function Dashboard() {
         <section className="card span-2">
           <h2 className="h3">Progress by topic</h2>
           <ul className="topic-progress">
-            {s.topics.map(({ topic, available, completed }) => (
+            {s.topics.map(({ topic, available, completed, mastered }) => (
               <li key={topic.id}>
                 <Link to={`/dsa/${topic.id}`}>{topic.title}</Link>
                 <ProgressBar value={completed} max={available} label={`${topic.title}: ${completed} of ${available} available lessons completed`} />
-                <span className="small muted">{completed}/{available}</span>
+                <span className="small muted">{completed}/{available}{mastered > 0 && ` · ${mastered} mastered`}</span>
               </li>
             ))}
           </ul>

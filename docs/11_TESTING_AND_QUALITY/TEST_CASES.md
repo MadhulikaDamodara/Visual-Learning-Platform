@@ -1,6 +1,6 @@
 # Test Cases
 
-This document lists the **key test cases** in the required format. The complete list of automated tests is in the raw logs: Stage 1 (399 tests: 308 Vitest, 60 pytest, 31 Playwright) under [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/), after Batch 1 (445 tests: 331 Vitest, 75 pytest, 39 Playwright) under [`docs/17_EVIDENCE/batch1/`](../17_EVIDENCE/batch1/), after Batch 2 (462 tests: 341 Vitest, 80 pytest, 41 Playwright) under [`docs/17_EVIDENCE/batch2/`](../17_EVIDENCE/batch2/), and after Batch 3 (515 tests: 394 Vitest, 80 pytest, 41 Playwright) under [`docs/17_EVIDENCE/batch3/`](../17_EVIDENCE/batch3/), and after Batch 4 (671 tests: 540 Vitest, 80 pytest, 51 Playwright) under [`docs/17_EVIDENCE/batch4/`](../17_EVIDENCE/batch4/). Sections I–L cover Batches 1–4; all other sections were re-run green in the Batch 4 run (their Stage 1 counts, e.g. "22 lessons", are historical — the same checks now run on all 30).
+This document lists the **key test cases** in the required format. The complete list of automated tests is in the raw logs: Stage 1 (399 tests: 308 Vitest, 60 pytest, 31 Playwright) under [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/), after Batch 1 (445 tests: 331 Vitest, 75 pytest, 39 Playwright) under [`docs/17_EVIDENCE/batch1/`](../17_EVIDENCE/batch1/), after Batch 2 (462 tests: 341 Vitest, 80 pytest, 41 Playwright) under [`docs/17_EVIDENCE/batch2/`](../17_EVIDENCE/batch2/), and after Batch 3 (515 tests: 394 Vitest, 80 pytest, 41 Playwright) under [`docs/17_EVIDENCE/batch3/`](../17_EVIDENCE/batch3/), after Batch 4 (671 tests: 540 Vitest, 80 pytest, 51 Playwright) under [`docs/17_EVIDENCE/batch4/`](../17_EVIDENCE/batch4/), and after Batch 5 (770 tests: 619 Vitest, 88 pytest, 63 Playwright) under [`docs/17_EVIDENCE/batch5/`](../17_EVIDENCE/batch5/). Sections I–M cover Batches 1–5; all other sections were re-run green in the Batch 5 run (their Stage 1 counts, e.g. "22 lessons", are historical — the same checks now run on all 30).
 
 Legend: ✅ Pass · ❌ Fail · ⛔ Blocked. **Issue** refers to the defect IDs in the [execution report](TEST_EXECUTION_REPORT.md#3-defects-found-and-fixed-during-stage-1).
 
@@ -176,6 +176,28 @@ Legend: ✅ Pass · ❌ Fail · ⛔ Blocked. **Issue** refers to the defect IDs 
 | TC-L12 | New lessons work in the app | Component and browser | 8 new lessons | Title, 3 tabs, controls, strip; step forward/back changes and restores the message; practice opens | As expected | ✅ | `batch4.test.jsx`, `e2e/batch4.spec.js` | AU-07 |
 | TC-L13 | New listings compile and run | g++, javac, Python | 24 new listings | Exit 0, same results across languages | 117/117 | ✅ | batch4/10 | AU-07 |
 | TC-L14 | Accessibility of the new views | Built app | 6 new pages | No serious/critical axe violations | As expected | ✅ | `e2e/a11y.spec.js` | AU-07 |
+
+## M. Learning experience (Batch 5)
+
+| ID | Objective | Preconditions | Inputs | Expected | Actual | Result | Evidence | Issue |
+|---|---|---|---|---|---|---|---|---|
+| TC-M1 | Prerequisite links are valid | — | all 30 lessons | every link is a real lesson; no cycles; every lesson linked | As expected | ✅ | `batch5.test.jsx` | ED-07 |
+| TC-M2 | Worked example comes from the real trace | Component | all 30 lessons | 4 snapshots whose messages equal the trace's steps | As expected | ✅ | `batch5.test.jsx`, `e2e/batch5.spec.js` | ED-07 |
+| TC-M3 | Worked example never cut off | Built app | collision handling, prefix sum, knapsack (all 30 checked by script at 1280/390 px) | view fits inside its card | As expected | ✅ | `e2e/batch5.spec.js` | ED-07 |
+| TC-M4 | Mastery uses the latest answer per question | API | answer wrong then right (and the reverse), other user, > 300 attempts | `latest` holds the newest answer, per user, beyond the window | As expected | ✅ | `test_batch5.py` | ED-04 |
+| TC-M5 | Mastery shown separately | Component | 80 % − 1 and 80 % correct | header "Mastery c/t" then "Mastered"; summary offers "Mark lesson complete"; dashboard counts mastered separately | As expected | ✅ | `batch5.test.jsx` | ED-04 |
+| TC-M6 | `QUESTION_COUNTS` is correct | — | every lesson | equals the real number of questions | As expected | ✅ | `batch5.test.jsx` | ED-04 |
+| TC-M7 | Predict mode is fair | — | default run of all 30 lessons | exactly one option equals the real next step; no option is a real current or later step; wording matches the tracer | As expected | ✅ | `batch5.test.jsx` | ED-06 |
+| TC-M8 | Predict mode in the browser | Built app | bubble sort | Play disabled; question shown; score updates; Continue steps on | As expected | ✅ | `e2e/batch5.spec.js` | ED-06 |
+| TC-M9 | Comparison in lockstep | Component and browser | two sorts, presets | both panels on the same step; table counts equal each tracer's counters; "fewest" correct | As expected | ✅ | `batch5.test.jsx`, `e2e/batch5.spec.js` | ED-05 |
+| TC-M10 | Fill-in-the-line bank is real | Python 3 | rebuild from scratch | every wrong option changes the program's output (or crashes/hangs); bank identical to the committed one | 57 lines, identical | ✅ | batch5/11 | AU-09 |
+| TC-M11 | Bank matches the code | — | all bank entries | the line still exists at that index, once, with a line note | As expected | ✅ | `batch5.test.jsx` | AU-09 |
+| TC-M12 | Fill-in-the-line question | — | 15 seeds × 30 lessons | the real line is the answer; it is hidden in the code shown; ≥ 3 distinct options | As expected | ✅ | `batch5.test.jsx` | AU-09 |
+| TC-M13 | Reading lessons improved | g++, javac, Python | 9 reading lessons | ≥ 3 questions each; reformatted listings compile and print the same | 117/117 | ✅ | batch5/10, `e2e/batch5.spec.js` | ED-10 |
+| TC-M15 | Migration v3 is safe | pytest | a v2 database with all 5 old types, a deleted highest id | rows and ids identical; indexes present; counter not reused; FK cascade works; integrity checks pass; unknown type rejected; rollback to v2 and re-apply work | As expected | ✅ | `test_batch5.py` | AU-09 |
+| TC-M16 | Fill-in-the-line answers reach the server | API and built app with Flask | signed-in student answers `sorting-bubble-sort-fill` | 201; `stats.latest` holds it; no "not saved" | As expected | ✅ | `test_batch5.py`, `e2e/batch5.spec.js` | AU-09 |
+| TC-M17 | Client and server agree on questions | — | every question of 30 lessons × 5 seeds, every reading-lesson quiz | ids match `QUESTION_ID_RE`, types in `QUESTION_TYPES`; API and DB type lists equal | As expected | ✅ | `batch5.test.jsx` | AU-09 |
+| TC-M14 | Accessibility of new pages | Built app | `/compare`, a Learn tab with a worked example | no serious/critical axe violations | As expected | ✅ | `e2e/a11y.spec.js` | ED-05, ED-07 |
 
 ## H. Blocked / not executed
 

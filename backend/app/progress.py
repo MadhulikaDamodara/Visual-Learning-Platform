@@ -49,7 +49,14 @@ def practice_stats(db, user_id):
         by_lesson[r["lesson_key"]] = {"total": r["total"], "correct": r["correct"] or 0}
         total += r["total"]
         correct += r["correct"] or 0
-    return {"total": total, "correct": correct, "by_lesson": by_lesson}
+    # Mastery (ED-04): the most recent answer to every question, all-time.
+    latest = {}
+    for r in db.execute(
+            "SELECT a.lesson_key, a.question_id, a.correct FROM attempts a JOIN ("
+            "  SELECT MAX(id) AS id FROM attempts WHERE user_id = ? GROUP BY lesson_key, question_id"
+            ") m ON a.id = m.id", (user_id,)):
+        latest.setdefault(r["lesson_key"], {})[r["question_id"]] = bool(r["correct"])
+    return {"total": total, "correct": correct, "by_lesson": by_lesson, "latest": latest}
 
 
 def _log_activity(db, user_id, key, event, client_id=None):

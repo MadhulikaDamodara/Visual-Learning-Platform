@@ -18,7 +18,8 @@ A learning environment where a student can **learn** a concept, **watch the real
 - 22 complete interactive DSA lessons (sorting, searching, arrays, stack, queue, linked list, trees, graphs, dynamic programming).
 - 9 reading lessons carried over from the original prototype (2 more were rebuilt as interactive lessons in Batch 4).
 - A reusable step-recording visualization engine with synchronized code in 4 forms (pseudocode, Python, C++, Java).
-- 181 practice questions of five types, freshly randomised every session.
+- 204 practice questions of six types in the interactive lessons (plus 27 in the reading lessons), freshly randomised every session.
+- Learning aids (Batch 5): worked examples and prerequisite links, predict-before-you-step mode, a sorting comparison page, and mastery tracked separately from completion.
 - Accounts, a personal dashboard, progress, bookmarks, practice history and activity, with guest mode.
 - Responsive, keyboard-accessible UI; automated test suites; complete documentation.
 
@@ -36,7 +37,7 @@ The remaining 101 DSA subtopics, other subjects (DBMS, OS, Networks, Maths, AI/M
 | Practice gives feedback, hints and records attempts | ✅ verified |
 | No dead links, fake statistics or misleading placeholders | ✅ honest catalogue statuses; counts computed from data |
 | Responsive and accessible | ✅ automated checks (2 viewports + axe on 11 pages); no manual screen-reader test |
-| Tested and documented | ✅ 671 automated tests (after Batch 4) + 99 compiled listings; this documentation set |
+| Tested and documented | ✅ 770 automated tests (after Batch 5: 619 Vitest, 88 pytest, 63 Playwright) + 117 compiled listings; this documentation set |
 
 ## Key screenshots
 

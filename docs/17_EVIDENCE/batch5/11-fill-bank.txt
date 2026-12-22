@@ -1,0 +1,46 @@
+
+> visual-learning-platform@4.0.0 build:fill-bank
+> node scripts/py.mjs fill-bank
+
+
+ RUN  v5.1.2 /home/user/madhulikadamodara/visual-learning-platform
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  08:40:28
+   Duration  337ms (transform 45%, import 31%, tests 22%, worker 2%)
+
+arrays/prefix-sum                    3 line(s)
+arrays/sliding-window                0 line(s)
+dp/fibonacci                         5 line(s)
+dp/knapsack                          4 line(s)
+graphs/bfs                           2 line(s)
+graphs/dfs                           1 line(s)
+hashing/collision-handling           0 line(s)
+hashing/hash-tables                  0 line(s)
+heap/heapify                         3 line(s)
+heap/min-heap                        3 line(s)
+linked-lists/reversal                3 line(s)
+linked-lists/singly-linked-list      0 line(s)
+queue/circular-queue                 1 line(s)
+queue/simple-queue                   0 line(s)
+recursion/backtracking               1 line(s)
+recursion/call-stack                 2 line(s)
+searching-algos/binary-search        4 line(s)
+searching-algos/linear-search        0 line(s)
+sorting/bubble-sort                  2 line(s)
+sorting/heap-sort                    4 line(s)
+sorting/insertion-sort               3 line(s)
+sorting/merge-sort                   5 line(s)
+sorting/quick-sort                   3 line(s)
+sorting/selection-sort               1 line(s)
+stack/balanced-parentheses           1 line(s)
+stack/implementation                 1 line(s)
+strings/frequency-counting           3 line(s)
+strings/palindrome                   1 line(s)
+trees/bst                            1 line(s)
+trees/tree-traversals                0 line(s)
+
+Wrote src/practice/fillLineBank.json with 57 lines for 23 lessons.
+bank reproducible

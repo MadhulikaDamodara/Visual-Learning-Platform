@@ -12,6 +12,8 @@ Find the right document for a question.
 | What changed? | [Changelog](PROJECT_CHANGELOG.md), [History](../01_PROJECT_HISTORY/PROJECT_HISTORY.md) |
 | How are progress and saving made reliable? What happens offline or when a session expires? | [Progress persistence](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSISTENCE.md) |
 | What did the Stage 1 audit find, and what is fixed? | [Stage 1 audit report](STAGE1_AUDIT_REPORT.md) |
+| How do mastery, predict mode, the comparison page, worked examples and fill-in-the-line questions work? | [Modules §10a](../05_MODULE_WISE_DOCUMENTATION/MODULES.md#10a-learning-experience-features-batch-5), [User guide](../10_UI_UX_AND_WORKFLOWS/USER_GUIDE.md) |
+| How do I change a lesson's Python code without breaking fill-in-the-line questions? | Run `npm run build:fill-bank` ([README scripts](../../README.md#scripts)); the test in `src/lessons/batch5.test.jsx` tells you if the bank is stale |
 | How is it built? | [Architecture](../03_SYSTEM_ARCHITECTURE/SYSTEM_ARCHITECTURE.md), [Codebase guide](../04_CODEBASE_UNDERSTANDING/CODEBASE_GUIDE.md), [Modules](../05_MODULE_WISE_DOCUMENTATION/MODULES.md) |
 | Database / API | [Database](../06_DATABASE_AND_DATA/DATABASE.md), [API reference](../07_API_AND_INTEGRATIONS/API_REFERENCE.md) |
 | Algorithms | [Algorithms & tracing](../08_ALGORITHMS_AND_CORE_CONCEPTS/ALGORITHMS.md) |

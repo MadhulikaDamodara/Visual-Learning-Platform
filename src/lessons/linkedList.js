@@ -351,6 +351,8 @@ int main() {
     'd-unlink': 'Skip over the target node by rewiring prev.next.',
     'd-walk': 'Advance prev by one node.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: listMisconceptions },
   practice: (rng) => [
     { id: 'll-mcq-1', type: 'mcq', prompt: 'What is the time complexity of accessing the 50th node of a singly linked list?', options: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'], answer: 2, explanation: 'There is no index formula; you follow 49 next pointers from the head.', hint: 'How do you get from the head to node 50?' },
     { id: 'll-mcq-2', type: 'mcq', prompt: 'To delete a node in a singly linked list, which node do you need a pointer to?', options: ['The node itself only', 'The node before it', 'The tail', 'The head only'], answer: 1, explanation: 'You must change the previous node\'s next pointer to skip the target.', hint: 'Whose pointer changes?' },
@@ -520,6 +522,8 @@ int main() {
     'advance-curr': 'Move on to the saved next node.',
     done: 'prev is the old tail — the head of the reversed list.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: reverseMisconceptions },
   practice: (rng) => [
     { id: 'rev-mcq-1', type: 'mcq', prompt: 'Why must nxt = curr.next be saved before curr.next = prev?', options: ['For speed', 'Otherwise the rest of the list becomes unreachable', 'Because prev might be null', 'It does not matter'], answer: 1, explanation: 'After curr.next = prev, the only reference to the remaining nodes is gone unless we saved it.', hint: 'What does curr.next point to after the reversal line?' },
     { id: 'rev-mcq-2', type: 'mcq', prompt: 'After the loop finishes, which pointer is the new head?', options: ['head', 'curr', 'prev', 'nxt'], answer: 2, explanation: 'curr is null; prev points to the last node processed, which is the old tail.', hint: 'curr is null when the loop ends.' },

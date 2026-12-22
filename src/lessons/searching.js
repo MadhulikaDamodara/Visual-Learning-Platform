@@ -144,6 +144,8 @@ int main() {
     found: 'Match: stop immediately and return the index.',
     'not-found': 'The loop finished without a match, so the target is not in the array.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: linearMisconceptions },
   practice: (rng) => [
     { id: 'lin-mcq-1', type: 'mcq', prompt: 'How many comparisons does linear search make on an array of 50 elements when the target is NOT present?', options: ['1', '25', '49', '50'], answer: 3, explanation: 'Every element must be checked before concluding the target is absent.', hint: 'When can it stop early?' , check: (q) => traceLinearSearch(range(1, 50), 99).at(-1).counters.comparisons === Number(q.options[q.answer]) },
     { id: 'lin-mcq-2', type: 'mcq', prompt: 'Which situation favours linear search over binary search?', options: ['A large sorted array searched millions of times', 'A small unsorted list searched once', 'A sorted array with no duplicates', 'Searching for the minimum of a sorted array'], answer: 1, explanation: 'Binary search needs sorted data; sorting first costs O(n log n), which is more than a single O(n) scan.', hint: 'What does binary search require, and what does that cost?' },
@@ -297,6 +299,8 @@ int main() {
     'go-left': 'Middle is too large: search only the left part.',
     'not-found': 'The range became empty (lo > hi): the target is not in the array.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: binaryMisconceptions },
   practice: (rng) => [
     { id: 'bin-mcq-1', type: 'mcq', prompt: 'What is the maximum number of comparisons binary search needs for 1,000 sorted elements?', options: ['10', '20', '500', '1000'], answer: 0, explanation: '⌊log₂ 1000⌋ + 1 = 9 + 1 = 10.', hint: '2¹⁰ = 1024.' , check: (q) => worstBinary1000() === Number(q.options[q.answer]) },
     { id: 'bin-mcq-2', type: 'mcq', prompt: 'Why is binary search not suitable for a singly linked list?', options: ['Linked lists cannot be sorted', 'Reaching the middle element takes O(n) time', 'Linked lists contain duplicates', 'It would use too much memory'], answer: 1, explanation: 'Binary search needs O(1) access to the middle; a linked list must walk node by node.', hint: 'How do you reach element number k in a linked list?' },

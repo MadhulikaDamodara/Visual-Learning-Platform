@@ -199,6 +199,8 @@ int main() {
     mismatch: 'One mismatching pair is enough to prove the string is not a palindrome: stop immediately.',
     done: 'The pointers met or crossed and every pair matched, so the string reads the same both ways.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: (ctx) => (ctx.input.mode === 'clean' ? [] : palindromeMisconceptions(ctx)) },
   practice: (rng) => [
     { id: 'pal-mcq-1', type: 'mcq', prompt: 'What is the time complexity of checking if a string is a palindrome using two pointers?', options: ['O(1)', 'O(n)', 'O(n²)', 'O(log n)'], answer: 1, explanation: 'Two pointers start at the ends and meet in the middle — at most n/2 comparisons = O(n). (Carried over from the earlier reading lesson.)', hint: 'How many pairs are compared at most?' },
     { id: 'pal-mcq-2', type: 'mcq', prompt: 'How many comparisons does the two-pointer check make on "racecar" (exact mode)?', options: ['3', '4', '6', '7'], answer: 0, explanation: 'r–r, a–a, c–c, then i = j = 3 (the middle "e") and the loop stops: ⌊7/2⌋ = 3.', hint: 'The middle character is never compared.', check: (q) => tracePalindrome('racecar').at(-1).counters.comparisons === Number(q.options[q.answer]) },
@@ -382,6 +384,8 @@ public class FrequencyCounting {
     mismatch: 'The second word needs another copy of this character, but the first word has none left: not anagrams.',
     uncount: 'Match one copy of this character against the first word by counting it down.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: (ctx) => (ctx.input.mode === 'count' ? [] : anagramMisconceptions(ctx)) },
   practice: (rng) => [
     { id: 'freq-mcq-1', type: 'mcq', prompt: 'How do you check if two strings are anagrams in O(n)?', options: ['Sort both — O(n log n)', 'Nested loops — O(n²)', 'Count the characters of each — O(n)', 'Compare lengths — O(1)'], answer: 2, explanation: 'Count character frequencies of both strings; they are anagrams exactly when all counts match. O(n) time, O(1) space for a fixed alphabet. (Carried over from the earlier reading lesson.)', hint: 'Which method looks at each character only once?' },
     { id: 'freq-mcq-2', type: 'mcq', prompt: 'Counting only lowercase English letters, how much extra memory does frequency counting need for a string of length n?', options: ['O(1) — 26 counters, whatever n is', 'O(n)', 'O(n²)', 'O(log n)'], answer: 0, explanation: 'The number of counters depends on the alphabet, not on the length of the string.', hint: 'How many different counters can there be?' },

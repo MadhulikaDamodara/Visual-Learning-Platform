@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
-  AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Bookmark, BookmarkCheck, CheckCircle2, Circle, Dumbbell, ListTree, PlayCircle,
+  AlertTriangle, ArrowLeft, ArrowRight, Award, BookOpen, Bookmark, BookmarkCheck, CheckCircle2, Circle, Dumbbell, ListTree, PlayCircle,
 } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import { LessonSaveIndicator } from '../components/SaveStatus';
@@ -12,8 +12,9 @@ import CodePanel from '../engine/CodePanel';
 import Practice from '../practice/Practice';
 import { SANDBOXES } from '../components/sandboxes/Sandboxes';
 import {
-  LEVELS, availableLessons, getTopic, lessonStatus, STATUS_LABELS,
+  LEVELS, availableLessons, describeLesson, getTopic, lessonStatus, STATUS_LABELS,
 } from '../data/catalog';
+import { dependentsOf, prerequisitesOf } from '../lessons/prerequisites';
 import LEGACY_CONTENT from '../data/legacyContent';
 import { getLesson, lessonKey } from '../lessons';
 import { useProgress } from '../context/ProgressContext';
@@ -74,6 +75,7 @@ function LessonHeader({ topic, subtopic, status, lessonKeyValue, onOpenContents 
           <div className="row-gap small">
             <span className="badge" style={{ color: level.color, background: level.light }}>{level.label}</span>
             <span className={`badge status-${status}`}>{STATUS_LABELS[status]}</span>
+            {status !== 'planned' && <MasteryBadge lessonKeyValue={lessonKeyValue} />}
           </div>
           <h1>{subtopic.title}</h1>
         </div>
@@ -114,6 +116,9 @@ function InteractiveLesson({ lesson, lessonKeyValue }) {
   return (
     <>
       <p className="lesson-summary">{lesson.summary}</p>
+      {lesson.topicId === 'sorting' && (
+        <p className="small"><Link to={`/compare?a=${lesson.subtopicId}&b=${lesson.subtopicId === 'merge-sort' ? 'quick-sort' : 'merge-sort'}`}>Compare {lesson.title} with another sort on the same input →</Link></p>
+      )}
       <div className="tabs" role="tablist" aria-label="Lesson sections">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
@@ -132,7 +137,7 @@ function InteractiveLesson({ lesson, lessonKeyValue }) {
         ))}
       </div>
       <section role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="tab-panel">
-        {tab === 'learn' && <LearnTab lesson={lesson} onGo={setTab} questionCount={questionCount} />}
+        {tab === 'learn' && <LearnTab lesson={lesson} onGo={setTab} questionCount={questionCount} lessonKeyValue={lessonKeyValue} />}
         {tab === 'visualize' && <Visualizer lesson={lesson} />}
         {tab === 'practice' && <Practice lessonKey={lessonKeyValue} build={lesson.practice} />}
       </section>
@@ -140,17 +145,103 @@ function InteractiveLesson({ lesson, lessonKeyValue }) {
   );
 }
 
-function LearnTab({ lesson, onGo, questionCount }) {
+/** Mastery (ED-04) is shown separately from "opened" and "completed". */
+function MasteryBadge({ lessonKeyValue }) {
+  const { masteryOf } = useProgress();
+  const m = masteryOf(lessonKeyValue);
+  if (!m.total) return null;
+  const tip = `Mastered when at least ${m.needed} of the ${m.total} practice questions were answered correctly the last time you answered them.`;
+  return m.mastered
+    ? <span className="badge mastery is-mastered" title={tip}><Award size={13} aria-hidden="true" /> Mastered</span>
+    : <span className="badge mastery" title={tip}>Mastery {m.correct}/{m.total}<span className="visually-hidden"> questions answered correctly ({m.needed} needed)</span></span>;
+}
+
+/** "Before this lesson" / "Builds towards" links (ED-07). */
+function LessonLinks({ lessonKeyValue }) {
+  const before = prerequisitesOf(lessonKeyValue).map(describeLesson).filter(Boolean);
+  const after = dependentsOf(lessonKeyValue).map(describeLesson).filter(Boolean);
+  if (!before.length && !after.length) return null;
+  const chips = (items) => <ul className="pill-list">{items.map((l) => <li key={l.key}><Link to={l.path}>{l.topic.title} › {l.subtopic.title}</Link>{l.status === 'reading' && <span className="small muted"> (reading)</span>}</li>)}</ul>;
+  return (
+    <nav className="lesson-links" aria-label="Related lessons">
+      {before.length > 0 && <div><h3 className="h4">Before this lesson</h3>{chips(before)}</div>}
+      {after.length > 0 && <div><h3 className="h4">Builds towards</h3>{chips(after)}</div>}
+    </nav>
+  );
+}
+
+/**
+ * Worked example (ED-07): four snapshots of the lesson's own visualization on its
+ * default input, so the example can never disagree with the algorithm.
+ */
+/**
+ * Shows a visualization snapshot scaled down to fit its card, so nothing is cut off
+ * (the snapshot is a static picture: it cannot be scrolled or clicked).
+ */
+function FitSnapshot({ children }) {
+  const outer = useRef(null);
+  const inner = useRef(null);
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const fit = () => {
+      if (!outer.current || !inner.current) return;
+      const w = inner.current.scrollWidth;
+      const h = inner.current.scrollHeight;
+      const s = Math.min(1, w ? outer.current.clientWidth / w : 1, h ? MAX_SNAPSHOT_HEIGHT / h : 1);
+      setScale(Number.isFinite(s) && s > 0 ? s : 1);
+    };
+    fit();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(fit);
+    ro.observe(outer.current);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div className="worked-view" ref={outer} aria-hidden="true">
+      <div className="worked-inner" ref={inner} style={scale < 1 ? { zoom: scale } : undefined}>{children}</div>
+    </div>
+  );
+}
+const MAX_SNAPSHOT_HEIGHT = 340;
+
+export function WorkedExample({ lesson }) {
+  const steps = useMemo(() => lesson.visual.trace(lesson.visual.defaults), [lesson]);
+  const n = steps.length;
+  const picks = [...new Set([1, Math.round(n / 3), Math.round((2 * n) / 3), n - 1].map((i) => Math.min(Math.max(i, 0), n - 1)))];
+  const View = lesson.visual.View;
+  const describe = lesson.visual.fields.map((f) => `${f.label}: ${f.format(lesson.visual.defaults[f.name])}`).join(' · ');
+  return (
+    <div className="worked-example">
+      <h3 className="h4">Worked example</h3>
+      <p className="small muted">{describe}</p>
+      <ol className="worked-steps">
+        {picks.map((i) => (
+          <li key={i} className="worked-step">
+            <div className="small muted">Step {i + 1} of {n}</div>
+            <FitSnapshot><View state={steps[i].state} step={steps[i]} /></FitSnapshot>
+            <p className="small">{steps[i].message}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function LearnTab({ lesson, onGo, questionCount, lessonKeyValue }) {
   const c = lesson.content;
   return (
     <div className="learn">
+      <LessonLinks lessonKeyValue={lessonKeyValue} />
       <LearnSection n={1} title="Introduction and definition"><Markdown text={c.introduction} /></LearnSection>
       <LearnSection n={2} title="Why it matters and where it is used">
         <Markdown text={c.motivation} />
         <ul className="pill-list">{c.realWorld.map((r) => <li key={r}>{r}</li>)}</ul>
       </LearnSection>
       <LearnSection n={3} title="Key concepts"><ul className="check-list">{c.concepts.map((k) => <li key={k}>{k}</li>)}</ul></LearnSection>
-      <LearnSection n={4} title="How it works, step by step"><ol className="steps-list">{c.howItWorks.map((s) => <li key={s}>{s}</li>)}</ol></LearnSection>
+      <LearnSection n={4} title="How it works, step by step">
+        <ol className="steps-list">{c.howItWorks.map((s) => <li key={s}>{s}</li>)}</ol>
+        <WorkedExample lesson={lesson} />
+      </LearnSection>
       <LearnSection n={5} title="Interactive visualization">
         <div className="callout">
           <p>Run the real algorithm on your own input and step through every operation — forwards and backwards — with the code line highlighted.</p>

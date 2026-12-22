@@ -15,6 +15,7 @@ import NotFound from './pages/NotFound';
 
 // Lesson pages carry all lesson content and the visualization engine: load them on demand.
 const LessonPage = lazy(() => import('./pages/LessonPage'));
+const ComparePage = lazy(() => import('./pages/ComparePage'));
 
 export function AppRoutes() {
   const { pathname } = useLocation();
@@ -30,6 +31,7 @@ export function AppRoutes() {
             <Route path="/dsa" element={<DSAHome />} />
             <Route path="/dsa/:topicId" element={<TopicPage />} />
             <Route path="/dsa/:topicId/:subtopicId" element={<LessonPage />} />
+            <Route path="/compare" element={<ComparePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/dashboard" element={<Dashboard />} />

@@ -31,7 +31,7 @@ def test_stats_are_per_user(api, make_api, user):
     api.post("/me/attempts", attempt(1, True))
     bob = make_api()
     bob.register(email="bob@example.com", name="Bob")
-    assert bob.get("/me/state").get_json()["stats"] == {"total": 0, "correct": 0, "by_lesson": {}}
+    assert bob.get("/me/state").get_json()["stats"] == {"total": 0, "correct": 0, "by_lesson": {}, "latest": {}}
 
 
 # ── AU-16: retries must not create duplicates ────────────────────────────────
@@ -99,7 +99,7 @@ def test_migration_v1_to_v2_preserves_existing_data(tmp_path):
     conn.execute("INSERT INTO activity (user_id, lesson_key, event, created_at) VALUES (1, 'a/b', 'viewed', 'now')")
     conn.commit()
     conn.close()
-    assert db.migrate(path) == 2
+    assert db.migrate(path) == len(db.MIGRATIONS)   # v2 (and every later migration) applied
     conn = sqlite3.connect(path)
     assert conn.execute("SELECT question_id, client_id FROM attempts").fetchall() == [("q", None)]
     assert conn.execute("SELECT event, client_id FROM activity").fetchall() == [("viewed", None)]
@@ -117,4 +117,4 @@ def test_documented_migration_v2_rollback_works(tmp_path):
     cols = [r[1] for r in conn.execute("PRAGMA table_info(attempts)")]
     assert "client_id" not in cols and conn.execute("PRAGMA user_version").fetchone()[0] == 1
     conn.close()
-    assert db.migrate(path) == 2   # and it can be re-applied afterwards
+    assert db.migrate(path) == len(db.MIGRATIONS)   # and it can be re-applied afterwards

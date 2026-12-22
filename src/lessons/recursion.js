@@ -170,6 +170,8 @@ int main() {
     recurse: 'The recursive case: this frame pauses here until factorial(k − 1) has completely finished.',
     return: 'Combine and return: multiply by k, pop this frame, and hand the value back to the caller below it.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: callStackMisconceptions },
   practice: (rng) => [
     { id: 'rec-mcq-1', type: 'mcq', prompt: 'What happens when a recursive function has no reachable base case?', options: ['The calls never stop and the program fails with a stack overflow', 'It returns 0', 'It loops forever without using memory', 'The compiler adds a base case automatically'], answer: 0, explanation: 'Each call pushes another frame; the stack eventually runs out (Python raises RecursionError after about 1000 frames).', hint: 'Watch the "Base case missing" preset.' },
     { id: 'rec-mcq-2', type: 'mcq', prompt: 'While factorial(1) runs inside factorial(4), how many frames are on the call stack?', options: ['1', '3', '4', '24'], answer: 2, explanation: 'factorial(4), factorial(3), factorial(2) are waiting and factorial(1) is running: 4 frames.', hint: 'Count the calls that have started but not yet returned.', check: (q) => traceFactorial(4).find((s) => s.line === 'base').state.frames.length === Number(q.options[q.answer]) },
@@ -342,6 +344,8 @@ public class SubsetSum {
     choose: 'Choose: include a[i] and explore everything that follows from that choice.',
     skip: 'Unchoose: take a[i] back out of the path (backtrack) and explore the branch where it is excluded.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: backtrackMisconceptions },
   practice: (rng) => [
     { id: 'bt-mcq-1', type: 'mcq', prompt: 'What makes an algorithm "backtracking"?', options: ['It undoes its last choice and tries the next alternative when a branch is finished or cannot succeed', 'It always iterates from the end of the array to the start', 'It stores every subproblem in a table', 'It never uses recursion'], answer: 0, explanation: 'Choose, explore, unchoose: the undo step is what lets one shared path be reused for every branch.', hint: 'What happens right after a recursive call returns?' },
     { id: 'bt-mcq-2', type: 'mcq', prompt: 'Why is it safe to stop exploring as soon as sum > target here?', options: ['All numbers are positive, so the sum can only grow further down the branch', 'Because the target is always reached first', 'To avoid duplicate solutions', 'It is not safe — it can miss solutions'], answer: 0, explanation: 'With non-negative numbers, adding more elements never decreases the sum, so no completion of this branch can reach the target.', hint: 'Could a later choice ever make the sum smaller?' },

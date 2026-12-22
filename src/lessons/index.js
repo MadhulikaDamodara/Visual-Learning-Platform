@@ -9,7 +9,8 @@
  * without one they use the authored inputs. Predict-next hints are filled in here
  * from the lesson's own note for the current code line (ED-03).
  */
-import { lineHint } from '../practice/generators';
+import { fillLine, lineHint } from '../practice/generators';
+import FILL_BANK from '../practice/fillLineBank.json';
 import { COMPLEXITY } from './complexity';
 import sorting from './sorting';
 import searching from './searching';
@@ -30,10 +31,16 @@ function withLineHints(lesson) {
   return {
     ...lesson,
     visual: { ...lesson.visual, complexity: COMPLEXITY[`${lesson.topicId}/${lesson.subtopicId}`] },
-    practice: (rng) => build(rng).map(({ hintLine, ...q }) => {
-      const note = hintLine && lesson.lineNotes[hintLine];
-      return note ? { ...q, hint: lineHint(note) } : q;
-    }),
+    practice: (rng) => {
+      const questions = build(rng).map(({ hintLine, ...q }) => {
+        const note = hintLine && lesson.lineNotes[hintLine];
+        return note ? { ...q, hint: lineHint(note) } : q;
+      });
+      // A "fill in the missing line" exercise where the bank has verified lines (AU-09).
+      const key = `${lesson.topicId}/${lesson.subtopicId}`;
+      const fill = fillLine({ id: `${lesson.topicId}-${lesson.subtopicId}-fill`, code: lesson.code.python, entries: FILL_BANK[key], lineNotes: lesson.lineNotes, rng });
+      return fill ? [...questions, fill] : questions;
+    },
   };
 }
 

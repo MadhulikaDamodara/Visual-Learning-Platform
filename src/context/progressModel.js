@@ -27,13 +27,17 @@ export function newId() {
   return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
-export const emptyStats = () => ({ total: 0, correct: 0, byLesson: {} });
+export const emptyStats = () => ({ total: 0, correct: 0, byLesson: {}, latest: {} });
 export const emptyState = () => ({ progress: {}, bookmarks: {}, attempts: [], activity: [], stats: emptyStats() });
 
 /** All-time totals from a list of attempts (used for guests and for migrating old guest data). */
 export function statsFromAttempts(attempts) {
   const stats = emptyStats();
-  for (const a of attempts) {
+  for (const a of attempts) { // newest first: the first answer seen per question is its latest
+    if (a.questionId) { // very old guest data has no question ids
+      const l = (stats.latest[a.lessonKey] ??= {});
+      if (!(a.questionId in l)) l[a.questionId] = Boolean(a.correct);
+    }
     const s = (stats.byLesson[a.lessonKey] ??= { total: 0, correct: 0 });
     s.total++;
     stats.total++;
@@ -74,6 +78,7 @@ export function applyOp(state, op) {
       stats.total++;
       if (a.correct) { lesson.correct++; stats.correct++; }
       stats.byLesson[a.lessonKey] = lesson;
+      stats.latest = { ...(state.stats.latest ?? {}), [a.lessonKey]: { ...(state.stats.latest?.[a.lessonKey] ?? {}), [a.questionId]: a.correct } };
       return { ...state, attempts: [a, ...state.attempts].slice(0, MAX_LOCAL_ATTEMPTS), stats };
     }
     case 'visit': {
@@ -114,7 +119,7 @@ export function fromServer(data) {
   }));
   const activity = (data.activity ?? []).map((a) => ({ lessonKey: a.lesson_key, event: a.event, createdAt: a.created_at }));
   const s = data.stats;
-  const stats = s ? { total: s.total, correct: s.correct, byLesson: { ...s.by_lesson } } : statsFromAttempts(attempts);
+  const stats = s ? { total: s.total, correct: s.correct, byLesson: { ...s.by_lesson }, latest: s.latest ?? statsFromAttempts(attempts).latest } : statsFromAttempts(attempts);
   return { progress, bookmarks, attempts, activity, stats };
 }
 
@@ -182,6 +187,8 @@ export function loadGuestState() {
     if (Array.isArray(parsed.activity)) state.activity = parsed.activity;
     // Guest data saved before Batch 1 has no stats: derive them once from the attempts.
     state.stats = parsed.stats && typeof parsed.stats.total === 'number' ? parsed.stats : statsFromAttempts(state.attempts);
+    // Guest data saved before Batch 5 has no per-question results: derive them from the attempts.
+    if (!state.stats.latest) state.stats = { ...state.stats, latest: statsFromAttempts(state.attempts).latest };
   }
   // One-time migration from the original prototype's format.
   const legacy = readJson(LEGACY_KEY, null);
@@ -254,4 +261,19 @@ export function describeOp(op, titleOf = (k) => k) {
     case 'visit': return `recording your visit to “${lesson}”`;
     default: return 'saving a change';
   }
+}
+
+// ── Mastery (Stage 1 audit ED-04) ───────────────────────────────────────────
+export const MASTERY_THRESHOLD = 0.8;
+
+/**
+ * Mastery of one lesson from the most recent answer to each of its questions.
+ * `total` = number of questions in the lesson. Mastered when at least 80% of them
+ * were last answered correctly — independent of opening the lesson or "Mark complete".
+ */
+export function masteryFrom(latest, total) {
+  const answers = Object.values(latest ?? {});
+  const correct = Math.min(total, answers.filter(Boolean).length);
+  const needed = Math.ceil(MASTERY_THRESHOLD * total);
+  return { total, answered: Math.min(total, answers.length), correct, needed, mastered: total > 0 && correct >= needed };
 }

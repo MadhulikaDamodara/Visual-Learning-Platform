@@ -197,6 +197,8 @@ public class SimpleQueue {
     dequeue: 'Remove the element that has been waiting longest — the front.',
     peek: 'Look at the front without removing it.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: queueMisconceptions },
   practice: (rng) => [
     { id: 'q-mcq-1', type: 'mcq', prompt: 'enqueue 4, enqueue 7, dequeue, enqueue 2, dequeue — what is at the front now?', options: ['4', '7', '2', 'The queue is empty'], answer: 2, explanation: '[4] → [4,7] → [7] → [7,2] → [2]. Front = 2.', hint: 'Remove from the front, add at the rear.', check: () => traceQueueOps([{ op: 'enqueue', arg: 4 }, { op: 'enqueue', arg: 7 }, { op: 'dequeue' }, { op: 'enqueue', arg: 2 }, { op: 'dequeue' }]).at(-1).state.items[0] === 2 },
     { id: 'q-mcq-2', type: 'mcq', prompt: 'Why is Python\'s list.pop(0) a poor way to dequeue?', options: ['It removes the wrong element', 'It shifts all remaining elements: O(n)', 'It is not allowed on lists', 'It uses recursion'], answer: 1, explanation: 'Removing index 0 moves every other element left. collections.deque.popleft() is O(1).', hint: 'What happens to the remaining elements?' },
@@ -393,6 +395,8 @@ int main() {
     dequeue: 'The front slot holds the oldest element.',
     advance: 'Move front forward one slot, wrapping to 0 after the last index. Nothing is shifted.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: circularMisconceptions },
   practice: (rng) => [
     { id: 'cq-mcq-1', type: 'mcq', prompt: 'Capacity k = 5, front = 3, size = 4. At which index does the next enqueue write?', options: ['7', '2', '4', '0'], answer: 1, explanation: '(front + size) mod k = (3 + 4) mod 5 = 2.', hint: 'Use (front + size) mod k.' , check: (q) => { const ops = [1, 2, 3].map((v) => ({ op: 'enqueue', arg: v })).concat([{ op: 'dequeue' }, { op: 'dequeue' }, { op: 'dequeue' }], [4, 5, 6, 7, 8].map((v) => ({ op: 'enqueue', arg: v }))); const s = traceCircularQueue(ops, 5).filter((x) => x.line === 'rear').at(-1); return s.vars.front === 3 && s.vars.size === 4 && s.vars.rear === Number(q.options[q.answer]); } },
     { id: 'cq-mcq-2', type: 'mcq', prompt: 'What is the main advantage of a circular queue over a plain array queue that shifts on dequeue?', options: ['It can grow without limit', 'Dequeue is O(1) because nothing is shifted', 'It sorts the elements', 'It uses less than O(k) memory'], answer: 1, explanation: 'Only the front index moves, so dequeue is constant time.', hint: 'What does dequeue change?' },

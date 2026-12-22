@@ -101,6 +101,17 @@ An array stores elements at **contiguous memory locations**. Each element is acc
         ],
         ans: 2,
         exp: "When CPU loads arr[i], it loads nearby memory into cache. Next accesses arr[i+1], arr[i+2] are already cached — very fast."
+      },
+      {
+        q: "Why is reading a[i] from an array O(1)?",
+        opts: [
+          "Its address is base + i × element size, computed directly",
+          "The array is scanned from the start until index i",
+          "Because arrays are always sorted",
+          "Because i is usually small"
+        ],
+        ans: 0,
+        exp: "Array elements are stored contiguously, so the address of a[i] is one multiplication and one addition away — no scanning."
       }
     ],
     codes: {
@@ -219,6 +230,28 @@ Step:     for i = 0 to n-1 step k: process(arr[i])
         ],
         ans: 2,
         exp: "Must visit each element once — n iterations = O(n)."
+      },
+      {
+        q: "How many elements does a full traversal of an array of n elements visit?",
+        opts: [
+          "n",
+          "n − 1",
+          "log n",
+          "n²"
+        ],
+        ans: 0,
+        exp: "Every element is visited exactly once, so traversal is O(n)."
+      },
+      {
+        q: "Which Python loop visits every index of a from the last to the first?",
+        opts: [
+          "for i in range(len(a) - 1, -1, -1):",
+          "for i in range(len(a), 0, -1):",
+          "for i in range(len(a) - 1, 0, -1):",
+          "for i in range(-1, len(a)):"
+        ],
+        ans: 0,
+        exp: "range(len(a) − 1, −1, −1) yields n − 1, …, 0. range(len(a), 0, −1) starts at the invalid index n, and stopping at 0 (exclusive) skips index 0."
       }
     ],
     codes: {
@@ -311,6 +344,28 @@ arr[k] = val
         ],
         ans: 1,
         exp: "If we shift left-to-right, arr[k+1]=arr[k] overwrites arr[k+1] before we move it. Right-to-left preserves all values."
+      },
+      {
+        q: "Inserting a value at index 0 of an array holding n elements shifts how many elements?",
+        opts: [
+          "n",
+          "1",
+          "0",
+          "n / 2"
+        ],
+        ans: 0,
+        exp: "Every existing element moves one place right to make room, so it is O(n)."
+      },
+      {
+        q: "Appending at the END of a dynamic array that still has spare capacity costs…",
+        opts: [
+          "O(1)",
+          "O(n)",
+          "O(log n)",
+          "O(n²)"
+        ],
+        ans: 0,
+        exp: "Nothing has to move; only when the array is full does it reallocate (which makes appends amortised O(1))."
       }
     ],
     codes: {
@@ -412,6 +467,28 @@ Delete by value: find first (O(n)) then delete (O(n)).`,
         ],
         ans: 1,
         exp: "Shift arr[k]=arr[k+1], arr[k+1]=arr[k+2]... Left-to-right fills the gap without overwriting unprocessed elements."
+      },
+      {
+        q: "Deleting the element at index i of an array of n elements shifts how many elements?",
+        opts: [
+          "n − i − 1",
+          "i",
+          "n",
+          "1"
+        ],
+        ans: 0,
+        exp: "Every element after index i moves one place left."
+      },
+      {
+        q: "Why is deleting the LAST element of an array O(1)?",
+        opts: [
+          "No elements after it need to shift",
+          "Because arrays are linked lists underneath",
+          "Because the array is sorted",
+          "It is not O(1)"
+        ],
+        ans: 0,
+        exp: "With nothing after it, only the size changes."
       }
     ],
     codes: {
@@ -508,14 +585,40 @@ while lo<=hi:
         ],
         ans: 1,
         exp: "Binary search needs sorted order to correctly eliminate half the array each step."
+      },
+      {
+        q: "At most how many comparisons does binary search need on 16 sorted elements?",
+        opts: [
+          "5",
+          "4",
+          "8",
+          "16"
+        ],
+        ans: 0,
+        exp: "⌊log₂ 16⌋ + 1 = 5: each comparison halves the range 16 → 8 → 4 → 2 → 1."
       }
     ],
     codes: {
       cpp: `#include <iostream>
 #include <vector>
 using namespace std;
-int linear(const vector<int>& a, int t){for(int i=0;i<a.size();i++)if(a[i]==t)return i;return -1;}
-int binary(const vector<int>& a, int t){int lo=0,hi=a.size()-1;while(lo<=hi){int m=lo+(hi-lo)/2;if(a[m]==t)return m;else if(a[m]<t)lo=m+1;else hi=m-1;}return -1;}
+int linear(const vector<int>& a, int t) {
+    for (size_t i = 0; i < a.size(); i++)
+        if (a[i] == t) return (int)i;
+    return -1;
+}
+
+int binary(const vector<int>& a, int t) {
+    int lo = 0, hi = (int)a.size() - 1;
+    while (lo <= hi) {
+        int m = lo + (hi - lo) / 2;
+        if (a[m] == t) return m;
+        else if (a[m] < t) lo = m + 1;
+        else hi = m - 1;
+    }
+    return -1;
+}
+
 int main(){
     vector<int> u={64,25,12,22,11,90,34};
     vector<int> s={5,12,18,23,34,42,56,67,78,90};
@@ -525,12 +628,28 @@ int main(){
     return 0;
 }`,
       java: `public class Searching {
-    static int linear(int[]a,int t){for(int i=0;i<a.length;i++)if(a[i]==t)return i;return -1;}
-    static int binary(int[]a,int t){int lo=0,hi=a.length-1;while(lo<=hi){int m=lo+(hi-lo)/2;if(a[m]==t)return m;else if(a[m]<t)lo=m+1;else hi=m-1;}return -1;}
-    public static void main(String[]args){
-        int[]u={64,25,12,22,11,90,34}, s={5,12,18,23,34,42,56,67,78,90};
-        System.out.println("Linear 22: "+linear(u,22));
-        System.out.println("Binary 42: "+binary(s,42));
+    static int linear(int[] a, int t) {
+        for (int i = 0; i < a.length; i++)
+            if (a[i] == t) return i;
+        return -1;
+    }
+
+    static int binary(int[] a, int t) {
+        int lo = 0, hi = a.length - 1;
+        while (lo <= hi) {
+            int m = lo + (hi - lo) / 2;
+            if (a[m] == t) return m;
+            else if (a[m] < t) lo = m + 1;
+            else hi = m - 1;
+        }
+        return -1;
+    }
+
+    public static void main(String[] args) {
+        int[] u = {64, 25, 12, 22, 11, 90, 34};
+        int[] s = {5, 12, 18, 23, 34, 42, 56, 67, 78, 90};
+        System.out.println("Linear 22: " + linear(u, 22));
+        System.out.println("Binary 42: " + binary(s, 42));
     }
 }`,
       python: `def linear(arr,t):
@@ -605,6 +724,28 @@ Finds shortest path from source to all vertices in weighted graph (non-negative 
         ],
         ans: 1,
         exp: "Once vertex extracted = distance finalized. But a later negative edge could reduce it — violating the greedy assumption."
+      },
+      {
+        q: "Dijkstra's algorithm can give WRONG answers when…",
+        opts: [
+          "some edge weights are negative",
+          "the graph has cycles",
+          "the graph is undirected",
+          "several edges have the same weight"
+        ],
+        ans: 0,
+        exp: "It assumes a vertex's distance is final once it is taken from the priority queue; a negative edge found later could still lower it. Use Bellman–Ford instead."
+      },
+      {
+        q: "In the listing, what is the line `if dist > d[u]: continue` for?",
+        opts: [
+          "To skip stale queue entries for vertices that were already reached more cheaply",
+          "To stop as soon as the target is reached",
+          "To reject negative weights",
+          "It is needed only to make the loop terminate"
+        ],
+        ans: 0,
+        exp: "The same vertex can be pushed several times with different distances; only the entry matching the current best distance is processed."
       }
     ],
     codes: {
@@ -614,53 +755,107 @@ Finds shortest path from source to all vertices in weighted graph (non-negative 
 #include <climits>
 using namespace std;
 typedef pair<int,int> pii;
-vector<int> dijkstra(int src,int V,vector<vector<pii>>&adj){
-    vector<int>d(V,INT_MAX);
-    priority_queue<pii,vector<pii>,greater<pii>>pq;
-    d[src]=0; pq.push({0,src});
-    while(!pq.empty()){
-        auto[dist,u]=pq.top();pq.pop();
-        if(dist>d[u])continue;
-        for(auto[w,v]:adj[u])if(d[u]+w<d[v]){d[v]=d[u]+w;pq.push({d[v],v});}
+// adj[u] holds edges {weight, v}
+vector<int> dijkstra(int src, int V, vector<vector<pii>>& adj) {
+    vector<int> d(V, INT_MAX);
+    priority_queue<pii, vector<pii>, greater<pii>> pq;   // min-heap of {distance, vertex}
+    d[src] = 0;
+    pq.push({0, src});
+    while (!pq.empty()) {
+        auto [dist, u] = pq.top();
+        pq.pop();
+        if (dist > d[u]) continue;                       // a stale entry
+        for (auto [w, v] : adj[u]) {
+            if (d[u] + w < d[v]) {                       // relax the edge u → v
+                d[v] = d[u] + w;
+                pq.push({d[v], v});
+            }
+        }
     }
     return d;
 }
-int main(){
-    int V=5; vector<vector<pii>>adj(V);
-    adj[0].push_back({4,1});adj[0].push_back({2,2});
-    adj[1].push_back({5,3});adj[2].push_back({1,1});adj[2].push_back({8,3});adj[3].push_back({2,4});
-    auto d=dijkstra(0,V,adj);
-    for(int i=0;i<V;i++)cout<<"0->"<<i<<"="<<d[i]<<endl;
+
+int main() {
+    int V = 5;
+    vector<vector<pii>> adj(V);
+    adj[0].push_back({4, 1});
+    adj[0].push_back({2, 2});
+    adj[1].push_back({5, 3});
+    adj[2].push_back({1, 1});
+    adj[2].push_back({8, 3});
+    adj[3].push_back({2, 4});
+    auto d = dijkstra(0, V, adj);
+    for (int i = 0; i < V; i++) cout << "0->" << i << "=" << d[i] << endl;
 }`,
       java: `import java.util.*;
 public class Dijkstra {
-    static int[]dijkstra(int src,int V,List<List<int[]>>adj){
-        int[]d=new int[V];Arrays.fill(d,Integer.MAX_VALUE);d[src]=0;
-        PriorityQueue<int[]>pq=new PriorityQueue<>(Comparator.comparingInt(a->a[0]));
-        pq.offer(new int[]{0,src});
-        while(!pq.isEmpty()){int[]c=pq.poll();int dist=c[0],u=c[1];if(dist>d[u])continue;for(int[]e:adj.get(u)){int w=e[0],v=e[1];if(d[u]+w<d[v]){d[v]=d[u]+w;pq.offer(new int[]{d[v],v});}}}
+    // adj.get(u) holds edges {weight, v}
+    static int[] dijkstra(int src, int V, List<List<int[]>> adj) {
+        int[] d = new int[V];
+        Arrays.fill(d, Integer.MAX_VALUE);
+        d[src] = 0;
+        PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(x -> x[0]));
+        pq.offer(new int[] {0, src});
+        while (!pq.isEmpty()) {
+            int[] top = pq.poll();
+            int dist = top[0], u = top[1];
+            if (dist > d[u]) continue;          // a stale entry: u was already reached more cheaply
+            for (int[] e : adj.get(u)) {
+                int w = e[0], v = e[1];
+                if (d[u] + w < d[v]) {          // relax the edge u → v
+                    d[v] = d[u] + w;
+                    pq.offer(new int[] {d[v], v});
+                }
+            }
+        }
         return d;
     }
-    public static void main(String[]a){
-        int V=5;List<List<int[]>>adj=new ArrayList<>();for(int i=0;i<V;i++)adj.add(new ArrayList<>());
-        adj.get(0).add(new int[]{4,1});adj.get(0).add(new int[]{2,2});adj.get(1).add(new int[]{5,3});adj.get(2).add(new int[]{1,1});adj.get(2).add(new int[]{8,3});adj.get(3).add(new int[]{2,4});
-        int[]d=dijkstra(0,V,adj);for(int i=0;i<V;i++)System.out.println("0->"+i+"="+d[i]);
+
+    static void addEdge(List<List<int[]>> adj, int u, int v, int w) {
+        adj.get(u).add(new int[] {w, v});
+    }
+
+    public static void main(String[] args) {
+        int V = 5;
+        List<List<int[]>> adj = new ArrayList<>();
+        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());
+        addEdge(adj, 0, 1, 4);
+        addEdge(adj, 0, 2, 2);
+        addEdge(adj, 1, 3, 5);
+        addEdge(adj, 2, 1, 1);
+        addEdge(adj, 2, 3, 8);
+        addEdge(adj, 3, 4, 2);
+        int[] d = dijkstra(0, V, adj);
+        for (int i = 0; i < V; i++) System.out.println("0->" + i + "=" + d[i]);
     }
 }`,
       python: `import heapq
-def dijkstra(src,V,adj):
-    d=[float('inf')]*V; d[src]=0
-    heap=[(0,src)]
+
+
+def dijkstra(src, V, adj):
+    """adj[u] is a list of (weight, v) edges."""
+    d = [float("inf")] * V
+    d[src] = 0
+    heap = [(0, src)]                 # min-heap of (distance, vertex)
     while heap:
-        dist,u=heapq.heappop(heap)
-        if dist>d[u]:continue
-        for w,v in adj[u]:
-            if d[u]+w<d[v]:d[v]=d[u]+w;heapq.heappush(heap,(d[v],v))
+        dist, u = heapq.heappop(heap)
+        if dist > d[u]: continue      # a stale entry: u was already reached more cheaply
+        for w, v in adj[u]:
+            if d[u] + w < d[v]:       # relax the edge u → v
+                d[v] = d[u] + w
+                heapq.heappush(heap, (d[v], v))
     return d
-V=5;adj=[[]for _ in range(V)]
-adj[0]+=[(4,1),(2,2)];adj[1]+=[(5,3)];adj[2]+=[(1,1),(8,3)];adj[3]+=[(2,4)]
-d=dijkstra(0,V,adj)
-for i,x in enumerate(d):print(f"0->{i}={x}")`
+
+
+V = 5
+adj = [[] for _ in range(V)]
+adj[0] += [(4, 1), (2, 2)]
+adj[1] += [(5, 3)]
+adj[2] += [(1, 1), (8, 3)]
+adj[3] += [(2, 4)]
+d = dijkstra(0, V, adj)
+for i, x in enumerate(d):
+    print(f"0->{i}={x}")`
     }
   },
   "strings/string-operations": {
@@ -744,6 +939,28 @@ for i,x in enumerate(d):print(f"0->{i}={x}")`
         ],
         ans: 1,
         exp: "Java strings are immutable. Each concatenation creates a new string, copying all existing characters. n concatenations = O(1+2+...+n) = O(n²). Use StringBuilder!"
+      },
+      {
+        q: "Strings in Python and Java are immutable. What does s + t do?",
+        opts: [
+          "Creates a new string; s and t are unchanged",
+          "Appends t to s in place",
+          "Changes t",
+          "Raises an error"
+        ],
+        ans: 0,
+        exp: "Immutable strings are never changed; concatenation builds a new string."
+      },
+      {
+        q: "Building a string of n characters with s = s + c in a loop costs, in the naive model…",
+        opts: [
+          "O(n²) — each concatenation copies the string so far",
+          "O(n)",
+          "O(log n)",
+          "O(1)"
+        ],
+        ans: 0,
+        exp: "Copying 1 + 2 + … + n characters is O(n²). Collect the pieces in a list and join them once (or use StringBuilder) for O(n)."
       }
     ],
     codes: {
@@ -934,6 +1151,28 @@ print(f"Count 'l': {s.count('l')}")`
         ],
         ans: 2,
         exp: "Inorder traversal (Left→Root→Right) visits nodes in ascending order for any BST. This is a fundamental BST property."
+      },
+      {
+        q: "With height counted in levels (a single node has height 1, as in the listing), at most how many nodes does a binary tree of height h have?",
+        opts: [
+          "2^h − 1",
+          "2h",
+          "h²",
+          "2^(h + 1)"
+        ],
+        ans: 0,
+        exp: "Level k holds at most 2^(k−1) nodes; 1 + 2 + … + 2^(h−1) = 2^h − 1."
+      },
+      {
+        q: "Which traversal visits the nodes level by level, left to right?",
+        opts: [
+          "Level order, using a queue",
+          "Inorder",
+          "Preorder",
+          "Postorder"
+        ],
+        ans: 0,
+        exp: "A queue processes nodes in the order they are discovered, one level at a time."
       }
     ],
     codes: {
@@ -968,20 +1207,48 @@ int main(){
 }`,
       java: `import java.util.*;
 public class BinaryTree {
-    static class Node{int val;Node left,right;Node(int v){val=v;}}
-    static void inorder(Node r){if(r==null)return;inorder(r.left);System.out.print(r.val+" ");inorder(r.right);}
-    static void levelOrder(Node root){
-        if(root==null)return;
-        Queue<Node> q=new LinkedList<>();q.offer(root);
-        while(!q.isEmpty()){Node n=q.poll();System.out.print(n.val+" ");if(n.left!=null)q.offer(n.left);if(n.right!=null)q.offer(n.right);}
+    static class Node {
+        int val;
+        Node left, right;
+        Node(int v) { val = v; }
     }
-    static int height(Node r){return r==null?0:1+Math.max(height(r.left),height(r.right));}
-    public static void main(String[] a){
-        Node root=new Node(1);root.left=new Node(2);root.right=new Node(3);
-        root.left.left=new Node(4);root.left.right=new Node(5);
-        System.out.print("Inorder: ");inorder(root);System.out.println();
-        System.out.print("Level order: ");levelOrder(root);System.out.println();
-        System.out.println("Height: "+height(root));
+
+    static void inorder(Node r) {
+        if (r == null) return;
+        inorder(r.left);
+        System.out.print(r.val + " ");
+        inorder(r.right);
+    }
+
+    static void levelOrder(Node root) {
+        if (root == null) return;
+        Queue<Node> q = new LinkedList<>();
+        q.offer(root);
+        while (!q.isEmpty()) {
+            Node n = q.poll();
+            System.out.print(n.val + " ");
+            if (n.left != null) q.offer(n.left);
+            if (n.right != null) q.offer(n.right);
+        }
+    }
+
+    static int height(Node r) {
+        return r == null ? 0 : 1 + Math.max(height(r.left), height(r.right));
+    }
+
+    public static void main(String[] args) {
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        root.left.right = new Node(5);
+        System.out.print("Inorder: ");
+        inorder(root);
+        System.out.println();
+        System.out.print("Level order: ");
+        levelOrder(root);
+        System.out.println();
+        System.out.println("Height: " + height(root));
     }
 }`,
       python: `from collections import deque
@@ -1090,6 +1357,28 @@ return max_flow
         ],
         ans: 1,
         exp: "The maximum flow from s to t equals the capacity of the minimum cut — the smallest set of edges whose removal disconnects s from t. A fundamental result in combinatorics."
+      },
+      {
+        q: "In Ford–Fulkerson, an augmenting path is…",
+        opts: [
+          "a path from source to sink on which every edge still has residual capacity",
+          "a shortest path in the original graph",
+          "a cycle with positive capacity",
+          "any path from the sink back to the source"
+        ],
+        ans: 0,
+        exp: "Pushing flow along such a path increases the total flow by the smallest residual capacity on it."
+      },
+      {
+        q: "What does the max-flow min-cut theorem state?",
+        opts: [
+          "The maximum flow equals the capacity of a minimum cut",
+          "The maximum flow equals the number of edges",
+          "The maximum flow is the sum of all capacities",
+          "Flows and cuts are unrelated"
+        ],
+        ans: 0,
+        exp: "When no augmenting path is left, the vertices reachable from the source define a cut whose capacity equals the flow."
       }
     ],
     codes: {

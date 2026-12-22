@@ -37,7 +37,7 @@ describe('guest storage', () => {
 
   it('survives corrupt storage', () => {
     localStorage.setItem(GUEST_KEY, '{not json');
-    expect(loadGuestState()).toEqual({ progress: {}, bookmarks: {}, attempts: [], activity: [], stats: { total: 0, correct: 0, byLesson: {} } });
+    expect(loadGuestState()).toEqual({ progress: {}, bookmarks: {}, attempts: [], activity: [], stats: { total: 0, correct: 0, byLesson: {}, latest: {} } });
   });
 });
 

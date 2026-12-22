@@ -19,6 +19,7 @@
  * gives the same session, which keeps tests and bug reports reproducible.
  */
 import { parseIntList, seededRandom } from '../engine/inputs';
+import { parseMarkedCode } from '../engine/codeMarkers';
 
 // ── Seeded randomness ───────────────────────────────────────────────────────
 
@@ -77,6 +78,44 @@ function generate({ id, input, randomInput, rng, build, trace }) {
 // ── Question generators ─────────────────────────────────────────────────────
 
 /**
+ * Message "shape": numbers, quoted characters, null and value lists replaced by #, so
+ * two messages produced by the same template have the same shape. Used to make sure a
+ * wrong option is worded exactly like a real step (tests, and predict mode).
+ */
+export const messageShape = (m) => m.replace(/-?\d+/g, '#').replace(/'[^']'/g, "'#'").replace(/"[^"]*"/g, '"#"').replace(/\bnull\b/g, '#')
+  .replace(/#( → #)+/g, '#').replace(/\[(#(, #)*)?\]/g, '[#]').replace(/s\b/g, '');
+
+/**
+ * Options for "what happens after step i?" — shared by practice questions and the
+ * visualizer's predict mode (ED-06). Returns { options, answer, fromMisconception } or null.
+ * Rules: the current step's text must be unique; the opening/closing narration, the
+ * current step and anything that really happens later are never options.
+ */
+export function predictOptions({ steps, i, input, misconceptions, usePastSteps = true, rng, requireMisconception = false, sameWording = false }) {
+  const cur = steps[i];
+  const next = steps[i + 1];
+  if (i < 1 || !cur || !next) return null;
+  if (steps.some((s, k) => k !== i && s.message === cur.message)) return null;
+  const banned = new Set([next.message, cur.message, steps[0].message, steps.at(-1).message, ...steps.slice(i + 2).map((s) => s.message)]);
+  const shapes = sameWording ? new Set(steps.map((s) => messageShape(s.message))) : null;
+  const pool = [];
+  const add = (m) => {
+    if (!m || banned.has(m) || pool.includes(m) || /undefined|NaN/.test(m)) return;
+    if (shapes && !shapes.has(messageShape(m))) return; // only options worded like a real step of this trace
+    pool.push(m);
+  };
+  let fromMisconception = 0;
+  for (const m of misconceptions?.({ cur, next, steps, i, input }) ?? []) { const before = pool.length; add(m); fromMisconception += pool.length - before; }
+  if (requireMisconception && fromMisconception === 0) return null;
+  if (usePastSteps) {
+    for (let j = i - 1; j >= 1; j--) if (steps[j].line === next.line) add(steps[j].message);
+    for (let j = i - 1; j >= 1; j--) if (steps[j].line !== null) add(steps[j].message);
+  }
+  if (pool.length < 2) return null;
+  return { ...reorder([next.message, ...pool.slice(0, 3)], 0, rng), fromMisconception: Math.min(3, fromMisconception) };
+}
+
+/**
  * "What happens next?" — pick a step and offer the true next step's message among
  * plausible wrong ones (ED-02):
  *  1. `misconceptions(ctx)` — what a student with a typical misconception would
@@ -100,20 +139,10 @@ export function predictNext({ id, trace, input, randomInput, rng, pickIndex, con
       const i = pickIndex(steps, rng ?? createRng(hash(id)));
       const cur = steps[i];
       const next = steps[i + 1];
-      if (i < 1 || !cur || !next) return null;
-      // The current step must be unambiguous: if its text occurs elsewhere, "what happens next" has two answers.
-      if (steps.some((s, k) => k !== i && s.message === cur.message)) return null;
-      const banned = new Set([next.message, cur.message, steps[0].message, steps.at(-1).message, ...steps.slice(i + 2).map((s) => s.message)]);
-      const pool = [];
-      const add = (m) => { if (m && !banned.has(m) && !pool.includes(m)) pool.push(m); };
-      for (const m of misconceptions?.({ cur, next, steps, i, input: inp }) ?? []) add(m);
-      if (usePastSteps) {
-        for (let j = i - 1; j >= 1; j--) if (steps[j].line === next.line) add(steps[j].message);
-        for (let j = i - 1; j >= 1; j--) if (steps[j].line !== null) add(steps[j].message);
-      }
-      if (pool.length < 2) return null;
+      const built = predictOptions({ steps, i, input: inp, misconceptions, usePastSteps, rng: rng ?? createRng(hash(id)) });
+      if (!built) return null;
+      const { options, answer } = built;
       const label = inputLabel === undefined ? defaultLabel(inp) : resolve(inputLabel, inp);
-      const { options, answer } = reorder([next.message, ...pool.slice(0, 3)], 0, rng ?? createRng(hash(id)));
       return {
         id,
         type: 'predict-next',
@@ -149,6 +178,37 @@ export function traceState({ id, trace, input, randomInput, rng, pick, select = 
       };
     },
   });
+}
+
+/**
+ * "Fill in the missing line" (Stage 1 audit AU-09, short-term). `entries` come from
+ * fillLineBank.json, built by scripts/build_fill_line_bank.py: every wrong option was
+ * run in place of the real line and changes what the lesson's program prints (or makes
+ * it crash or hang). Returns null if the bank no longer matches the code (a test catches that).
+ */
+export function fillLine({ id, code, entries, lineNotes = {}, rng }) {
+  const lines = parseMarkedCode(code).lines;
+  // Only lines that match the bank and occur once (otherwise the code shown elsewhere gives the answer away).
+  const usable = (entries ?? []).filter((e) => lines[e.index]?.trimEnd() === e.original && lines.filter((l) => l.trim() === e.original.trim()).length === 1);
+  if (!usable.length) return null;
+  const r = rng ?? createRng(hash(id));
+  const e = pickOne(r, usable);
+  const indent = e.original.match(/^\s*/)[0];
+  const shown = lines.map((l, k) => (k === e.index ? `${indent}______________   # ← missing line` : l)).join('\n');
+  const wrong = shuffled(r, e.wrong).slice(0, 3).map((w) => w.trim());
+  const { options, answer } = reorder([e.original.trim(), ...wrong], 0, r);
+  const note = lineNotes[e.key];
+  return {
+    id,
+    type: 'fill-line',
+    prompt: 'Which line belongs in the gap? (Python)',
+    code: shown,
+    options,
+    answer,
+    explanation: `The missing line is “${e.original.trim()}”.${note ? ` ${note}` : ''} Each other option was run in its place and changes what the program prints (or makes it crash or never finish).`,
+    hint: note ? `What the missing line has to do: ${note}` : 'Read the lines just above and below the gap.',
+    fill: { entry: e }, // (not `meta`: that marks questions generated from random inputs)
+  };
 }
 
 /** The lesson's note for a code line, turned into a predict-next hint (ED-03). */

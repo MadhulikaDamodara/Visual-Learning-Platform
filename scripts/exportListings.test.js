@@ -27,6 +27,12 @@ it('exports listings', () => {
       const javaClass = lang === 'java' ? (text.match(/public\s+class\s+(\w+)/)?.[1] ?? 'Main') : null;
       const file = lang === 'python' ? 'main.py' : lang === 'cpp' ? 'main.cpp' : `${javaClass}.java`;
       writeFileSync(join(dir, file), text);
+      // For the fill-in-the-line bank (AU-09): which lines carry a code marker.
+      if (lang === 'python' && name.startsWith('legacy__') === false) {
+        const parsed = parseMarkedCode(src);
+        const marked = Object.entries(parsed.lineMap).flatMap(([key, nums]) => nums.map((n) => ({ index: n - 1, key })));
+        writeFileSync(join(dir, 'lines.json'), JSON.stringify({ lesson: name.replace('__', '/'), lines: parsed.lines, marked }));
+      }
     }
   }
 });

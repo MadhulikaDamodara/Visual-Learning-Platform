@@ -9,6 +9,33 @@ from datetime import datetime, timezone
 
 from flask import current_app, g
 
+
+def _rebuild_attempts(types):
+    """SQL that rebuilds `attempts` with a new question_type CHECK, keeping rows, ids, indexes and the id counter."""
+    return """
+    CREATE TABLE attempts_new (
+        id            INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        lesson_key    TEXT    NOT NULL,
+        question_id   TEXT    NOT NULL,
+        question_type TEXT    NOT NULL CHECK (question_type IN (""" + types + """)),
+        correct       INTEGER NOT NULL CHECK (correct IN (0, 1)),
+        hint_used     INTEGER NOT NULL DEFAULT 0 CHECK (hint_used IN (0, 1)),
+        created_at    TEXT    NOT NULL,
+        client_id     TEXT
+    );
+    INSERT INTO attempts_new (id, user_id, lesson_key, question_id, question_type, correct, hint_used, created_at, client_id)
+        SELECT id, user_id, lesson_key, question_id, question_type, correct, hint_used, created_at, client_id FROM attempts;
+    DELETE FROM sqlite_sequence WHERE name = 'attempts_new';
+    INSERT INTO sqlite_sequence (name, seq) SELECT 'attempts_new', seq FROM sqlite_sequence WHERE name = 'attempts';
+    DROP TABLE attempts;
+    ALTER TABLE attempts_new RENAME TO attempts;
+    CREATE INDEX idx_attempts_user_time ON attempts (user_id, created_at DESC);
+    CREATE UNIQUE INDEX idx_attempts_client ON attempts (user_id, client_id) WHERE client_id IS NOT NULL;
+    CREATE INDEX idx_attempts_user_lesson ON attempts (user_id, lesson_key);
+    """
+
+
 # Each migration is applied once, in order. Add new ones to the END only.
 MIGRATIONS = [
     # v1 — initial schema
@@ -74,7 +101,21 @@ MIGRATIONS = [
     CREATE UNIQUE INDEX idx_activity_client ON activity (user_id, client_id) WHERE client_id IS NOT NULL;
     CREATE INDEX idx_attempts_user_lesson ON attempts (user_id, lesson_key);
     """,
+    # v3 — allow the 'fill-line' question type (Batch 5, AU-09). SQLite cannot change a
+    # CHECK constraint in place, so the attempts table is rebuilt (the documented
+    # "new table, copy, drop, rename" procedure) inside the migration's transaction.
+    # Every row keeps its id (mastery relies on id order) and the AUTOINCREMENT
+    # counter is carried over, so ids are never reused. Rollback: ROLLBACK_V3 below.
+    _rebuild_attempts("'mcq', 'predict-next', 'predict-output', 'find-error', 'trace', 'fill-line'"),
 ]
+
+# Rolls a v3 database back to v2 (run it after a backup, with the previous code version).
+# 'fill-line' answers cannot be stored under the v2 constraint, so they are deleted first.
+ROLLBACK_V3 = (
+    "BEGIN; DELETE FROM attempts WHERE question_type = 'fill-line';"
+    + _rebuild_attempts("'mcq', 'predict-next', 'predict-output', 'find-error', 'trace'")
+    + "PRAGMA user_version = 2; COMMIT;"
+)
 
 
 def utcnow():

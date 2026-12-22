@@ -5,6 +5,8 @@
 
 > **Post-audit correction (Batch 1, 2026-12-21).** A later audit ([STAGE1_AUDIT_REPORT.md](../reports/STAGE1_AUDIT_REPORT.md)) found that this report overstated persistence reliability. The Stage 1 tests covered only the happy path, and four confirmed defects could silently lose or misreport student data: AU-01 failed saves shown as saved, AU-02 guest tabs overwriting each other, AU-03 expired sessions not detected, AU-04 wrong statistics after 300 answers. Statements below such as "persist user data correctly", "no open high or medium findings" and "no critical broken workflows" were **not accurate for Stage 1**. These defects are now fixed and covered by failure-path tests (Batch 1: 23 unit, 15 API, 8 browser tests; totals now 329 Vitest + 2 skipped, 75 pytest, 39 Playwright, all passing). See [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSISTENCE.md). Batch 2 (2026-12-22) then fixed the portability and hygiene findings (cross-platform scripts, drawer focus, rate-limiter memory, guest reset, CI workflow); totals are now 339 Vitest + 2 skipped, 80 pytest, 41 Playwright. The MIT licence was then added at the owner's request. Batch 3 made practice randomised and misconception-based and corrected the heap sort complexity (totals now 392 Vitest + 2 skipped, 80 pytest, 41 Playwright). Batch 4 added 8 interactive lessons (hashing, recursion, strings, heaps; 30 in total) and complexity in the Visualize tab (totals now 538 Vitest + 2 skipped, 80 pytest, 51 Playwright; 117 listings). Batch 5 remains open, so the completion assessment in §11 still stands only for the Stage 1 scope, with those findings outstanding.
 
+> **Update after the audit batches (Batch 5, 2026-12-22).** This report describes the Stage 1 delivery. Five remediation batches followed ([audit report](../reports/STAGE1_AUDIT_REPORT.md), [status](../reports/PROJECT_STATUS.md)): reliable saving (1), portability and CI (2), practice quality (3), 8 more lessons and complexity in the visualizer (4), and learning aids (5: mastery, predict mode, comparison page, worked examples, fill-in-the-line questions, better reading lessons). Current numbers are in the [test execution report §9](../11_TESTING_AND_QUALITY/TEST_EXECUTION_REPORT.md#9-batch-5-learning-experience-run). Running students' own code (AU-09 long-term) is still open.
+
 ---
 
 ## 1. Executive summary
@@ -94,7 +96,7 @@ README; docs 00–08 and 10–17 (09 AI/ML omitted because nothing AI/ML exists)
 ## 9. Roadmap (next stages)
 
 1. **Stage 2 (DSA):** heaps as a topic (min-heap/priority queue), tries, doubly/circular lists, AVL, Dijkstra, MST (Kruskal/Prim with union-find), topological sort, LIS/LCS. The engine and lesson schema support these without architectural change.
-2. **Practice:** code-writing exercises with tests (needs a sandboxed runner, e.g. a self-hosted Piston or Pyodide).
+2. **Practice:** code-writing exercises with tests (needs a sandboxed runner, e.g. a self-hosted Piston or Pyodide). Batch 5 added verified fill-in-the-line questions as a first step.
 3. **Stage 3:** other subjects; the "trace + view" pattern applies to CPU scheduling, page replacement, B+ trees and SQL joins.
 4. **Stage 4:** AI tutor. Start rule-based (misconception → hint → deep link to the relevant step), then an optional pluggable LLM provider.
 5. **Platform:** CI, HTTPS hosting, password reset, teacher dashboards.

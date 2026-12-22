@@ -296,6 +296,8 @@ int main() {
     'd-successor': 'Two children: the in-order successor is the leftmost node of the right subtree.',
     'd-replace': 'Copy the successor\'s key here, then remove the successor from the right subtree.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: bstMisconceptions },
   practice: (rng) => [
     { id: 'bst-mcq-1', type: 'mcq', prompt: 'Inserting 10, 20, 30, 40, 50 (in that order) into an empty BST gives a tree of height…', options: ['2 (balanced)', '3', '5 (a chain)', '1'], answer: 2, explanation: 'Each key is larger than all previous ones, so every insert goes right: the tree is a linked list with 5 levels. Operations become O(n).', hint: 'Where does each new key go?' , check: (q) => treeHeight(traceBstOps([10, 20, 30, 40, 50], []).at(-1).state.root) === parseInt(q.options[q.answer], 10) },
     { id: 'bst-mcq-2', type: 'mcq', prompt: 'Which traversal of a BST outputs the keys in sorted order?', options: ['Preorder', 'Inorder', 'Postorder', 'Level order'], answer: 1, explanation: 'Inorder visits left subtree, node, right subtree — exactly ascending order by the BST property.', hint: 'Left < node < right.' },
@@ -577,6 +579,8 @@ public class Traversals {
     'lvl-visit': 'Take the oldest node from the queue and visit it.',
     'lvl-enqueue': 'Its children join the back of the queue, so the next level is visited after this one.',
   },
+  // Predict-before-you-step mode in the visualizer (ED-06) reuses the practice misconceptions.
+  predict: { misconceptions: (ctx) => (ctx.input.order === 'levelorder' ? [] : traversalMisconceptions(ctx)), usePastSteps: false },
   practice: (rng) => {
     // One random tree for both tracing questions (they refer to the same tree).
     const tree = rng ? randomDistinct(7, 10, 99, rng) : [50, 30, 70, 20, 40, 60, 80];

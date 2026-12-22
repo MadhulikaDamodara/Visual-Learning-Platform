@@ -14,6 +14,7 @@
     "lint": "eslint src scripts e2e playwright.config.js vite.config.js",
     "e2e": "playwright test",
     "verify:listings": "node scripts/py.mjs listings",
+    "build:fill-bank": "node scripts/py.mjs fill-bank",
     "test:backend": "node scripts/py.mjs test",
     "perf:traces": "vitest run --config scripts/perf/perf.config.js"
   },

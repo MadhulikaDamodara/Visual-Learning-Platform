@@ -4,6 +4,7 @@
 //   node scripts/py.mjs test [pytest args]   run the backend tests       (npm run test:backend)
 //   node scripts/py.mjs e2e-server            fresh DB + Flask API for E2E (used by playwright.config.js)
 //   node scripts/py.mjs listings              compile/run code listings   (npm run verify:listings)
+//   node scripts/py.mjs fill-bank             rebuild the fill-in-the-line bank (npm run build:fill-bank)
 //
 // Python is chosen in this order: $VLP_PYTHON, the backend virtualenv
 // (backend/.venv/Scripts/python.exe on Windows, backend/.venv/bin/python elsewhere),
@@ -80,11 +81,17 @@ function main([command, ...rest]) {
       env: { ...process.env, VLP_SECRET_KEY: process.env.VLP_SECRET_KEY || 'e2e-secret', VLP_DATABASE: db },
     });
   }
+  if (command === 'fill-bank') {
+    const py = findPython({ allowSystem: true }) ?? fail('Python 3 not found. Install it or set VLP_PYTHON.');
+    const exported = spawnSync(process.execPath, [join(ROOT, 'node_modules', 'vitest', 'vitest.mjs'), 'run', '--config', 'scripts/listings.config.js'], { cwd: ROOT, stdio: 'inherit' });
+    if (exported.status !== 0) fail('Exporting the listings failed.');
+    return run(py[0], [...py.slice(1), '-I', join('scripts', 'build_fill_line_bank.py')], { cwd: ROOT });
+  }
   if (command === 'listings') {
     const py = findPython({ allowSystem: true }) ?? fail('Python 3 not found. Install it or set VLP_PYTHON.');
     return run(py[0], [...py.slice(1), '-I', join('scripts', 'verify_listings.py'), ...rest], { cwd: ROOT });
   }
-  fail('Usage: node scripts/py.mjs <test | e2e-server | listings> [args]');
+  fail('Usage: node scripts/py.mjs <test | e2e-server | listings | fill-bank> [args]');
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

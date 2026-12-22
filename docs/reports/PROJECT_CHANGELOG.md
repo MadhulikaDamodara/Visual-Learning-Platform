@@ -2,6 +2,27 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.5.0] — 2026-12-22 — Batch 5: learning experience (audit remediation)
+
+### Added
+- **ED-07** Worked example on every Learn tab: four snapshots of the lesson's own default trace (start, ⅓, ⅔, end), each scaled to fit its card. "Before this lesson" / "Builds towards" links (`src/lessons/prerequisites.js`, all 30 lessons, no cycles).
+- **ED-04** Mastery: a lesson is mastered when at least 80 % of its questions were answered correctly **on their latest attempt**. Shown in the lesson header ("Mastery c/t" or "Mastered"), in the practice summary (with a "Mark lesson complete" button once mastered) and on the dashboard ("lessons mastered" card, per-topic count). The server returns the latest answer per question as `stats.latest`.
+- **ED-06** "Predict before you step" in the visualizer: at steps where an honest misconception-based question exists, stepping forward first asks what happens next; Play is disabled while it is on; a running score is shown.
+- **ED-05** `/compare`: two sorting algorithms step in lockstep on the same input (shared controls, presets, random input), plus a table of comparisons, moves and steps for all six sorts. Linked from every sorting lesson.
+- **AU-09 (short-term)** "Fill in the missing line" questions in 23 lessons. `scripts/build_fill_line_bank.py` (`npm run build:fill-bank`) mutates the marked lines of each Python listing (flipped comparisons, off-by-one, mixed-up variables, `and`/`or`, stack/queue confusion, negation), **runs each mutated program**, and keeps a wrong option only if it compiles and changes the output, crashes or hangs. 57 lines in `src/practice/fillLineBank.json`; CI checks the bank is reproducible.
+- **ED-10** Reading lessons: 16 more quiz questions (each of the 9 now has 3; 27 in total); Dijkstra (Python, Java, C++), array searching (Java, C++) and binary tree (Java) rewritten from minified one-liners into readable code with the same output.
+- Tests: `src/lessons/batch5.test.jsx` (77, incl. a client–server contract test), mastery and `latest` tests in the context suites, `backend/tests/test_batch5.py` (8, incl. migration v3 and its rollback), `e2e/batch5.spec.js` (10), accessibility scans of `/compare` and a lesson's Learn tab.
+
+### Changed
+- Dashboard: "in progress" is labelled "opened, not completed" (it only means the lesson was opened).
+- `QUESTION_COUNTS` in `src/data/lessonKeys.js` (needed for mastery) is checked against the real question counts by a test.
+- The lesson-switching regression E2E test now reaches question 4 (the reading lesson it switches to has 3 questions instead of 1), keeping the original crash condition.
+- Lessons now load in a shared `lessons` chunk used by the lesson and comparison pages.
+- **Database migration v3**: `attempts.question_type` also allows `'fill-line'` (table rebuilt in one transaction; rows, ids, indexes and the id counter kept; tested rollback `db.ROLLBACK_V3`). The API accepts `"fill-line"`.
+
+### Fixed (in new work, before completion)
+- D-34 … D-41, see [TEST_EXECUTION_REPORT §9](../11_TESTING_AND_QUALITY/TEST_EXECUTION_REPORT.md#9-batch-5-learning-experience-run).
+
 ## [4.4.0] — 2026-12-22 — Batch 4: Stage 1 completeness (audit remediation)
 
 ### Added

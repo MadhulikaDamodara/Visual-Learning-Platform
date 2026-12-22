@@ -94,7 +94,7 @@ describe('progress model', () => {
     const op = makeOp({ kind: 'attempt', lessonKey: KEY, questionId: 'q', questionType: 'mcq', correct: true, hintUsed: false });
     const once = applyOp(emptyState(), op);
     const twice = applyOp(once, op);
-    expect(once.stats).toEqual({ total: 1, correct: 1, byLesson: { [KEY]: { total: 1, correct: 1 } } });
+    expect(once.stats).toEqual({ total: 1, correct: 1, byLesson: { [KEY]: { total: 1, correct: 1 } }, latest: { [KEY]: { q: true } } });
     expect(twice).toBe(once);
   });
 
@@ -142,7 +142,7 @@ describe('progress model', () => {
 
   it('old guest data without statistics gets them derived once', () => {
     localStorage.setItem(GUEST_KEY, JSON.stringify({ progress: {}, bookmarks: {}, attempts: [{ lessonKey: KEY, correct: true }, { lessonKey: KEY, correct: false }], activity: [] }));
-    expect(loadGuestState().stats).toEqual({ total: 2, correct: 1, byLesson: { [KEY]: { total: 2, correct: 1 } } });
+    expect(loadGuestState().stats).toEqual({ total: 2, correct: 1, byLesson: { [KEY]: { total: 2, correct: 1 } }, latest: {} });
   });
 
   it('sync payload carries client ids so a repeated sync cannot duplicate attempts', () => {
@@ -153,7 +153,7 @@ describe('progress model', () => {
   it('server statistics are used as-is (not recomputed from the capped list)', () => {
     const st = fromServer({ attempts: [], stats: { total: 310, correct: 10, by_lesson: { [KEY]: { total: 310, correct: 10 } } } });
     expect(st.stats.total).toBe(310);
-    expect(statsFromAttempts([])).toEqual({ total: 0, correct: 0, byLesson: {} });
+    expect(statsFromAttempts([])).toEqual({ total: 0, correct: 0, byLesson: {}, latest: {} });
   });
 
   it('classifies errors and backs off', () => {
@@ -346,5 +346,26 @@ describe('reset', () => {
     expect(ok).toBe(false);
     expect(ctx.isCompleted(KEY)).toBe(true);
     expect(ctx.error.message).toMatch(/Nothing was deleted/);
+  });
+});
+
+// ── Batch 5 (ED-04): mastery from the latest answer per question ─────────────
+describe('mastery', () => {
+  it('uses the latest answer per question and needs 80% of the lesson', async () => {
+    const { masteryFrom } = await import('./progressModel');
+    expect(masteryFrom({}, 6)).toMatchObject({ correct: 0, needed: 5, mastered: false });
+    expect(masteryFrom({ a: true, b: true, c: true, d: true, e: false }, 6)).toMatchObject({ correct: 4, mastered: false });
+    expect(masteryFrom({ a: true, b: true, c: true, d: true, e: true }, 6)).toMatchObject({ correct: 5, mastered: true });
+    expect(masteryFrom({ a: true }, 0).mastered).toBe(false);
+    let s = emptyState();
+    const answer = (q, correct) => { s = applyOp(s, makeOp({ kind: 'attempt', lessonKey: KEY, questionId: q, questionType: 'mcq', correct })); };
+    answer('q1', false); answer('q1', true); answer('q2', true); answer('q2', false);
+    expect(s.stats.latest[KEY]).toEqual({ q1: true, q2: false });
+    expect(statsFromAttempts(s.attempts).latest).toEqual(s.stats.latest); // guests derive the same from their attempts
+  });
+
+  it('server results are used for accounts', () => {
+    const st = fromServer({ attempts: [], stats: { total: 1, correct: 1, by_lesson: {}, latest: { [KEY]: { q9: true } } } });
+    expect(st.stats.latest).toEqual({ [KEY]: { q9: true } });
   });
 });

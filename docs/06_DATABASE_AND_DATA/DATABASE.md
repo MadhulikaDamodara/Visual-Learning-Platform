@@ -34,7 +34,7 @@ erDiagram
     INTEGER user_id FK
     TEXT lesson_key
     TEXT question_id
-    TEXT question_type "mcq | predict-next | predict-output | find-error | trace"
+    TEXT question_type "mcq | predict-next | predict-output | find-error | trace | fill-line"
     TEXT client_id "idempotency key, unique per user (v2)"
     INTEGER correct "0/1"
     INTEGER hint_used "0/1"
@@ -97,7 +97,9 @@ Never edit an existing migration: databases that already ran it would not see th
 | v1 | Initial schema (5 tables) | — | Delete the database |
 | v2 (Batch 1) | `client_id` on `attempts` and `activity`; partial UNIQUE indexes `(user_id, client_id) WHERE client_id IS NOT NULL`; index `attempts(user_id, lesson_key)` for statistics | Nullable columns: existing rows get NULL; clients that send no `client_id` keep working (tested) | Back up, then drop the 3 indexes, `DROP COLUMN client_id` on both tables, `PRAGMA user_version = 1` (tested; needs SQLite ≥ 3.35). Roll back the code too. Exact SQL: [PROGRESS_PERSISTENCE.md §7](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSISTENCE.md#7-database-change-migration-v2) |
 
-**Safe upgrade procedure:** stop the server, back up `vlp.sqlite3` (`sqlite3 vlp.sqlite3 ".backup pre-v2.sqlite3"`), start the new version (migration v2 runs automatically in one transaction), and check `GET /api/health`.
+| v3 (Batch 5) | `attempts.question_type` also allows `'fill-line'`. SQLite cannot alter a `CHECK`, so the table is rebuilt in one transaction: create `attempts_new` with the new constraint, copy every row **with its id**, carry over the `AUTOINCREMENT` counter (ids are never reused; mastery relies on id order), drop the old table, rename, recreate the 3 indexes. The user foreign key (`ON DELETE CASCADE`) is unchanged | Existing rows unchanged (tested: identical rows, indexes, counter, `PRAGMA integrity_check` and `foreign_key_check`); unknown types are still rejected | Back up, then run `db.ROLLBACK_V3` (deletes `fill-line` answers, rebuilds with the v2 constraint, `user_version = 2`) with the previous code version. Tested, including re-applying v3 afterwards |
+
+**Safe upgrade procedure:** stop the server, back up `vlp.sqlite3` (`sqlite3 vlp.sqlite3 ".backup pre-upgrade.sqlite3"`), start the new version (pending migrations run automatically, each in one transaction), and check `GET /api/health`. For v3 the rebuild copies the `attempts` table once; on a small classroom database this takes well under a second, but it briefly needs space for a second copy of the table.
 
 ## 5. Client-side data
 

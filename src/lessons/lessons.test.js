@@ -7,7 +7,7 @@ import { CURRICULUM, catalogStats, lessonStatus } from '../data/catalog';
 import LEGACY_CONTENT from '../data/legacyContent';
 import { INTERACTIVE_KEYS, READING_KEYS } from '../data/lessonKeys';
 
-const CHOICE_TYPES = new Set(['mcq', 'predict-next', 'predict-output', 'find-error']);
+const CHOICE_TYPES = new Set(['mcq', 'predict-next', 'predict-output', 'find-error', 'fill-line']);
 
 describe('lesson registry', () => {
   it('has exactly the interactive lessons listed in lessonKeys.js, with unique keys', () => {
