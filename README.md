@@ -20,6 +20,7 @@ An interactive Data Structures & Algorithms learning platform. Students **learn*
 | **Structured lessons** | 10 sections: definition, motivation, concepts, step-by-step, visualization, code, complexity, trade-offs, common mistakes, practice | Learn tab |
 | **Practice** | 204 questions in the 30 lessons — 76 concept checks, 30 predict-the-next-step, 29 trace-the-algorithm, 27 find-the-error, 23 fill-in-the-missing-line, 19 predict-the-output. Every session uses new random inputs and a new option order; wrong options come from common misconceptions; every wrong option of a fill-in-the-line question was run and breaks the program; hints, explanations, scoring and attempt history (+27 quiz questions in the 9 reading lessons, at least 3 each) | `src/practice/` |
 | **Learning aids** | A worked example from the real trace and "Before this lesson / Builds towards" links on every Learn tab; an optional **predict-before-you-step** mode in the visualizer; a **comparison page** (`/compare`) that steps two sorts in lockstep on the same input and tabulates all six; **mastery** (≥ 80 % of a lesson's questions right on their latest answer) shown separately from "completed" | `src/pages/`, `src/engine/Visualizer.jsx` |
+| **Python execution (preview)** | `/run/python`: students' Python runs **in the browser** (Pyodide 314.0.8, self-hosted) inside a sandbox with no access to their account, cookies, storage or the network; 10 s and 64 K-character limits; Stop and Restart. Verified in Chromium; Firefox, Edge and WebKit tests prepared but not yet run. Not yet linked from lessons ([how it works](docs/03_SYSTEM_ARCHITECTURE/CODE_EXECUTION.md)) | `src/execution/`, `public/runner/`, `e2e/python-execution.spec.js` |
 | **Accounts** | Register, log in/out, profile, change password, delete account | Flask API + pytest |
 | **Progress** | Completed / in-progress lessons, bookmarks, practice results, activity history, dashboard; guest progress merges into the account on sign-in; works across devices. Every lesson shows whether it is **saved, saving or not saved yet**; failed saves are kept on the device and retried, rejected ones rolled back, and an expired session is detected without losing changes ([how it works](docs/03_SYSTEM_ARCHITECTURE/PROGRESS_PERSISTENCE.md)) | E2E "another device" and failure-path tests |
 | **9 reading lessons** | Explanation, code and quiz from the original prototype (no step visualization yet) | Labelled **Reading** in the UI |
@@ -90,7 +91,8 @@ Open http://localhost:5173. The dev server forwards `/api/*` to Flask. **The fro
 | `VLP_SECRET_KEY` | random per start (dev only) | Signs session cookies. **Required in production.** |
 | `VLP_DATABASE` | `backend/instance/vlp.sqlite3` | SQLite file location |
 | `VLP_FRONTEND_DIST` | unset | Path to `dist/` to let Flask serve the built frontend |
-| `VITE_PISTON_URL` | unset | Optional self-hosted [Piston](https://github.com/engineer-man/piston) server to enable "Run" buttons |
+| `VITE_PISTON_URL` | unset | Legacy optional "Run" buttons via a self-hosted [Piston](https://github.com/engineer-man/piston) server called from the browser. Superseded by the execution architecture ([CODE_EXECUTION.md](docs/03_SYSTEM_ARCHITECTURE/CODE_EXECUTION.md)); removed in Phase 5 |
+| `VLP_BROWSERS` | unset | Extra browsers for the Python execution tests: `firefox`, `webkit`, `msedge` (install them first with `npx playwright install …`) |
 
 ---
 
@@ -99,10 +101,10 @@ Open http://localhost:5173. The dev server forwards `/api/*` to Flask. **The fro
 | Command | What it does |
 |---|---|
 | `npm run dev` / `npm run build` / `npm run preview` | Develop / build / preview the frontend |
-| `npm test` | 617 Vitest unit & component tests (+2 intentionally skipped) |
+| `npm test` | 662 Vitest unit & component tests (+2 intentionally skipped) |
 | `npm run lint` | ESLint (incl. React Hooks rules) on `src/`, `scripts/`, `e2e/` and the configs |
-| `npm run test:backend` | 88 pytest API tests (needs `backend/.venv`) |
-| `npm run e2e` | 63 Playwright end-to-end, failure-path, responsive and accessibility tests (run `npm run build` first) |
+| `npm run test:backend` | 93 pytest API tests (needs `backend/.venv`) |
+| `npm run e2e` | 87 Playwright end-to-end, failure-path, security, responsive and accessibility tests in Chromium (run `npm run build` first) |
 | `npm run verify:listings` | Compiles and runs every code listing with g++, javac and Python (missing toolchains are reported as skipped) |
 | `npm run build:fill-bank` | Rebuilds `src/practice/fillLineBank.json`: mutates marked Python lines and keeps only options that change the program's output (needs Python 3; run after editing a lesson's Python code) |
 | `npm run perf:traces` | Times trace generation on the largest allowed inputs |

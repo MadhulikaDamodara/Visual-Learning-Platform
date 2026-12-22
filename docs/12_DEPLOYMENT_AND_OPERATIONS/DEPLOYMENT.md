@@ -64,7 +64,13 @@ The **development** scripts (`npm run test:backend`, `npm run e2e`, `npm run ver
 | Rotate the secret | Set a new `VLP_SECRET_KEY` and restart (logs everyone out) |
 | Scale beyond one server | Move to PostgreSQL and a shared rate-limit store (see known issues K-10, K-12) |
 
-## 4. Optional: live code execution
+## 4. Code execution
+
+### 4.1 Python in the browser (Phase 2) — nothing to install on the server
+
+`npm run build` copies the self-hosted Pyodide 314.0.8 runtime to `dist/pyodide/314.0.8/` with `.br`/`.gz` copies (about 5.9 MB transferred with Brotli on first use, then cached for a year). Flask serves them with the right types, compression, caching and CORS, and serves `/runner/*` with the sandbox CSP. If a reverse proxy serves `dist/` instead of Flask, it must send the same headers. Copy them from `backend/app/security.py`: `RUNNER_CSP_TEMPLATE` and `RUNNER_HEADERS` for `/runner/*`, `PYODIDE_ASSET_HEADERS` for `/pyodide/*`, plus `Content-Type: application/wasm` for `.wasm`. Behind TLS, configure ProxyFix so the runner CSP is built with `https://`. Details: [CODE_EXECUTION.md](../03_SYSTEM_ARCHITECTURE/CODE_EXECUTION.md).
+
+### 4.2 Legacy: live "Run" buttons via Piston (to be removed in Phase 5)
 
 Run a [Piston](https://github.com/engineer-man/piston) server yourself, then build the frontend with `VITE_PISTON_URL=http://your-piston:2000/api/v2/piston`. "Run" buttons then appear under the Python/C++/Java tabs. Do not point it at a public instance: student code would be sent to a third party.
 

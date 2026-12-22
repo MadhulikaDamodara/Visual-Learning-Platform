@@ -2,6 +2,26 @@
 
 No automated test fails. Everything below is a scope limit, a deliberate trade-off, or something this environment could not verify.
 
+## Phase 2 — browser Python execution: limitations
+
+| ID | Limitation | Impact |
+|---|---|---|
+| K-50 | Verified in **Chromium only**. Firefox, Edge and WebKit tests are prepared (`VLP_BROWSERS`, CI job) but not run (they need installed browsers or a CI run after push approval). Real Safari needs a manual check | Do not claim support for other browsers yet. A browser that cannot run the sandbox shows "unsupported" (no unsafe fallback) |
+| K-51 | The runner page is a preview at `/run/python`, not linked from navigation or lessons | Lesson integration and the editor come in Phases 5–6 |
+| K-52 | First use downloads about 5.9 MB (Brotli); start-up about 2–3 s; restart after a timeout or Stop about 2 s | Slow connections will notice the first load. Files are cached for a year afterwards |
+| K-53 | No per-run memory cap inside WebAssembly (only the browser's limit). A memory error restarts the runtime | One tab can use a lot of memory before `MemoryError` |
+| K-54 | Imported modules and interpreter state persist between runs until a stop or restart (globals are fresh each run) | Rare surprises (e.g. a monkey-patched module); **Restart Python** gives a clean interpreter |
+| K-55 | No soft interrupt: Stop and the time limit terminate the Worker | Partial output of a stopped program is not shown |
+| K-56 | Top-level `await` and third-party packages (numpy, …) are not supported | Standard library only; intended for DSA practice |
+| K-57 | Not a defence against browser vulnerabilities on the student's own machine | Stated in the security model |
+| K-58 | Responses for `/pyodide/*` carry `Vary: Cookie` in Flask (the session is loaded on every request) | Browser caching works; shared caches (CDNs) may cache less effectively |
+
+## Found during Phase 2 regression (pre-existing, not yet fixed)
+
+| ID | Problem | Evidence | Impact | Proposed fix (needs approval) |
+|---|---|---|---|---|
+| K-59 | **Guest progress can still lose a change when two tabs save at almost the same moment.** Batch 1 narrowed this window (AU-02) but did not close it: guest progress is one `localStorage` key updated by read-modify-write, and Chromium syncs `localStorage` between tab processes asynchronously | The AU-02 browser test failed in 2 of 5 full-suite runs on the Phase 2 code, and **1 of 80 repeats on the commit before Phase 2** (`9a86568`), with the same symptom: one tab's "completed" lost. See `docs/17_EVIDENCE/phase2/09-playwright-repeat.txt` | Guests only (accounts save on the server); needs two tabs changing progress within milliseconds | Serialise the read-modify-write across tabs with the Web Locks API (`navigator.locks`), or store one key per lesson; then re-run AU-02 many times |
+
 ## Fixed in Batch 1 (data integrity)
 
 The Stage 1 audit (`docs/reports/STAGE1_AUDIT_REPORT.md`) found defects that the Stage 1 documentation did **not** list. These have been fixed, with regression tests:
@@ -9,7 +29,7 @@ The Stage 1 audit (`docs/reports/STAGE1_AUDIT_REPORT.md`) found defects that the
 | ID | Defect (Stage 1) | Now |
 |---|---|---|
 | AU-01 | A failed save showed "Completed" with no warning; lost on reload | Shown as "Not saved yet — will retry", kept on the device, retried, sent after reloads |
-| AU-02 | Guest progress in two tabs overwrote each other | Read-modify-write + `storage` events |
+| AU-02 | Guest progress in two tabs overwrote each other | Read-modify-write + `storage` events. **Correction (Phase 2 regression):** this narrowed the race but did not close it; near-simultaneous saves can still lose one change — see K-59 |
 | AU-03 | Expired session not detected; saves failed silently | 401 → logged out with explanation; unsaved changes kept and sent after re-login |
 | AU-04 | Practice accuracy / all-time counts wrong beyond 300 answers | Server-side SQL totals |
 | AU-16 | No rollback or retry | Backoff retries; rejected changes rolled back; idempotent `client_id` |

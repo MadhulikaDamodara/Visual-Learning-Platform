@@ -8,7 +8,7 @@
 > | Item | Status | Evidence |
 > |---|---|---|
 > | AU-01 Silent save failure | ✅ Fixed | `src/context/batch1.test.jsx`, `e2e/batch1.spec.js` |
-> | AU-02 Guest tabs overwrite | ✅ Fixed | same |
+> | AU-02 Guest tabs overwrite | 🟡 **Narrowed, not closed** (correction, Phase 2 regression): near-simultaneous saves from two tabs can still lose one change (K-59; reproduced 1/80 on `9a86568`) | same + `docs/17_EVIDENCE/phase2/09-playwright-repeat.txt` |
 > | AU-03 Expired session | ✅ Fixed | same |
 > | AU-04 Statistics beyond 300 | ✅ Fixed | same + `backend/tests/test_batch1.py` |
 > | AU-16 No rollback/retry | ✅ Fixed | same |

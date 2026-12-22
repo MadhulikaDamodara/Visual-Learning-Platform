@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>VLP Python runner</title>
+  </head>
+  <body>
+    <!--
+      Sandboxed Python runner (Phase 2). Loaded only inside <iframe sandbox="allow-scripts">,
+      and served with a CSP that includes `sandbox allow-scripts`, so its origin is opaque ("null")
+      even if opened directly. It never sees the user's session, cookies or storage.
+      See docs/03_SYSTEM_ARCHITECTURE/CODE_EXECUTION.md.
+    -->
+    <script src="/runner/python-runner.js"></script>
+  </body>
+</html>

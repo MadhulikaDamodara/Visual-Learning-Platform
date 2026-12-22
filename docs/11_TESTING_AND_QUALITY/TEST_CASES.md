@@ -1,6 +1,6 @@
 # Test Cases
 
-This document lists the **key test cases** in the required format. The complete list of automated tests is in the raw logs: Stage 1 (399 tests: 308 Vitest, 60 pytest, 31 Playwright) under [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/), after Batch 1 (445 tests: 331 Vitest, 75 pytest, 39 Playwright) under [`docs/17_EVIDENCE/batch1/`](../17_EVIDENCE/batch1/), after Batch 2 (462 tests: 341 Vitest, 80 pytest, 41 Playwright) under [`docs/17_EVIDENCE/batch2/`](../17_EVIDENCE/batch2/), and after Batch 3 (515 tests: 394 Vitest, 80 pytest, 41 Playwright) under [`docs/17_EVIDENCE/batch3/`](../17_EVIDENCE/batch3/), after Batch 4 (671 tests: 540 Vitest, 80 pytest, 51 Playwright) under [`docs/17_EVIDENCE/batch4/`](../17_EVIDENCE/batch4/), and after Batch 5 (770 tests: 619 Vitest, 88 pytest, 63 Playwright) under [`docs/17_EVIDENCE/batch5/`](../17_EVIDENCE/batch5/). Sections I–M cover Batches 1–5; all other sections were re-run green in the Batch 5 run (their Stage 1 counts, e.g. "22 lessons", are historical — the same checks now run on all 30).
+This document lists the **key test cases** in the required format. The complete list of automated tests is in the raw logs: Stage 1 (399 tests: 308 Vitest, 60 pytest, 31 Playwright) under [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/), after Batch 1 (445 tests: 331 Vitest, 75 pytest, 39 Playwright) under [`docs/17_EVIDENCE/batch1/`](../17_EVIDENCE/batch1/), after Batch 2 (462 tests: 341 Vitest, 80 pytest, 41 Playwright) under [`docs/17_EVIDENCE/batch2/`](../17_EVIDENCE/batch2/), and after Batch 3 (515 tests: 394 Vitest, 80 pytest, 41 Playwright) under [`docs/17_EVIDENCE/batch3/`](../17_EVIDENCE/batch3/), after Batch 4 (671 tests: 540 Vitest, 80 pytest, 51 Playwright) under [`docs/17_EVIDENCE/batch4/`](../17_EVIDENCE/batch4/), after Batch 5 (770 tests: 619 Vitest, 88 pytest, 63 Playwright) under [`docs/17_EVIDENCE/batch5/`](../17_EVIDENCE/batch5/), and after Phase 2 of code execution (844 tests: 664 Vitest, 93 pytest, 87 Playwright) under [`docs/17_EVIDENCE/phase2/`](../17_EVIDENCE/phase2/). Sections I–N cover Batches 1–5 and Phase 2; all other sections were re-run green in the Phase 2 run (their Stage 1 counts, e.g. "22 lessons", are historical — the same checks now run on all 30).
 
 Legend: ✅ Pass · ❌ Fail · ⛔ Blocked. **Issue** refers to the defect IDs in the [execution report](TEST_EXECUTION_REPORT.md#3-defects-found-and-fixed-during-stage-1).
 
@@ -198,6 +198,30 @@ Legend: ✅ Pass · ❌ Fail · ⛔ Blocked. **Issue** refers to the defect IDs 
 | TC-M16 | Fill-in-the-line answers reach the server | API and built app with Flask | signed-in student answers `sorting-bubble-sort-fill` | 201; `stats.latest` holds it; no "not saved" | As expected | ✅ | `test_batch5.py`, `e2e/batch5.spec.js` | AU-09 |
 | TC-M17 | Client and server agree on questions | — | every question of 30 lessons × 5 seeds, every reading-lesson quiz | ids match `QUESTION_ID_RE`, types in `QUESTION_TYPES`; API and DB type lists equal | As expected | ✅ | `batch5.test.jsx` | AU-09 |
 | TC-M14 | Accessibility of new pages | Built app | `/compare`, a Learn tab with a worked example | no serious/critical axe violations | As expected | ✅ | `e2e/a11y.spec.js` | ED-05, ED-07 |
+
+## N. Python execution in the browser (Phase 2)
+
+| ID | Objective | Preconditions | Inputs | Expected | Actual | Result | Evidence | Issue |
+|---|---|---|---|---|---|---|---|---|
+| TC-N1 | Runtime is self-hosted | Built app | open `/run/python` | every Pyodide request is to `/pyodide/314.0.8/` on the app's server; no CDN | As expected | ✅ | e2e | AU-09 |
+| TC-N2 | stdin and exact output | Ready | `input()` ×2, `sys.stdin.read()`, `print(…, end="")` | `sum 42\n'x y\nlast'` exactly | As expected | ✅ | e2e | AU-09 |
+| TC-N3 | Syntax error | Ready | `def f(:` on line 2 | `compile_error`, line 2 shown, no stdout | As expected | ✅ | e2e | AU-09 |
+| TC-N4 | Runtime error | Ready | `1/0` inside a function | `runtime_error`, stdout kept, traceback only `main.py` frames, exit code 1 | As expected | ✅ | e2e | AU-09 |
+| TC-N5 | Empty output, exit codes | Ready | `x = 1`; `sys.exit(3)`; `sys.exit(0)` | "(no output)"; exit code 3; ok | As expected | ✅ | e2e | AU-09 |
+| TC-N6 | Output limit stops the program, nothing leaks | Ready | infinite `print`; same inside `try/except` | `output_limit`, ≤ 65,536 chars, stopped in < 8 s; next run prints only its own output | As expected | ✅ | e2e | AU-09 |
+| TC-N7 | Memory exhaustion | Ready | grow 100 MB `bytearray`s | `memory_limit`, `MemoryError`; runtime restarts and works | As expected | ✅ | e2e | AU-09 |
+| TC-N8 | Time limit | Ready | `while True: pass` | `timeout` after about 10 s, then a fresh runtime works | 9.5–16 s window met | ✅ | e2e | AU-09 |
+| TC-N9 | Stop | Running | click Stop | `cancelled`; next run works | As expected | ✅ | e2e | AU-09 |
+| TC-N10 | Globals do not leak between runs | Ready | `secret = 42`, then check | `False` | As expected | ✅ | e2e | AU-09 |
+| TC-N11 | Served headers (dev/preview and Flask) | Built app; Flask with `VLP_FRONTEND_DIST` | `/runner/python.html`, `/pyodide/…/pyodide.asm.wasm` | runner CSP + `SAMEORIGIN`; `application/wasm`, `br`, immutable, CORS `*`; the rest of the app still `DENY` | As expected | ✅ | e2e + pytest | AU-09 |
+| TC-N12 | **SA-1** authenticated API unusable | Signed-in user; control call from the app = 200 | XHR (+credentials, CSRF header) and fetch from Python | XHRs `BLOCKED`; every logged attempt `failed: csp`; none completed | As expected | ✅ | e2e | SA-1 |
+| TC-N13 | **SA-1** no cookies, storage, DOM, eval | Ready | probes from Python and from the runner page itself | origin `null`; all `BLOCKED` / `SecurityError`; `window.open` → `null`; BroadcastChannel not received | As expected | ✅ | e2e | SA-1 |
+| TC-N14 | **SA-2** no network channel | Canary server; positive controls seen | 10 channels from Python, 16 from the runner page | canary: 0 requests; attempts `failed: csp`; CSP violations reported | As expected | ✅ | e2e | SA-2 |
+| TC-N15 | **SA-3** forged messages ignored | A real run in progress | forged `done` from Python; correct-runId forgery from the app window and another frame; wrong runId, extra key, oversize and unknown type from the runner; foreign frame starting a run | real output only; injected run never started | As expected | ✅ | e2e + 17 unit cases | SA-3 |
+| TC-N16 | Download failure | `pyodide.asm.wasm` blocked | open page, then Retry | "Python could not start: …" in about 3 s; Run disabled; Retry → ready; lessons still load | As expected | ✅ | e2e | AU-09 |
+| TC-N17 | Unsupported browser | Worker removed in the runner | open page | "unsupported" with the reason, Run disabled, no Pyodide download, no fallback | As expected | ✅ | e2e + unit | AU-09 |
+| TC-N18 | Phone layout and accessibility | 390 px; axe | open, run | no horizontal overflow; runs; no serious/critical violations | As expected | ✅ | e2e | AU-09 |
+| TC-N19 | Other browsers | Firefox, Edge, WebKit installed | `VLP_BROWSERS=…` | same 23 tests pass | **Not run** | ⏳ | — | K-50 |
 
 ## H. Blocked / not executed
 

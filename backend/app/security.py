@@ -10,6 +10,37 @@ from .errors import ApiError
 MUTATING = {"POST", "PUT", "PATCH", "DELETE"}
 
 API_CSP = "default-src 'none'; frame-ancestors 'none'"
+
+# ── Sandboxed Python runner (Phase 2) ───────────────────────────────────────
+# Mirrors src/execution/runtimeConfig.js (runnerCsp, RUNNER_HEADERS, PYODIDE_ASSET_HEADERS);
+# src/execution/execution.test.jsx fails if the two copies differ.
+PYODIDE_VERSION = "314.0.8"
+RUNNER_CSP_TEMPLATE = (
+    "default-src 'none'; "
+    "script-src {origin}/runner/python-runner.js {origin}/pyodide/{version}/ 'wasm-unsafe-eval'; "
+    "worker-src data:; "
+    "connect-src {origin}/pyodide/{version}/; "
+    "base-uri 'none'; "
+    "form-action 'none'; "
+    "frame-ancestors {origin}; "
+    "sandbox allow-scripts"
+)
+RUNNER_HEADERS = {
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-cache",
+}
+PYODIDE_ASSET_HEADERS = {
+    "Access-Control-Allow-Origin": "*",
+    "Cross-Origin-Resource-Policy": "cross-origin",
+    "X-Content-Type-Options": "nosniff",
+    "Cache-Control": "public, max-age=31536000, immutable",
+}
+
+
+def runner_csp(origin):
+    return RUNNER_CSP_TEMPLATE.format(origin=origin, version=PYODIDE_VERSION)
 SPA_CSP = (
     "default-src 'self'; script-src 'self'; "
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
@@ -107,6 +138,14 @@ def client_ip():
 
 
 def add_security_headers(response):
+    if request.path.startswith("/runner/"):
+        # The runner is embedded by the app itself (so not DENY) and is sandboxed by its own CSP.
+        # Behind a TLS proxy, configure ProxyFix so request.scheme is "https".
+        response.headers["Content-Security-Policy"] = runner_csp(f"{request.scheme}://{request.host}")
+        response.headers.update(RUNNER_HEADERS)
+        return response
+    if request.path.startswith("/pyodide/") and response.status_code in (200, 304):
+        response.headers.update(PYODIDE_ASSET_HEADERS)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "same-origin")

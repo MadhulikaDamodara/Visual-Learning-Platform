@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-22
-**Current state:** Stage 1 complete; Stage 1 audit done; Batch 1 (data integrity) done; Batches 2, 3 and 4 done; **Batch 5 (learning experience: mastery, comparison, predict mode, worked examples, fill-in-the-line, reading lessons) complete and awaiting your review.** All five audit batches are now done. All work is on local branch `feature/stage1-mvp`, **not pushed** (needs the owner's approval and write access).
+**Current state:** Stage 1 complete; Stage 1 audit done; Batch 1 (data integrity) done; Batches 2, 3 and 4 done; Batch 5 done (all five audit batches complete). **Code execution: plan approved; Phase 2 (Python in the browser) complete and awaiting your review** — Phases 3–7 not started. All work is on local branch `feature/stage1-mvp`, **not pushed** (needs the owner's approval and write access).
 
 | Phase | Deliverable | Status |
 |---|---|---|
@@ -19,7 +19,7 @@
 
 ## Headline numbers (final run)
 
-30 interactive + 9 reading lessons · 204 + 27 practice questions · 17 API endpoints · after Batch 5: 617 Vitest (+2 skipped) + 88 pytest + 63 Playwright tests passing · 117/117 code listings compile and run · 0 npm vulnerabilities · initial JS 80.8 kB gzip.
+30 interactive + 9 reading lessons · 204 + 27 practice questions · 17 API endpoints · after code-execution Phase 2: 662 Vitest (+2 skipped) + 93 pytest + 87 Playwright tests passing (Chromium) · 117/117 code listings compile and run · 0 npm vulnerabilities · initial JS 80.8 kB gzip.
 
 ## Audit and remediation
 
@@ -31,10 +31,15 @@
 | AU-15 — LICENSE file | ✅ MIT, at your request |
 | Batch 3 — practice quality (ED-01, ED-02, ED-03, ED-08 computable parts, ED-09) | ✅ Done, local commit `ec2dcb2`. ED-08 only partly (hand-written conceptual items are not computable) |
 | Batch 4 — Stage 1 completeness (AU-07, AU-08) | ✅ Done, local commit `9732289` |
-| Batch 5 — learning experience (ED-04, ED-05, ED-06, ED-07, ED-10, AU-09 short-term) | ✅ Done, local commit, **awaiting your review**. AU-09 long-term (running student code) still needs a decision |
+| Batch 5 — learning experience (ED-04, ED-05, ED-06, ED-07, ED-10, AU-09 short-term) | ✅ Done, local commit `9a86568` |
+| Code execution — plan ([approved](CODE_EXECUTION_PLAN.md)) | ✅ Approved by the owner after independent review |
+| Code execution — Phase 2: Python in the browser | ✅ Done in Chromium, local commit, **awaiting your review**. Firefox/Edge/WebKit prepared, not run |
+| Code execution — Phases 3–7 (server providers, gate, editor, exercises, docs) | ⏸ Not started (each needs approval) |
 
 ## Open items needing the owner
 
 1. Approve pushing the branch (and grant this session write access, or push it yourself). Pushing also starts the CI workflow.
 2. Complete the contribution record.
-3. Hosting decisions (HTTPS, secret key) and whether to self-host Piston.
+3. Hosting decisions (HTTPS, secret key).
+4. Approve Phase 3 of code execution (server execution foundation), or request changes to Phase 2.
+5. Decide whether to fix K-59 (pre-existing guest two-tab race found during the Phase 2 regression; Batch 1's AU-02 fix was incomplete).

@@ -2,6 +2,21 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.6.0] — 2026-12-22 — Code execution Phase 2: Python in the browser
+
+### Added
+- **Execution architecture** (`src/execution/`): the language-neutral `ExecutionResult` contract, the language registry (Python), `ExecutionManager` (validation, lazy providers, never throws), and `useExecution`.
+- **Sandboxed Python provider:** Pyodide 314.0.8, self-hosted and pinned, running in a module Worker inside an opaque-origin iframe (`public/runner/`). It has a runner CSP with no network except the Pyodide files, a validated message protocol (`protocol.js`), a private MessagePort, a 10 s time limit, a 64 K-character output limit, Stop, Restart, and memory-error restart.
+- **Python runner preview page** at `/run/python`, not linked yet.
+- **Serving:** `scripts/vite-plugin-pyodide.mjs` (dev, preview and build; `.br`/`.gz` copies); Flask serves `/pyodide/*` (types, compression, immutable caching, CORS) and `/runner/*` with the sandbox CSP.
+- **Tests:** 45 unit, 5 pytest and 23 Playwright tests (SA-1/SA-2/SA-3 with positive controls), plus an accessibility scan.
+- **Browser matrix prepared:** `VLP_BROWSERS=firefox,webkit,msedge` and a `python-browsers` CI job, not yet run.
+- **Docs:** [CODE_EXECUTION.md](../03_SYSTEM_ARCHITECTURE/CODE_EXECUTION.md) and the approved [CODE_EXECUTION_PLAN.md](CODE_EXECUTION_PLAN.md).
+
+### Changed
+- Lint now covers `public/runner/`.
+- The README documents `VLP_BROWSERS`, and `VITE_PISTON_URL` is marked legacy (removal in Phase 5).
+
 ## [4.5.0] — 2026-12-22 — Batch 5: learning experience (audit remediation)
 
 ### Added

@@ -21,6 +21,11 @@ export default [
     },
   },
   {
+    // The sandboxed runner is a plain script (no modules: it runs in an opaque origin).
+    files: ['public/runner/**/*.js'],
+    languageOptions: { sourceType: 'script', globals: { ...globals.browser, ...globals.worker } },
+  },
+  {
     // Tests capture hook results into outer variables on purpose; Playwright needs `({}, info)`.
     files: ['**/*.test.{js,jsx}', 'e2e/**'],
     rules: { 'react-hooks/globals': 'off', 'no-empty-pattern': 'off' },

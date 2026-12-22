@@ -11,7 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "lint": "eslint src scripts e2e playwright.config.js vite.config.js",
+    "lint": "eslint src scripts e2e public/runner playwright.config.js vite.config.js",
     "e2e": "playwright test",
     "verify:listings": "node scripts/py.mjs listings",
     "build:fill-bank": "node scripts/py.mjs fill-bank",
@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "lucide-react": "^1.94.0",
+    "pyodide": "314.0.8",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.8"

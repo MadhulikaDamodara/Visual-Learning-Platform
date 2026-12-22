@@ -12,7 +12,7 @@ import secrets
 from datetime import timedelta
 from pathlib import Path
 
-from flask import Flask, jsonify, send_from_directory
+from flask import Flask, jsonify, request, send_from_directory
 from werkzeug.exceptions import NotFound
 
 from . import auth, db, errors, progress
@@ -75,9 +75,32 @@ def create_app(test_config=None):
             # Unknown API paths must stay JSON 404s, never the HTML app.
             if path == "api" or path.startswith("api/"):
                 raise NotFound("Unknown API endpoint.")
+            # Self-hosted Pyodide: correct types and the pre-compressed copy the browser accepts.
+            if path.startswith("pyodide/"):
+                return serve_pyodide_asset(dist_path, path)
             # Serve real static files; send index.html for client-side routes.
             if path and Path(dist_path, path).is_file():
                 return send_from_directory(dist_path, path)
             return send_from_directory(dist_path, "index.html")
 
     return app
+
+
+PYODIDE_TYPES = {".mjs": "text/javascript", ".wasm": "application/wasm", ".zip": "application/zip", ".json": "application/json"}
+
+
+def serve_pyodide_asset(dist_path, path):
+    """Serves dist/pyodide/<version>/<file>, preferring a pre-compressed .br/.gz copy (Phase 2)."""
+    file = Path(dist_path, path)
+    if not file.is_file() or file.suffix not in PYODIDE_TYPES:
+        raise NotFound()
+    accepted = {part.split(";")[0].strip() for part in request.headers.get("Accept-Encoding", "").lower().split(",")}
+    for token, suffix in (("br", ".br"), ("gzip", ".gz")):
+        if token in accepted and Path(f"{file}{suffix}").is_file():
+            response = send_from_directory(dist_path, path + suffix, mimetype=PYODIDE_TYPES[file.suffix])
+            response.headers["Content-Encoding"] = token
+            response.headers["Vary"] = "Accept-Encoding"
+            return response
+    response = send_from_directory(dist_path, path, mimetype=PYODIDE_TYPES[file.suffix])
+    response.headers["Vary"] = "Accept-Encoding"
+    return response

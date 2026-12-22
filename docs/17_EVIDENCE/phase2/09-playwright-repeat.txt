@@ -1,0 +1,15 @@
+Full Playwright suite (Chromium), production build, 5 runs on the Phase 2 code:
+  run 1: 87 passed                                  (08-playwright.txt)
+  run 2: 86 passed, 1 failed (output not captured)
+  run 3: 87 passed                                  (09b)
+  run 4: 86 passed, 1 failed: e2e/batch1.spec.js AU-02 "two guest tabs never overwrite each other" (09c)
+  run 5: 87 passed                                  (09d)
+All 23 Python execution tests passed in all 5 runs.
+
+AU-02 investigation (pre-existing Batch 1 defect, not caused by Phase 2):
+  - current code, AU-02 alone --repeat-each=40: 40/40 passed
+  - commit 9a86568 (before Phase 2) in a scratch worktree, AU-02 alone --repeat-each=80: 79 passed, 1 failed
+    with the same symptom (tab 1's "completed" for sorting/bubble-sort lost; only merge-sort kept).
+  Likely cause: guest progress is one localStorage key updated by read-modify-write from two renderer
+  processes; Chromium syncs localStorage between processes asynchronously, so near-simultaneous writes can
+  lose one. Recorded as K-59; fix proposed (Web Locks around the read-modify-write, or per-lesson keys).

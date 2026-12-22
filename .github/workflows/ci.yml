@@ -95,3 +95,42 @@ jobs:
         run: npm run verify:listings
       - name: The fill-in-the-line bank is reproducible (every wrong option re-run)
         run: npm run build:fill-bank && git diff --exit-code src/practice/fillLineBank.json
+
+  python-browsers:
+    # Phase 2: the sandboxed browser Python runner in the other browser engines.
+    # Chromium already runs it in the "test" job. WebKit is Safari's engine, not Safari itself.
+    name: Python runner (${{ matrix.browser }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: firefox, os: ubuntu-latest }
+          - { browser: webkit, os: macos-latest }
+          - { browser: msedge, os: windows-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: npm ci
+      - run: npm run build
+      - name: Create the backend virtualenv (the path differs on Windows)
+        run: |
+          python -m venv backend/.venv
+          if [ "$RUNNER_OS" = "Windows" ]; then PY=backend/.venv/Scripts/python.exe; else PY=backend/.venv/bin/python; fi
+          "$PY" -m pip install -r backend/requirements.txt
+      - name: Install ${{ matrix.browser }}
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Python runner tests in ${{ matrix.browser }}
+        run: npx playwright test e2e/python-execution.spec.js --project ${{ matrix.browser }}
+        env:
+          VLP_BROWSERS: ${{ matrix.browser }}

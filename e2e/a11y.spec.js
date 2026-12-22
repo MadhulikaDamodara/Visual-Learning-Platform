@@ -7,7 +7,9 @@ const PAGES = ['/', '/dsa', '/dsa/sorting', '/dsa/sorting/bubble-sort', '/dsa/so
   '/dsa/hashing/hash-tables?tab=visualize', '/dsa/hashing/collision-handling?tab=visualize', '/dsa/recursion/call-stack?tab=visualize',
   '/dsa/recursion/backtracking?tab=visualize', '/dsa/strings/frequency-counting?tab=visualize', '/dsa/heap/min-heap?tab=practice',
   // Batch 5 pages
-  '/compare', '/dsa/graphs/bfs'];
+  '/compare', '/dsa/graphs/bfs',
+  // Phase 2
+  '/run/python'];
 
 for (const path of PAGES) {
   test(`no serious or critical axe violations on ${path}`, async ({ page }) => {

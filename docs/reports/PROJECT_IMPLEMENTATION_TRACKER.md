@@ -90,3 +90,15 @@ Backlog from [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) with final status.
 | AU-09s | Fill in the missing line | P2 | `scripts/build_fill_line_bank.py`, `practice/fillLineBank.json`, `generators.js` (`fillLine`), `lessons/index.js` | ✅ Verified | TC-M10–M12 | 23/30 lessons (K-42); proven on one input (K-43); long-term code running needs a decision (K-44) |
 | ED-10 | Reading lessons quality | P3 | `data/legacyContent.js` | ✅ Verified | TC-M13 | Still reading lessons (not converted) |
 
+## Code execution — Phase 2 (Python in the browser)
+
+| ID | Requirement | Priority | Main files | Status | Tests / evidence | Remaining |
+|---|---|---|---|---|---|---|
+| EX-1 | `ExecutionResult` contract, registry, `ExecutionManager` | P1 | `src/execution/{contract,languages,ExecutionManager}.js` | ✅ Verified | unit | — |
+| EX-2 | Self-hosted Pyodide 314.0.8 in an opaque-origin sandboxed iframe + module Worker | P1 | `public/runner/*`, `providers/pyodideProvider.js`, `scripts/vite-plugin-pyodide.mjs`, Flask serving | ✅ Verified in Chromium | TC-N1–N11, pytest | Other browsers (K-50) |
+| EX-3 | SA-1 authentication boundary | P0 | sandbox, CSP, protocol | ✅ Verified in Chromium | TC-N12, N13 | Other browsers |
+| EX-4 | SA-2 network channels (fetch, XHR, WebSocket, EventSource, sendBeacon, images, forms, imports, nested workers, frames, styles, scripts, media, ping) | P0 | runner CSP | ✅ Verified in Chromium | TC-N14 | Other browsers |
+| EX-5 | SA-3 message validation (source, origin, runId, type, shape, size) | P0 | `protocol.js`, runner | ✅ Verified | TC-N15 + 17 unit cases | — |
+| EX-6 | Time/output limits, terminate + restart, cancellation, failure states, no unsafe fallback | P1 | runner, provider, page | ✅ Verified in Chromium | TC-N6–N9, N16, N17 | — |
+| EX-7 | Browser matrix | P1 | `playwright.config.js`, CI `python-browsers` | ⏳ Prepared, **not run** | — | Needs installed browsers or a CI run (push approval) |
+

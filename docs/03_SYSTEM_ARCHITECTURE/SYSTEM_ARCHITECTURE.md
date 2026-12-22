@@ -24,8 +24,12 @@ flowchart LR
   end
   SPA -- "fetch /api/* (JSON, cookie, X-Requested-With: VLP)" --> Flask
   Flask -- "index.html + assets (optional, VLP_FRONTEND_DIST)" --> SPA
-  SPA -. "optional: VITE_PISTON_URL" .-> Piston[(Self-hosted Piston<br/>code runner)]
+  SPA -. "optional (legacy): VITE_PISTON_URL" .-> Piston[(Self-hosted Piston<br/>code runner)]
+  SPA -- "Phase 2: sandboxed iframe (origin null) + Worker" --> Runner[Python runner<br/>Pyodide 314.0.8, no network]
+  Flask -- "/runner/* (sandbox CSP), /pyodide/314.0.8/* (pre-compressed)" --> Runner
 ```
+
+Students' Python runs in the browser in a sandbox that cannot use their session; see [CODE_EXECUTION.md](CODE_EXECUTION.md).
 
 **Key design decision:** the *learning engine runs entirely in the browser*. Algorithms, traces, visualizations and practice grading need no server. The server only stores user data. So:
 - lessons work offline / without an account (guest mode);

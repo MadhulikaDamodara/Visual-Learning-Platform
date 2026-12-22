@@ -42,6 +42,10 @@
 | F-12 | Info | (Batch 1) `client_id` idempotency keys are chosen by the client | Validated (`[A-Za-z0-9_-]{8,64}`), unique **per user** only, so one user cannot block another user's writes (tested) |
 | F-13 | Low | (Audit AU-06) Rate-limiter keys were never deleted, so memory grew with every new IP/email combination | **Fixed in Batch 2**: expired keys swept every 60 s; at most 100,000 keys, least recently used evicted. Evicting a key resets its count, but filling 100,000 keys needs ~2,000 IPs because each IP is limited to 50 login keys per 15 min (`test_batch2.py`) |
 
+| F-14 | Info | (Phase 2) Students' Python runs in the browser. Student code is untrusted and must not act as the student | **Mitigated and tested (SA-1/2/3, Chromium):** opaque-origin sandboxed iframe + module Worker, runner CSP with no network except the Pyodide files, validated messages, no user data sent to the runner. Not a protection against browser exploits; other browsers unverified. See [CODE_EXECUTION.md §4](../03_SYSTEM_ARCHITECTURE/CODE_EXECUTION.md#4-security-model-sa-1-sa-2-sa-3) |
+| F-15 | Low | (Phase 2) `/runner/*` must be framable by the app, unlike every other page (`X-Frame-Options: DENY`) | Narrow exception: `SAMEORIGIN` + `frame-ancestors <origin>` for `/runner/*` only, with its own restrictive CSP including `sandbox allow-scripts` (tested in pytest and e2e) |
+| F-16 | Info | (Phase 2) Pyodide files are served with `Access-Control-Allow-Origin: *` | Required because the Worker's origin is opaque. The files are public, versioned and immutable; no user data is involved (tested) |
+
 ## 3. Evidence (tests)
 
 `backend/tests/test_auth.py`: hashing, cookie flags, generic login errors, rate limit, CSRF header, content type, session invalidation, cascade delete, tampered cookie.

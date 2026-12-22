@@ -1,6 +1,6 @@
 # Test Execution Report
 
-> **Latest run: Batch 5 (learning experience), 2026-12-22 — see [§9](#9-batch-5-learning-experience-run).** §8 records Batch 4, §7 Batch 3, §6 Batch 2, §5 Batch 1; sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
+> **Latest run: code execution Phase 2 (Python in the browser), 2026-12-22 — see [§10](#10-code-execution-phase-2-python-in-the-browser-run).** §9 records Batch 5, §8 Batch 4, §7 Batch 3, §6 Batch 2, §5 Batch 1; sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
 
 **Date of final run:** 2026-12-21 · **Branch:** `feature/stage1-mvp` · **Environment:** see [Testing strategy §3](TESTING_STRATEGY.md#3-test-environments)
 **Raw logs:** [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/)
@@ -214,3 +214,36 @@ The remaining complexity tables of all 22 lessons and all 19 find-the-error item
 | D-40 | **Signed-in students' fill-in-the-line answers were rejected by the server** (400): the API's type list and the database `CHECK` allowed only the 5 old types. They would never have been saved or counted towards mastery. Guests were unaffected, which is why the browser tests (all guest) missed it | review of the database documentation, confirmed by a new API test | migration v3 (table rebuild, tested with rollback); `fill-line` added to the API's list; E2E test as a signed-in student |
 | D-41 | The fill-in-the-line question id (`fill:<lesson>`) contained `:`, which the server's id rule rejects | the new API test (after D-40 was fixed) | id is now `<topic>-<subtopic>-fill` (allowed characters, and unique across lessons as the existing uniqueness test requires); a contract test reads the server's id rule and type list and checks every question the app can produce (interactive and reading lessons), and that the API and database allow the same types |
 | D-39 | Worked-example snapshots were cut off (collision handling slots 5–6, knapsack's last row) and could not be scrolled | screenshot review, then a browser script over 30 lessons | snapshots are scaled down to fit; E2E checks three lessons |
+
+## 10. Code execution Phase 2 (Python in the browser) run
+
+**Date:** 2026-12-22 · **Raw logs:** [`docs/17_EVIDENCE/phase2/`](../17_EVIDENCE/phase2/)
+
+| Suite | Result | Change vs Batch 5 | Log |
+|---|---|---|---|
+| Clean install / npm audit | ✅ success / 0 vulnerabilities (with `pyodide@314.0.8`) | +1 runtime dependency | `00`, `01` |
+| ESLint | ✅ 0 problems (now also lints `public/runner/`) | — | `02` |
+| Vitest | ✅ **662 passed**, 2 skipped — 18 files | +45 (`src/execution/execution.test.jsx`) | `03` |
+| Frontend coverage | Lines **91.67 %**, statements 89.20 %, functions 90.30 %, branches 83.29 %; `src/execution` 93.93 % lines (the runner script is covered by the browser tests, not Vitest) | was 91.63 % lines | `04` |
+| pytest | ✅ **93 passed** | +5 (`test_execution_assets.py`) | `05` |
+| Production build | ✅ initial JS 249.88 kB (80.85 kB gzip, **+0.07 kB**); runner page chunk 13.16 kB (4.94 kB gzip), lazy; Pyodide 13.53 MB raw → 6.43 MB gzip / 5.92 MB Brotli, downloaded only on `/run/python` | — | `07` |
+| Playwright (Chromium) | 🟡 **87 tests; 5 full runs: 3 × 87/87, 2 × 86/87.** The failure is the pre-existing Batch 1 AU-02 test (K-59), reproduced on the commit before Phase 2. **All 23 Python execution tests passed in all 5 runs** | +24 (`e2e/python-execution.spec.js` 23, `/run/python` accessibility scan 1) | `08`, `09`–`09d` |
+| Code listings | ✅ 117/117 | — | `10` |
+| Firefox / Edge / WebKit | ⏳ **not run** (prepared) | — | — |
+
+**How "nothing got out" was measured (SA-1/SA-2):**
+- **Detectors:** a separate canary HTTP server, plus the browser's request log with each request's outcome.
+- **Positive controls:** both detectors *do* see requests made by the unsandboxed app page.
+- **Finding:** Chromium lists some blocked attempts in the request log before blocking them. The test therefore requires every such attempt to have **failed with reason `csp`** and the canary server to have received **0 requests**. It does not assume "no attempt".
+
+### Defects found while building Phase 2 (fixed before completion)
+
+| ID | Defect in the new work | Found by | Fix |
+|---|---|---|---|
+| P2-D1 | Two quick `run()` calls could both start (the busy check came before an `await`) | unit test | Synchronous busy flag |
+| P2-D2 | Output without a final newline (`print(x, end="")`) was lost (stdout not flushed) | e2e | Flush stdout and stderr after every run |
+| P2-D3 | After the output limit, text still buffered in Python **leaked into the next run's output** | e2e (checking the run after the flood) | The writer throws once to stop the program, then discards the remainder |
+| P2-D4 | Memory stayed allocated after a `MemoryError` (WebAssembly never shrinks) | test review | Runtime restarts after `memory_limit` |
+| P2-D5 | A failed runtime download left "Starting Python…" for 90 s (Pyodide does not reject) | e2e | Worker reports start-up errors at once (about 3 s) |
+| P2-D6 | Failed state showed the same message twice; stdin box misaligned with its label | screenshot review | Reason replaces the generic message; column alignment |
+
