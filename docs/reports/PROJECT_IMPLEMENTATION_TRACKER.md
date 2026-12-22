@@ -55,5 +55,5 @@ Backlog from [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) with final status.
 | AU-06 | Bounded rate-limiter memory | P3 | `backend/app/security.py` | ✅ Verified | TC-J8, TC-J9 | Per-process limiter (K-10) |
 | AU-12 | Guest reset | P3 | `Dashboard.jsx`, `ProgressContext.jsx` | ✅ Verified | TC-J10 | — |
 | AU-14 | CI pipeline | P3 | `.github/workflows/ci.yml` | 🟡 Written and validated, not run | TC-J11; TC-J12 ⛔ | Needs a push |
-| AU-15 | LICENSE file | P3 | `LICENSE`, `README.md`, `package.json` | ✅ MIT, chosen by the owner | — | Owner to confirm the copyright-holder name |
+| AU-15 | LICENSE file | P3 | `LICENSE`, `README.md`, `package.json` | ✅ MIT, chosen by the owner | — | — (copyright name confirmed by the owner) |
 | DOC-7 | TC-C9 table row | P4 | `TEST_CASES.md` | ❎ False positive; trailing space removed | table check | — |

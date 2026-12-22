@@ -28,4 +28,4 @@
 | 24 | 2026-12-22 | Drawer as a modal dialog using the native `inert` attribute and a small focus trap | A focus-trap library; `aria-hidden` on siblings | `inert` blocks focus, clicks and the accessibility tree in one attribute; no dependency | Engineering |
 | 25 | 2026-12-22 | Rate limiter: periodic sweep + LRU cap | Delete on every prune; Redis | Bounded memory with minimal change; Redis stays the multi-process recommendation | Engineering |
 | 26 | 2026-12-22 | CI on GitHub Actions with a Linux/Windows/macOS matrix, read-only permissions, no secrets | No CI; Linux only | Windows support can only be proven on Windows; least-privilege workflow | Engineering (runs only after the owner pushes) |
-| 27 | 2026-12-22 | MIT licence (`LICENSE`), copyright holder taken from the original commits' author name | Other licences | Matches the original README; chosen by the owner | **Owner** |
+| 27 | 2026-12-22 | MIT licence (`LICENSE`), copyright holder "Damodara Lakshmi Madhulika" (from the original commits; confirmed by the owner) | Other licences | Matches the original README; chosen by the owner | **Owner** |
