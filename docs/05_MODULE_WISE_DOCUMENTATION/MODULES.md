@@ -178,7 +178,8 @@ A thin `fetch` wrapper: same-origin cookies, `X-Requested-With: VLP` on every re
 
 - `App.jsx`: router, providers, `ErrorBoundary` (reset on URL change), `Suspense` for the lazily loaded `LessonPage`.
 - `LessonPage.jsx`: header (bookmark, mark complete), `InteractiveLesson` (tabs synced to `?tab=`), `ReadingLesson`, `PlannedLesson`, previous/next across *available* lessons.
-- `Sidebar.jsx`: curriculum tree with status dots and ✓; drawer on small screens (Escape closes it).
+- `Sidebar.jsx`: curriculum tree with status dots and ✓; on screens ≤ 960 px a drawer that behaves as a **modal dialog** (Batch 2, AU-05): when opened it remembers the focused element, focuses **Close**, marks every element outside it `inert` (`makeOutsideInert`), keeps Tab/Shift+Tab inside, closes on Escape/backdrop/link and when the window becomes wide, and restores focus. When closed, CSS `visibility: hidden` keeps its links out of the Tab order.
+- `Dashboard.jsx` (`GuestReset`): guests can clear the progress stored in this browser (AU-12); accounts reset from Profile.
 - `Dashboard.jsx`: `summarize()` (pure, unit-tested) produces counts, accuracy and per-topic progress.
 - `AuthPages.jsx`, `Profile.jsx`: forms with client validation mirroring the server rules.
 - Styling: `src/styles/app.css` (tokens, components, responsive breakpoints at 1100/960/720/420 px, `prefers-reduced-motion`).
@@ -201,7 +202,7 @@ CRUD-like endpoints for progress, bookmarks, attempts and activity; `sync` merge
 
 ## 18. Backend: security and validation
 
-`security.py`: `csrf_guard`, `RateLimiter` (sliding window with a lock, keyed by IP/email), `add_security_headers` (CSP, nosniff, frame denial, referrer policy, no-store). `validation.py`: explicit validators for every input type. `errors.py`: `ApiError` and JSON error handlers (no stack traces to clients).
+`security.py`: `csrf_guard`, `RateLimiter` (sliding window with a lock, keyed by IP/email; since Batch 2 its memory is bounded: an `OrderedDict` of `key → (timestamps, window)`, swept every 60 s, capped at 100,000 keys with least-recently-used eviction; the clock is injectable for tests), `add_security_headers` (CSP, nosniff, frame denial, referrer policy, no-store). `validation.py`: explicit validators for every input type. `errors.py`: `ApiError` and JSON error handlers (no stack traces to clients).
 
 ## 19. Test infrastructure
 
@@ -209,7 +210,9 @@ CRUD-like endpoints for progress, bookmarks, attempts and activity; `sync` merge
 |---|---|
 | `src/test/setup.js` | jest-dom matchers; an **in-memory `Storage`** installed as `localStorage`/`sessionStorage`; `matchMedia`/`scrollTo` stubs |
 | `backend/tests/conftest.py` | App fixture with a temporary DB; an `Api` helper that mirrors the frontend client |
-| `playwright.config.js` | Starts Flask (fresh DB) and `vite preview`; Chromium |
-| `scripts/verify_listings.py` | Exports listings via Vitest, compiles/runs them with g++/javac/python3 |
+| `playwright.config.js` | Starts Flask (fresh DB, via `node scripts/py.mjs e2e-server`) and `vite preview`; Chromium |
+| `scripts/py.mjs` | Cross-platform Python runner (Batch 2, AU-13): `test` (pytest), `e2e-server` (deletes the E2E DB with Node's `fs`, then starts Flask), `listings`. Finds `backend/.venv/Scripts/python.exe` on Windows, `backend/.venv/bin/python` elsewhere; `VLP_PYTHON` overrides |
+| `scripts/verify_listings.py` | Exports listings via Vitest (run with `node`, not `npx`), compiles/runs them with g++ (`main.exe` on Windows), javac and the current Python |
+| `.github/workflows/ci.yml` | CI on Linux, Windows, macOS (not yet run; needs a push) |
 
 > **About the "205 failing tests / `localStorage.clear is not a function`" from the project brief:** no tests existed in the GitHub repository, so that suite could not be inspected and the cause is **not confirmed**. A *likely* cause is that newer Node.js versions (25+) define their own global `localStorage`, which does not work unless Node is started with `--localstorage-file`, and which can hide jsdom's implementation. This could not be reproduced here (this environment runs Node 22). Either way, `src/test/setup.js` installs a complete in-memory Storage, so these tests do not depend on the Node version's behaviour.

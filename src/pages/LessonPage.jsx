@@ -78,7 +78,7 @@ function LessonHeader({ topic, subtopic, status, lessonKeyValue, onOpenContents 
           <h1>{subtopic.title}</h1>
         </div>
         <div className="lesson-actions">
-          <button type="button" className="btn btn-ghost btn-sm contents-btn" onClick={onOpenContents}>
+          <button type="button" className="btn btn-ghost btn-sm contents-btn" onClick={onOpenContents} aria-haspopup="dialog" aria-controls="curriculum-drawer">
             <ListTree size={16} aria-hidden="true" /> Contents
           </button>
           {status !== 'planned' && (

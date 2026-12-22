@@ -44,3 +44,16 @@ Backlog from [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) with final status.
 | AU-16 | Retry, rollback, no duplicates | P0 | outbox, `client_id`, migration v2 | ✅ Verified | TC-I2, I4–I6, I12–I14 | — |
 | AU-23 | Failure-path tests | P0 | `batch1.test.jsx`, `test_batch1.py`, `batch1.spec.js` | ✅ 46 tests added | `docs/17_EVIDENCE/batch1/` | Other browsers (K-20) |
 | DOC-1 | Correct persistence claims | P1 | docs | ✅ Done | this changelog | — |
+
+## Audit remediation — Batch 2 (portability and hygiene)
+
+| ID | Requirement | Priority | Main files | Status | Tests / evidence | Remaining |
+|---|---|---|---|---|---|---|
+| AU-13 | Developer scripts work on Windows | P2 | `scripts/py.mjs`, `scripts/verify_listings.py`, `package.json`, `playwright.config.js` | ✅ Verified on Linux; Windows logic unit-tested | TC-J1–J5 | Real Windows run via CI (needs push) |
+| DOC-5 | Accurate Windows setup docs | P2 | `README.md`, `DEPLOYMENT.md` | ✅ Done | — | Same |
+| AU-05 | Drawer focus management | P2 | `Sidebar.jsx`, `LessonPage.jsx`, `app.css` | ✅ Verified | TC-J6, TC-J7 | Manual screen-reader test (K-21) |
+| AU-06 | Bounded rate-limiter memory | P3 | `backend/app/security.py` | ✅ Verified | TC-J8, TC-J9 | Per-process limiter (K-10) |
+| AU-12 | Guest reset | P3 | `Dashboard.jsx`, `ProgressContext.jsx` | ✅ Verified | TC-J10 | — |
+| AU-14 | CI pipeline | P3 | `.github/workflows/ci.yml` | 🟡 Written and validated, not run | TC-J11; TC-J12 ⛔ | Needs a push |
+| AU-15 | LICENSE file | P3 | — | ⏸ Owner decision | — | Licence and copyright holder |
+| DOC-7 | TC-C9 table row | P4 | `TEST_CASES.md` | ❎ False positive; trailing space removed | table check | — |

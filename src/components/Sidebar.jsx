@@ -1,13 +1,33 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, ChevronDown, ChevronRight, X } from 'lucide-react';
 import { CURRICULUM, LEVELS, LEVEL_ORDER, lessonStatus, STATUS_LABELS } from '../data/catalog';
 import { useProgress } from '../context/ProgressContext';
 
 /**
- * Curriculum navigation. Desktop: sticky column. Mobile: off-canvas drawer
+ * Curriculum navigation. Desktop: sticky column. Mobile (≤ 960 px): off-canvas drawer
  * controlled by `open` / `onClose`.
+ *
+ * While the drawer is open it behaves as a modal dialog (AU-05): focus moves into it,
+ * Tab / Shift+Tab stay inside it, everything else on the page is `inert`, Escape or the
+ * backdrop closes it, and focus returns to the control that opened it.
  */
+export const DRAWER_QUERY = '(max-width: 960px)';
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Marks every element outside `el` (siblings of it and of each ancestor) inert; returns an undo function. */
+export function makeOutsideInert(el) {
+  const changed = [];
+  for (let node = el; node && node.parentElement && node !== document.body; node = node.parentElement) {
+    for (const sibling of node.parentElement.children) {
+      if (sibling === node || sibling.hasAttribute('inert') || sibling.tagName === 'SCRIPT') continue;
+      sibling.setAttribute('inert', '');
+      changed.push(sibling);
+    }
+  }
+  return () => changed.forEach((n) => n.removeAttribute('inert'));
+}
 export default function Sidebar({ topicId, subtopicId, open, onClose }) {
   const { isCompleted, countCompleted } = useProgress();
   const [expanded, setExpanded] = useState(() => ({ [topicId]: true }));
@@ -19,17 +39,55 @@ export default function Sidebar({ topicId, subtopicId, open, onClose }) {
   }
   const [hidePlanned, setHidePlanned] = useState(false);
 
+  const asideRef = useRef(null);
+  const closeRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; });
+
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+    const aside = asideRef.current;
+    const opener = document.activeElement;
+    const restoreInert = makeOutsideInert(aside);
+    closeRef.current?.focus();
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); onCloseRef.current(); return; }
+      if (e.key !== 'Tab') return;
+      const items = [...aside.querySelectorAll(FOCUSABLE)];
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!aside.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+
+    // Widening the window turns the drawer back into a normal column: close it so nothing stays inert.
+    const mq = window.matchMedia?.(DRAWER_QUERY);
+    const onMedia = () => { if (mq && !mq.matches) onCloseRef.current(); };
+    mq?.addEventListener?.('change', onMedia);
+
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      mq?.removeEventListener?.('change', onMedia);
+      restoreInert();
+      if (opener && opener !== document.body && document.contains(opener)) opener.focus();
+    };
+  }, [open]);
 
   return (
     <>
       {open && <div className="drawer-backdrop" onClick={onClose} aria-hidden="true" />}
-      <aside className={`sidebar${open ? ' is-open' : ''}`} aria-label="DSA curriculum">
+      <aside
+        ref={asideRef}
+        id="curriculum-drawer"
+        className={`sidebar${open ? ' is-open' : ''}`}
+        aria-label="DSA curriculum"
+        role={open ? 'dialog' : undefined}
+        aria-modal={open ? 'true' : undefined}
+      >
         <div className="sidebar-head">
           <div>
             <div className="eyebrow">DSA curriculum</div>
@@ -37,7 +95,7 @@ export default function Sidebar({ topicId, subtopicId, open, onClose }) {
               <input type="checkbox" checked={hidePlanned} onChange={(e) => setHidePlanned(e.target.checked)} /> Hide planned lessons
             </label>
           </div>
-          <button type="button" className="icon-btn sidebar-close" onClick={onClose} aria-label="Close curriculum"><X size={18} /></button>
+          <button ref={closeRef} type="button" className="icon-btn sidebar-close" onClick={onClose} aria-label="Close curriculum"><X size={18} /></button>
         </div>
         {LEVEL_ORDER.map((level) => (
           <div key={level} className="sidebar-level">

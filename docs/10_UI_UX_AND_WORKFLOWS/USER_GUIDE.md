@@ -53,7 +53,7 @@ Questions come one at a time: concept checks, *predict the next step*, *predict 
 
 - Without an account, progress is kept **in this browser** ("guest").
 - **Sign up** to keep progress on any device. Your guest progress is merged into the account automatically.
-- **Dashboard**: lessons completed, in progress, practice accuracy, bookmarks, continue-learning link, progress by topic, practice results per lesson and recent activity.
+- **Dashboard**: lessons completed, in progress, practice accuracy, bookmarks, continue-learning link, progress by topic, practice results per lesson and recent activity. Guests also get **Reset progress in this browser** (asks for confirmation; your other tabs update too; it never touches an account).
 - **Profile**: change display name or password (this logs out your other devices), reset progress, or delete the account.
 
 ### Is my progress saved?
@@ -79,6 +79,8 @@ A banner under the menu appears only when something needs your attention:
 ## 6. Phones and tablets
 
 The layout adapts: the menu becomes a ☰ button, the curriculum opens from **Contents**, and the code panel moves below the visualization.
+
+Keyboard and screen-reader users: **Contents** opens the curriculum as a dialog. Focus moves to its **Close** button, Tab and Shift+Tab stay inside it, and the page behind cannot be reached until it closes. **Escape**, the close button or a tap outside closes it and returns focus to **Contents**.
 
 | Visualizer on a phone | Contents drawer |
 |---|---|

@@ -1,7 +1,7 @@
 /**
  * Exports every code listing (markers stripped) to .listings/ so that
  * scripts/verify_listings.py can compile and run them with real compilers.
- * Run through: python3 scripts/verify_listings.py
+ * Run through: npm run verify:listings
  */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

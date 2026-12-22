@@ -24,3 +24,8 @@
 | 20 | 2026-12-21 | On 401: log out, keep the outbox, replay after re-login as the same user | Discard pending changes; keep the user "logged in" | No silent loss; never sends one user's changes as another | Engineering |
 | 21 | 2026-12-21 | Statistics aggregated in SQL and returned with the state | Paginate all attempts to the browser | Exact and constant-size response | Engineering |
 | 22 | 2026-12-21 | Guests: read-modify-write + `storage` events | `BroadcastChannel`; locking | Standard, works in all browsers, fixes lost updates | Engineering |
+| 23 | 2026-12-22 | Batch 2: one Node runner (`scripts/py.mjs`) for all Python-backed scripts | `cross-env`/`rimraf` packages; separate `.cmd` and `.sh` scripts | No new dependency; one place that knows the venv layout; unit-testable | Owner approved Batch 2; design by engineering |
+| 24 | 2026-12-22 | Drawer as a modal dialog using the native `inert` attribute and a small focus trap | A focus-trap library; `aria-hidden` on siblings | `inert` blocks focus, clicks and the accessibility tree in one attribute; no dependency | Engineering |
+| 25 | 2026-12-22 | Rate limiter: periodic sweep + LRU cap | Delete on every prune; Redis | Bounded memory with minimal change; Redis stays the multi-process recommendation | Engineering |
+| 26 | 2026-12-22 | CI on GitHub Actions with a Linux/Windows/macOS matrix, read-only permissions, no secrets | No CI; Linux only | Windows support can only be proven on Windows; least-privilege workflow | Engineering (runs only after the owner pushes) |
+| 27 | 2026-12-22 | No LICENSE file added | Add MIT as the README states | Licence and copyright holder are the owner's legal choice | Awaiting owner |

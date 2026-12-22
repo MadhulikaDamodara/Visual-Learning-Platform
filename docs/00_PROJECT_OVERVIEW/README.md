@@ -36,7 +36,7 @@ The remaining 101 DSA subtopics, other subjects (DBMS, OS, Networks, Maths, AI/M
 | Practice gives feedback, hints and records attempts | ✅ verified |
 | No dead links, fake statistics or misleading placeholders | ✅ honest catalogue statuses; counts computed from data |
 | Responsive and accessible | ✅ automated checks (2 viewports + axe on 11 pages); no manual screen-reader test |
-| Tested and documented | ✅ 445 automated tests (after Batch 1) + 99 compiled listings; this documentation set |
+| Tested and documented | ✅ 462 automated tests (after Batch 2) + 99 compiled listings; this documentation set |
 
 ## Key screenshots
 

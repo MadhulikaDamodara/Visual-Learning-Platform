@@ -1,7 +1,7 @@
 """Cross-cutting security: CSRF guard, simple rate limiting, response headers."""
 import threading
 import time
-from collections import defaultdict, deque
+from collections import OrderedDict, deque
 
 from flask import request
 
@@ -39,24 +39,51 @@ def csrf_guard():
 class RateLimiter:
     """Sliding-window limiter kept in process memory.
 
+    Memory is bounded (AU-06): every ``sweep_every`` seconds, keys with no hits
+    left inside their window are deleted, and at most ``max_keys`` keys are kept
+    (the least recently used key is evicted first).
+
     Limitation (documented): counts are per process and reset on restart; a
     multi-process deployment would need a shared store such as Redis.
     """
 
-    def __init__(self):
-        self._hits = defaultdict(deque)
+    def __init__(self, max_keys=100_000, sweep_every=60.0, clock=time.monotonic):
+        self._hits = OrderedDict()  # key -> (deque of timestamps, window_seconds)
         self._lock = threading.Lock()
+        self._clock = clock
+        self._max_keys = max_keys
+        self._sweep_every = sweep_every
+        self._next_sweep = clock() + sweep_every
+
+    @staticmethod
+    def _prune(q, window_seconds, now):
+        while q and now - q[0] > window_seconds:
+            q.popleft()
+
+    def _sweep(self, now):
+        for key in [k for k, (q, window) in self._hits.items() if not q or now - q[-1] > window]:
+            del self._hits[key]
+        self._next_sweep = now + self._sweep_every
 
     def hit(self, key, limit, window_seconds):
-        now = time.monotonic()
+        now = self._clock()
         with self._lock:
-            q = self._hits[key]
-            while q and now - q[0] > window_seconds:
-                q.popleft()
+            if now >= self._next_sweep:
+                self._sweep(now)
+            q, _ = self._hits.get(key, (None, None))
+            if q is None:
+                q = deque()
+            self._prune(q, window_seconds, now)
             if len(q) >= limit:
+                self._hits[key] = (q, window_seconds)
+                self._hits.move_to_end(key)
                 retry = int(window_seconds - (now - q[0])) + 1
                 raise ApiError(429, f"Too many attempts. Try again in {retry} seconds.")
             q.append(now)
+            self._hits[key] = (q, window_seconds)
+            self._hits.move_to_end(key)
+            while len(self._hits) > self._max_keys:
+                self._hits.popitem(last=False)
 
     def reset(self, key):
         with self._lock:
@@ -65,6 +92,10 @@ class RateLimiter:
     def clear(self):
         with self._lock:
             self._hits.clear()
+
+    def __len__(self):
+        with self._lock:
+            return len(self._hits)
 
 
 limiter = RateLimiter()

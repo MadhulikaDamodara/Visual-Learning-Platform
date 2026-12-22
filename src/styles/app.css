@@ -447,8 +447,9 @@ kbd { color: var(--text-2); background: #f3f4f6; border: 1px solid var(--border-
   .complexity-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 960px) {
-  .sidebar { position: fixed; top: 0; left: 0; bottom: 0; height: 100vh; z-index: 1500; transform: translateX(-100%); transition: transform .2s; box-shadow: 0 0 40px rgba(0,0,0,.2); }
-  .sidebar.is-open { transform: translateX(0); }
+  /* visibility: hidden keeps the closed drawer's links out of the Tab order and the accessibility tree (AU-05) */
+  .sidebar { position: fixed; top: 0; left: 0; bottom: 0; height: 100vh; z-index: 1500; transform: translateX(-100%); visibility: hidden; transition: transform .2s, visibility 0s .2s; box-shadow: 0 0 40px rgba(0,0,0,.2); }
+  .sidebar.is-open { transform: translateX(0); visibility: visible; transition: transform .2s; }
   .sidebar-close { display: inline-flex; }
   .drawer-backdrop { display: block; position: fixed; inset: 0; background: rgba(15,23,42,.4); z-index: 1400; }
   .contents-btn { display: inline-flex; }

@@ -1,6 +1,6 @@
 # Test Execution Report
 
-> **Latest run: Batch 1 (data integrity), 2026-12-21 — see [§5](#5-batch-1-data-integrity-run).** Sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
+> **Latest run: Batch 2 (portability and hygiene), 2026-12-22 — see [§6](#6-batch-2-portability-and-hygiene-run).** §5 records Batch 1; sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
 
 **Date of final run:** 2026-12-21 · **Branch:** `feature/stage1-mvp` · **Environment:** see [Testing strategy §3](TESTING_STRATEGY.md#3-test-environments)
 **Raw logs:** [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/)
@@ -96,3 +96,26 @@ None of the open issues is a failing test. They are limitations of scope or envi
 | D-23 | Error text doubled the period ("Invalid lesson key.. The change …") | unit test (rollback) | `sentence()` trims trailing punctuation |
 | D-24 | After a reload while the server was down, unsent changes were kept but **not shown** | unit test (reload) | re-apply the outbox when the account cannot be loaded |
 | D-25 | The load-error banner had no **Retry now** and stayed after the server recovered | E2E (reload while offline) | errors tagged by kind; load errors clear on success; retry offered |
+
+## 6. Batch 2 (portability and hygiene) run
+
+**Date:** 2026-12-22 · **Raw logs:** [`docs/17_EVIDENCE/batch2/`](../17_EVIDENCE/batch2/) · **Environment:** Linux only (Windows/macOS will be exercised by CI once the branch is pushed)
+
+| Suite | Result | Change vs Batch 1 | Log |
+|---|---|---|---|
+| Clean install / npm audit | ✅ success / 0 vulnerabilities | — | `00`, `01` |
+| ESLint | ✅ 0 problems | now also lints `scripts/`, `e2e/` and the configs | `02` |
+| Vitest | ✅ **339 passed**, 2 skipped (intentional), 0 failed — 10 files | +10 (`scripts/py.test.js` 3, `src/components/batch2.test.jsx` 7) | `03` |
+| Frontend coverage | Lines **87.26%**, statements 83.39%, functions 83.79%, branches 75.55% | ≈ unchanged | `04` |
+| pytest (via the new `npm run test:backend`) | ✅ **80 passed**, 0 failed | +5 (`backend/tests/test_batch2.py`) | `05` |
+| Backend coverage | **99%** of 488 statements (5 missed); `security.py` 100% | — | `06` |
+| Production build | ✅ initial JS 247.1 kB (80.0 kB gzip, +0.3 kB); lesson chunk 362.1 kB (105.7 kB gzip) | drawer focus management, guest reset | `07` |
+| Playwright (API started by `scripts/py.mjs`) | ✅ **41 passed**, 0 failed — repeated: **41/41** | +2 (`e2e/batch2.spec.js`) | `08`, `09` |
+| Code listings (via the new `npm run verify:listings`) | ✅ **99/99** | runner changed | `10` |
+| CI workflow | ✅ actionlint: no problems · ⛔ not run on GitHub (not pushed) | new | `11` |
+
+**Regression proof.** With the Stage 1/Batch 1 versions of `Sidebar.jsx`, `LessonPage.jsx` and `app.css` restored, the new drawer E2E test fails at its first check ("Tab 1 reached the hidden drawer"), and the new rate-limiter tests fail against the old `RateLimiter`. Both pass with the fixes.
+
+**Harness note (not a product defect).** Starting a second Playwright run within about a second of the previous one can fail with Vite's own message "Found another Vite preview process for this project": the previous run's `vite preview` has not exited yet. Waiting a few seconds avoids it; CI runs once per job and is unaffected. The `vite preview` command was not changed in Batch 2.
+
+**Audit correction.** DOC-7 ("TC-C9 missing a column") was a false positive: every table in the docs was checked by script and has consistent column counts. The row only had a trailing space, now removed.

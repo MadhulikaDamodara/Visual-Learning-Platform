@@ -287,6 +287,7 @@ export function ProgressProvider({ children }) {
       isBookmarked: (key) => Boolean(state.bookmarks[key]),
       countCompleted: (topicId, subtopics) => subtopics.filter((s) => statusOf(`${topicId}/${s.id}`) === 'completed').length,
       lessonStats: (key) => state.stats.byLesson[key] ?? { total: 0, correct: 0 },
+      isEmpty: isEmptyState(state) && !state.activity.length,
       // Save state (AU-01): 'local' | 'local-unavailable' | 'saved' | 'saving' | 'retrying'
       saveStatus,
       pendingCount: outbox.length,

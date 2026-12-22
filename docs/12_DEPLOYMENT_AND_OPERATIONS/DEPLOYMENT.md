@@ -47,6 +47,12 @@ and wrap the app with `werkzeug.middleware.proxy_fix.ProxyFix(app.wsgi_app, x_fo
 
 gunicorn does not run on Windows. Use `pip install waitress` and `waitress-serve --port=8000 wsgi:app` (not verified in this Linux environment).
 
+The **development** scripts (`npm run test:backend`, `npm run e2e`, `npm run verify:listings`) are cross-platform since Batch 2: they go through `scripts/py.mjs`, which uses `backend\.venv\Scripts\python.exe` on Windows (override with `VLP_PYTHON`).
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on pushes to `main` and `feature/**`, on pull requests and on demand. On Linux, Windows and macOS it runs: `npm ci`, `npm audit`, lint, unit tests, build, backend tests in a fresh virtualenv, and the Playwright suite; on Linux it also compiles and runs all code listings. It only reads the repository (`permissions: contents: read`), uses no secrets and deploys nothing. **It has not run yet**, because the branch has not been pushed.
+
 ## 3. Operations
 
 | Task | How |

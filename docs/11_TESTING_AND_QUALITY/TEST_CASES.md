@@ -1,6 +1,6 @@
 # Test Cases
 
-This document lists the **key test cases** in the required format. The complete list of automated tests is in the raw logs: Stage 1 (399 tests: 308 Vitest, 60 pytest, 31 Playwright) under [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/), and after Batch 1 (445 tests: 331 Vitest, 75 pytest, 39 Playwright) under [`docs/17_EVIDENCE/batch1/`](../17_EVIDENCE/batch1/). Section I covers Batch 1; all other sections were re-run green in the Batch 1 run.
+This document lists the **key test cases** in the required format. The complete list of automated tests is in the raw logs: Stage 1 (399 tests: 308 Vitest, 60 pytest, 31 Playwright) under [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/), after Batch 1 (445 tests: 331 Vitest, 75 pytest, 39 Playwright) under [`docs/17_EVIDENCE/batch1/`](../17_EVIDENCE/batch1/), and after Batch 2 (462 tests: 341 Vitest, 80 pytest, 41 Playwright) under [`docs/17_EVIDENCE/batch2/`](../17_EVIDENCE/batch2/). Section I covers Batch 1 and section J Batch 2; all other sections were re-run green in the Batch 2 run.
 
 Legend: ✅ Pass · ❌ Fail · ⛔ Blocked. **Issue** refers to the defect IDs in the [execution report](TEST_EXECUTION_REPORT.md#3-defects-found-and-fixed-during-stage-1).
 
@@ -41,7 +41,7 @@ Legend: ✅ Pass · ❌ Fail · ⛔ Blocked. **Issue** refers to the defect IDs 
 | TC-C6 | BST property after random ops | 60 random trials | `isBst`; inorder = sorted model set | As expected | ✅ | `structures.test.js` |
 | TC-C7 | BFS distances = shortest paths | 50 random graphs | Equal to Floyd–Warshall | Equal | ✅ | `structures.test.js` |
 | TC-C8 | Knapsack optimum | 60 random instances | Equals brute force over all subsets; chosen items fit | As expected | ✅ | `structures.test.js` |
-| TC-C9 | All 99 code listings run | g++/javac/python3 | Exit 0 | 99/99 | ✅ | final-run/10 | 
+| TC-C9 | All 99 code listings run | g++/javac/Python (via `npm run verify:listings`) | Exit 0 | 99/99 | ✅ | final-run/10; batch2/10 |
 | TC-C10 | Legacy Dijkstra listings agree | C++, Java, Python | Same distances | All print `0->4=10` | ✅ | final-run/10 (D-13) |
 
 ## D. Lessons and practice
@@ -120,6 +120,23 @@ Legend: ✅ Pass · ❌ Fail · ⛔ Blocked. **Issue** refers to the defect IDs 
 | TC-I13 | Migration v2 rollback | v2 DB | Documented rollback SQL | v1 schema; re-migration works | As expected | ✅ | pytest | — |
 | TC-I14 | Reset is not optimistic | Server 500 | Reset all progress | Nothing cleared; "Nothing was deleted" | As expected | ✅ | unit | — |
 | TC-I15 | Normal path unaffected | Signed in | Complete, bookmark, log out | Saved; no alerts; normal logout is not "expired" | As expected | ✅ | e2e | — |
+
+## J. Portability and hygiene (Batch 2)
+
+| ID | Objective | Preconditions | Inputs | Expected | Actual | Result | Evidence | Issue |
+|---|---|---|---|---|---|---|---|---|
+| TC-J1 | Python runner picks the right interpreter | — | platform `win32` / `linux` / `darwin`; `VLP_PYTHON` set | `Scripts\python.exe` on Windows, `bin/python` elsewhere; override wins | As expected | ✅ | `scripts/py.test.js` | AU-13 |
+| TC-J2 | E2E database is removed without a shell | DB, `-wal`, `-shm` files exist | `removeDatabase()` twice | All three gone; second call does not fail | As expected | ✅ | `scripts/py.test.js` | AU-13 |
+| TC-J3 | `npm run test:backend` through the new runner | venv present / missing | normal, `-k health`, bad `VLP_PYTHON`, venv renamed | 80 pass / 1 selected / clear error / setup instructions, exit 1 | As expected | ✅ | batch2/05 | AU-13 |
+| TC-J4 | E2E API server through the new runner | junk file at `test-results/e2e.sqlite3` | `node scripts/py.mjs e2e-server` | Fresh DB, `/api/health` ok | `{"database":"ok","status":"ok"}` | ✅ | Playwright runs | AU-13 |
+| TC-J5 | Listings through the new runner | g++, javac installed | `npm run verify:listings` | 99/99 | 99 passed | ✅ | batch2/10 | AU-13 |
+| TC-J6 | Drawer is a modal dialog (unit) | Lesson page | open, Tab/Shift+Tab, Escape, backdrop, close, choose lesson | Focus in; wraps; page `inert`; focus returns; nothing left inert | As expected | ✅ | `src/components/batch2.test.jsx` | AU-05 |
+| TC-J7 | Drawer focus in a real browser | 390×844 phone | 25 Tabs closed; 60 Tabs + 20 Shift+Tabs open; Escape; widen to 1280 px | Closed drawer never focused; open drawer never left; script cannot focus page behind; focus back on Contents; widening closes it | As expected (fails on the Stage 1 code: "Tab 1 reached the hidden drawer") | ✅ | e2e `batch2.spec.js` | AU-05 |
+| TC-J8 | Rate-limiter memory released | fake clock | 50,000 keys, then 901 s | 50,000 → 1 key after the sweep | As expected | ✅ | `test_batch2.py` | AU-06 |
+| TC-J9 | Limiting still correct | fake clock | still-limited key across a sweep; LRU cap 100; sliding window | Busy key still 429; hot key not evicted; window slides | As expected | ✅ | `test_batch2.py` | AU-06 |
+| TC-J10 | Guest reset | Guest with progress, 2 tabs | Cancel, then confirm | Cancel keeps data; confirm clears it in both tabs and after reload; button disabled when empty | As expected | ✅ | `batch2.test.jsx`, e2e | AU-12 |
+| TC-J11 | CI workflow is valid | — | `actionlint .github/workflows/ci.yml` | No problems | No problems | ✅ | batch2/11 | AU-14 |
+| TC-J12 | CI workflow runs on GitHub (Linux/Windows/macOS) | Branch pushed | push / PR | All jobs green | — | ⛔ Blocked | — | Needs push approval |
 
 ## H. Blocked / not executed
 

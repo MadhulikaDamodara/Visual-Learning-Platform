@@ -1,0 +1,105 @@
+
+> visual-learning-platform@4.0.0 verify:listings
+> node scripts/py.mjs listings
+
+PASS    arrays__prefix-sum                   cpp     19
+PASS    arrays__prefix-sum                   java    19
+PASS    arrays__prefix-sum                   python  [0, 3, 4, 8, 9, 14, 23, 25, 31] 19
+PASS    arrays__sliding-window               cpp     12
+PASS    arrays__sliding-window               java    12
+PASS    arrays__sliding-window               python  12
+PASS    dp__fibonacci                        cpp     8 8 102334155
+PASS    dp__fibonacci                        java    8 8 102334155
+PASS    dp__fibonacci                        python  8 8 102334155
+PASS    dp__knapsack                         cpp     9 items: 3 2
+PASS    dp__knapsack                         java    9 items [2, 3]
+PASS    dp__knapsack                         python  (9, [2, 3])
+PASS    graphs__bfs                          cpp     0(d=0) 1(d=1) 2(d=1) 3(d=2) 4(d=3)
+PASS    graphs__bfs                          java    [0, 1, 2, 3, 4] [0, 1, 1, 2, 3]
+PASS    graphs__bfs                          python  ([0, 1, 2, 3, 4], {0: 0, 1: 1, 2: 1, 3: 2, 4: 3})
+PASS    graphs__dfs                          cpp     0 1 3 2 4
+PASS    graphs__dfs                          java    [0, 1, 3, 2, 4]
+PASS    graphs__dfs                          python  [0, 1, 3, 2, 4]
+PASS    legacy__arrays__deletion             cpp     20 50
+PASS    legacy__arrays__deletion             java    [20, 30, 50, 60]
+PASS    legacy__arrays__deletion             python  [20, 30, 50]
+PASS    legacy__arrays__insertion            cpp     5 10 20 25 30 40 50 60
+PASS    legacy__arrays__insertion            java    [5, 10, 20, 25, 30, 40, 50, 60]
+PASS    legacy__arrays__insertion            python  [5, 10, 20, 25, 30, 40, 50, 60]
+PASS    legacy__arrays__introduction         cpp     7 8 9
+PASS    legacy__arrays__introduction         java    [10, 20, 30, 40, 50]
+PASS    legacy__arrays__introduction         python  Squares: [1, 4, 9, 16, 25]
+PASS    legacy__arrays__searching            cpp     Binary search 100: not found
+PASS    legacy__arrays__searching            java    Binary 42: 5
+PASS    legacy__arrays__searching            python  Binary 42: index 5
+PASS    legacy__arrays__traversal            cpp     64 12 90 8
+PASS    legacy__arrays__traversal            java    Avg=44.00
+PASS    legacy__arrays__traversal            python  Backward: [71, 8, 45, 37, 90, 12, 25, 64]
+PASS    legacy__graph-algorithms__dijkstra   cpp     0->4=10
+PASS    legacy__graph-algorithms__dijkstra   java    0->4=10
+PASS    legacy__graph-algorithms__dijkstra   python  0->4=10
+PASS    legacy__network-flow__ford-fulkerson cpp     Max Flow: 23
+PASS    legacy__network-flow__ford-fulkerson java    Max Flow: 23
+PASS    legacy__network-flow__ford-fulkerson python  Max Flow: 23
+PASS    legacy__strings__frequency-counting  cpp     Most frequent: 'm' (2 times)
+PASS    legacy__strings__frequency-counting  java    Anagram groups: {aet=[eat, tea, ate], abt=[bat], ant=[tan, nat]}
+PASS    legacy__strings__frequency-counting  python  Word frequencies: {'the': 3, 'quick': 1, 'brown': 1, 'fox': 2, 'jumps': 1, 'over': 1, 'laz
+PASS    legacy__strings__palindrome          cpp     Longest palindrome in 'babad': bab
+PASS    legacy__strings__palindrome          java    bab
+PASS    legacy__strings__palindrome          python  Longest in 'cbbd': bb
+PASS    legacy__strings__string-operations   cpp     3 is digit
+PASS    legacy__strings__string-operations   java    Reversed: !dlroW ,olleH
+PASS    legacy__strings__string-operations   python  Count 'l': 3
+PASS    legacy__trees__binary-tree           cpp     Height: 3
+PASS    legacy__trees__binary-tree           java    Height: 3
+PASS    legacy__trees__binary-tree           python  Height: 3
+PASS    linked-lists__reversal               cpp     5 4 3 2 1
+PASS    linked-lists__reversal               java    5 4 3 2 1
+PASS    linked-lists__reversal               python  [5, 4, 3, 2, 1]
+PASS    linked-lists__singly-linked-list     cpp     5 10 37 true
+PASS    linked-lists__singly-linked-list     java    5 10 37 true
+PASS    linked-lists__singly-linked-list     python  [5, 10, 37] True
+PASS    queue__circular-queue                cpp     30
+PASS    queue__circular-queue                java    30
+PASS    queue__circular-queue                python  [50, 60, 30, 40] 2 4
+PASS    queue__simple-queue                  cpp     5 12
+PASS    queue__simple-queue                  java    5 12
+PASS    queue__simple-queue                  python  5 12
+PASS    searching-algos__binary-search       cpp     6
+PASS    searching-algos__binary-search       java    6
+PASS    searching-algos__binary-search       python  6
+PASS    searching-algos__linear-search       cpp     4
+PASS    searching-algos__linear-search       java    4
+PASS    searching-algos__linear-search       python  4
+PASS    sorting__bubble-sort                 cpp     1 2 4 5 8
+PASS    sorting__bubble-sort                 java    [1, 2, 4, 5, 8]
+PASS    sorting__bubble-sort                 python  [1, 2, 4, 5, 8]
+PASS    sorting__heap-sort                   cpp     1 2 4 5 8
+PASS    sorting__heap-sort                   java    [1, 2, 4, 5, 8]
+PASS    sorting__heap-sort                   python  [1, 2, 4, 5, 8]
+PASS    sorting__insertion-sort              cpp     1 2 4 5 8
+PASS    sorting__insertion-sort              java    [1, 2, 4, 5, 8]
+PASS    sorting__insertion-sort              python  [1, 2, 4, 5, 8]
+PASS    sorting__merge-sort                  cpp     1 2 4 5 8
+PASS    sorting__merge-sort                  java    [1, 2, 4, 5, 8]
+PASS    sorting__merge-sort                  python  [1, 2, 4, 5, 8]
+PASS    sorting__quick-sort                  cpp     1 2 4 5 8
+PASS    sorting__quick-sort                  java    [1, 2, 4, 5, 8]
+PASS    sorting__quick-sort                  python  [1, 2, 4, 5, 8]
+PASS    sorting__selection-sort              cpp     1 2 4 5 8
+PASS    sorting__selection-sort              java    [1, 2, 4, 5, 8]
+PASS    sorting__selection-sort              python  [1, 2, 4, 5, 8]
+PASS    stack__balanced-parentheses          cpp     true false
+PASS    stack__balanced-parentheses          java    true false
+PASS    stack__balanced-parentheses          python  True False
+PASS    stack__implementation                cpp     30 30 20
+PASS    stack__implementation                java    30 30 20
+PASS    stack__implementation                python  30 30 20
+PASS    trees__bst                           cpp     20 30 40 60 70 80 true
+PASS    trees__bst                           java    20 30 40 60 70 80 true
+PASS    trees__bst                           python  [20, 30, 40, 60, 70, 80] True
+PASS    trees__tree-traversals               cpp     50 30 70 20 40 60 80
+PASS    trees__tree-traversals               java    [20, 30, 40, 50, 60, 70, 80] [50, 30, 20, 40, 70, 60, 80] [20, 40, 30, 60, 80, 70, 50] [50
+PASS    trees__tree-traversals               python  level_order [50, 30, 70, 20, 40, 60, 80]
+
+99 passed, 0 failed, 0 skipped, 99 total

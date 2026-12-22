@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Compile and run every lesson code listing (C++, Java, Python).
 
-Usage:  python3 scripts/verify_listings.py
-Needs:  node/npm (to export listings), g++, javac/java, python3.
+Usage:  npm run verify:listings   (or: python scripts/verify_listings.py)
+Needs:  Node.js with node_modules installed (to export listings), g++, javac/java.
+        Python listings run with the same Python that runs this script.
+Works on Windows, macOS and Linux; a missing toolchain is reported as SKIPPED.
 Exit code 0 only if every listing compiles and runs with exit status 0.
 """
+import os
 import pathlib
 import shutil
 import subprocess
@@ -20,11 +23,16 @@ def run(cmd, cwd, timeout=60):
 
 
 def main():
-    code, log = run(["npx", "vitest", "run", "--config", "scripts/listings.config.js"], ROOT, timeout=300)
+    node = shutil.which("node")
+    vitest = ROOT / "node_modules" / "vitest" / "vitest.mjs"
+    if not node or not vitest.exists():
+        print("Node.js and node_modules are required (run `npm ci` first).")
+        return 1
+    code, log = run([node, str(vitest), "run", "--config", "scripts/listings.config.js"], ROOT, timeout=300)
     if code != 0:
         print(log)
         return 1
-    tools = {"cpp": shutil.which("g++"), "java": shutil.which("javac"), "python": shutil.which("python3")}
+    tools = {"cpp": shutil.which("g++"), "java": shutil.which("javac"), "python": sys.executable}
     results, failures = [], 0
     for lesson in sorted(OUT.iterdir()):
         for lang_dir in sorted(lesson.iterdir()):
@@ -36,9 +44,10 @@ def main():
                 if lang == "python":
                     rc, out = run([sys.executable, "-I", "main.py"], lang_dir)
                 elif lang == "cpp":
-                    rc, out = run(["g++", "-std=c++17", "-Wall", "-o", "main", "main.cpp"], lang_dir)
+                    exe = lang_dir / ("main.exe" if os.name == "nt" else "main")
+                    rc, out = run(["g++", "-std=c++17", "-Wall", "-o", exe.name, "main.cpp"], lang_dir)
                     if rc == 0:
-                        rc, out = run(["./main"], lang_dir)
+                        rc, out = run([str(exe)], lang_dir)
                 else:
                     src = next(lang_dir.glob("*.java"))
                     rc, out = run(["javac", src.name], lang_dir)

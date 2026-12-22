@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, CheckCircle2, Clock, Target } from 'lucide-react';
+import { Bookmark, CheckCircle2, Clock, RotateCcw, Target } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useProgress } from '../context/ProgressContext';
 import { CURRICULUM, availableLessons, describeLesson, lessonStatus } from '../data/catalog';
@@ -119,7 +120,29 @@ export default function Dashboard() {
             </ul>
           ) : <p className="muted">Nothing yet — <Link to="/dsa">open a lesson</Link>.</p>}
         </section>
+
+        {progress.isGuest && <GuestReset />}
       </div>
     </div>
+  );
+}
+
+/** Guests can clear the progress stored in this browser (AU-12). Accounts reset from the Profile page. */
+function GuestReset() {
+  const { resetAll, isEmpty } = useProgress();
+  const [message, setMessage] = useState('');
+  const reset = async () => {
+    if (!window.confirm('Delete all progress, bookmarks and practice history stored in this browser? This cannot be undone.')) return;
+    setMessage((await resetAll()) ? 'Progress in this browser was reset.' : 'Could not reset your progress.');
+  };
+  return (
+    <section className="card span-2">
+      <h2 className="h3">Start over</h2>
+      <p className="small muted">Clears the guest progress, bookmarks and practice history kept in this browser (all its tabs). It does not affect any account.</p>
+      <button type="button" className="btn btn-ghost btn-sm" onClick={reset} disabled={isEmpty}>
+        <RotateCcw size={14} aria-hidden="true" /> Reset progress in this browser
+      </button>
+      {message && <p className="small" role="status">{message}</p>}
+    </section>
   );
 }

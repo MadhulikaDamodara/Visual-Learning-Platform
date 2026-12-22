@@ -2,6 +2,25 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.2.0] — 2026-12-22 — Batch 2: portability and hygiene (audit remediation)
+
+### Fixed
+- **AU-13 / DOC-5** `npm run test:backend`, `npm run verify:listings` and the Playwright API server used POSIX-only commands. They now run through `scripts/py.mjs` (plain Node), which finds the virtualenv's Python on Windows and elsewhere; `verify_listings.py` no longer depends on `npx`, `python3` or `./main`. README gives Windows Command Prompt and PowerShell steps.
+- **AU-05** Phone/tablet Contents drawer is now a modal dialog: focus moves in and is trapped, the page behind is `inert`, Escape/backdrop/close restore focus, and widening the window closes it. Also fixed: the **closed** drawer's links were still reachable with Tab.
+- **AU-06** Rate-limiter memory is bounded (60 s sweep of expired keys; 100,000-key LRU cap).
+
+### Added
+- **AU-12** Guest "Reset progress in this browser" on the Dashboard (confirmation; other tabs follow). `isEmpty` in the progress context.
+- **AU-14** `.github/workflows/ci.yml` (Linux, Windows, macOS; lint, unit, build, backend, E2E; listings on Linux). Validated with actionlint; not yet run.
+- Tests: 10 Vitest (`scripts/py.test.js`, `src/components/batch2.test.jsx`), 5 pytest (`backend/tests/test_batch2.py`), 2 Playwright (`e2e/batch2.spec.js`).
+
+### Changed
+- `npm run lint` also checks `scripts/`, `e2e/` and the config files (`.mjs` included).
+- DOC-7: the audit finding was wrong (TC-C9 only had a trailing space).
+
+### Not done
+- **AU-15** LICENSE file: waiting for the owner's choice.
+
 ## [4.1.0] — 2026-12-21 — Batch 1: data integrity (audit remediation)
 
 ### Fixed

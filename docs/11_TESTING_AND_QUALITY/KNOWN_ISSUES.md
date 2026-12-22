@@ -16,6 +16,17 @@ The Stage 1 audit (`docs/reports/STAGE1_AUDIT_REPORT.md`) found defects that the
 
 How it works: [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSISTENCE.md).
 
+## Fixed in Batch 2 (portability and hygiene)
+
+| ID | Problem (Stage 1) | Now |
+|---|---|---|
+| AU-13 / DOC-5 | `test:backend`, `verify:listings` and the Playwright API server used POSIX-only commands (`.venv/bin/python`, `rm -f`, `python3`, `./main`); README Windows steps untested | All run through Node (`scripts/py.mjs`), which finds `backend\.venv\Scripts\python.exe` on Windows; README gives Command Prompt and PowerShell steps. **Verified on Linux only**; the CI workflow runs them on Windows and macOS once pushed |
+| AU-05 | Phone/tablet Contents drawer: focus stayed behind it, Tab reached the page underneath, and the **closed** drawer's links were still in the Tab order | Modal dialog: focus moves in, Tab is trapped, page behind is `inert`, Escape/backdrop/close restore focus; closed drawer is `visibility: hidden` |
+| AU-06 | Rate-limiter keys were never released | Expired keys swept every 60 s; at most 100,000 keys (least recently used evicted) |
+| AU-12 | Guests could not reset their progress | "Reset progress in this browser" on the Dashboard (with confirmation; all tabs follow) |
+| AU-14 | No CI | `.github/workflows/ci.yml` (Linux, Windows, macOS). Validated with actionlint; **has not run** (branch not pushed) |
+| DOC-7 | TC-C9 table row "missing a column" | **Audit finding was wrong**: the row had the right columns and only a trailing space, now removed |
+
 ## Persistence limitations (after Batch 1)
 
 | ID | Limitation | Impact |
@@ -24,7 +35,7 @@ How it works: [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSI
 | K-31 | Shared computers: a logged-out/expired user's unsent changes stay in that browser until they log in there again | Lesson keys and right/wrong results visible in browser storage (no credentials) |
 | K-32 | Signed-in tabs see each other's already-saved changes only after a reload | Brief on-screen difference between tabs; server data correct |
 | K-33 | Guest → account merge transfers at most the 300 stored guest attempts | Very active guests' older answers are not counted in account statistics |
-| K-34 | Remaining audit items (Batches 2–5) are not addressed yet | See the audit report |
+| K-34 | Remaining audit items (Batches 3–5) and AU-15 (licence file, owner decision) are not addressed yet | See the audit report |
 
 ## Scope (not implemented)
 
@@ -42,7 +53,7 @@ How it works: [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSI
 
 | ID | Limitation | Impact | Possible fix |
 |---|---|---|---|
-| K-10 | Rate limiter is in memory, per process | Limits are per worker and reset on restart | Redis-backed limiter |
+| K-10 | Rate limiter is in memory, per process (memory bounded since Batch 2) | Limits are per worker and reset on restart; above 100,000 active keys the least recently used are forgotten | Redis-backed limiter |
 | K-11 | Cookie sessions cannot be revoked individually | A stolen cookie stays valid until expiry (14 days) or a password change | Server-side session table |
 | K-12 | SQLite | Single-server deployments only | PostgreSQL; the SQL is portable |
 | K-13 | Inputs are capped (e.g. ≤ 12 array elements, ≤ 8 graph nodes) | Larger inputs would be unreadable on screen | Intentional |
@@ -59,5 +70,5 @@ How it works: [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSI
 | K-21 | No manual screen-reader test | Automated axe scans + semantic HTML only |
 | K-22 | No load testing | No infrastructure; latency measured on one machine |
 | K-23 | HTTPS / reverse proxy not exercised | Not available in this environment |
-| K-24 | Windows commands in the README (`.venv\Scripts\activate`) | Not run here (Linux environment) |
+| K-24 | Windows and macOS: setup steps and scripts | Not run here (Linux environment). The scripts are cross-platform by design and unit-tested for Windows paths; the CI workflow will run them on Windows and macOS once the branch is pushed |
 | K-25 | Educational effectiveness | Needs real students and evaluation |

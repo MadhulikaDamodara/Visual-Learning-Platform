@@ -1,10 +1,9 @@
 // End-to-end tests: real browser + real Flask API + built frontend.
 // Run:  npm run build && npm run e2e
 // The backend virtualenv must exist (see README). Override its python with VLP_PYTHON.
+// Works on Windows, macOS and Linux: the API is started by scripts/py.mjs (no shell commands).
 import { defineConfig, devices } from '@playwright/test';
 
-const PY = process.env.VLP_PYTHON || 'backend/.venv/bin/python';
-const DB = process.env.VLP_E2E_DB || 'test-results/e2e.sqlite3';
 
 export default defineConfig({
   testDir: 'e2e',
@@ -18,7 +17,8 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `rm -f ${DB} ${DB}-wal ${DB}-shm; VLP_SECRET_KEY=e2e-secret VLP_DATABASE=${DB} ${PY} backend/run.py`,
+      // Deletes test-results/e2e.sqlite3 (or $VLP_E2E_DB), then starts Flask on it.
+      command: 'node scripts/py.mjs e2e-server',
       url: 'http://127.0.0.1:5000/api/health',
       reuseExistingServer: !process.env.CI,
     },

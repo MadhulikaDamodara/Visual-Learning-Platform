@@ -40,6 +40,7 @@
 | F-10 | Info | HTTPS is the deployer's responsibility (reverse proxy); `Secure` cookies require it | **Documented** in the deployment guide |
 | F-11 | Low | (Batch 1) Unsent changes are kept in `localStorage` under `vlp_outbox_v1:<userId>`. On a shared computer, a logged-out or expired user's pending lesson keys and right/wrong results remain until they log in there again | **Accepted, documented** (K-31). No credentials or tokens are stored; data is limited to learning progress |
 | F-12 | Info | (Batch 1) `client_id` idempotency keys are chosen by the client | Validated (`[A-Za-z0-9_-]{8,64}`), unique **per user** only, so one user cannot block another user's writes (tested) |
+| F-13 | Low | (Audit AU-06) Rate-limiter keys were never deleted, so memory grew with every new IP/email combination | **Fixed in Batch 2**: expired keys swept every 60 s; at most 100,000 keys, least recently used evicted. Evicting a key resets its count, but filling 100,000 keys needs ~2,000 IPs because each IP is limited to 50 login keys per 15 min (`test_batch2.py`) |
 
 ## 3. Evidence (tests)
 

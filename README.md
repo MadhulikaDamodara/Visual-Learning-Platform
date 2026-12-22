@@ -40,9 +40,22 @@ cd backend
 python -m venv .venv
 ```
 
+Activate the virtualenv. macOS/Linux:
+
 ```bash
-# Windows: .venv\Scripts\activate      macOS/Linux:
 source .venv/bin/activate
+```
+
+Windows (Command Prompt):
+
+```bat
+.venv\Scripts\activate.bat
+```
+
+Windows (PowerShell):
+
+```powershell
+.venv\Scripts\Activate.ps1
 ```
 
 ```bash
@@ -84,12 +97,14 @@ Open http://localhost:5173. The dev server forwards `/api/*` to Flask. **The fro
 | Command | What it does |
 |---|---|
 | `npm run dev` / `npm run build` / `npm run preview` | Develop / build / preview the frontend |
-| `npm test` | 329 Vitest unit & component tests (+2 intentionally skipped) |
-| `npm run lint` | ESLint (incl. React Hooks rules) |
-| `npm run test:backend` | 75 pytest API tests (needs `backend/.venv`) |
-| `npm run e2e` | 39 Playwright end-to-end, failure-path, responsive and accessibility tests (run `npm run build` first) |
-| `npm run verify:listings` | Compiles and runs every code listing with g++, javac and python3 |
+| `npm test` | 339 Vitest unit & component tests (+2 intentionally skipped) |
+| `npm run lint` | ESLint (incl. React Hooks rules) on `src/`, `scripts/`, `e2e/` and the configs |
+| `npm run test:backend` | 80 pytest API tests (needs `backend/.venv`) |
+| `npm run e2e` | 41 Playwright end-to-end, failure-path, responsive and accessibility tests (run `npm run build` first) |
+| `npm run verify:listings` | Compiles and runs every code listing with g++, javac and Python (missing toolchains are reported as skipped) |
 | `npm run perf:traces` | Times trace generation on the largest allowed inputs |
+
+All scripts are plain Node.js (`scripts/py.mjs` finds `backend/.venv/Scripts/python.exe` on Windows and `backend/.venv/bin/python` elsewhere; set `VLP_PYTHON` to use another interpreter). **Verified on Linux.** Windows and macOS are covered by the CI workflow (`.github/workflows/ci.yml`), which has not run yet because the branch is not pushed.
 
 ---
 

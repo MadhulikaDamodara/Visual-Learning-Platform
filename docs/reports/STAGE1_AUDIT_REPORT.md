@@ -3,7 +3,7 @@
 **Date:** 2026-12-21 · **Audited state:** branch `feature/stage1-mvp` @ `3863ccc` (clean tree, 5 commits ahead of `main`, not pushed)
 **Auditor's note:** I built Stage 1 myself, so this audit treats my own documentation as *claims to verify*, not as evidence. Every finding marked **Confirmed** was reproduced by an experiment against the running app or API (throw-away scripts and a separate database in the scratchpad). **No source code, documentation or git branches were modified.**
 
-> **Resolution status (updated after Batch 1, 2026-12-21).** The findings below are kept exactly as audited.
+> **Resolution status (updated after Batch 2, 2026-12-22).** The findings below are kept exactly as audited.
 >
 > | Item | Status | Evidence |
 > |---|---|---|
@@ -14,7 +14,14 @@
 > | AU-16 No rollback/retry | ✅ Fixed | same |
 > | AU-23 Failure-path tests | ✅ Added (23 unit, 15 API, 8 E2E) | `docs/17_EVIDENCE/batch1/` |
 > | DOC-1 Overstated persistence claims | ✅ Corrected | `KNOWN_ISSUES.md`, `SECURITY_AUDIT.md`, final report, [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSISTENCE.md) |
-> | All other items (Batches 2–5) | ⏸ Open — awaiting approval | — |
+> | AU-13 / DOC-5 POSIX-only scripts, Windows docs | ✅ Fixed (verified on Linux; Windows/macOS via CI once pushed) | `scripts/py.test.js`, `docs/17_EVIDENCE/batch2/` |
+> | AU-05 Drawer focus | ✅ Fixed (also: closed drawer was still in the Tab order) | `src/components/batch2.test.jsx`, `e2e/batch2.spec.js` |
+> | AU-06 Rate-limiter memory | ✅ Fixed | `backend/tests/test_batch2.py` |
+> | AU-12 Guest reset | ✅ Added | `batch2.test.jsx`, `e2e/batch2.spec.js` |
+> | AU-14 CI | ✅ Workflow added and validated (actionlint); ⛔ not run until pushed | `.github/workflows/ci.yml` |
+> | AU-15 LICENSE | ⏸ Needs the owner's decision | — |
+> | DOC-7 TC-C9 column | ❎ **Finding was wrong** (trailing space only) | script check of all tables |
+> | Batches 3–5 | ⏸ Open — awaiting approval | — |
 
 ---
 

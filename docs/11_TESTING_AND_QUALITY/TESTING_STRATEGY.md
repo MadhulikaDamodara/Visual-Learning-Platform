@@ -20,13 +20,16 @@
 | Engine & components | Vitest + RTL + jsdom | `src/engine/engine.test.jsx`, `src/components/components.test.jsx` | Parsers, code markers, trace recorder, `usePlayer` (fake timers), Visualizer, CodePanel, Markdown safety, ErrorBoundary, grading, validation | 36 |
 | State & pages | Vitest + RTL | `src/context/context.test.jsx`, `src/pages/pages.test.jsx` | Guest storage & migration, offline mode, shared progress store, Practice flow, dashboard summary, page rendering, every lesson view at three steps | 42 |
 | Persistence & failure paths (Batch 1) | Vitest + RTL + in-memory fake API | `src/context/batch1.test.jsx` | Outbox, retry/backoff, rollback, lost responses, coalescing, reload persistence, 401 expiry and replay, guest multi-tab, statistics beyond 300 | 23 |
-| API | pytest + Flask test client | `backend/tests/` | Auth, sessions, validation, authorization, CSRF, rate limiting, progress/bookmarks/attempts/sync, constraints, migrations (v1→v2 and rollback), idempotent `client_id`, statistics, headers, errors, SPA serving | 75 |
+| Portability & hygiene (Batch 2) | Vitest + RTL | `scripts/py.test.js`, `src/components/batch2.test.jsx` | Python resolution on Windows/Linux/macOS, shell-free DB removal; Contents drawer as a modal dialog; guest reset | 10 |
+| API | pytest + Flask test client | `backend/tests/` | Auth, sessions, validation, authorization, CSRF, rate limiting (incl. bounded memory), progress/bookmarks/attempts/sync, constraints, migrations (v1→v2 and rollback), idempotent `client_id`, statistics, headers, errors, SPA serving | 80 |
 | End-to-end | Playwright + Chromium | `e2e/guest.spec.js`, `account.spec.js` | Real user journeys incl. two-device sync and regression scenarios | 18 |
 | Failure-path E2E (Batch 1) | Playwright (`page.route` to fail/abort requests, cookie clearing, two tabs) | `e2e/batch1.spec.js` | API down, reload while offline, rejection rollback, lost response, expired session, >300 attempts, normal-path regression | 8 |
 | Responsive | Playwright | `e2e/responsive.spec.js` | No horizontal overflow at 390 px and 820 px on 6 pages; menu and drawer | 2 |
+| Keyboard & guest reset E2E (Batch 2) | Playwright | `e2e/batch2.spec.js` | Drawer focus trap / inert page / focus restore on a phone; guest reset across two tabs | 2 |
 | Accessibility | Playwright + axe-core | `e2e/a11y.spec.js` | No serious/critical WCAG 2.0/2.1 A/AA violations on 11 pages | 11 |
-| Code listings | g++ (C++17), javac/java, python3 | `scripts/verify_listings.py` | All 99 listings (66 new + 33 legacy) compile and run | 99 |
-| Static analysis | ESLint 10 (+ React Hooks 7) | `eslint.config.js` | Unused code, hook rules, React Compiler rules | — |
+| Code listings | g++ (C++17), javac/java, Python | `npm run verify:listings` → `scripts/verify_listings.py` | All 99 listings (66 new + 33 legacy) compile and run | 99 |
+| CI | GitHub Actions (Linux, Windows, macOS) + actionlint | `.github/workflows/ci.yml` | Runs all of the above on every push/PR. Validated locally; **not yet run** (branch not pushed) | — |
+| Static analysis | ESLint 10 (+ React Hooks 7) | `eslint.config.js` | Unused code, hook rules, React Compiler rules — `src/`, `scripts/`, `e2e/`, configs | — |
 | Dependencies | `npm audit`, `pip-audit` | — | Known vulnerabilities | — |
 | Performance | Vitest script, Python script, Playwright | `scripts/perf/` | Trace time, API latency, page load | — |
 
