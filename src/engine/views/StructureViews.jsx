@@ -257,6 +257,85 @@ export function GraphView({ state }) {
   );
 }
 
+// ── Trie (DSA batch 2) ──────────────────────────────────────────────────────
+function layoutTrie(root, marks) {
+  const nodes = [];
+  const edges = [];
+  let leaf = 0;
+  const leaves = (n) => { const kids = Object.keys(n.children); return kids.length ? kids.reduce((s, k) => s + leaves(n.children[k]), 0) : 1; };
+  const total = Math.max(1, leaves(root));
+  const visit = (n, depth) => {
+    const kids = Object.keys(n.children).sort();
+    let fx;
+    if (!kids.length) { fx = (leaf + 0.5) / total; leaf += 1; } else {
+      const xs = kids.map((k) => { edges.push([n.id || '·', n.children[k].id]); return visit(n.children[k], depth + 1); });
+      fx = (xs[0] + xs.at(-1)) / 2;
+    }
+    nodes.push({ id: n.id || '·', label: n.id ? n.ch : '•', depth, fx, mark: marks[n.id] ?? (n.end ? 'end' : undefined), sub: n.end ? 'end' : undefined });
+    return fx;
+  };
+  visit(root, 0);
+  return { nodes, edges };
+}
+
+export function TrieView({ state }) {
+  const { root, marks = {}, lists = [] } = state;
+  const { nodes, edges } = layoutTrie(root, marks);
+  return (
+    <div className="heap-view trie-view">
+      {nodes.length > 1 ? <TreeSvg nodes={nodes} edges={edges} label="Trie" /> : <p className="muted tree-empty">(empty trie: just the root)</p>}
+      {lists.length > 0 && <div className="struct-row">{lists.map((l) => <Chips key={l.label} label={l.label} items={l.items} />)}</div>}
+    </div>
+  );
+}
+
+// ── Doubly linked list (DSA batch 2) ────────────────────────────────────────
+export function DoublyListView({ state }) {
+  const { nodes, pointers = {}, marks = {}, note } = state;
+  const W = 60;
+  const GAP = 46;
+  const X0 = 60;
+  const Y = 56;
+  const width = Math.max(320, X0 + nodes.length * (W + GAP) + 40);
+  const x = (i) => X0 + i * (W + GAP);
+  const ptrsAt = (id) => Object.entries(pointers).filter(([, p]) => p === id).map(([name]) => name);
+  return (
+    <div style={{ overflowX: 'auto' }}>
+      <svg className="svg-view" viewBox={`0 0 ${width} 150`} style={{ minWidth: width * 0.8 }} role="img"
+        aria-label={`Doubly linked list: ${nodes.length ? `null, ${nodes.map((n) => n.val).join(', ')}, null — linked both ways` : 'empty'}`}>
+        <defs>
+          <marker id="dl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#64748b" />
+          </marker>
+        </defs>
+        {nodes.length > 0 && <text x={x(0) - 46} y={Y + 4} className="null-text">null</text>}
+        {nodes.length > 0 && <text x={x(nodes.length - 1) + W + 8} y={Y + 4} className="null-text">null</text>}
+        {nodes.slice(0, -1).map((n, i) => (
+          <g key={`l-${n.id}`}>
+            <line x1={x(i) + W} y1={Y - 8} x2={x(i + 1) - 2} y2={Y - 8} className="ll-arrow" markerEnd="url(#dl-arrow)" />
+            <line x1={x(i + 1)} y1={Y + 8} x2={x(i) + W + 2} y2={Y + 8} className="ll-arrow dl-prev" markerEnd="url(#dl-arrow)" />
+          </g>
+        ))}
+        {nodes.map((n, i) => (
+          <g key={n.id} className={`ll-node${marks[n.id] ? ` mark-${marks[n.id]}` : ''}`}>
+            <rect x={x(i)} y={Y - 20} width={W} height={40} rx="6" />
+            <text x={x(i) + W / 2} y={Y + 5} textAnchor="middle">{n.val}</text>
+            {ptrsAt(n.id).map((p, k) => (
+              <g key={p} transform={`translate(${x(i) + W / 2},${Y + 42 + k * 17})`}>
+                <rect x={-p.length * 4 - 4} y={-11} width={p.length * 8 + 8} height={15} rx="3" className="ptr-bg" />
+                <text textAnchor="middle" className="ptr-label">{p}</text>
+              </g>
+            ))}
+          </g>
+        ))}
+        <text x={8} y={16} className="view-caption-svg">top arrows: next · bottom arrows: prev</text>
+      </svg>
+      {nodes.length === 0 && <p className="muted center">The list is empty (head = tail = null).</p>}
+      {note && <p className="view-note">{note}</p>}
+    </div>
+  );
+}
+
 // ── Interval timeline (DSA batch 1: activity selection) ─────────────────────
 export function IntervalView({ state }) {
   const { items, marks = {}, lists = [] } = state;

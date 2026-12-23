@@ -70,7 +70,7 @@ export default function DSAHome() {
         <div className="topic-grid">
           {topics.map(({ topic, subs }) => {
             const done = countCompleted(topic.id, topic.subtopics);
-            const counts = { interactive: 0, reading: 0, planned: 0 };
+            const counts = { interactive: 0, reading: 0, covered: 0, planned: 0 };
             for (const s of topic.subtopics) counts[lessonStatus(topic.id, s.id)]++;
             return (
               <article key={topic.id} className="card topic-card" style={{ '--topic': topic.color }}>

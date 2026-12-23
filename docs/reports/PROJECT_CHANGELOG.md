@@ -2,6 +2,23 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.12.0] — 2026-12-23 — DSA batch 2: four more interactive lessons
+
+### Added
+- **Trie** (insert, search, prefix matching).
+- **Doubly linked list** (O(1) at both ends, backward traversal).
+- **Cycle detection** in directed graphs (white/grey/black DFS).
+- **Longest increasing subsequence** (O(n²) DP with reconstruction).
+- **New views:** trie and doubly linked list.
+- **"Covered" catalogue status:** a subtopic taught inside another lesson links there and is never counted twice (Trie › Search and Prefix Matching).
+- **Correctness tests:** each tracer is checked on 300 random inputs against an independent reference (set/filter, array model, Kahn's algorithm, brute force).
+
+### Counts
+- **Lessons:** 38 interactive, 8 reading; 138/138 listings compile and run.
+
+### Observed
+- One full browser-suite run had a single failure in `e2e/python-execution.spec.js` (syntax-error test). It was not reproduced standalone or in two more full runs (114/114 each), and its details were not captured. Recorded as K-86.
+
 ## [4.11.0] — 2026-12-23 — DSA batch 1: four new interactive lessons
 
 ### Added

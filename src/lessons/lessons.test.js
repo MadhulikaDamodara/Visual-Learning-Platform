@@ -5,7 +5,7 @@ import { describeRun } from './complexity';
 import { parseCodeSet } from '../engine/codeMarkers';
 import { CURRICULUM, catalogStats, lessonStatus } from '../data/catalog';
 import LEGACY_CONTENT from '../data/legacyContent';
-import { INTERACTIVE_KEYS, READING_KEYS } from '../data/lessonKeys';
+import { INTERACTIVE_KEYS, READING_KEYS, COVERED_BY } from '../data/lessonKeys';
 
 const CHOICE_TYPES = new Set(['mcq', 'predict-next', 'predict-output', 'find-error', 'fill-line']);
 
@@ -37,7 +37,8 @@ describe('lesson registry', () => {
     const s = catalogStats();
     expect(s.interactive).toBe(LESSONS.length);
     expect(s.reading).toBe(READING_KEYS.length);
-    expect(s.interactive + s.reading + s.planned).toBe(s.subtopics);
+    expect(s.interactive + s.reading + s.covered + s.planned).toBe(s.subtopics);
+    expect(s.covered).toBe(Object.keys(COVERED_BY).length);
   });
 
   it('the lightweight key lists match the real lesson modules exactly', () => {

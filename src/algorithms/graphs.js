@@ -205,3 +205,55 @@ export function traceDijkstra(edges, start) {
   t.step({ line: 'done', message: `Shortest distances from ${start}: [${dist.map(show).join(', ')}]. Purple edges form the shortest-path tree.${unreached.length ? ` Not reachable: ${unreached.join(', ')}.` : ''}`, vars: { dist: dist.map(show) }, state: st() });
   return t.steps;
 }
+
+// ── DSA batch 2: cycle detection in a directed graph (DFS colours) ─────────
+
+/** White = unvisited, grey = on the current DFS path, black = finished. A grey neighbour = cycle. */
+export function traceCycleDetection(edges) {
+  const n = Math.max(...edges.flat()) + 1;
+  const out = Array.from({ length: n }, () => []);
+  for (const [u, v] of edges) out[u].push(v);
+  for (const list of out) list.sort((x, y) => x - y);
+  const colour = Array(n).fill('white');
+  const stack = [];
+  const t = createTrace({ 'edges checked': 0 });
+  let cycle = null;
+  const marks = () => Object.fromEntries(colour.map((c, v) => [v, c === 'grey' ? 'frontier' : c === 'black' ? 'visited' : undefined]).filter(([, m]) => m));
+  const st = (extra = {}, active = null, tree = []) => ({
+    n, edges, directed: true, marks: { ...marks(), ...extra }, active, treeEdges: tree,
+    sub: Object.fromEntries(colour.map((c, v) => [v, c])),
+    lists: [{ label: 'Current path (grey)', items: [...stack] }, ...(cycle ? [{ label: 'Cycle', items: [...cycle, cycle[0]] }] : [])],
+  });
+  t.step({ line: 'init', message: 'All vertices start WHITE (unvisited). Grey = on the current DFS path; black = completely finished.', vars: { n }, state: st() });
+  function dfs(u) {
+    colour[u] = 'grey';
+    stack.push(u);
+    t.step({ line: 'grey', message: `Visit ${u}: colour it GREY (on the current path [${stack.join(' → ')}]).`, vars: { u }, state: st({ [u]: 'current' }) });
+    for (const v of out[u]) {
+      t.count('edges checked');
+      if (colour[v] === 'grey') {
+        cycle = stack.slice(stack.indexOf(v));
+        t.step({ line: 'back-edge', message: `Edge ${u}→${v}: ${v} is GREY — it is on the current path, so ${u}→${v} closes a cycle: ${[...cycle, v].join(' → ')}.`, vars: { u, v, colour: 'grey' }, state: st({ [u]: 'current', [v]: 'compare' }, `${u}>${v}`, cycle.map((x, k) => `${x}>${cycle[(k + 1) % cycle.length]}`)) });
+        return true;
+      }
+      if (colour[v] === 'black') {
+        t.step({ line: 'black', message: `Edge ${u}→${v}: ${v} is BLACK — already fully explored and no cycle was found through it. Skip.`, vars: { u, v, colour: 'black' }, state: st({ [u]: 'current' }, `${u}>${v}`) });
+        continue;
+      }
+      t.step({ line: 'white', message: `Edge ${u}→${v}: ${v} is WHITE — explore it (call dfs(${v})).`, vars: { u, v, colour: 'white' }, state: st({ [u]: 'current' }, `${u}>${v}`) });
+      if (dfs(v)) return true;
+    }
+    colour[u] = 'black';
+    stack.pop();
+    t.step({ line: 'finish', message: `All edges of ${u} explored: colour it BLACK and leave the path.`, vars: { u }, state: st({ [u]: 'visited' }) });
+    return false;
+  }
+  for (let s = 0; s < n && !cycle; s++) {
+    if (colour[s] !== 'white') continue;
+    if (s > 0) t.step({ line: 'restart', message: `${s} is still white: start a new DFS from it (the graph may have several parts).`, vars: { s }, state: st() });
+    dfs(s);
+  }
+  if (cycle) t.step({ line: 'cycle', message: `Cycle found: ${[...cycle, cycle[0]].join(' → ')}. A directed graph has a cycle exactly when DFS meets a grey vertex.`, vars: { cycle: true, path: [...cycle] }, state: st({}, null, cycle.map((x, k) => `${x}>${cycle[(k + 1) % cycle.length]}`)) });
+  else t.step({ line: 'done', message: `Every vertex is black and no edge led to a grey vertex: the graph is ACYCLIC (a DAG). Time O(V + E).`, vars: { cycle: false, path: [] }, state: st() });
+  return t.steps;
+}

@@ -12,7 +12,7 @@ import CodePanel from '../engine/CodePanel';
 import Practice from '../practice/Practice';
 import { SANDBOXES } from '../components/sandboxes/Sandboxes';
 import {
-  LEVELS, availableLessons, describeLesson, getTopic, lessonStatus, STATUS_LABELS,
+  LEVELS, availableLessons, coveredBy, describeLesson, getTopic, hasContent, lessonStatus, STATUS_LABELS,
 } from '../data/catalog';
 import { dependentsOf, prerequisitesOf } from '../lessons/prerequisites';
 import LEGACY_CONTENT from '../data/legacyContent';
@@ -54,6 +54,7 @@ export default function LessonPage() {
         {status === 'interactive' && <InteractiveLesson key={key} lesson={getLesson(topicId, subtopicId)} lessonKeyValue={key} />}
         {status === 'reading' && <ReadingLesson key={key} content={LEGACY_CONTENT[key]} lessonKeyValue={key} />}
         {status === 'planned' && <PlannedLesson key={key} topic={topic} lessonKeyValue={key} />}
+        {status === 'covered' && <CoveredLesson subtopic={subtopic} lessonKeyValue={key} />}
         <PrevNext lessonKeyValue={key} />
       </div>
     </div>
@@ -67,7 +68,7 @@ function LessonHeader({ topic, subtopic, status, lessonKeyValue, onOpenContents 
   const marked = isBookmarked(lessonKeyValue);
 
   useEffect(() => {
-    if (status !== 'planned') recordVisit(lessonKeyValue);
+    if (hasContent(status)) recordVisit(lessonKeyValue);
   }, [lessonKeyValue, status, recordVisit]);
 
   return (
@@ -82,7 +83,7 @@ function LessonHeader({ topic, subtopic, status, lessonKeyValue, onOpenContents 
           <div className="row-gap small">
             <span className="badge" style={{ color: level.color, background: level.light }}>{level.label}</span>
             <span className={`badge status-${status}`}>{STATUS_LABELS[status]}</span>
-            {status !== 'planned' && <MasteryBadge lessonKeyValue={lessonKeyValue} />}
+            {hasContent(status) && <MasteryBadge lessonKeyValue={lessonKeyValue} />}
           </div>
           <h1>{subtopic.title}</h1>
         </div>
@@ -90,7 +91,7 @@ function LessonHeader({ topic, subtopic, status, lessonKeyValue, onOpenContents 
           <button type="button" className="btn btn-ghost btn-sm contents-btn" onClick={onOpenContents} aria-haspopup="dialog" aria-controls="curriculum-drawer">
             <ListTree size={16} aria-hidden="true" /> Contents
           </button>
-          {status !== 'planned' && (
+          {hasContent(status) && (
             <>
               <button type="button" className={`btn btn-sm ${marked ? 'btn-soft' : 'btn-ghost'}`} aria-pressed={marked} onClick={() => toggleBookmark(lessonKeyValue)}>
                 {marked ? <BookmarkCheck size={16} aria-hidden="true" /> : <Bookmark size={16} aria-hidden="true" />} {marked ? 'Bookmarked' : 'Bookmark'}
@@ -376,9 +377,22 @@ function ReadingLesson({ content, lessonKeyValue }) {
 }
 
 // ── Planned lesson ──────────────────────────────────────────────────────────
+function CoveredLesson({ subtopic, lessonKeyValue }) {
+  const target = describeLesson(coveredBy(lessonKeyValue));
+  return (
+    <div className="learn">
+      <div className="notice" role="note">
+        <BookOpen size={18} aria-hidden="true" />
+        <span><strong>Covered in another lesson.</strong> {subtopic.title} is taught step by step in <Link to={target.path}>{target.topic.title} › {target.subtopic.title}</Link>, with its own visualization, code and practice.</span>
+      </div>
+      <p><Link className="btn btn-primary" to={target.path}>Open {target.subtopic.title}</Link></p>
+    </div>
+  );
+}
+
 function PlannedLesson({ topic, lessonKeyValue }) {
   const Sandbox = SANDBOXES[lessonKeyValue];
-  const available = topic.subtopics.filter((s) => lessonStatus(topic.id, s.id) !== 'planned');
+  const available = topic.subtopics.filter((s) => hasContent(lessonStatus(topic.id, s.id)));
   return (
     <div className="learn">
       <div className="notice notice-planned" role="note">

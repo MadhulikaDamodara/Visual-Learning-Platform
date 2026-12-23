@@ -10,12 +10,13 @@ export const INTERACTIVE_KEYS = [
   'arrays/prefix-sum', 'arrays/sliding-window',
   'stack/implementation', 'stack/balanced-parentheses',
   'queue/simple-queue', 'queue/circular-queue',
-  'linked-lists/singly-linked-list', 'linked-lists/reversal',
+  'linked-lists/singly-linked-list', 'linked-lists/doubly-linked-list', 'linked-lists/reversal',
   'trees/bst', 'trees/tree-traversals',
-  'graphs/bfs', 'graphs/dfs', 'graphs/topological-sort',
+  'graphs/bfs', 'graphs/dfs', 'graphs/topological-sort', 'graphs/cycle-detection',
+  'trie/insert',
   'graph-algorithms/dijkstra',
   'greedy/activity-selection',
-  'dp/fibonacci', 'dp/knapsack', 'dp/lcs',
+  'dp/fibonacci', 'dp/knapsack', 'dp/lcs', 'dp/lis',
   'hashing/hash-tables', 'hashing/collision-handling',
   'recursion/call-stack', 'recursion/backtracking',
   'strings/palindrome', 'strings/frequency-counting',
@@ -35,6 +36,10 @@ export const READING_KEYS = [
  * these numbers match the real lessons.
  */
 export const QUESTION_COUNTS = {
+  'trie/insert': 6,
+  'linked-lists/doubly-linked-list': 6,
+  'graphs/cycle-detection': 6,
+  'dp/lis': 6,
   'dp/lcs': 6,
   'graphs/topological-sort': 6,
   'graph-algorithms/dijkstra': 6,
@@ -94,4 +99,14 @@ export const EXERCISE_COUNTS = {
 
 /** Everything that counts towards a lesson's mastery: practice questions plus coding exercises. */
 export const masteryTotal = (key) => (QUESTION_COUNTS[key] ?? 0) + (EXERCISE_COUNTS[key] ?? 0);
+
+/**
+ * Subtopics taught INSIDE another lesson (DSA batch 2). They are shown as "Covered" with a link
+ * to that lesson instead of being duplicated or listed as planned. They never count as extra
+ * lessons in progress figures.
+ */
+export const COVERED_BY = {
+  'trie/search': 'trie/insert',
+  'trie/prefix-match': 'trie/insert',
+};
 

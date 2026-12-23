@@ -27,6 +27,23 @@ const perOp = (label = 'operations') => ({
 });
 
 export const COMPLEXITY = {
+  // DSA batch 2
+  'trie/insert': {
+    time: 'O(L) per insert or search', space: 'O(total letters)',
+    run: ({ words, query }) => { const ws = words.split(/[\s,]+/).filter(Boolean); const total = ws.reduce((s, w) => s + w.length, 0) + query.length; return { label: 'character steps', measure: counter('character steps'), op: '≤', formula: 'Σ|word| + |query|', limit: total, note: `${ws.length} words, query of length ${query.length}` }; },
+  },
+  'linked-lists/doubly-linked-list': {
+    time: 'O(1) at both ends · O(n) to find a value', space: 'O(n)',
+    run: ({ ops }) => ({ label: 'pointer updates', measure: counter('pointer updates'), op: '≤', formula: '3 × operations', limit: 3 * ops.length, note: 'a constant number per operation' }),
+  },
+  'graphs/cycle-detection': {
+    time: 'O(V + E)', space: 'O(V)',
+    run: ({ edges }) => ({ label: 'edges checked', measure: counter('edges checked'), op: '≤', formula: 'E', limit: edges.length, note: `V = ${vertices(edges)}, E = ${edges.length}` }),
+  },
+  'dp/lis': {
+    time: 'O(n²) · O(n log n) with binary search', space: 'O(n)',
+    run: ({ array }) => ({ label: 'comparisons', measure: counter('comparisons'), op: '=', formula: 'n(n−1)/2', limit: (array.length * (array.length - 1)) / 2, note: `n = ${array.length}` }),
+  },
   // DSA batch 1
   'dp/lcs': {
     time: 'O(m·n)', space: 'O(m·n)',

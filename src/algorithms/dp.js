@@ -167,3 +167,51 @@ export function traceLcs(a, b) {
   t.step({ line: 'done', message: `LCS length ${dp[m][n]}: "${lcs || '(empty)'}". Time O(m·n) for ${m}·${n} = ${m * n} cells.`, vars: { length: dp[m][n], lcs }, state: st({ ...path, [cell(m, n)]: 'found' }, [{ label: 'LCS', items: letters }]) });
   return t.steps;
 }
+
+/**
+ * Longest increasing subsequence, O(n²) DP (DSA batch 2). dp[i] = length of the longest strictly
+ * increasing subsequence ENDING at a[i]. Table rows: value, dp, prev. Counter: comparisons = n(n−1)/2.
+ */
+export function traceLis(a) {
+  const n = a.length;
+  const t = createTrace({ comparisons: 0 });
+  const dp = Array(n).fill(null);
+  const prev = Array(n).fill(null);
+  const st = (marks = {}, lists) => ({
+    table: [a.slice(), dp.slice(), prev.map((p, k) => (dp[k] === null ? null : p === null ? '—' : p))],
+    rowLabels: ['a[i]', 'dp[i]', 'prev[i]'], colLabels: a.map((_, i) => `${i}`), marks, lists,
+    caption: 'dp[i] = length of the longest increasing subsequence ending at index i',
+  });
+  t.step({ line: 'init', message: `dp[i] will be the length of the longest increasing subsequence that ENDS at a[i]. Every element alone has length 1.`, vars: { n }, state: st() });
+  for (let i = 0; i < n; i++) {
+    dp[i] = 1;
+    prev[i] = null;
+    t.step({ line: 'start', message: `i = ${i} (a[${i}] = ${a[i]}): start with dp[${i}] = 1 (just ${a[i]} itself).`, vars: { i, val: a[i] }, state: st({ [`1,${i}`]: 'active' }) });
+    for (let j = 0; j < i; j++) {
+      t.count('comparisons');
+      if (a[j] < a[i] && dp[j] + 1 > dp[i]) {
+        dp[i] = dp[j] + 1;
+        prev[i] = j;
+        t.step({ line: 'extend', message: `a[${j}] = ${a[j]} < ${a[i]} and dp[${j}] + 1 = ${dp[i]} is longer: extend the subsequence ending at ${j}. dp[${i}] = ${dp[i]}, prev[${i}] = ${j}.`, vars: { i, j, aj: a[j], ai: a[i], len: dp[i] }, state: st({ [`0,${j}`]: 'compare', [`1,${j}`]: 'compare', [`1,${i}`]: 'active' }) });
+      } else {
+        t.step({ line: 'no-extend', message: a[j] < a[i] ? `a[${j}] = ${a[j]} < ${a[i]}, but dp[${j}] + 1 = ${dp[j] + 1} is not longer than ${dp[i]} — keep dp[${i}] = ${dp[i]}.` : `a[${j}] = ${a[j]} ≥ ${a[i]}: ${a[i]} cannot follow it in an increasing subsequence — skip.`, vars: { i, j, aj: a[j], ai: a[i], len: dp[i] }, state: st({ [`0,${j}`]: 'compare', [`1,${i}`]: 'active' }) });
+      }
+    }
+  }
+  if (!n) {
+    t.step({ line: 'done', message: 'Empty array: LIS length 0.', vars: { length: 0, lis: [] }, state: st() });
+    return t.steps;
+  }
+  let end = 0;
+  for (let i = 1; i < n; i++) if (dp[i] > dp[end]) end = i;
+  const seq = [];
+  const path = {};
+  for (let k = end; k !== null; k = prev[k]) {
+    seq.unshift(a[k]);
+    path[`0,${k}`] = 'path';
+    path[`1,${k}`] = 'path';
+    t.step({ line: 'traceback', message: `Follow prev from index ${k} (a = ${a[k]}). Subsequence so far: ${seq.join(', ')}.`, vars: { k }, state: st({ ...path }, [{ label: 'LIS', items: [...seq] }]) });
+  }
+  t.step({ line: 'done', message: `LIS length ${dp[end]}: ${seq.join(', ')} (ends at index ${end}, the largest dp). Time O(n²); a binary-search version runs in O(n log n).`, vars: { length: dp[end], lis: seq }, state: st({ ...path }, [{ label: 'LIS', items: seq }]) });
+  return t.steps;
+}

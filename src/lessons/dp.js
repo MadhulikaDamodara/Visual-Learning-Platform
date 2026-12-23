@@ -1,4 +1,4 @@
-import { naiveCalls, traceFibonacci, traceKnapsack, traceLcs } from '../algorithms/dp';
+import { naiveCalls, traceFibonacci, traceKnapsack, traceLcs, traceLis } from '../algorithms/dp';
 import { DPView } from '../engine/views/StructureViews';
 import { intField, listField, selectField, textField } from '../engine/fields';
 import { randomInts } from '../engine/inputs';
@@ -585,4 +585,185 @@ return max(max(r) for r in dp)`, options: ['if a[i - 1] == b[j - 1]:', 'dp[i][j]
   ],
 };
 
-export default [fibonacci, knapsack, lcs];
+// ── LIS (DSA batch 2) ───────────────────────────────────────────────────────
+function lisMisconceptions({ next }) {
+  const { i, j, aj, ai, len } = next.vars;
+  const out = [];
+  if (next.line === 'extend') out.push(`a[${j}] = ${aj} < ${ai}, but dp[${j}] + 1 = ${len} is not longer than ${len} — keep dp[${i}] = ${len}.`);
+  if (next.line === 'no-extend' && aj >= ai) out.push(`a[${j}] = ${aj} < ${ai} and dp[${j}] + 1 = ${len + 1} is longer: extend the subsequence ending at ${j}. dp[${i}] = ${len + 1}, prev[${i}] = ${j}.`); // ignores the order condition
+  if (next.line === 'no-extend' && aj < ai) out.push(`a[${j}] = ${aj} < ${ai} and dp[${j}] + 1 = ${len + 1} is longer: extend the subsequence ending at ${j}. dp[${i}] = ${len + 1}, prev[${i}] = ${j}.`); // takes any smaller value
+  return out;
+}
+
+export const lis = {
+  topicId: 'dp',
+  subtopicId: 'lis',
+  title: 'Longest Increasing Subsequence',
+  summary: 'For every position, the longest increasing run ending there is one more than the best earlier smaller value.',
+  content: {
+    introduction: `Given a sequence of numbers, the **longest increasing subsequence (LIS)** is the longest list you can pick, keeping the original order, in which every number is **strictly bigger** than the one before. In 10, 9, 2, 5, 3, 7, 101, 18 one LIS is 2, 3, 7, 18 (length 4).
+
+The DP state is **dp[i] = length of the longest increasing subsequence that ENDS at a[i]**. To end at a[i], the previous element a[j] must come earlier and be smaller, so
+
+**dp[i] = 1 + max(dp[j] for j < i with a[j] < a[i])** (or 1 if there is none).
+
+The answer is the largest dp[i]; storing **prev[i]** (the j that gave the maximum) lets you rebuild the subsequence by walking back.`,
+    motivation: 'LIS is the cleanest example of a DP whose state is "the best answer ending here". The same idea solves box stacking, envelope nesting and many scheduling problems, and the O(n log n) version is a favourite interview follow-up.',
+    realWorld: ['Version and patch ordering', 'Box stacking / Russian-doll envelopes', 'Detecting trends in time series', 'Longest chain of compatible tasks', 'Diff algorithms (patience diff uses an LIS)'],
+    concepts: ['Subsequence (order kept, gaps allowed)', 'State "best ending at i"', 'Transition over all earlier j', 'Strictly increasing condition', 'prev[] for reconstruction', 'O(n²) and the O(n log n) idea'],
+    howItWorks: ['Set dp[i] = 1 for every i (the element alone).', 'For each i, look at every j < i: if a[j] < a[i] and dp[j] + 1 > dp[i], set dp[i] = dp[j] + 1 and prev[i] = j.', 'The LIS length is the maximum dp[i].', 'Start at that i and follow prev to rebuild the subsequence (in reverse).'],
+    complexity: {
+      rows: [
+        { label: 'Time (this DP)', value: 'O(n²)', note: 'Exactly n(n−1)/2 comparisons.' },
+        { label: 'Time (patience sorting)', value: 'O(n log n)', note: 'Keep the smallest tail of each length and binary-search it.' },
+        { label: 'Space', value: 'O(n)', note: 'dp and prev arrays.' },
+      ],
+      properties: ['Optimal substructure', 'Overlapping subproblems', 'Not unique: several LIS can exist'],
+    },
+    advantages: ['Simple, exact O(n²) solution', 'prev[] reconstructs one optimal subsequence', 'Generalises to many "chain" problems'],
+    limitations: ['O(n²) is slow for n ≈ 10⁵ (use the O(n log n) method)', 'Gives one LIS, not all of them', 'Strict vs non-decreasing must match the problem'],
+    mistakes: [
+      { mistake: 'Answering dp[n−1] instead of max(dp).', fix: 'The longest subsequence may end anywhere, not necessarily at the last element.' },
+      { mistake: 'Using a[j] ≤ a[i] when the problem says strictly increasing.', fix: 'Equal values cannot both be in a strictly increasing subsequence.' },
+      { mistake: 'Confusing subsequence with subarray.', fix: 'Elements may be skipped; a contiguous run is a different (easier) problem.' },
+    ],
+  },
+  visual: {
+    fields: [listField('array', 'Sequence', { minLength: 1, maxLength: 10, min: 0, max: 999 })],
+    defaults: { array: [10, 9, 2, 5, 3, 7, 101, 18] },
+    presets: [
+      { label: 'Classic: 10 9 2 5 3 7 101 18', input: { array: [10, 9, 2, 5, 3, 7, 101, 18] } },
+      { label: 'Already increasing', input: { array: [1, 2, 3, 4, 5] } },
+      { label: 'Decreasing: LIS = 1', input: { array: [9, 7, 5, 3] } },
+      { label: 'Equal values (strict!)', input: { array: [3, 3, 3, 4] } },
+    ],
+    random: () => ({ array: randomInts(8, 0, 30) }),
+    trace: ({ array }) => traceLis(array),
+    View: DPView,
+    legend: [{ mark: 'active', label: 'dp[i] being computed' }, { mark: 'compare', label: 'Earlier element j' }, { mark: 'path', label: 'The LIS' }],
+  },
+  code: {
+    pseudo: `function lis(a[0..n−1])
+  dp[i] ← 1, prev[i] ← none                           //@init
+  for i ← 0 to n−1 do
+    dp[i] ← 1                                         //@start
+    for j ← 0 to i−1 do
+      if a[j] < a[i] and dp[j] + 1 > dp[i] then
+        dp[i] ← dp[j] + 1; prev[i] ← j                //@extend
+      else keep dp[i]                                 //@no-extend
+  end ← index of the largest dp
+  follow prev from end to rebuild the subsequence     //@traceback
+  return dp[end]                                      //@done`,
+    python: `def lis(a):
+    n = len(a)
+    dp, prev = [1] * n, [None] * n                     #@init
+    for i in range(n):
+        dp[i] = 1                                      #@start
+        for j in range(i):
+            if a[j] < a[i] and dp[j] + 1 > dp[i]:
+                dp[i], prev[i] = dp[j] + 1, j          #@extend
+            else:
+                pass  # keep dp[i]                     #@no-extend
+    end = max(range(n), key=lambda k: dp[k])
+    seq, k = [], end
+    while k is not None:
+        seq.append(a[k])
+        k = prev[k]                                    #@traceback
+    return dp[end], seq[::-1]                          #@done
+
+
+print(lis([10, 9, 2, 5, 3, 7, 101, 18]))`,
+    cpp: `#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+vector<int> lis(const vector<int>& a) {
+    int n = a.size();
+    vector<int> dp(n, 1), prev(n, -1);                              //@init
+    for (int i = 0; i < n; i++) {
+        dp[i] = 1;                                                  //@start
+        for (int j = 0; j < i; j++) {
+            if (a[j] < a[i] && dp[j] + 1 > dp[i]) { dp[i] = dp[j] + 1; prev[i] = j; }   //@extend
+            else { /* keep dp[i] */ }                               //@no-extend
+        }
+    }
+    int end = max_element(dp.begin(), dp.end()) - dp.begin();
+    vector<int> seq;
+    for (int k = end; k != -1; k = prev[k]) seq.push_back(a[k]);   //@traceback
+    reverse(seq.begin(), seq.end());
+    return seq;                                                     //@done
+}
+
+int main() {
+    vector<int> s = lis({10, 9, 2, 5, 3, 7, 101, 18});
+    cout << s.size() << ":";
+    for (int v : s) cout << " " << v;
+    cout << endl;
+}`,
+    java: `import java.util.*;
+
+public class Lis {
+    static List<Integer> lis(int[] a) {
+        int n = a.length;
+        int[] dp = new int[n], prev = new int[n];
+        Arrays.fill(dp, 1); Arrays.fill(prev, -1);                   //@init
+        for (int i = 0; i < n; i++) {
+            dp[i] = 1;                                              //@start
+            for (int j = 0; j < i; j++) {
+                if (a[j] < a[i] && dp[j] + 1 > dp[i]) { dp[i] = dp[j] + 1; prev[i] = j; }   //@extend
+                else { /* keep dp[i] */ }                           //@no-extend
+            }
+        }
+        int end = 0;
+        for (int i = 1; i < n; i++) if (dp[i] > dp[end]) end = i;
+        LinkedList<Integer> seq = new LinkedList<>();
+        for (int k = end; k != -1; k = prev[k]) seq.addFirst(a[k]); //@traceback
+        return seq;                                                 //@done
+    }
+
+    public static void main(String[] args) {
+        List<Integer> s = lis(new int[]{10, 9, 2, 5, 3, 7, 101, 18});
+        System.out.println(s.size() + ": " + s);
+    }
+}`,
+  },
+  lineNotes: {
+    init: 'Every element on its own is an increasing subsequence of length 1.',
+    start: 'Begin with just a[i]; then try to extend an earlier subsequence.',
+    extend: 'a[j] is smaller and comes earlier, and appending a[i] to its best subsequence is longer than what we have.',
+    'no-extend': 'Either a[j] is not smaller (a[i] cannot follow it) or it does not give a longer subsequence.',
+    traceback: 'Walk the prev links back from the end of the best subsequence.',
+    done: 'The largest dp value is the LIS length; the walk gave one LIS.',
+  },
+  predict: { misconceptions: lisMisconceptions },
+  practice: (rng) => [
+    { id: 'lis-mcq-1', type: 'mcq', prompt: 'What is the LIS length of 10, 9, 2, 5, 3, 7, 101, 18?', options: ['3', '4', '5', '6'], answer: 1, explanation: 'For example 2, 3, 7, 18 (or 2, 5, 7, 101) — length 4.', hint: 'Run the default example.', check: () => traceLis([10, 9, 2, 5, 3, 7, 101, 18]).at(-1).vars.length === 4 },
+    { id: 'lis-mcq-2', type: 'mcq', prompt: 'Why is the answer max(dp) and not dp[n−1]?', options: ['dp[n−1] is always 1', 'The longest subsequence may end before the last element', 'max(dp) is faster to compute', 'They are always equal'], answer: 1, explanation: 'dp[i] only counts subsequences ending at i. In 1, 2, 3, 0 the best ends at index 2, while dp[3] = 1.', hint: 'Try a sequence whose last element is the smallest.' },
+    { id: 'lis-mcq-3', type: 'mcq', prompt: 'For 3, 3, 3, 4 the strictly increasing LIS has length…', options: ['1', '2', '4', '3'], answer: 1, explanation: 'Equal values cannot both appear in a strictly increasing subsequence: 3, 4.', hint: 'Look at the condition a[j] < a[i].', check: () => traceLis([3, 3, 3, 4]).at(-1).vars.length === 2 },
+    traceState({
+      id: 'lis-trace-1', trace: (i) => traceLis(i.array), input: { array: [3, 1, 4, 1, 5, 9, 2, 6] }, rng,
+      randomInput: (r) => ({ array: randomInts(7, 0, 20, r) }),
+      pick: (s) => s.at(-1), select: (s) => s.state.table[1],
+      prompt: (i) => `Sequence ${i.array.join(', ')}. Type the dp array (dp[i] = longest increasing subsequence ending at index i).`,
+      explanation: (i) => `dp = ${traceLis(i.array).at(-1).state.table[1].join(', ')}.`,
+      hint: 'dp[i] = 1 + the largest dp[j] over earlier j with a smaller value (or 1 if there is none).',
+    }),
+    predictNext({
+      id: 'lis-next-1', trace: (i) => traceLis(i.array), input: { array: [2, 5, 3, 7] }, rng,
+      randomInput: (r) => ({ array: randomInts(5, 0, 12, r) }),
+      inputLabel: (i) => `sequence ${i.array.join(', ')}`,
+      stateLabel: (cur) => `dp so far: ${cur.state.table[1].map((x) => (x === null ? '·' : x)).join(', ')}.`,
+      pickIndex: (steps, r) => { const idx = steps.map((s, k) => (k > 1 && ['extend', 'no-extend'].includes(steps[k + 1]?.line) && steps[k + 1].vars.j > 0 ? k : -1)).filter((k) => k > 0); return idx.length ? pickOne(r, idx) : -1; },
+      misconceptions: lisMisconceptions,
+    }),
+    { id: 'lis-err-1', type: 'find-error', prompt: 'This LIS returns 1 for [1, 2, 3, 0] instead of 3. Which line is wrong?', code: `dp = [1] * n
+for i in range(n):
+    for j in range(i):
+        if a[j] < a[i]:
+            dp[i] = max(dp[i], dp[j] + 1)
+return dp[n - 1]`, options: ['dp = [1] * n', 'if a[j] < a[i]:', 'dp[i] = max(dp[i], dp[j] + 1)', 'return dp[n - 1]'], answer: 3, explanation: 'The longest subsequence does not have to end at the last element: return max(dp).', hint: 'Where does the best subsequence of [1, 2, 3, 0] end?' },
+  ],
+};
+
+export default [fibonacci, knapsack, lcs, lis];

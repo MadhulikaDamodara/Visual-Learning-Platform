@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Award, Bookmark, CheckCircle2, Clock, RotateCcw, Target } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useProgress } from '../context/ProgressContext';
-import { CURRICULUM, availableLessons, describeLesson, lessonStatus } from '../data/catalog';
+import { CURRICULUM, availableLessons, describeLesson, hasContent, lessonStatus } from '../data/catalog';
 import { masteryTotal } from '../data/lessonKeys';
 import { masteryFrom } from '../context/progressModel';
 import ProgressBar from '../components/ProgressBar';
@@ -19,7 +19,7 @@ export function summarize({ progress, bookmarks, stats }) {
   // All-time totals (server-side aggregation for accounts), not the capped list of recent attempts (AU-04).
   const byLesson = stats.byLesson;
   const topics = CURRICULUM.map((t) => {
-    const keys = t.subtopics.filter((s) => lessonStatus(t.id, s.id) !== 'planned').map((s) => `${t.id}/${s.id}`);
+    const keys = t.subtopics.filter((s) => hasContent(lessonStatus(t.id, s.id))).map((s) => `${t.id}/${s.id}`);
     return { topic: t, available: keys.length, completed: keys.filter((k) => progress[k]?.status === 'completed').length, mastered: keys.filter((k) => mastered.includes(k)).length };
   }).filter((x) => x.available > 0);
   return {

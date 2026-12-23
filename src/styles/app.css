@@ -90,9 +90,11 @@ input[aria-invalid="true"] { border-color: var(--red); }
 .badge.status-interactive { background: var(--green-100); color: var(--green-700); }
 .badge.status-reading { background: var(--blue-100); color: var(--blue-700); }
 .badge.status-planned { background: #f3f4f6; color: var(--text-2); }
+.badge.status-covered { background: #ecfdf5; color: #065f46; }
 .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .45rem; flex-shrink: 0; }
 .status-dot.status-interactive { background: var(--green); }
 .status-dot.status-reading { background: var(--blue); }
+.status-dot.status-covered { background: #6ee7b7; }
 .status-dot.status-planned { background: #fff; border: 1.5px solid var(--border-strong); }
 .chip { display: inline-block; background: #f3f4f6; border-radius: 100px; padding: .1rem .55rem; font-size: .78rem; color: var(--text-2); }
 
@@ -546,6 +548,11 @@ kbd { color: var(--text-2); background: #f3f4f6; border: 1px solid var(--border-
 @media (max-width: 760px) { .runner-grid { grid-template-columns: minmax(0, 1fr); } }
 .code-input { width: 100%; font-family: var(--font-mono); font-size: .9rem; line-height: 1.45; padding: .6rem; border: 1px solid var(--border); border-radius: var(--radius); resize: vertical; tab-size: 4; }
 .runner-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+/* DSA batch 2 — trie, doubly linked list */
+.tree-node.mark-end circle { fill: #dcfce7; stroke: #15803d; stroke-width: 2.5; }
+.dl-prev { stroke-dasharray: 4 3; }
+.view-caption-svg { font-size: 12px; fill: #475569; }
+
 /* DSA batch 1 — weighted/directed graphs, interval timeline */
 .edge-weight { font-size: 13px; font-weight: 700; fill: #7c2d12; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
 .graph-arrow { fill: #64748b; }

@@ -13,7 +13,7 @@ test('home page shows honest numbers and no fake subjects', async ({ page }) => 
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('watching them run');
   const stats = page.getByLabel('What is available today');
-  await expect(stats).toContainText('34interactive lessons');
+  await expect(stats).toContainText('38interactive lessons');
   await expect(stats).toContainText('8reading lessons');
   await expect(page.getByText('Planned').first()).toBeVisible();
   // Planned subjects are not links
@@ -171,14 +171,14 @@ test('mark complete updates the sidebar immediately and persists for guests', as
   await expect(page.getByRole('button', { name: 'Bookmarked', exact: true })).toBeVisible();
   await page.goto('/dashboard');
   await expect(page.getByText(/You are learning as a guest/)).toBeVisible();
-  await expect(page.getByLabel('Summary')).toContainText('1/42');
+  await expect(page.getByLabel('Summary')).toContainText('1/46');
 });
 
 test('reading and planned lessons are labelled honestly', async ({ page }) => {
   await page.goto('/dsa/network-flow/ford-fulkerson');
   await expect(page.getByText('Reading lesson.')).toBeVisible();
   await expect(page.getByRole('tab', { name: 'C++' })).toBeVisible();
-  await page.goto('/dsa/graphs/cycle-detection');
+  await page.goto('/dsa/graphs/connected-components');
   await expect(page.getByText('Planned lesson.')).toBeVisible();
   await expect(page.getByRole('button', { name: /Operation \d/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Mark complete' })).toHaveCount(0);
@@ -188,7 +188,7 @@ test('every interactive lesson renders all three tabs without errors', async ({ 
   await page.goto('/dsa');
   await page.getByRole('button', { name: 'Interactive only' }).click();
   const hrefs = await page.locator('.topic-subs a.status-interactive').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  expect(hrefs).toHaveLength(34);
+  expect(hrefs).toHaveLength(38);
   for (const href of hrefs) {
     await page.goto(href);
     await expect(page.locator('.learn-section')).toHaveCount(10);
