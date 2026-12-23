@@ -24,7 +24,7 @@ No automated test fails. Everything below is a scope limit, a deliberate trade-o
 | K-72 | Fixed rate-limit windows allow up to twice the per-minute quota around a window boundary | Accepted; in-flight and global limits are exact |
 | K-73 | Runs are synchronous: each holds a server thread for up to compile + run + 5 s | Bounded by global concurrency; use gunicorn `gthread` |
 | K-74 | Stop does not abort the browser's request; the server returns a `cancelled` result once the engine stops | Honest result; an engine without cancel support stops at its time limit |
-| K-75 | The legacy `VITE_PISTON_URL` browser hook still exists | Removed in Phase 5; the SA-4 scan requires it to be unset |
+| K-75 | ~~The legacy `VITE_PISTON_URL` browser hook~~ | **Removed in Phase 5** |
 
 ## Phase 2 — browser Python execution: limitations
 

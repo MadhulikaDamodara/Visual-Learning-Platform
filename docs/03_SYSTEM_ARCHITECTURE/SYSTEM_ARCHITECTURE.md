@@ -24,7 +24,7 @@ flowchart LR
   end
   SPA -- "fetch /api/* (JSON, cookie, X-Requested-With: VLP)" --> Flask
   Flask -- "index.html + assets (optional, VLP_FRONTEND_DIST)" --> SPA
-  SPA -. "optional (legacy): VITE_PISTON_URL" .-> Piston[(Self-hosted Piston<br/>code runner)]
+  Flask -. "C++/Java (optional, Phase 3–4): /api/execution → engine adapter" .-> Engine[(Execution engine<br/>separate host: Judge0 / Piston)]
   SPA -- "Phase 2: sandboxed iframe (origin null) + Worker" --> Runner[Python runner<br/>Pyodide 314.0.8, no network]
   Flask -- "/runner/* (sandbox CSP), /pyodide/314.0.8/* (pre-compressed)" --> Runner
 ```

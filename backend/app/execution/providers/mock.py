@@ -27,6 +27,7 @@ _COMPILE_ERROR = {
 
 class MockProvider(ExecutionProvider):
     name = "mock"
+    terminates_on_cancel = True   # the slow mock program checks Stop and returns
     RUNTIME = "mock (no code is executed)"
 
     def languages(self):

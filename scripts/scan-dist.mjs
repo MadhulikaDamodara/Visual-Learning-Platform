@@ -28,7 +28,6 @@ const PATTERNS = [
 const out = mkdtempSync(join(tmpdir(), 'vlp-sa4-'));
 try {
   const env = { ...process.env, ...DUMMIES };
-  delete env.VITE_PISTON_URL;     // the legacy browser hook (removed in Phase 5) must stay unset
   const build = spawnSync(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'error'],
     { cwd: root, env, encoding: 'utf8' });
   if (build.status !== 0) {

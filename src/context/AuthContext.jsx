@@ -85,3 +85,8 @@ export function useAuth() {
   if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>');
   return ctx;
 }
+
+/** Like useAuth, but returns null outside <AuthProvider> (for components that also work standalone). */
+export function useOptionalAuth() {
+  return useContext(AuthContext);
+}

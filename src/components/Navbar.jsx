@@ -36,6 +36,7 @@ export default function Navbar() {
         onClick={(e) => { if (e.target.closest('a, button')) setOpen(false); }}
       >
         <NavLink to="/dsa" className="nav-link">DSA Lessons</NavLink>
+        <NavLink to="/playground" className="nav-link">Playground</NavLink>
         <NavLink to="/dashboard" className="nav-link">Dashboard</NavLink>
         <div className="nav-auth">
           {user ? (

@@ -2,6 +2,20 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.9.0] — 2026-12-23 — Code execution Phase 5: editor and workbench
+
+### Added
+- CodeMirror 6 editor (lazy, accessible palette, keyboard escape, text-area fallback).
+- `CodeWorkbench` (Python/C++/Java, input, Run/Stop/Reset/Restart, drafts, results).
+- `/playground` and a top-bar link; `/run/python` uses the workbench.
+- Honest Stop message for engines that cannot kill a program.
+
+### Removed
+- Legacy browser-side Piston hook (`VITE_PISTON_URL`).
+
+### Fixed
+- CodeMirror's default colours failed WCAG AA contrast; replaced.
+
 ## [4.8.0] — 2026-12-23 — Code execution Phase 4: engine evaluation
 
 ### Added

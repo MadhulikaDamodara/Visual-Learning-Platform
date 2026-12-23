@@ -17,6 +17,7 @@ import NotFound from './pages/NotFound';
 const LessonPage = lazy(() => import('./pages/LessonPage'));
 const ComparePage = lazy(() => import('./pages/ComparePage'));
 const PythonRunnerPage = lazy(() => import('./pages/PythonRunnerPage'));
+const PlaygroundPage = lazy(() => import('./pages/PlaygroundPage'));
 
 export function AppRoutes() {
   const { pathname } = useLocation();
@@ -35,6 +36,7 @@ export function AppRoutes() {
             <Route path="/compare" element={<ComparePage />} />
             {/* Phase 2 preview of code execution (not linked from navigation yet) */}
             <Route path="/run/python" element={<PythonRunnerPage />} />
+            <Route path="/playground" element={<PlaygroundPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/dashboard" element={<Dashboard />} />

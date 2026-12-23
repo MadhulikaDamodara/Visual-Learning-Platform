@@ -33,6 +33,9 @@ bp = Blueprint("execution", __name__, url_prefix="/api/execution")
 # Languages the platform offers through a server provider (labels shown when unavailable).
 SERVER_LANGUAGES = {"cpp": "C++", "java": "Java"}
 RUN_ID_RE = re.compile(r"^[A-Za-z0-9_-]{22,64}$")
+STOPPED = "Stopped."
+STOPPED_NOT_KILLED = ("Stopped waiting for this run. The execution server cannot interrupt a program, so it may keep "
+                      "running there until its time limit; it cannot affect your account.")
 
 
 class ExecutionService:
@@ -181,7 +184,8 @@ def create_run():
     finally:
         stopped = svc.admission.finish(run_id, final_status, result_status)
     if stopped:
-        result = failure("cancelled", "Stopped.", provider=provider.name, runtime=result.get("runtime", ""))
+        result = failure("cancelled", STOPPED if provider.terminates_on_cancel else STOPPED_NOT_KILLED,
+                         provider=provider.name, runtime=(result or {}).get("runtime", ""))
     log.info("execution run=%s user=%s language=%s status=%s ms=%d", run_id, user_id, language,
              result["status"], (time.monotonic() - started) * 1000)
     return jsonify({"run_id": run_id, "result": result})

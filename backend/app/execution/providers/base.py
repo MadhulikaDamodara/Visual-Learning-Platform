@@ -47,6 +47,9 @@ class ProviderError(Exception):
 
 class ExecutionProvider(ABC):
     name = "server"
+    # True only if Stop really ends the program. Judge0 and Piston have no way to kill a running
+    # submission (measured in Phase 4), so the student is told it may run on until its time limit.
+    terminates_on_cancel = False
 
     @abstractmethod
     def languages(self):

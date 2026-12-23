@@ -95,10 +95,6 @@ The **development** scripts (`npm run test:backend`, `npm run e2e`, `npm run ver
 - **Any engine:** run it on a separate host from the VLP data, reachable only from Flask.
 - **Measurements and recommendation:** [Phase 4 evaluation](../reports/PHASE4_PROVIDER_EVALUATION.md).
 
-### 4.3 Legacy: live "Run" buttons via Piston (to be removed in Phase 5)
-
-Run a [Piston](https://github.com/engineer-man/piston) server yourself, then build the frontend with `VITE_PISTON_URL=http://your-piston:2000/api/v2/piston`. "Run" buttons then appear under the Python/C++/Java tabs. Do not point it at a public instance: student code would be sent to a third party.
-
 ## 5. CI suggestion (not set up — needs the owner's repository settings)
 
 A GitHub Actions workflow would run `npm ci`, `npm run lint`, `npm test`, backend `pytest`, then `npm run build` and `npx playwright test` with `CI=1`. All of these commands pass locally (see the [test execution report](../11_TESTING_AND_QUALITY/TEST_EXECUTION_REPORT.md)).

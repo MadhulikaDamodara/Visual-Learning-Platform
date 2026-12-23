@@ -90,6 +90,17 @@ A banner under the menu appears only when something needs your attention:
 
 ![Dashboard](../17_EVIDENCE/screenshots/14-dashboard-signed-in.png)
 
+## 5a. Writing and running your own code
+
+- **Where:** *Playground* in the top bar (`/playground`); each lesson also has a *Try it* tab.
+- **Python** runs in your browser, in a sandbox that can't see your account or use the network.
+- **C++ and Java** run on a separate execution server, only if your VLP installation has one and you are signed in. Otherwise the editor says why they are unavailable.
+- **The editor:**
+  - syntax colours, line numbers, automatic indentation, bracket matching and suggestions;
+  - **Tab** indents; to leave the editor with the keyboard, press **Esc**, then **Tab**.
+- **Stop:** for Python, Stop ends the program at once. For C++/Java, Stop stops the wait; the server cannot interrupt a program, so it may keep running there until its time limit (a few seconds). It cannot affect your account.
+- **Drafts** are saved in this browser only, never on the server. On a shared computer, press *Clear saved drafts*, then confirm.
+
 ## 6. Phones and tablets
 
 The layout adapts: the menu becomes a ☰ button, the curriculum opens from **Contents**, and the code panel moves below the visualization.

@@ -266,3 +266,15 @@ Stop on a running program sets `cancelling`; the slot is released only when the 
 - **Choosing an engine:** set `VLP_EXEC_PROVIDER`, `VLP_EXEC_PROVIDER_URL` and, for Judge0, `VLP_EXEC_PROVIDER_TOKEN` and `VLP_EXEC_PROVIDER_ADMIN_TOKEN`. A missing setting stops start-up.
 
 Measurements, the Windows assessment and the recommendation: [Phase 4 evaluation](../reports/PHASE4_PROVIDER_EVALUATION.md).
+
+## 12. Code workbench (Phase 5)
+
+| Piece | File | Notes |
+|---|---|---|
+| Editor | `src/execution/CodeEditor.jsx`, `codemirror.js` | CodeMirror 6, lazy (its own 200 kB gzip chunk, downloaded only when an editor is shown). Accessible colour palette (axe-checked). A text area is shown until it loads and stays if loading fails. Esc then Tab leaves the editor |
+| Workbench | `src/execution/CodeWorkbench.jsx`, `RunResult.jsx` | Language switch, input, Run, Stop, Reset code, Restart (browser runtimes only), Clear saved drafts (two-step), results. No language-specific branches: the registry and manager decide where code runs. Re-checks server availability when the signed-in user changes |
+| Drafts | `src/execution/drafts.js` | `localStorage` keys `vlp_draft_v1:<scope>:<language>`; never sent to the server (D4) |
+| Pages | `/playground` (all languages), `/run/python` (Python only) | |
+| Honest Stop | `backend/app/execution/__init__.py` | Engines that cannot kill a program (`terminates_on_cancel = False`: Judge0, Piston) return "Stopped waiting… may keep running there until its time limit" |
+
+The legacy browser-side Piston hook (`VITE_PISTON_URL`, `useCodeRunner`) was removed: code never goes from the browser to an engine directly.

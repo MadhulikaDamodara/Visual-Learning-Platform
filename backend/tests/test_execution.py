@@ -334,6 +334,29 @@ def test_cancelling_keeps_the_slot_until_the_engine_stops(tmp_path):
     assert first.get_json()["result"]["status"] == "cancelled"
 
 
+def test_stop_message_is_honest_when_the_engine_cannot_kill_the_program(tmp_path):
+    app = make(tmp_path, provider="mock")
+
+    class NoKill(ExecutionProvider):          # like Judge0/Piston: Stop cannot end the program early
+        name = "nokill"
+        def languages(self):
+            return [LanguageInfo("cpp", "C++")]
+        def run(self, request, limits, ctx):
+            time.sleep(0.6)
+            return {"status": "ok", "stdout": "finished anyway"}
+    app.extensions["vlp_execution"].provider = NoKill()
+    a1 = client(app)
+    a2 = Api(app.test_client())
+    a2.login()
+
+    def stop_soon():
+        time.sleep(0.2)
+        return a2.post(f"/execution/runs/{'n' * 22}/cancel")
+    result, _ = _parallel(lambda: run(a1, run_id="n" * 22), stop_soon)
+    body = result.get_json()["result"]
+    assert body["status"] == "cancelled" and "may keep running" in body["message"] and body["stdout"] == ""
+
+
 def test_cancel_a_queued_run(tmp_path):
     app = make(tmp_path, provider="mock", global_concurrency=1, queue_wait_s=5)
     ada, bob = client(app), client(app, "bob@example.com")

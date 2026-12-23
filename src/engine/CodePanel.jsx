@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LANGUAGE_LABELS, parseCodeSet } from './codeMarkers';
-import { useCodeRunner, runnerConfigured } from '../hooks/useCodeRunner';
 
 const ORDER = ['pseudo', 'python', 'cpp', 'java'];
 
@@ -65,20 +64,6 @@ export default function CodePanel({ code, activeLine = null, lineNotes = {}, def
           ? <><strong>This line: </strong>{lineNotes[activeLine]}</>
           : <span className="muted">Step through the visualization to see which line runs and why.</span>}
       </div>
-      {lang !== 'pseudo' && runnerConfigured() && <RunBox code={current.text} lang={lang} />}
     </section>
-  );
-}
-
-/** Optional live execution — only shown when VITE_PISTON_URL points at a Piston server you host. */
-function RunBox({ code, lang }) {
-  const { output, error, running, run } = useCodeRunner();
-  return (
-    <div className="run-box">
-      <button type="button" className="btn btn-sm btn-success" disabled={running} onClick={() => run(code, lang)}>
-        {running ? 'Running…' : `Run ${LANGUAGE_LABELS[lang]}`}
-      </button>
-      {(output || error) && <pre className={`run-output${error ? ' is-error' : ''}`}>{error || output}</pre>}
-    </div>
   );
 }

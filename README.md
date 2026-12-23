@@ -91,7 +91,6 @@ Open http://localhost:5173. The dev server forwards `/api/*` to Flask. **The fro
 | `VLP_SECRET_KEY` | random per start (dev only) | Signs session cookies. **Required in production.** |
 | `VLP_DATABASE` | `backend/instance/vlp.sqlite3` | SQLite file location |
 | `VLP_FRONTEND_DIST` | unset | Path to `dist/` to let Flask serve the built frontend |
-| `VITE_PISTON_URL` | unset | Legacy optional "Run" buttons via a self-hosted [Piston](https://github.com/engineer-man/piston) server called from the browser. Superseded by the execution architecture ([CODE_EXECUTION.md](docs/03_SYSTEM_ARCHITECTURE/CODE_EXECUTION.md)); removed in Phase 5 |
 | `VLP_EXEC_PROVIDER` | `none` | Server execution engine for C++/Java: `none` (C++/Java reported as not available), `judge0` (verified live in Phase 4) or `piston` (not yet verified). See the [evaluation](docs/reports/PHASE4_PROVIDER_EVALUATION.md) and [settings](docs/12_DEPLOYMENT_AND_OPERATIONS/DEPLOYMENT.md) |
 | `VLP_BROWSERS` | unset | Extra browsers for the Python execution tests: `firefox`, `webkit`, `msedge` (install them first with `npx playwright install …`) |
 
