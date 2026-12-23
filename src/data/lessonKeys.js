@@ -12,8 +12,10 @@ export const INTERACTIVE_KEYS = [
   'queue/simple-queue', 'queue/circular-queue',
   'linked-lists/singly-linked-list', 'linked-lists/reversal',
   'trees/bst', 'trees/tree-traversals',
-  'graphs/bfs', 'graphs/dfs',
-  'dp/fibonacci', 'dp/knapsack',
+  'graphs/bfs', 'graphs/dfs', 'graphs/topological-sort',
+  'graph-algorithms/dijkstra',
+  'greedy/activity-selection',
+  'dp/fibonacci', 'dp/knapsack', 'dp/lcs',
   'hashing/hash-tables', 'hashing/collision-handling',
   'recursion/call-stack', 'recursion/backtracking',
   'strings/palindrome', 'strings/frequency-counting',
@@ -22,7 +24,6 @@ export const INTERACTIVE_KEYS = [
 
 export const READING_KEYS = [
   'arrays/introduction', 'arrays/traversal', 'arrays/insertion', 'arrays/deletion', 'arrays/searching',
-  'graph-algorithms/dijkstra',
   'strings/string-operations',
   'trees/binary-tree',
   'network-flow/ford-fulkerson',
@@ -34,6 +35,10 @@ export const READING_KEYS = [
  * these numbers match the real lessons.
  */
 export const QUESTION_COUNTS = {
+  'dp/lcs': 6,
+  'graphs/topological-sort': 6,
+  'graph-algorithms/dijkstra': 6,
+  'greedy/activity-selection': 6,
   'sorting/bubble-sort': 7,
   'sorting/selection-sort': 7,
   'sorting/insertion-sort': 7,
@@ -69,7 +74,6 @@ export const QUESTION_COUNTS = {
   'arrays/insertion': 3,
   'arrays/deletion': 3,
   'arrays/searching': 3,
-  'graph-algorithms/dijkstra': 3,
   'strings/string-operations': 3,
   'trees/binary-tree': 3,
   'network-flow/ford-fulkerson': 3,

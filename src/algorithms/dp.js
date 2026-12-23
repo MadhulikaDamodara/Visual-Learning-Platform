@@ -109,3 +109,61 @@ export function traceKnapsack(weights, values, W) {
   t.step({ line: 'done', message: `Maximum value ${dp[n][W]} with items [${chosen.map((x) => `#${x}`).join(', ')}] (total weight ${chosen.reduce((s, x) => s + weights[x - 1], 0)} ≤ ${W}). Time O(n·W).`, vars: { best: dp[n][W] }, state: st({ ...path, [cell(n, W)]: 'found' }, [{ label: 'Chosen items', items: chosen.map((x) => `#${x}`) }]) });
   return t.steps;
 }
+
+/**
+ * Longest common subsequence (DSA batch 1). dp[i][j] = LCS length of a[0..i) and b[0..j).
+ * Steps: init, match / nomatch per cell, traceback, done. Counter: cells filled (= m·n).
+ */
+export function traceLcs(a, b) {
+  const m = a.length;
+  const n = b.length;
+  const t = createTrace({ 'cells filled': 0 });
+  const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(null));
+  const rowLabels = ['—', ...a.split('').map((ch, i) => `${i + 1}:${ch}`)];
+  const colLabels = ['—', ...b.split('').map((ch, j) => `${j + 1}:${ch}`)];
+  const st = (marks = {}, lists) => ({ table: dp, rowLabels, colLabels, marks, lists, caption: `Rows: prefixes of "${a}" · Columns: prefixes of "${b}" · Cell: LCS length` });
+  for (let i = 0; i <= m; i++) dp[i][0] = 0;
+  for (let j = 0; j <= n; j++) dp[0][j] = 0;
+  const border = {};
+  for (let i = 0; i <= m; i++) border[cell(i, 0)] = 'found';
+  for (let j = 0; j <= n; j++) border[cell(0, j)] = 'found';
+  t.step({ line: 'init', message: `Row 0 and column 0 are 0: an empty prefix has no common subsequence with anything. dp[i][j] = LCS length of the first i letters of "${a}" and the first j letters of "${b}".`, vars: { m, n }, state: st(border) });
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      t.count('cells filled');
+      const x = a[i - 1];
+      const y = b[j - 1];
+      if (x === y) {
+        dp[i][j] = dp[i - 1][j - 1] + 1;
+        t.step({ line: 'match', message: `'${x}' = '${y}': extend the LCS of the shorter prefixes, dp[${i}][${j}] = dp[${i - 1}][${j - 1}] + 1 = ${dp[i][j]}.`, vars: { i, j, x, y, diag: dp[i - 1][j - 1] }, state: st({ [cell(i - 1, j - 1)]: 'compare', [cell(i, j)]: 'active' }) });
+      } else {
+        const up = dp[i - 1][j];
+        const left = dp[i][j - 1];
+        dp[i][j] = Math.max(up, left);
+        t.step({ line: 'nomatch', message: `'${x}' ≠ '${y}': drop one of them. Up (drop '${x}') = ${up}, left (drop '${y}') = ${left}. dp[${i}][${j}] = max = ${dp[i][j]}.`, vars: { i, j, x, y, up, left }, state: st({ [cell(i - 1, j)]: 'compare', [cell(i, j - 1)]: 'compare', [cell(i, j)]: 'active' }) });
+      }
+    }
+  }
+  const letters = [];
+  const path = {};
+  let i = m;
+  let j = n;
+  while (i > 0 && j > 0) {
+    path[cell(i, j)] = 'path';
+    if (a[i - 1] === b[j - 1]) {
+      letters.unshift(a[i - 1]);
+      t.step({ line: 'traceback', message: `'${a[i - 1]}' matches: it is part of the LCS. Move diagonally to (${i - 1}, ${j - 1}).`, vars: { i, j }, state: st({ ...path }, [{ label: 'LCS so far', items: [...letters] }]) });
+      i -= 1;
+      j -= 1;
+    } else if (dp[i - 1][j] >= dp[i][j - 1]) {
+      t.step({ line: 'traceback', message: `No match; the value came from above (${dp[i - 1][j]} ≥ ${dp[i][j - 1]}). Move up.`, vars: { i, j }, state: st({ ...path }, [{ label: 'LCS so far', items: [...letters] }]) });
+      i -= 1;
+    } else {
+      t.step({ line: 'traceback', message: `No match; the value came from the left (${dp[i][j - 1]} > ${dp[i - 1][j]}). Move left.`, vars: { i, j }, state: st({ ...path }, [{ label: 'LCS so far', items: [...letters] }]) });
+      j -= 1;
+    }
+  }
+  const lcs = letters.join('');
+  t.step({ line: 'done', message: `LCS length ${dp[m][n]}: "${lcs || '(empty)'}". Time O(m·n) for ${m}·${n} = ${m * n} cells.`, vars: { length: dp[m][n], lcs }, state: st({ ...path, [cell(m, n)]: 'found' }, [{ label: 'LCS', items: letters }]) });
+  return t.steps;
+}

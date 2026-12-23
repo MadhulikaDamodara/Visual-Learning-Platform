@@ -4,7 +4,8 @@
  * value back into text (for presets and random inputs).
  */
 import {
-  formatEdges, formatList, formatOps, parseEdges, parseInteger, parseIntList, parseOps, parseText,
+  formatDirectedEdges, formatEdges, formatIntervals, formatList, formatOps, formatWeightedEdges,
+  parseDirectedEdges, parseEdges, parseInteger, parseIntervals, parseIntList, parseOps, parseText, parseWeightedEdges,
 } from './inputs';
 
 export const listField = (name, label, limits = {}, help = '') => ({
@@ -38,6 +39,24 @@ export const edgesField = (name, label, limits = {}, help = 'Edges like 0-1, 0-2
   placeholder: '0-1, 0-2, 1-3',
   parse: (raw) => parseEdges(raw, limits),
   format: formatEdges,
+});
+
+export const weightedEdgesField = (name, label, limits = {}, help = 'Weighted edges like 0-1:4, 0-2:1 (from-to:weight, nodes numbered from 0)') => ({
+  name, label, kind: 'text', help, placeholder: '0-1:4, 0-2:1, 1-3:2',
+  parse: (raw) => parseWeightedEdges(raw, limits),
+  format: formatWeightedEdges,
+});
+
+export const directedEdgesField = (name, label, limits = {}, help = 'Directed edges like 0>1, 0>2 (from>to, nodes numbered from 0)') => ({
+  name, label, kind: 'text', help, placeholder: '0>1, 0>2, 1>3',
+  parse: (raw) => parseDirectedEdges(raw, limits),
+  format: formatDirectedEdges,
+});
+
+export const intervalsField = (name, label, limits = {}, help = 'Activities like 1-4, 3-5, 0-6 (start-finish)') => ({
+  name, label, kind: 'text', help, placeholder: '1-4, 3-5, 0-6',
+  parse: (raw) => parseIntervals(raw, limits),
+  format: formatIntervals,
 });
 
 export const selectField = (name, label, options) => ({

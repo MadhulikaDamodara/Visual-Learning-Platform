@@ -27,6 +27,23 @@ const perOp = (label = 'operations') => ({
 });
 
 export const COMPLEXITY = {
+  // DSA batch 1
+  'dp/lcs': {
+    time: 'O(m·n)', space: 'O(m·n)',
+    run: ({ a, b }) => ({ label: 'cells filled', measure: counter('cells filled'), op: '=', formula: 'm·n', limit: a.length * b.length, note: `m = ${a.length}, n = ${b.length}` }),
+  },
+  'graphs/topological-sort': {
+    time: 'O(V + E)', space: 'O(V)',
+    run: ({ edges }) => ({ label: 'edges processed', measure: counter('edges processed'), op: '≤', formula: 'E', limit: edges.length, note: `V = ${vertices(edges)}, E = ${edges.length}` }),
+  },
+  'graph-algorithms/dijkstra': {
+    time: 'O(V²) with an array · O((V + E) log V) with a heap', space: 'O(V)',
+    run: ({ edges }) => ({ label: 'edges relaxed', measure: counter('edges relaxed'), op: '≤', formula: 'E', limit: edges.length, note: `each edge is relaxed at most once (from its first settled end); V = ${vertices(edges)}` }),
+  },
+  'greedy/activity-selection': {
+    time: 'O(n log n)', space: 'O(n)',
+    run: ({ intervals }) => ({ label: 'comparisons', measure: counter('comparisons'), op: '=', formula: 'n − 1', limit: Math.max(0, intervals.length - 1), note: `after sorting; n = ${intervals.length}` }),
+  },
   'sorting/bubble-sort': sorting('O(n²) worst · O(n) best', 'O(1)', 'comparisons', 'n(n−1)/2', (k) => (k * (k - 1)) / 2),
   'sorting/selection-sort': sorting('O(n²) always', 'O(1)', 'comparisons', 'n(n−1)/2', (k) => (k * (k - 1)) / 2, '='),
   'sorting/insertion-sort': sorting('O(n²) worst · O(n) best', 'O(1)', 'comparisons', 'n(n−1)/2', (k) => (k * (k - 1)) / 2),

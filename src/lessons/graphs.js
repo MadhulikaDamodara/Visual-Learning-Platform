@@ -1,6 +1,6 @@
-import { adjacency, graphSize, traceBfs, traceDfs } from '../algorithms/graphs';
+import { adjacency, graphSize, traceBfs, traceDfs, traceDijkstra, traceTopoSort } from '../algorithms/graphs';
 import { GraphView } from '../engine/views/StructureViews';
-import { edgesField, intField } from '../engine/fields';
+import { directedEdgesField, edgesField, intField, weightedEdgesField } from '../engine/fields';
 import { pickOne, predictNext, traceState } from '../practice/generators';
 
 // ── Practice helpers (Stage 1 audit ED-01 / ED-02) ──────────────────────────
@@ -432,4 +432,426 @@ public class DFS {
   ],
 };
 
-export default [bfs, dfs];
+// ── DSA batch 1: topological sort (Kahn) ────────────────────────────────────
+function randomDag(r, n = 6) {
+  const perm = Array.from({ length: n }, (_, i) => i).sort(() => r() - 0.5);
+  const edges = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (r() < 0.35) edges.push([perm[i], perm[j]]);
+  for (let i = 1; i < n; i++) if (!edges.some(([u, v]) => u === perm[i] || v === perm[i])) edges.push([perm[i - 1], perm[i]]);
+  return edges;
+}
+const arrows = (edges) => edges.map(([u, v]) => `${u}→${v}`).join(', ');
+function topoMisconceptions({ next }) {
+  const out = [];
+  if (next.line === 'enqueue' || next.line === 'decrement') {
+    const { u, v, indeg } = next.vars;
+    out.push(next.line === 'enqueue'
+      ? `Remove edge ${u}→${v}: in-degree of ${v} drops to 1 — it still waits for 1 more.`
+      : `Remove edge ${u}→${v}: in-degree of ${v} drops to 0, so all its prerequisites are done. Queue ${v}.`);
+    out.push(`Remove edge ${u}→${v}: in-degree of ${v} drops to ${indeg + 2} — it still waits for ${indeg + 2} more.`);
+  } else if (next.line === 'dequeue') {
+    const { u } = next.vars;
+    out.push(`Take ${u + 1} from the queue and append it to the order. Its outgoing edges: [].`);
+  }
+  return out;
+}
+
+export const topologicalSort = {
+  topicId: 'graphs',
+  subtopicId: 'topological-sort',
+  title: 'Topological Sort',
+  summary: 'Order the tasks of a dependency graph so that every task comes after its prerequisites (Kahn\'s algorithm).',
+  content: {
+    introduction: `A **directed acyclic graph (DAG)** describes dependencies: an edge u→v means "u must happen before v". A **topological order** lists every vertex so that every edge points forward.
+
+**Kahn's algorithm** repeatedly takes a vertex with **in-degree 0** (no unfinished prerequisites):
+
+1. Count the incoming edges of every vertex.
+2. Put all vertices with in-degree 0 in a queue.
+3. Take a vertex from the queue, output it, and "remove" its outgoing edges: each target's in-degree drops by 1; a target that reaches 0 joins the queue.
+4. If every vertex was output, the order is valid. If some are left, they are stuck on a **cycle** — no order exists.`,
+    motivation: 'Build systems, course planners, spreadsheets and package managers all need "what can I do next?". Topological sort answers it in linear time and doubles as a cycle detector.',
+    realWorld: ['Build tools: compile files after the files they depend on', 'Course prerequisites: a valid semester plan', 'Spreadsheet recalculation order', 'Package managers installing dependencies first', 'Task scheduling in project management'],
+    concepts: ['Directed edges and in-degree', 'DAG (no directed cycle)', 'In-degree 0 = ready', 'Queue of ready vertices', 'Cycle detection: leftovers', 'O(V + E)'],
+    howItWorks: ['Compute every in-degree.', 'Queue all vertices with in-degree 0.', 'Dequeue u, append it to the order.', 'For each edge u→v: decrease in-degree of v; if it becomes 0, enqueue v.', 'Repeat until the queue is empty.', 'Fewer than V vertices output → the graph has a cycle.'],
+    complexity: {
+      rows: [
+        { label: 'Time', value: 'O(V + E)', note: 'Each vertex is queued once and each edge is removed once.' },
+        { label: 'Space', value: 'O(V)', note: 'In-degree array and queue (plus the adjacency lists).' },
+        { label: 'Cycle detection', value: 'Free', note: 'Leftover vertices prove a cycle.' },
+      ],
+      properties: ['Works only on DAGs', 'Several valid orders may exist', 'Same complexity as BFS'],
+    },
+    advantages: ['Linear time', 'Detects cycles at no extra cost', 'Easy to explain as "do what is ready"', 'A priority queue instead of a queue gives the lexicographically smallest order'],
+    limitations: ['No order exists if there is a cycle', 'The order is not unique — tests must accept any valid order', 'Needs the whole graph in memory'],
+    mistakes: [
+      { mistake: 'Queueing a vertex when its in-degree decreases instead of when it reaches 0.', fix: 'A vertex is ready only after ALL its prerequisites are done.' },
+      { mistake: 'Forgetting vertices that start with in-degree 0 but have no edges out.', fix: 'Scan all vertices for in-degree 0 at the start.' },
+      { mistake: 'Assuming there is always an answer.', fix: 'Check that the output has V vertices; otherwise report a cycle.' },
+    ],
+  },
+  visual: {
+    fields: [directedEdgesField('edges', 'Directed edges', { maxNodes: 8, maxEdges: 14 })],
+    defaults: { edges: [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [2, 5], [5, 4]] },
+    presets: [
+      { label: 'Build steps (diamond)', input: { edges: [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [2, 5], [5, 4]] } },
+      { label: 'Two independent chains', input: { edges: [[0, 1], [1, 2], [3, 4], [4, 5]] } },
+      { label: 'Has a cycle 1→2→3→1', input: { edges: [[0, 1], [1, 2], [2, 3], [3, 1]] } },
+      { label: 'Course plan', input: { edges: [[0, 2], [1, 2], [2, 3], [2, 4], [3, 5], [4, 5]] } },
+    ],
+    random: () => ({ edges: randomDag(Math.random) }),
+    trace: ({ edges }) => traceTopoSort(edges),
+    View: GraphView,
+    legend: [{ mark: 'current', label: 'Being output' }, { mark: 'frontier', label: 'In the queue (ready)' }, { mark: 'visited', label: 'Already in the order' }, { mark: 'compare', label: 'Stuck on a cycle' }],
+  },
+  code: {
+    pseudo: `function topoSort(V, edges)
+  indeg[v] ← number of edges into v                //@indegree
+  Q ← all v with indeg[v] = 0                       //@sources
+  order ← []
+  while Q not empty do
+    u ← dequeue(Q); append u to order               //@dequeue
+    for each edge u→v do
+      indeg[v] ← indeg[v] − 1                        //@decrement
+      if indeg[v] = 0 then enqueue(Q, v)             //@enqueue
+  if |order| < V then report "cycle"                 //@cycle
+  return order                                       //@done`,
+    python: `from collections import deque
+
+
+def topo_sort(n, edges):
+    out = [[] for _ in range(n)]
+    indeg = [0] * n
+    for u, v in edges:
+        out[u].append(v)
+        indeg[v] += 1                                  #@indegree
+    queue = deque(v for v in range(n) if indeg[v] == 0)  #@sources
+    order = []
+    while queue:
+        u = queue.popleft()
+        order.append(u)                                #@dequeue
+        for v in sorted(out[u]):
+            indeg[v] -= 1                              #@decrement
+            if indeg[v] == 0:
+                queue.append(v)                        #@enqueue
+    if len(order) < n:
+        return None                                    #@cycle
+    return order                                       #@done
+
+
+print(topo_sort(6, [(0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (2, 5), (5, 4)]))`,
+    cpp: `#include <algorithm>
+#include <iostream>
+#include <queue>
+#include <vector>
+using namespace std;
+
+vector<int> topoSort(int n, const vector<pair<int, int>>& edges) {
+    vector<vector<int>> out(n);
+    vector<int> indeg(n, 0);
+    for (auto [u, v] : edges) { out[u].push_back(v); indeg[v]++; }      //@indegree
+    queue<int> q;
+    for (int v = 0; v < n; v++) if (indeg[v] == 0) q.push(v);            //@sources
+    vector<int> order;
+    while (!q.empty()) {
+        int u = q.front(); q.pop();
+        order.push_back(u);                                              //@dequeue
+        sort(out[u].begin(), out[u].end());
+        for (int v : out[u]) {
+            indeg[v]--;                                                  //@decrement
+            if (indeg[v] == 0) q.push(v);                                //@enqueue
+        }
+    }
+    if ((int)order.size() < n) return {};                               //@cycle
+    return order;                                                        //@done
+}
+
+int main() {
+    for (int v : topoSort(6, {{0, 1}, {0, 2}, {1, 3}, {2, 3}, {3, 4}, {2, 5}, {5, 4}})) cout << v << " ";
+    cout << endl;
+}`,
+    java: `import java.util.*;
+
+public class TopoSort {
+    static List<Integer> topoSort(int n, int[][] edges) {
+        List<List<Integer>> out = new ArrayList<>();
+        for (int i = 0; i < n; i++) out.add(new ArrayList<>());
+        int[] indeg = new int[n];
+        for (int[] e : edges) { out.get(e[0]).add(e[1]); indeg[e[1]]++; }   //@indegree
+        Deque<Integer> queue = new ArrayDeque<>();
+        for (int v = 0; v < n; v++) if (indeg[v] == 0) queue.add(v);       //@sources
+        List<Integer> order = new ArrayList<>();
+        while (!queue.isEmpty()) {
+            int u = queue.poll();
+            order.add(u);                                                  //@dequeue
+            Collections.sort(out.get(u));
+            for (int v : out.get(u)) {
+                indeg[v]--;                                                //@decrement
+                if (indeg[v] == 0) queue.add(v);                           //@enqueue
+            }
+        }
+        if (order.size() < n) return null;                                 //@cycle
+        return order;                                                      //@done
+    }
+
+    public static void main(String[] args) {
+        int[][] edges = {{0, 1}, {0, 2}, {1, 3}, {2, 3}, {3, 4}, {2, 5}, {5, 4}};
+        System.out.println(topoSort(6, edges));
+    }
+}`,
+  },
+  lineNotes: {
+    indegree: 'In-degree = number of unfinished prerequisites of a vertex.',
+    sources: 'Vertices with in-degree 0 have no prerequisites: they can go first.',
+    dequeue: 'Output the next ready vertex. Its dependants are now one step closer to ready.',
+    decrement: 'Removing the edge u→v means one prerequisite of v is done.',
+    enqueue: 'When the last prerequisite of v is done (in-degree 0), v becomes ready.',
+    cycle: 'Vertices that never reach in-degree 0 lie on (or behind) a directed cycle.',
+    done: 'Every edge goes from an earlier to a later vertex in this order.',
+  },
+  predict: { misconceptions: topoMisconceptions },
+  practice: (rng) => [
+    { id: 'topo-mcq-1', type: 'mcq', prompt: 'Which graphs have a topological order?', options: ['Every directed graph', 'Exactly the directed acyclic graphs (DAGs)', 'Only trees', 'Only graphs with one source'], answer: 1, explanation: 'A directed cycle makes every vertex on it wait for another; with no cycle, some vertex always has in-degree 0.', hint: 'What happens with 1→2→3→1?' },
+    { id: 'topo-mcq-2', type: 'mcq', prompt: 'Edges 0→1, 1→2, 3→4, 4→5. Kahn\'s algorithm with a FIFO queue (smallest vertices first) outputs…', options: ['0 1 2 3 4 5', '0 3 1 4 2 5', '3 4 5 0 1 2', '0 1 3 2 4 5'], answer: 1, explanation: 'The queue starts [0, 3]; taking 0 frees 1, taking 3 frees 4, and so on — the two chains interleave.', hint: 'Run "Two independent chains" in the visualizer.', check: () => traceTopoSort([[0, 1], [1, 2], [3, 4], [4, 5]]).at(-1).vars.order.join(' ') === '0 3 1 4 2 5' },
+    { id: 'topo-mcq-3', type: 'mcq', prompt: 'Kahn\'s algorithm stops with 4 of 6 vertices output. What does that mean?', options: ['The answer is the 4 vertices', 'The graph has a directed cycle', 'Two vertices are isolated', 'The queue was too small'], answer: 1, explanation: 'Remaining vertices never reached in-degree 0, which only happens when they lie on or depend on a cycle.', hint: 'Why would a vertex never become ready?' },
+    traceState({
+      id: 'topo-trace-1', trace: (i) => traceTopoSort(i.edges), input: { edges: [[0, 1], [0, 2], [1, 3], [2, 3]] }, rng,
+      randomInput: (r) => ({ edges: randomDag(r, 5) }),
+      pick: (s) => s.at(-1), select: (s) => s.state.lists[1].items,
+      prompt: (i) => `Edges ${arrows(i.edges)}. Using a FIFO queue and visiting each vertex's targets in increasing order, type the topological order Kahn's algorithm outputs.`,
+      explanation: (i) => `Order: ${traceTopoSort(i.edges).at(-1).state.lists[1].items.join(', ')}.`,
+      hint: 'Start with all in-degree-0 vertices in increasing order; a vertex joins the queue when its in-degree reaches 0.',
+    }),
+    predictNext({
+      id: 'topo-next-1', trace: (i) => traceTopoSort(i.edges), input: { edges: [[0, 2], [1, 2], [2, 3], [2, 4]] }, rng,
+      randomInput: (r) => ({ edges: randomDag(r, 5) }),
+      inputLabel: (i) => `edges ${arrows(i.edges)}`,
+      stateLabel: (cur) => `Queue: [${cur.state.lists[0].items.join(', ')}]; order so far: [${cur.state.lists[1].items.join(', ')}]; ${Object.entries(cur.state.sub).map(([v, x]) => `${v}:${x}`).join(' ')}.`,
+      pickIndex: (steps, r) => { const idx = steps.map((s, k) => (k > 1 && ['enqueue', 'decrement'].includes(steps[k + 1]?.line) ? k : -1)).filter((k) => k > 0); return idx.length ? pickOne(r, idx) : -1; },
+      misconceptions: topoMisconceptions,
+    }),
+    { id: 'topo-err-1', type: 'find-error', prompt: 'This topological sort sometimes outputs a vertex before one of its prerequisites. Which line is wrong?', code: `for u in order_so_far:
+    for v in out[u]:
+        indeg[v] -= 1
+        if indeg[v] < 2:
+            queue.append(v)`, options: ['for u in order_so_far:', 'for v in out[u]:', 'indeg[v] -= 1', 'if indeg[v] < 2:'], answer: 3, explanation: 'v is ready only when its in-degree reaches 0. "< 2" queues it while one prerequisite is still unfinished.', hint: 'When is a vertex ready?' },
+  ],
+};
+
+// ── DSA batch 1: Dijkstra ───────────────────────────────────────────────────
+function randomWeighted(r, n = 6) {
+  const edges = [];
+  for (let v = 1; v < n; v++) edges.push([Math.floor(r() * v), v, 1 + Math.floor(r() * 9)]);
+  for (let k = 0; k < 3; k++) {
+    const u = Math.floor(r() * n);
+    const v = Math.floor(r() * n);
+    if (u !== v && !edges.some(([a, b]) => (a === u && b === v) || (a === v && b === u))) edges.push([Math.min(u, v), Math.max(u, v), 1 + Math.floor(r() * 9)]);
+  }
+  return edges;
+}
+const wlabel = (edges) => edges.map(([u, v, w]) => `${u}-${v}:${w}`).join(', ');
+function dijkstraMisconceptions({ next }) {
+  const out = [];
+  if (next.line === 'relax' || next.line === 'keep') {
+    const { u, v, w, cand, old } = next.vars;
+    const d = cand - w;
+    out.push(`Edge ${u}–${v} (weight ${w}): ${d} + ${w} = ${cand} < ${old}. Improve dist[${v}] to ${w} (via ${u}).`); // forgets dist[u]
+    if (next.line === 'keep') out.push(`Edge ${u}–${v} (weight ${w}): ${d} + ${w} = ${cand} < ${old}. Improve dist[${v}] to ${cand} (via ${u}).`); // replaces a better value
+    else if (old !== '∞') out.push(`Edge ${u}–${v} (weight ${w}): ${d} + ${w} = ${cand} ≥ ${old}. Keep dist[${v}] = ${old}.`); // misses an improvement (never "≥ ∞")
+    // Settles v as soon as it is reached (a common mistake the lesson warns about).
+    out.push(`Pick the unsettled vertex with the smallest distance: ${v} (d = ${cand}). With non-negative weights no shorter path to ${v} can appear later — settle it.`);
+  } else if (next.line === 'pick') {
+    const { u, d } = next.vars;
+    out.push(`Pick the unsettled vertex with the smallest distance: ${u} (d = ${d + 1}). With non-negative weights no shorter path to ${u} can appear later — settle it.`);
+  }
+  return out;
+}
+
+export const dijkstra = {
+  topicId: 'graph-algorithms',
+  subtopicId: 'dijkstra',
+  title: "Dijkstra's Shortest Paths",
+  summary: 'Find the cheapest route from one vertex to all others in a graph with non-negative edge weights.',
+  content: {
+    introduction: `In a **weighted graph** every edge has a cost. **Dijkstra's algorithm** finds the cheapest path from a start vertex to every other vertex, provided **no weight is negative**.
+
+It keeps a tentative distance **dist[v]** (∞ at first, 0 for the start) and repeats:
+
+1. **Pick** the unsettled vertex u with the smallest dist — its distance is now final (**settled**).
+2. **Relax** every edge u–v: if dist[u] + w < dist[v], a cheaper route to v was found, so update dist[v] and remember u as v's predecessor.
+
+The predecessors form a **shortest-path tree**. Why can u be settled? Any other route to u would pass through an unsettled vertex whose dist is already ≥ dist[u], and non-negative weights can only add to it.`,
+    motivation: 'BFS finds the fewest edges, but real networks have costs: distance, time, price. Dijkstra is the basis of route planners and network routing, and a classic example of a greedy algorithm that is provably correct.',
+    realWorld: ['Maps and GPS navigation', 'Internet routing (OSPF link-state routing)', 'Cheapest flights and transport connections', 'Robot and game path finding (A* extends it)', 'Network latency and cost optimisation'],
+    concepts: ['Weighted graph', 'Tentative distance dist[v]', 'Settled vs unsettled vertices', 'Edge relaxation', 'Greedy choice of the closest vertex', 'Shortest-path tree via predecessors', 'Non-negative weights required'],
+    howItWorks: ['dist[start] = 0, every other dist = ∞.', 'Pick the unsettled vertex u with the smallest dist and settle it.', 'For each neighbour v of u: if dist[u] + w(u, v) < dist[v], set dist[v] = dist[u] + w and prev[v] = u.', 'Repeat until no reachable vertex is unsettled.', 'Follow prev[] back from any vertex to read its path.'],
+    complexity: {
+      rows: [
+        { label: 'Time (array, shown here)', value: 'O(V²)', note: 'V picks, each scanning all vertices; good for dense graphs.' },
+        { label: 'Time (binary heap)', value: 'O((V + E) log V)', note: 'The usual choice for sparse graphs.' },
+        { label: 'Space', value: 'O(V)', note: 'dist, prev and settled arrays.' },
+      ],
+      properties: ['Greedy', 'Single source', 'Weights must be ≥ 0'],
+    },
+    advantages: ['Exact shortest paths for non-negative weights', 'Gives paths to every vertex in one run', 'Can stop early once the target is settled'],
+    limitations: ['Wrong with negative weights (use Bellman–Ford)', 'Explores in all directions (A* uses a heuristic to focus)', 'O(V²) array version is slow for big sparse graphs'],
+    mistakes: [
+      { mistake: 'Settling a vertex when it is first reached.', fix: 'A vertex is final only when it is the smallest unsettled one; until then dist can still improve.' },
+      { mistake: 'Using it with negative edges.', fix: 'A negative edge can make an already settled vertex cheaper later — use Bellman–Ford.' },
+      { mistake: 'Relaxing with w instead of dist[u] + w.', fix: 'The candidate is the whole route: distance to u plus the edge.' },
+    ],
+  },
+  visual: {
+    fields: [weightedEdgesField('edges', 'Weighted edges', { maxNodes: 8, maxEdges: 14, maxWeight: 99 }), intField('start', 'Start vertex', { min: 0, max: 7 })],
+    defaults: { edges: [[0, 1, 4], [0, 2, 1], [2, 1, 2], [1, 3, 1], [2, 3, 5], [3, 4, 3]], start: 0 },
+    presets: [
+      { label: 'Detour is cheaper', input: { edges: [[0, 1, 4], [0, 2, 1], [2, 1, 2], [1, 3, 1], [2, 3, 5], [3, 4, 3]], start: 0 } },
+      { label: 'Grid-like', input: { edges: [[0, 1, 2], [1, 2, 2], [0, 3, 1], [3, 4, 5], [1, 4, 1], [2, 5, 3], [4, 5, 1]], start: 0 } },
+      { label: 'Unreachable vertex', input: { edges: [[0, 1, 3], [1, 2, 3], [3, 4, 1]], start: 0 } },
+      { label: 'Start in the middle', input: { edges: [[0, 1, 7], [1, 2, 1], [2, 3, 2], [3, 0, 9], [1, 3, 4]], start: 2 } },
+    ],
+    random: () => ({ edges: randomWeighted(Math.random), start: 0 }),
+    validate: ({ edges, start }) => (edges.some(([u, v]) => u === start || v === start) ? null : `Vertex ${start} has no edges — pick a start vertex that appears in the graph.`),
+    trace: ({ edges, start }) => traceDijkstra(edges, start),
+    View: GraphView,
+    legend: [{ mark: 'current', label: 'Being settled' }, { mark: 'frontier', label: 'Reached, not final' }, { mark: 'visited', label: 'Settled (final)' }],
+  },
+  code: {
+    pseudo: `function dijkstra(G, s)
+  dist[v] ← ∞ for all v; dist[s] ← 0                //@init
+  while some reachable vertex is unsettled do
+    u ← unsettled vertex with the smallest dist; settle u   //@pick
+    for each edge (u, v, w) with v unsettled do
+      if dist[u] + w < dist[v] then
+        dist[v] ← dist[u] + w; prev[v] ← u           //@relax
+      else keep dist[v]                              //@keep
+  return dist, prev                                  //@done`,
+    python: `import math
+
+
+def dijkstra(n, edges, start):
+    adj = [[] for _ in range(n)]
+    for u, v, w in edges:
+        adj[u].append((v, w))
+        adj[v].append((u, w))
+    dist = [math.inf] * n
+    dist[start] = 0                                    #@init
+    settled = [False] * n
+    while True:
+        u = min((v for v in range(n) if not settled[v] and dist[v] < math.inf),
+                key=lambda v: dist[v], default=None)
+        if u is None:
+            break
+        settled[u] = True                              #@pick
+        for v, w in sorted(adj[u]):
+            if settled[v]:
+                continue
+            if dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w                  #@relax
+            else:
+                pass  # keep dist[v]                   #@keep
+    return dist                                        #@done
+
+
+print(dijkstra(5, [(0, 1, 4), (0, 2, 1), (2, 1, 2), (1, 3, 1), (2, 3, 5), (3, 4, 3)], 0))`,
+    cpp: `#include <climits>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+vector<long long> dijkstra(int n, const vector<vector<int>>& edges, int start) {
+    vector<vector<pair<int, int>>> adj(n);
+    for (auto& e : edges) { adj[e[0]].push_back({e[1], e[2]}); adj[e[1]].push_back({e[0], e[2]}); }
+    vector<long long> dist(n, LLONG_MAX);
+    vector<bool> settled(n, false);
+    dist[start] = 0;                                                     //@init
+    while (true) {
+        int u = -1;
+        for (int v = 0; v < n; v++)
+            if (!settled[v] && dist[v] != LLONG_MAX && (u == -1 || dist[v] < dist[u])) u = v;
+        if (u == -1) break;
+        settled[u] = true;                                               //@pick
+        for (auto [v, w] : adj[u]) {
+            if (settled[v]) continue;
+            if (dist[u] + w < dist[v]) dist[v] = dist[u] + w;                 //@relax
+            else { /* keep dist[v] */ }                                       //@keep
+        }
+    }
+    return dist;                                                         //@done
+}
+
+int main() {
+    for (long long d : dijkstra(5, {{0, 1, 4}, {0, 2, 1}, {2, 1, 2}, {1, 3, 1}, {2, 3, 5}, {3, 4, 3}}, 0)) cout << d << " ";
+    cout << endl;
+}`,
+    java: `import java.util.*;
+
+public class Dijkstra {
+    static long[] dijkstra(int n, int[][] edges, int start) {
+        List<List<int[]>> adj = new ArrayList<>();
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) { adj.get(e[0]).add(new int[]{e[1], e[2]}); adj.get(e[1]).add(new int[]{e[0], e[2]}); }
+        long[] dist = new long[n];
+        Arrays.fill(dist, Long.MAX_VALUE);
+        boolean[] settled = new boolean[n];
+        dist[start] = 0;                                                   //@init
+        while (true) {
+            int u = -1;
+            for (int v = 0; v < n; v++)
+                if (!settled[v] && dist[v] != Long.MAX_VALUE && (u == -1 || dist[v] < dist[u])) u = v;
+            if (u == -1) break;
+            settled[u] = true;                                             //@pick
+            for (int[] e : adj.get(u)) {
+                if (settled[e[0]]) continue;
+                if (dist[u] + e[1] < dist[e[0]]) dist[e[0]] = dist[u] + e[1];   //@relax
+                else { /* keep dist[v] */ }                                     //@keep
+            }
+        }
+        return dist;                                                       //@done
+    }
+
+    public static void main(String[] args) {
+        int[][] edges = {{0, 1, 4}, {0, 2, 1}, {2, 1, 2}, {1, 3, 1}, {2, 3, 5}, {3, 4, 3}};
+        System.out.println(Arrays.toString(dijkstra(5, edges, 0)));
+    }
+}`,
+  },
+  lineNotes: {
+    init: 'Nothing is known yet except that the start is 0 away from itself.',
+    pick: 'The closest unsettled vertex cannot get cheaper later (weights are ≥ 0), so its distance is final.',
+    relax: 'Going through u is cheaper than the best route known so far, so update v and remember u as its predecessor.',
+    keep: 'The route through u is not cheaper; the current dist[v] stays.',
+    done: 'Every reachable vertex is settled; dist holds the shortest distances.',
+  },
+  predict: { misconceptions: dijkstraMisconceptions },
+  practice: (rng) => [
+    { id: 'dij-mcq-1', type: 'mcq', prompt: 'Why does Dijkstra need non-negative edge weights?', options: ['To avoid overflow', 'A negative edge could make an already settled vertex cheaper later', 'Because the graph must be undirected', 'It does not — any weights work'], answer: 1, explanation: 'Settling u assumes no later path can be shorter; a negative edge breaks that. Bellman–Ford handles negative weights.', hint: 'When is a vertex declared final?' },
+    { id: 'dij-mcq-2', type: 'mcq', prompt: 'Edges 0-1:4, 0-2:1, 2-1:2, 1-3:1, 2-3:5, 3-4:3, start 0. What is the shortest distance to vertex 4?', options: ['7', '8', '9', '10'], answer: 0, explanation: '0→2 (1) →1 (3) →3 (4) →4 (7). The direct-looking routes are more expensive.', hint: 'Run the default example.', check: () => traceDijkstra([[0, 1, 4], [0, 2, 1], [2, 1, 2], [1, 3, 1], [2, 3, 5], [3, 4, 3]], 0).at(-1).vars.dist[4] === 7 },
+    { id: 'dij-mcq-3', type: 'mcq', prompt: 'With a binary heap, Dijkstra runs in…', options: ['O(V + E)', 'O((V + E) log V)', 'O(V·E)', 'O(E²)'], answer: 1, explanation: 'Each vertex is extracted once and each edge may push one update, each costing O(log V).', hint: 'Count heap operations.' },
+    traceState({
+      id: 'dij-trace-1', trace: (i) => traceDijkstra(i.edges, 0), input: { edges: [[0, 1, 2], [0, 2, 6], [1, 2, 3], [2, 3, 1]] }, rng,
+      randomInput: (r) => ({ edges: randomWeighted(r, 5) }),
+      pick: (s) => s.at(-1), select: (s) => s.vars.dist,
+      prompt: (i) => `Edges ${wlabel(i.edges)}, start 0. Type the final shortest distances dist[0], dist[1], … in order.`,
+      explanation: (i) => `Distances: ${traceDijkstra(i.edges, 0).at(-1).vars.dist.join(', ')}.`,
+      hint: 'Settle the closest unsettled vertex each time and relax its edges: dist[v] = min(dist[v], dist[u] + w).',
+    }),
+    predictNext({
+      id: 'dij-next-1', trace: (i) => traceDijkstra(i.edges, 0), input: { edges: [[0, 1, 4], [0, 2, 1], [2, 1, 2], [1, 3, 1]] }, rng,
+      randomInput: (r) => ({ edges: randomWeighted(r, 5) }),
+      inputLabel: (i) => `edges ${wlabel(i.edges)}, start 0`,
+      stateLabel: (cur) => `dist: ${cur.state.lists[1].items.join(', ')}; settled: [${cur.state.lists[0].items.join(', ')}].`,
+      // Skip relaxations from the start vertex: with dist[u] = 0, "forgets dist[u]" would equal the right answer.
+      pickIndex: (steps, r) => { const idx = steps.map((s, k) => (k > 1 && ['relax', 'keep'].includes(steps[k + 1]?.line) && steps[k + 1].vars.cand > steps[k + 1].vars.w ? k : -1)).filter((k) => k > 0); return idx.length ? pickOne(r, idx) : -1; },
+      misconceptions: dijkstraMisconceptions,
+    }),
+    { id: 'dij-err-1', type: 'find-error', prompt: 'This Dijkstra gives distances that are too small. Which line is wrong?', code: `while unsettled:
+    u = min(unsettled, key=lambda v: dist[v])
+    unsettled.remove(u)
+    for v, w in adj[u]:
+        if w < dist[v]:
+            dist[v] = w`, options: ['u = min(unsettled, key=lambda v: dist[v])', 'unsettled.remove(u)', 'for v, w in adj[u]:', 'if w < dist[v]: dist[v] = w'], answer: 3, explanation: 'The candidate route to v is dist[u] + w, not just the last edge w.', hint: 'What is the length of the route through u?' },
+  ],
+};
+
+export default [bfs, dfs, topologicalSort, dijkstra];

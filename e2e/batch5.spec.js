@@ -51,7 +51,7 @@ test('ED-04 + AU-09: a fill-in-the-line question counts towards mastery shown in
 });
 
 test('ED-10: reading lessons have at least three quiz questions and readable code', async ({ page }) => {
-  await page.goto('/dsa/graph-algorithms/dijkstra');
+  await page.goto('/dsa/network-flow/ford-fulkerson');
   await expect(page.getByText(/Question 1 of 3/)).toBeVisible();
 });
 

@@ -102,3 +102,106 @@ export function traceDfs(edges, start) {
   t.step({ line: 'done', message: `DFS order: [${order.join(', ')}]. Purple edges form the DFS tree.${unreached.length ? ` Not reachable from ${start}: ${unreached.join(', ')}.` : ''}`, vars: { start }, state: st() });
   return t.steps;
 }
+
+// ── DSA batch 1 ─────────────────────────────────────────────────────────────
+
+/** Topological sort (Kahn's algorithm) of a directed graph. Counters: edges processed (= E). */
+export function traceTopoSort(edges) {
+  const n = Math.max(...edges.flat()) + 1;
+  const out = Array.from({ length: n }, () => []);
+  const indeg = Array(n).fill(0);
+  for (const [u, v] of edges) { out[u].push(v); indeg[v] += 1; }
+  for (const list of out) list.sort((x, y) => x - y);
+  const t = createTrace({ 'edges processed': 0 });
+  const queue = [];
+  const order = [];
+  const done = new Set();
+  const st = (extra = {}, active = null) => {
+    const marks = {};
+    for (const v of queue) marks[v] = 'frontier';
+    for (const v of order) marks[v] = 'visited';
+    return {
+      n, edges, directed: true, marks: { ...marks, ...extra }, active, treeEdges: [...done],
+      sub: Object.fromEntries(indeg.map((d, v) => [v, order.includes(v) ? '✓' : `in=${d}`])),
+      lists: [{ label: 'Queue (in-degree 0)', items: [...queue] }, { label: 'Topological order', items: [...order] }],
+    };
+  };
+  t.step({ line: 'indegree', message: `Count incoming edges: in-degrees [${indeg.join(', ')}]. A vertex with in-degree 0 has no prerequisites left.`, vars: { n }, state: st() });
+  for (let v = 0; v < n; v++) if (indeg[v] === 0) queue.push(v);
+  t.step({ line: 'sources', message: `Queue every vertex with in-degree 0: [${queue.join(', ')}].`, vars: { sources: [...queue] }, state: st() });
+  while (queue.length) {
+    const u = queue.shift();
+    order.push(u);
+    t.step({ line: 'dequeue', message: `Take ${u} from the queue and append it to the order. Its outgoing edges: [${out[u].map((v) => `${u}→${v}`).join(', ')}].`, vars: { u }, state: st({ [u]: 'current' }) });
+    for (const v of out[u]) {
+      t.count('edges processed');
+      indeg[v] -= 1;
+      done.add(`${u}>${v}`);
+      if (indeg[v] === 0) {
+        queue.push(v);
+        t.step({ line: 'enqueue', message: `Remove edge ${u}→${v}: in-degree of ${v} drops to 0, so all its prerequisites are done. Queue ${v}.`, vars: { u, v, indeg: 0 }, state: st({ [u]: 'current', [v]: 'frontier' }, `${u}>${v}`) });
+      } else {
+        t.step({ line: 'decrement', message: `Remove edge ${u}→${v}: in-degree of ${v} drops to ${indeg[v]} — it still waits for ${indeg[v]} more.`, vars: { u, v, indeg: indeg[v] }, state: st({ [u]: 'current' }, `${u}>${v}`) });
+      }
+    }
+  }
+  if (order.length < n) {
+    const stuck = Array.from({ length: n }, (_, v) => v).filter((v) => !order.includes(v));
+    t.step({ line: 'cycle', message: `Queue empty but ${stuck.length} vertices [${stuck.join(', ')}] still have incoming edges: the graph has a CYCLE, so no topological order exists.`, vars: { cycle: true }, state: st(Object.fromEntries(stuck.map((v) => [v, 'compare']))) });
+  } else {
+    t.step({ line: 'done', message: `All ${n} vertices output: [${order.join(', ')}]. Every edge goes from earlier to later in this order. Time O(V + E).`, vars: { order: [...order] }, state: st() });
+  }
+  return t.steps;
+}
+
+/** Dijkstra's shortest paths (O(V²) array version) on a weighted undirected graph. */
+export function traceDijkstra(edges, start) {
+  const n = Math.max(start, ...edges.flatMap(([u, v]) => [u, v])) + 1;
+  const adj = Array.from({ length: n }, () => []);
+  for (const [u, v, w] of edges) { adj[u].push([v, w]); adj[v].push([u, w]); }
+  for (const list of adj) list.sort((a, b) => a[0] - b[0]);
+  const INF = Infinity;
+  const dist = Array(n).fill(INF);
+  const prev = Array(n).fill(null);
+  const settled = new Set();
+  const t = createTrace({ 'edges relaxed': 0, 'vertices settled': 0 });
+  const ek = (u, v) => (u < v ? `${u}-${v}` : `${v}-${u}`);
+  const show = (d) => (d === INF ? '∞' : d);
+  const st = (extra = {}, active = null) => {
+    const marks = {};
+    for (let v = 0; v < n; v++) if (dist[v] !== INF && !settled.has(v)) marks[v] = 'frontier';
+    for (const v of settled) marks[v] = 'visited';
+    return {
+      n, edges, marks: { ...marks, ...extra }, active,
+      treeEdges: prev.map((p, v) => (p === null ? null : ek(p, v))).filter(Boolean),
+      sub: Object.fromEntries(dist.map((d, v) => [v, `d=${show(d)}`])),
+      lists: [{ label: 'Settled (final)', items: [...settled] }, { label: 'dist', items: dist.map((d, v) => `${v}:${show(d)}`) }],
+    };
+  };
+  dist[start] = 0;
+  t.step({ line: 'init', message: `dist[${start}] = 0; every other distance is ∞ (not reached yet).`, vars: { start }, state: st({ [start]: 'current' }) });
+  for (;;) {
+    let u = -1;
+    for (let v = 0; v < n; v++) if (!settled.has(v) && dist[v] !== INF && (u === -1 || dist[v] < dist[u])) u = v;
+    if (u === -1) break;
+    settled.add(u);
+    t.count('vertices settled');
+    t.step({ line: 'pick', message: `Pick the unsettled vertex with the smallest distance: ${u} (d = ${dist[u]}). With non-negative weights no shorter path to ${u} can appear later — settle it.`, vars: { u, d: dist[u] }, state: st({ [u]: 'current' }) });
+    for (const [v, w] of adj[u]) {
+      if (settled.has(v)) continue;
+      t.count('edges relaxed');
+      const cand = dist[u] + w;
+      if (cand < dist[v]) {
+        const old = dist[v];
+        dist[v] = cand;
+        prev[v] = u;
+        t.step({ line: 'relax', message: `Edge ${u}–${v} (weight ${w}): ${dist[u]} + ${w} = ${cand} < ${show(old)}. Improve dist[${v}] to ${cand} (via ${u}).`, vars: { u, v, w, cand, old: show(old) }, state: st({ [u]: 'current', [v]: 'frontier' }, ek(u, v)) });
+      } else {
+        t.step({ line: 'keep', message: `Edge ${u}–${v} (weight ${w}): ${dist[u]} + ${w} = ${cand} ≥ ${dist[v]}. Keep dist[${v}] = ${dist[v]}.`, vars: { u, v, w, cand, old: dist[v] }, state: st({ [u]: 'current' }, ek(u, v)) });
+      }
+    }
+  }
+  const unreached = dist.map((d, v) => (d === INF ? v : null)).filter((v) => v !== null);
+  t.step({ line: 'done', message: `Shortest distances from ${start}: [${dist.map(show).join(', ')}]. Purple edges form the shortest-path tree.${unreached.length ? ` Not reachable: ${unreached.join(', ')}.` : ''}`, vars: { dist: dist.map(show) }, state: st() });
+  return t.steps;
+}

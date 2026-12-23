@@ -1,6 +1,6 @@
-import { naiveCalls, traceFibonacci, traceKnapsack } from '../algorithms/dp';
+import { naiveCalls, traceFibonacci, traceKnapsack, traceLcs } from '../algorithms/dp';
 import { DPView } from '../engine/views/StructureViews';
-import { intField, listField, selectField } from '../engine/fields';
+import { intField, listField, selectField, textField } from '../engine/fields';
 import { randomInts } from '../engine/inputs';
 import { pickOne, predictNext, randInt, traceState } from '../practice/generators';
 
@@ -396,4 +396,193 @@ public class Knapsack {
   ],
 };
 
-export default [fibonacci, knapsack];
+// ── LCS (DSA batch 1) ───────────────────────────────────────────────────────
+const WORD = { maxLength: 8, minLength: 0, allowed: /^[A-Z]*$/, allowedLabel: 'capital letters A–Z' };
+const randomWord = (r, len) => Array.from({ length: len }, () => 'ABCD'[Math.floor(r() * 4)]).join('');
+function lcsMisconceptions({ next }) {
+  const { i, j, x, y } = next.vars;
+  const out = [];
+  if (next.line === 'match') {
+    const d = next.vars.diag;
+    out.push(`'${x}' = '${y}': extend the LCS of the shorter prefixes, dp[${i}][${j}] = dp[${i - 1}][${j - 1}] + 1 = ${d + 2}.`); // adds 2
+    out.push(`'${x}' ≠ '${y}': drop one of them. Up (drop '${x}') = ${d + 1}, left (drop '${y}') = ${d}. dp[${i}][${j}] = max = ${d + 1}.`); // misses the match
+  } else {
+    const { up, left } = next.vars;
+    out.push(`'${x}' ≠ '${y}': drop one of them. Up (drop '${x}') = ${up}, left (drop '${y}') = ${left}. dp[${i}][${j}] = max = ${Math.min(up, left)}.`); // min instead of max
+    out.push(`'${x}' = '${y}': extend the LCS of the shorter prefixes, dp[${i}][${j}] = dp[${i - 1}][${j - 1}] + 1 = ${Math.max(up, left) + 1}.`); // thinks it matches
+    out.push(`'${x}' ≠ '${y}': drop one of them. Up (drop '${x}') = ${up}, left (drop '${y}') = ${left}. dp[${i}][${j}] = max = ${up + left}.`); // adds them
+  }
+  return out;
+}
+
+export const lcs = {
+  topicId: 'dp',
+  subtopicId: 'lcs',
+  title: 'Longest Common Subsequence',
+  summary: 'Find the longest sequence of letters that appears, in order, in both strings by filling a prefix × prefix table.',
+  content: {
+    introduction: `A **subsequence** keeps some letters of a string in their original order (not necessarily next to each other): "ACE" is a subsequence of "ABCDE". The **longest common subsequence (LCS)** of two strings is the longest string that is a subsequence of both.
+
+Define **dp[i][j]** = LCS length of the first i letters of A and the first j letters of B. Compare the last letters A[i] and B[j]:
+
+- **equal** → they can end the LCS: dp[i][j] = dp[i−1][j−1] + 1
+- **different** → one of them is not used: dp[i][j] = max(dp[i−1][j], dp[i][j−1])
+
+Row 0 and column 0 are 0 (an empty prefix). The answer is dp[m][n], and walking back from that cell (**traceback**) recovers the letters.`,
+    motivation: 'There are 2ᵐ subsequences of A — checking them all is hopeless. The table answers the question in O(m·n), and the same pattern ("compare the last items, reuse smaller prefixes") solves edit distance, diff tools and DNA alignment.',
+    realWorld: ['diff / version control: lines kept between two file versions', 'DNA and protein sequence comparison', 'Plagiarism and similarity detection', 'Spell checking and edit distance (a close relative)', 'Merging changes in collaborative editors'],
+    concepts: ['Subsequence vs substring', 'State dp[i][j] on two prefixes', 'Match → diagonal + 1', 'Mismatch → max of up and left', 'Traceback to recover the string', 'O(m·n) time and space'],
+    howItWorks: ['Make a table with m + 1 rows and n + 1 columns; row 0 and column 0 are 0.', 'Fill it row by row. If A[i] = B[j], dp[i][j] = dp[i−1][j−1] + 1.', 'Otherwise dp[i][j] = max(dp[i−1][j], dp[i][j−1]).', 'The answer is dp[m][n].', 'Traceback from (m, n): on a match take the letter and go diagonally; otherwise move to the larger neighbour (up or left).'],
+    complexity: {
+      rows: [
+        { label: 'Time', value: 'O(m·n)', note: 'One cell per pair of prefix lengths.' },
+        { label: 'Space', value: 'O(m·n)', note: 'O(min(m, n)) with two rows if only the length is needed.' },
+        { label: 'Traceback', value: 'O(m + n)', note: 'Each step moves up, left or diagonally.' },
+        { label: 'Brute force', value: 'O(2ᵐ · n)', note: 'Every subsequence of A, each checked against B.' },
+      ],
+      properties: ['Optimal substructure', 'Overlapping subproblems', 'Not unique: several LCSs can exist'],
+    },
+    advantages: ['Exact answer in polynomial time', 'The table also gives the LCS of every pair of prefixes', 'Easy to extend to edit distance and alignment scores'],
+    limitations: ['O(m·n) memory for very long strings (use the two-row version or Hirschberg)', 'Only one of possibly many LCSs is reconstructed', 'Subsequence, not substring — contiguous matches need a different recurrence'],
+    mistakes: [
+      { mistake: 'Confusing subsequence with substring.', fix: 'A subsequence may skip letters; a substring must be contiguous (its DP resets to 0 on a mismatch).' },
+      { mistake: 'On a mismatch, using dp[i−1][j−1] instead of max(up, left).', fix: 'Dropping only one letter can keep a longer LCS; the diagonal drops both.' },
+      { mistake: 'Off-by-one between row i and A[i−1].', fix: 'With the extra row/column 0, row i corresponds to the letter A[i−1].' },
+    ],
+  },
+  visual: {
+    fields: [textField('a', 'String A', WORD, 'Up to 8 capital letters'), textField('b', 'String B', WORD, 'Up to 8 capital letters')],
+    defaults: { a: 'ABCBDAB', b: 'BDCABA' },
+    presets: [
+      { label: 'Textbook: ABCBDAB / BDCABA', input: { a: 'ABCBDAB', b: 'BDCABA' } },
+      { label: 'Identical strings', input: { a: 'GRAPH', b: 'GRAPH' } },
+      { label: 'Nothing in common', input: { a: 'ABC', b: 'XYZ' } },
+      { label: 'Reversed: ABCD / DCBA', input: { a: 'ABCD', b: 'DCBA' } },
+    ],
+    random: () => ({ a: randomWord(Math.random, 6), b: randomWord(Math.random, 5) }),
+    trace: ({ a, b }) => traceLcs(a, b),
+    View: DPView,
+    legend: [{ mark: 'active', label: 'Cell being filled' }, { mark: 'compare', label: 'Cells it depends on' }, { mark: 'path', label: 'Traceback path' }, { mark: 'found', label: 'Base cases / answer' }],
+  },
+  code: {
+    pseudo: `function lcs(A[1..m], B[1..n])
+  dp[i][0] ← 0, dp[0][j] ← 0                          //@init
+  for i ← 1 to m do
+    for j ← 1 to n do
+      if A[i] = B[j] then dp[i][j] ← dp[i−1][j−1] + 1  //@match
+      else dp[i][j] ← max(dp[i−1][j], dp[i][j−1])     //@nomatch
+  i ← m; j ← n; S ← ""
+  while i > 0 and j > 0 do                           // traceback
+    if A[i] = B[j] then S ← A[i] + S; i--; j--       //@traceback
+    else if dp[i−1][j] ≥ dp[i][j−1] then i-- else j--
+  return dp[m][n], S                                 //@done`,
+    python: `def lcs(a, b):
+    m, n = len(a), len(b)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]          #@init
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if a[i - 1] == b[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1           #@match
+            else:
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])  #@nomatch
+    i, j, letters = m, n, []
+    while i > 0 and j > 0:
+        if a[i - 1] == b[j - 1]:                        #@traceback
+            letters.append(a[i - 1])
+            i, j = i - 1, j - 1
+        elif dp[i - 1][j] >= dp[i][j - 1]:
+            i -= 1
+        else:
+            j -= 1
+    return dp[m][n], "".join(reversed(letters))        #@done
+
+
+print(lcs("ABCBDAB", "BDCABA"))`,
+    cpp: `#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+pair<int, string> lcs(const string& a, const string& b) {
+    int m = a.size(), n = b.size();
+    vector<vector<int>> dp(m + 1, vector<int>(n + 1, 0));       //@init
+    for (int i = 1; i <= m; i++)
+        for (int j = 1; j <= n; j++)
+            if (a[i - 1] == b[j - 1]) dp[i][j] = dp[i - 1][j - 1] + 1;        //@match
+            else dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);                  //@nomatch
+    string s;
+    for (int i = m, j = n; i > 0 && j > 0;) {
+        if (a[i - 1] == b[j - 1]) { s += a[i - 1]; i--; j--; }               //@traceback
+        else if (dp[i - 1][j] >= dp[i][j - 1]) i--;
+        else j--;
+    }
+    reverse(s.begin(), s.end());
+    return {dp[m][n], s};                                         //@done
+}
+
+int main() {
+    auto [len, s] = lcs("ABCBDAB", "BDCABA");
+    cout << len << " " << s << endl;
+}`,
+    java: `public class Lcs {
+    static String lcs(String a, String b) {
+        int m = a.length(), n = b.length();
+        int[][] dp = new int[m + 1][n + 1];                       //@init
+        for (int i = 1; i <= m; i++)
+            for (int j = 1; j <= n; j++)
+                if (a.charAt(i - 1) == b.charAt(j - 1)) dp[i][j] = dp[i - 1][j - 1] + 1;   //@match
+                else dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);                 //@nomatch
+        StringBuilder s = new StringBuilder();
+        for (int i = m, j = n; i > 0 && j > 0;) {
+            if (a.charAt(i - 1) == b.charAt(j - 1)) { s.append(a.charAt(i - 1)); i--; j--; }   //@traceback
+            else if (dp[i - 1][j] >= dp[i][j - 1]) i--;
+            else j--;
+        }
+        return dp[m][n] + " " + s.reverse();                      //@done
+    }
+
+    public static void main(String[] args) {
+        System.out.println(lcs("ABCBDAB", "BDCABA"));
+    }
+}`,
+  },
+  lineNotes: {
+    init: 'An empty prefix shares nothing with anything, so row 0 and column 0 are 0.',
+    match: 'The last letters are equal, so they can end the common subsequence: take the diagonal value and add 1.',
+    nomatch: 'The last letters differ, so at least one of them is not in the LCS: take the better of dropping A[i] (up) or B[j] (left).',
+    traceback: 'Walk back from the bottom-right: a match contributes its letter and moves diagonally; otherwise move toward the larger neighbour.',
+    done: 'dp[m][n] is the LCS length; the traceback spelled out one LCS.',
+  },
+  predict: { misconceptions: lcsMisconceptions },
+  practice: (rng) => [
+    { id: 'lcs-mcq-1', type: 'mcq', prompt: 'Which of these is a subsequence of "ALGORITHM"?', options: ['"GRT"', '"ALGO" written backwards', '"MHT"', '"TIRO"'], answer: 0, explanation: 'G, R and T appear in this order in ALGORITHM (skipping letters is allowed). The others are out of order.', hint: 'Letters must keep their original order but may skip.' },
+    { id: 'lcs-mcq-2', type: 'mcq', prompt: 'What is the LCS length of "ABCBDAB" and "BDCABA"?', options: ['3', '4', '5', '6'], answer: 1, explanation: 'For example "BCBA" or "BDAB" — length 4.', hint: 'Run the default example in the visualizer.', check: () => traceLcs('ABCBDAB', 'BDCABA').at(-1).vars.length === 4 },
+    { id: 'lcs-mcq-3', type: 'mcq', prompt: 'If A[i] ≠ B[j], what is dp[i][j]?', options: ['dp[i−1][j−1]', 'dp[i−1][j−1] + 1', 'max(dp[i−1][j], dp[i][j−1])', '0'], answer: 2, explanation: 'At least one of the two letters is not used, so take the better of dropping either one. (Resetting to 0 is the longest common SUBSTRING recurrence.)', hint: 'Which smaller problems remain if one letter is unused?' },
+    traceState({
+      id: 'lcs-trace-1', trace: (i) => traceLcs(i.a, i.b), input: { a: 'ACB', b: 'ABC' }, rng,
+      randomInput: (r) => ({ a: randomWord(r, 4), b: randomWord(r, 4) }),
+      pick: (s) => s.at(-1), select: (s) => s.state.table.at(-1),
+      prompt: (i) => `A = "${i.a}", B = "${i.b}". Type the LAST row of the table, dp[${i.a.length}][0..${i.b.length}].`,
+      explanation: (i) => `LCS lengths of all of "${i.a}" with each prefix of "${i.b}": ${traceLcs(i.a, i.b).at(-1).state.table.at(-1).join(', ')}.`,
+      hint: 'Fill row by row: equal letters → diagonal + 1, otherwise max(up, left). The row starts with 0.',
+    }),
+    predictNext({
+      id: 'lcs-next-1', trace: (i) => traceLcs(i.a, i.b), input: { a: 'ABAC', b: 'BACA' }, rng,
+      randomInput: (r) => ({ a: randomWord(r, 4), b: randomWord(r, 4) }),
+      inputLabel: (i) => `A = "${i.a}", B = "${i.b}"`,
+      stateLabel: (cur) => { const t = cur.state.table; const i = cur.vars.i ?? 1; return `Row ${i - 1}: ${row(t[i - 1] ?? [])}; row ${i} so far: ${row(t[i] ?? [])}.`; },
+      pickIndex: (steps, r) => { const idx = steps.map((s, k) => (k > 0 && s.vars.i >= 2 && ['match', 'nomatch'].includes(steps[k + 1]?.line) ? k : -1)).filter((k) => k > 0); return idx.length ? pickOne(r, idx) : -1; },
+      misconceptions: lcsMisconceptions,
+    }),
+    { id: 'lcs-err-1', type: 'find-error', prompt: 'This function returns the length of the longest common SUBSTRING instead of subsequence. Which line causes that?', code: `for i in range(1, m + 1):
+    for j in range(1, n + 1):
+        if a[i - 1] == b[j - 1]:
+            dp[i][j] = dp[i - 1][j - 1] + 1
+        else:
+            dp[i][j] = 0
+return max(max(r) for r in dp)`, options: ['if a[i - 1] == b[j - 1]:', 'dp[i][j] = dp[i - 1][j - 1] + 1', 'dp[i][j] = 0', 'return max(max(r) for r in dp)'], answer: 2, explanation: 'Resetting to 0 on a mismatch only counts contiguous runs. For a subsequence use max(dp[i−1][j], dp[i][j−1]) (and return dp[m][n]).', hint: 'What should happen when the letters differ?' },
+  ],
+};
+
+export default [fibonacci, knapsack, lcs];

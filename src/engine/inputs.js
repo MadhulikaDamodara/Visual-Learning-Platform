@@ -85,6 +85,69 @@ export function parseEdges(raw, { maxNodes = 8, maxEdges = 14 } = {}) {
   return { value: edges };
 }
 
+/** Weighted undirected edges "0-1:4, 1-2:7" (DSA batch 1: Dijkstra). Weights 1..maxWeight. */
+export function parseWeightedEdges(raw, { maxNodes = 8, maxEdges = 14, maxWeight = 99 } = {}) {
+  const items = String(raw ?? '').split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
+  if (!items.length) return { error: 'Enter at least one edge, e.g. "0-1:4".' };
+  if (items.length > maxEdges) return { error: `At most ${maxEdges} edges.` };
+  const edges = [];
+  const seen = new Set();
+  for (const item of items) {
+    const m = item.match(/^(\d+)\s*-\s*(\d+)\s*:\s*(\d+)$/);
+    if (!m) return { error: `"${item}" is not a weighted edge. Write edges like "0-1:4" (from-to:weight).` };
+    const [u, v, w] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    if (u >= maxNodes || v >= maxNodes) return { error: `Nodes must be numbered 0 to ${maxNodes - 1}.` };
+    if (u === v) return { error: `Self-loop "${item}" is not allowed here.` };
+    if (w < 1 || w > maxWeight) return { error: `Weights must be between 1 and ${maxWeight} (Dijkstra needs non-negative weights).` };
+    const key = u < v ? `${u}-${v}` : `${v}-${u}`;
+    if (seen.has(key)) return { error: `Edge ${key} is listed twice.` };
+    seen.add(key);
+    edges.push([u, v, w]);
+  }
+  return { value: edges };
+}
+
+/** Directed edges "0>1, 1>2" (DSA batch 1: topological sort). */
+export function parseDirectedEdges(raw, { maxNodes = 8, maxEdges = 14 } = {}) {
+  const items = String(raw ?? '').split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
+  if (!items.length) return { error: 'Enter at least one edge, e.g. "0>1".' };
+  if (items.length > maxEdges) return { error: `At most ${maxEdges} edges.` };
+  const edges = [];
+  const seen = new Set();
+  for (const item of items) {
+    const m = item.match(/^(\d+)\s*>\s*(\d+)$/);
+    if (!m) return { error: `"${item}" is not a directed edge. Write edges like "0>1" (from 0 to 1).` };
+    const [u, v] = [Number(m[1]), Number(m[2])];
+    if (u >= maxNodes || v >= maxNodes) return { error: `Nodes must be numbered 0 to ${maxNodes - 1}.` };
+    if (u === v) return { error: `Self-loop "${item}" is not allowed here.` };
+    if (seen.has(`${u}>${v}`)) continue;
+    seen.add(`${u}>${v}`);
+    edges.push([u, v]);
+  }
+  return { value: edges };
+}
+
+/** Half-open intervals "1-4, 3-5" (start < end), DSA batch 1: activity selection. */
+export function parseIntervals(raw, { maxItems = 8, maxTime = 24 } = {}) {
+  const items = String(raw ?? '').split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
+  if (!items.length) return { error: 'Enter at least one activity, e.g. "1-4".' };
+  if (items.length > maxItems) return { error: `At most ${maxItems} activities.` };
+  const out = [];
+  for (const item of items) {
+    const m = item.match(/^(\d+)\s*-\s*(\d+)$/);
+    if (!m) return { error: `"${item}" is not an activity. Write start-finish, like "1-4".` };
+    const [s, e] = [Number(m[1]), Number(m[2])];
+    if (e > maxTime) return { error: `Times must be between 0 and ${maxTime}.` };
+    if (s >= e) return { error: `"${item}": an activity must finish after it starts.` };
+    out.push([s, e]);
+  }
+  return { value: out };
+}
+export const formatIntervals = (list) => list.map(([s, e]) => `${s}-${e}`).join(', ');
+
+export const formatWeightedEdges = (edges) => edges.map(([u, v, w]) => `${u}-${v}:${w}`).join(', ');
+export const formatDirectedEdges = (edges) => edges.map(([u, v]) => `${u}>${v}`).join(', ');
+
 export const formatList = (arr) => arr.join(', ');
 export const formatOps = (ops) => ops.map((o) => (o.arg === undefined ? o.op : `${o.op} ${o.arg}`)).join(', ');
 export const formatEdges = (edges) => edges.map(([u, v]) => `${u}-${v}`).join(', ');

@@ -199,7 +199,7 @@ export function BstView({ state }) {
 
 // ── Graph ───────────────────────────────────────────────────────────────────
 export function GraphView({ state }) {
-  const { n, edges, marks = {}, treeEdges = [], active, sub = {}, lists = [] } = state;
+  const { n, edges, marks = {}, treeEdges = [], active, sub = {}, lists = [], directed = false } = state;
   const W = 520;
   const H = 300;
   const R = 22;
@@ -211,14 +211,38 @@ export function GraphView({ state }) {
     y: cy + rad * Math.sin((2 * Math.PI * i) / n - Math.PI / 2),
   }));
   const tree = new Set(treeEdges);
-  const key = (u, v) => (u < v ? `${u}-${v}` : `${v}-${u}`);
+  // Undirected edges are keyed "small-large"; directed ones "from>to" (DSA batch 1).
+  const key = (u, v) => (directed ? `${u}>${v}` : u < v ? `${u}-${v}` : `${v}-${u}`);
+  const weighted = edges.some((e) => e.length > 2);
   return (
     <div className="heap-view">
-      <svg className="svg-view" viewBox={`0 0 ${W} ${H}`} style={{ maxWidth: W }} role="img" aria-label={`Graph with ${n} nodes and ${edges.length} edges`}>
-        {edges.map(([u, v]) => {
+      <svg className="svg-view" viewBox={`0 0 ${W} ${H}`} style={{ maxWidth: W }} role="img"
+        aria-label={`${directed ? 'Directed' : 'Undirected'}${weighted ? ' weighted' : ''} graph with ${n} nodes and ${edges.length} edges`}>
+        {directed && (
+          <defs>
+            <marker id="graph-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" className="graph-arrow" />
+            </marker>
+          </defs>
+        )}
+        {edges.map(([u, v, w]) => {
           const k = key(u, v);
           const cls = `graph-edge${tree.has(k) ? ' is-tree' : ''}${active === k ? ' mark-compare' : ''}`;
-          return <line key={k} x1={pos[u].x} y1={pos[u].y} x2={pos[v].x} y2={pos[v].y} className={cls} style={active === k ? { stroke: '#f59e0b', strokeWidth: 5 } : undefined} />;
+          const dx = pos[v].x - pos[u].x;
+          const dy = pos[v].y - pos[u].y;
+          const len = Math.hypot(dx, dy) || 1;
+          // Directed edges stop at the target circle so the arrow head is visible.
+          const x2 = directed ? pos[v].x - (dx / len) * (R + 3) : pos[v].x;
+          const y2 = directed ? pos[v].y - (dy / len) * (R + 3) : pos[v].y;
+          const mx = (pos[u].x + pos[v].x) / 2 - (dy / len) * 10;
+          const my = (pos[u].y + pos[v].y) / 2 + (dx / len) * 10;
+          return (
+            <g key={k}>
+              <line x1={pos[u].x} y1={pos[u].y} x2={x2} y2={y2} className={cls} markerEnd={directed ? 'url(#graph-arrow)' : undefined}
+                style={active === k ? { stroke: '#f59e0b', strokeWidth: 5 } : undefined} />
+              {w !== undefined && <text x={mx} y={my} className="edge-weight" textAnchor="middle" dominantBaseline="central">{w}</text>}
+            </g>
+          );
         })}
         {pos.map((p, i) => (
           <g key={i} className={`graph-node${marks[i] ? ` mark-${marks[i]}` : ''}`} transform={`translate(${p.x},${p.y})`}>
@@ -226,6 +250,36 @@ export function GraphView({ state }) {
             <text textAnchor="middle" dominantBaseline="central">{i}</text>
             {sub[i] !== undefined && <text className="node-sub" y={R + 13} textAnchor="middle">{sub[i]}</text>}
           </g>
+        ))}
+      </svg>
+      <div className="struct-row">{lists.map((l) => <Chips key={l.label} label={l.label} items={l.items} />)}</div>
+    </div>
+  );
+}
+
+// ── Interval timeline (DSA batch 1: activity selection) ─────────────────────
+export function IntervalView({ state }) {
+  const { items, marks = {}, lists = [] } = state;
+  const maxEnd = Math.max(1, ...items.map((a) => a.end));
+  const W = 520;
+  const left = 48;
+  const rowH = 26;
+  const H = items.length * rowH + 30;
+  const x = (v) => left + (v / maxEnd) * (W - left - 12);
+  return (
+    <div className="heap-view interval-view">
+      <svg className="svg-view" viewBox={`0 0 ${W} ${H}`} style={{ maxWidth: W }} role="img"
+        aria-label={`${items.length} activities on a timeline from 0 to ${maxEnd}, sorted by finishing time`}>
+        {items.map((a, i) => (
+          <g key={a.id} transform={`translate(0, ${i * rowH + 4})`}>
+            <text x={4} y={rowH / 2} dominantBaseline="central">{a.id}</text>
+            <rect className={`bar${marks[a.id] ? ` mark-${marks[a.id]}` : ''}`} x={x(a.start)} y={3} width={Math.max(4, x(a.end) - x(a.start))} height={rowH - 8} rx={4} />
+            <text x={x(a.start) + 4} y={rowH / 2} dominantBaseline="central">{a.start}–{a.end}</text>
+          </g>
+        ))}
+        <line className="axis" x1={left} y1={H - 20} x2={W - 12} y2={H - 20} />
+        {Array.from({ length: Math.min(maxEnd, 12) + 1 }, (_, k) => Math.round((k * maxEnd) / Math.min(maxEnd, 12))).map((v) => (
+          <text key={v} x={x(v)} y={H - 6} textAnchor="middle">{v}</text>
         ))}
       </svg>
       <div className="struct-row">{lists.map((l) => <Chips key={l.label} label={l.label} items={l.items} />)}</div>

@@ -2,6 +2,25 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.11.0] — 2026-12-23 — DSA batch 1: four new interactive lessons
+
+### Added
+- **Longest common subsequence** (DP table with traceback).
+- **Topological sort** (Kahn's algorithm, with cycle detection).
+- **Dijkstra's shortest paths**, which replaces the Dijkstra reading lesson.
+- **Activity selection**, the first greedy lesson, with presets that show why the other greedy rules fail.
+- **Every new lesson has:**
+  - the ten learning sections;
+  - a step-recorded visualization with complexity;
+  - code in pseudocode, Python, C++ and Java;
+  - six practice questions with misconception-based wrong answers;
+  - Try it.
+- **Inputs and views:** weighted and directed edge inputs and graph rendering (weights, arrows); an interval timeline view.
+- **Correctness tests:** each tracer is checked against an independent implementation on 200 random inputs (brute force for LCS and activity selection; Bellman–Ford for Dijkstra).
+
+### Counts
+- **Lessons:** 34 interactive, 8 reading; 126/126 listings compile and run.
+
 ## [4.10.0] — 2026-12-23 — Code execution Phase 6: lessons and coding exercises
 
 ### Added
