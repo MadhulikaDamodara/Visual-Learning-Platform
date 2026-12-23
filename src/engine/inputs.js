@@ -143,6 +143,28 @@ export function parseIntervals(raw, { maxItems = 8, maxTime = 24 } = {}) {
   }
   return { value: out };
 }
+/** Directed weighted edges "0>1:4, 1>2:-3" (DSA batch 3: Bellman–Ford). Negative weights allowed. */
+export function parseDirectedWeightedEdges(raw, { maxNodes = 8, maxEdges = 14, minWeight = -99, maxWeight = 99 } = {}) {
+  const items = String(raw ?? '').split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
+  if (!items.length) return { error: 'Enter at least one edge, e.g. "0>1:4".' };
+  if (items.length > maxEdges) return { error: `At most ${maxEdges} edges.` };
+  const edges = [];
+  const seen = new Set();
+  for (const item of items) {
+    const m = item.match(/^(\d+)\s*>\s*(\d+)\s*:\s*(-?\d+)$/);
+    if (!m) return { error: `"${item}" is not a directed weighted edge. Write edges like "0>1:4" or "2>3:-1" (from>to:weight).` };
+    const [u, v, w] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    if (u >= maxNodes || v >= maxNodes) return { error: `Nodes must be numbered 0 to ${maxNodes - 1}.` };
+    if (u === v) return { error: `Self-loop "${item}" is not allowed here.` };
+    if (w < minWeight || w > maxWeight) return { error: `Weights must be between ${minWeight} and ${maxWeight}.` };
+    if (seen.has(`${u}>${v}`)) return { error: `Edge ${u}>${v} is listed twice.` };
+    seen.add(`${u}>${v}`);
+    edges.push([u, v, w]);
+  }
+  return { value: edges };
+}
+export const formatDirectedWeightedEdges = (edges) => edges.map(([u, v, w]) => `${u}>${v}:${w}`).join(', ');
+
 export const formatIntervals = (list) => list.map(([s, e]) => `${s}-${e}`).join(', ');
 
 export const formatWeightedEdges = (edges) => edges.map(([u, v, w]) => `${u}-${v}:${w}`).join(', ');

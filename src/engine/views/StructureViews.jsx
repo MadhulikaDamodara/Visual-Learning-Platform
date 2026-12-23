@@ -257,6 +257,36 @@ export function GraphView({ state }) {
   );
 }
 
+// ── Union-find forest (DSA batch 3) ─────────────────────────────────────────
+export function UnionFindView({ state }) {
+  const { parent, rank, marks = {}, lists = [] } = state;
+  const n = parent.length;
+  const children = Array.from({ length: n }, () => []);
+  parent.forEach((p, v) => { if (p !== v) children[p].push(v); });
+  const roots = parent.map((p, v) => (p === v ? v : null)).filter((v) => v !== null);
+  const width = (v) => Math.max(1, children[v].reduce((s, c) => s + width(c), 0));
+  const total = roots.reduce((s, r) => s + width(r), 0);
+  const nodes = [];
+  const edges = [];
+  let slot = 0;
+  const place = (v, depth) => {
+    let fx;
+    if (!children[v].length) { fx = (slot + 0.5) / total; slot += 1; } else {
+      const xs = children[v].map((c) => { edges.push([v, c]); return place(c, depth + 1); });
+      fx = (xs[0] + xs.at(-1)) / 2;
+    }
+    nodes.push({ id: v, label: v, depth, fx, mark: marks[v], sub: parent[v] === v ? `root, rank ${rank[v]}` : undefined });
+    return fx;
+  };
+  for (const r of roots) place(r, 0);
+  return (
+    <div className="heap-view">
+      <TreeSvg nodes={nodes} edges={edges} label={`Union-find forest with ${roots.length} sets`} />
+      <div className="struct-row">{lists.map((l) => <Chips key={l.label} label={l.label} items={l.items} />)}</div>
+    </div>
+  );
+}
+
 // ── Trie (DSA batch 2) ──────────────────────────────────────────────────────
 function layoutTrie(root, marks) {
   const nodes = [];

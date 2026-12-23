@@ -4,8 +4,8 @@
  * value back into text (for presets and random inputs).
  */
 import {
-  formatDirectedEdges, formatEdges, formatIntervals, formatList, formatOps, formatWeightedEdges,
-  parseDirectedEdges, parseEdges, parseInteger, parseIntervals, parseIntList, parseOps, parseText, parseWeightedEdges,
+  formatDirectedEdges, formatDirectedWeightedEdges, formatEdges, formatIntervals, formatList, formatOps, formatWeightedEdges,
+  parseDirectedEdges, parseDirectedWeightedEdges, parseEdges, parseInteger, parseIntervals, parseIntList, parseOps, parseText, parseWeightedEdges,
 } from './inputs';
 
 export const listField = (name, label, limits = {}, help = '') => ({
@@ -57,6 +57,12 @@ export const intervalsField = (name, label, limits = {}, help = 'Activities like
   name, label, kind: 'text', help, placeholder: '1-4, 3-5, 0-6',
   parse: (raw) => parseIntervals(raw, limits),
   format: formatIntervals,
+});
+
+export const directedWeightedEdgesField = (name, label, limits = {}, help = 'Directed weighted edges like 0>1:4, 1>2:-3 (from>to:weight; negative weights allowed)') => ({
+  name, label, kind: 'text', help, placeholder: '0>1:4, 1>2:-3',
+  parse: (raw) => parseDirectedWeightedEdges(raw, limits),
+  format: formatDirectedWeightedEdges,
 });
 
 export const selectField = (name, label, options) => ({

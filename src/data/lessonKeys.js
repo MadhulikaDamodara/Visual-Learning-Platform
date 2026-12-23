@@ -14,9 +14,9 @@ export const INTERACTIVE_KEYS = [
   'trees/bst', 'trees/tree-traversals',
   'graphs/bfs', 'graphs/dfs', 'graphs/topological-sort', 'graphs/cycle-detection',
   'trie/insert',
-  'graph-algorithms/dijkstra',
+  'graph-algorithms/dijkstra', 'graph-algorithms/bellman-ford', 'graph-algorithms/kruskals-mst', 'graph-algorithms/union-find',
   'greedy/activity-selection',
-  'dp/fibonacci', 'dp/knapsack', 'dp/lcs', 'dp/lis',
+  'dp/fibonacci', 'dp/knapsack', 'dp/lcs', 'dp/lis', 'dp/matrix-chain',
   'hashing/hash-tables', 'hashing/collision-handling',
   'recursion/call-stack', 'recursion/backtracking',
   'strings/palindrome', 'strings/frequency-counting',
@@ -36,6 +36,10 @@ export const READING_KEYS = [
  * these numbers match the real lessons.
  */
 export const QUESTION_COUNTS = {
+  'graph-algorithms/union-find': 6,
+  'graph-algorithms/kruskals-mst': 6,
+  'graph-algorithms/bellman-ford': 6,
+  'dp/matrix-chain': 6,
   'trie/insert': 6,
   'linked-lists/doubly-linked-list': 6,
   'graphs/cycle-detection': 6,
@@ -108,5 +112,10 @@ export const masteryTotal = (key) => (QUESTION_COUNTS[key] ?? 0) + (EXERCISE_COU
 export const COVERED_BY = {
   'trie/search': 'trie/insert',
   'trie/prefix-match': 'trie/insert',
+  // DSA batch 3
+  'dp/memoization': 'dp/fibonacci',
+  'dp/tabulation': 'dp/fibonacci',
+  'divide-conquer/merge-sort-dc': 'sorting/merge-sort',
+  'divide-conquer/quick-sort-dc': 'sorting/quick-sort',
 };
 

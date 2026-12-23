@@ -27,6 +27,23 @@ const perOp = (label = 'operations') => ({
 });
 
 export const COMPLEXITY = {
+  // DSA batch 3
+  'graph-algorithms/union-find': {
+    time: 'O(α(n)) amortised per operation', space: 'O(n)',
+    run: ({ n, unions }) => ({ label: 'parent links followed', measure: counter('parent links followed'), op: '≤', formula: '(2·unions + 2) · ⌊log₂ n⌋', limit: (2 * unions.length + 2) * Math.floor(log2(n)), note: `union by rank keeps every tree ≤ ⌊log₂ n⌋ high (n = ${n})` }),
+  },
+  'graph-algorithms/kruskals-mst': {
+    time: 'O(E log E)', space: 'O(V + E)',
+    run: ({ edges }) => ({ label: 'edges considered', measure: counter('edges considered'), op: '≤', formula: 'E', limit: edges.length, note: `after sorting; V = ${vertices(edges)}` }),
+  },
+  'graph-algorithms/bellman-ford': {
+    time: 'O(V · E)', space: 'O(V)',
+    run: ({ edges, start }) => { const V = Math.max(start, ...edges.flatMap(([u, v]) => [u, v])) + 1; return { label: 'relaxations', measure: counter('relaxations'), op: '≤', formula: '(V − 1) · E', limit: (V - 1) * edges.length, note: `V = ${V}, E = ${edges.length}; early stop when a round changes nothing` }; },
+  },
+  'dp/matrix-chain': {
+    time: 'O(n³)', space: 'O(n²)',
+    run: ({ dims }) => { const k = dims.length - 1; return { label: 'split points tried', measure: counter('split points tried'), op: '=', formula: '(n³ − n)/6', limit: (k ** 3 - k) / 6, note: `n = ${k} matrices` }; },
+  },
   // DSA batch 2
   'trie/insert': {
     time: 'O(L) per insert or search', space: 'O(total letters)',

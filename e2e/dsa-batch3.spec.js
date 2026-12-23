@@ -1,0 +1,49 @@
+// DSA batch 3: union-find, Kruskal, Bellman–Ford, matrix-chain — and more "covered" subtopics.
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const LESSONS = {
+  'graph-algorithms/union-find': '2 and 4 are connected',
+  'graph-algorithms/kruskals-mst': 'Minimum total weight 14',
+  'graph-algorithms/bellman-ford': 'Shortest distances from 0: [0, 2, 7, 4, -2]',
+  'dp/matrix-chain': 'Fewest multiplications: 15125, with the order ((A1(A2A3))((A4A5)A6))',
+};
+
+test('each new lesson steps, reaches the textbook answer, and has practice and Try it', async ({ page }) => {
+  for (const [key, finalText] of Object.entries(LESSONS)) {
+    await page.goto(`/dsa/${key}?tab=visualize`);
+    const message = page.locator('.step-message');
+    const first = await message.textContent();
+    await page.getByRole('button', { name: 'Step forward' }).click();
+    await expect(message).not.toHaveText(first);
+    await page.getByRole('button', { name: 'Jump to last step' }).click();
+    await expect(message, key).toContainText(finalText);
+    await page.getByRole('tab', { name: /Practice/ }).click();
+    await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible();
+    await page.getByRole('tab', { name: 'Try it' }).click();
+    await expect(page.getByRole('textbox', { name: 'Python code' })).toBeVisible();
+  }
+});
+
+test('a negative cycle is reported', async ({ page }) => {
+  await page.goto('/dsa/graph-algorithms/bellman-ford?tab=visualize');
+  await page.getByLabel('Preset examples').selectOption({ label: 'Negative cycle 1→2→3→1' });
+  await page.getByRole('button', { name: 'Jump to last step' }).click();
+  await expect(page.locator('.step-message')).toContainText('negative cycle is reachable');
+});
+
+test('memoization and divide-and-conquer sorts point to the lessons that teach them', async ({ page }) => {
+  await page.goto('/dsa/dp/memoization');
+  await expect(page.getByText('Covered in another lesson.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open Fibonacci' })).toHaveAttribute('href', '/dsa/dp/fibonacci');
+  await page.goto('/dsa/divide-conquer/merge-sort-dc');
+  await expect(page.getByRole('link', { name: 'Open Merge Sort' })).toHaveAttribute('href', '/dsa/sorting/merge-sort');
+});
+
+test('accessibility of the union-find forest and directed weighted graphs', async ({ page }) => {
+  for (const url of ['/dsa/graph-algorithms/union-find?tab=visualize', '/dsa/graph-algorithms/bellman-ford?tab=visualize', '/dsa/dp/matrix-chain?tab=visualize']) {
+    await page.goto(url);
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(r.violations.map((v) => `${url} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
+  }
+});

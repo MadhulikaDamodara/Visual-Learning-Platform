@@ -2,6 +2,19 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.13.0] — 2026-12-23 — DSA batch 3a: graph algorithms and interval DP
+
+### Added
+- **Union-find** (union by rank and path compression), with a new forest view.
+- **Kruskal's MST**, including spanning forests for disconnected graphs.
+- **Bellman–Ford**: negative weights, early stopping, negative-cycle detection; new directed weighted edge input `0>1:-2`.
+- **Matrix-chain multiplication** (interval DP with the bracketing).
+- **Correctness tests:** each tracer is checked against an independent reference — graph search, Prim, Floyd–Warshall, brute-force recursion. Results match the textbook examples (CLRS: 15,125; Bellman–Ford 0, 2, 7, 4, −2).
+- **Covered:** memoization and tabulation → Fibonacci; divide-and-conquer merge/quick sort → the sorting lessons.
+
+### Counts
+- **Lessons:** 42 interactive, 8 reading, 6 covered; 150/150 listings compile and run.
+
 ## [4.12.0] — 2026-12-23 — DSA batch 2: four more interactive lessons
 
 ### Added

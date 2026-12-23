@@ -13,7 +13,7 @@ test('home page shows honest numbers and no fake subjects', async ({ page }) => 
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('watching them run');
   const stats = page.getByLabel('What is available today');
-  await expect(stats).toContainText('38interactive lessons');
+  await expect(stats).toContainText('42interactive lessons');
   await expect(stats).toContainText('8reading lessons');
   await expect(page.getByText('Planned').first()).toBeVisible();
   // Planned subjects are not links
@@ -171,7 +171,7 @@ test('mark complete updates the sidebar immediately and persists for guests', as
   await expect(page.getByRole('button', { name: 'Bookmarked', exact: true })).toBeVisible();
   await page.goto('/dashboard');
   await expect(page.getByText(/You are learning as a guest/)).toBeVisible();
-  await expect(page.getByLabel('Summary')).toContainText('1/46');
+  await expect(page.getByLabel('Summary')).toContainText('1/50');
 });
 
 test('reading and planned lessons are labelled honestly', async ({ page }) => {
@@ -188,7 +188,7 @@ test('every interactive lesson renders all three tabs without errors', async ({ 
   await page.goto('/dsa');
   await page.getByRole('button', { name: 'Interactive only' }).click();
   const hrefs = await page.locator('.topic-subs a.status-interactive').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  expect(hrefs).toHaveLength(38);
+  expect(hrefs).toHaveLength(42);
   for (const href of hrefs) {
     await page.goto(href);
     await expect(page.locator('.learn-section')).toHaveCount(10);

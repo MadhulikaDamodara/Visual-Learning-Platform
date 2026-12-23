@@ -29,6 +29,8 @@ import greedy from './greedy';
 import trie from './trie';
 import doublyLinkedList from './doublyLinkedList';
 import cycleDetection from './cycleDetection';
+import graphAlgorithms from './graphAlgorithms';
+import matrixChain from './matrixChain';
 
 function withLineHints(lesson) {
   const build = lesson.practice;
@@ -48,7 +50,7 @@ function withLineHints(lesson) {
   };
 }
 
-export const LESSONS = [...sorting, ...searching, ...arrays, ...stack, ...queue, ...linkedList, ...trees, ...graphs, ...dp, ...hashing, ...recursion, ...strings, ...heaps, ...greedy, ...trie, ...doublyLinkedList, ...cycleDetection].map(withLineHints);
+export const LESSONS = [...sorting, ...searching, ...arrays, ...stack, ...queue, ...linkedList, ...trees, ...graphs, ...dp, ...hashing, ...recursion, ...strings, ...heaps, ...greedy, ...trie, ...doublyLinkedList, ...cycleDetection, ...graphAlgorithms, ...matrixChain].map(withLineHints);
 
 export const lessonKey = (topicId, subtopicId) => `${topicId}/${subtopicId}`;
 

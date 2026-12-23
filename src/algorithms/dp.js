@@ -215,3 +215,36 @@ export function traceLis(a) {
   t.step({ line: 'done', message: `LIS length ${dp[end]}: ${seq.join(', ')} (ends at index ${end}, the largest dp). Time O(n²); a binary-search version runs in O(n log n).`, vars: { length: dp[end], lis: seq }, state: st({ ...path }, [{ label: 'LIS', items: seq }]) });
   return t.steps;
 }
+
+/**
+ * Matrix-chain multiplication (DSA batch 3). Matrices A1..An with dims p0×p1, p1×p2, …;
+ * m[i][j] = fewest scalar multiplications for Ai..Aj. Filled by chain length.
+ * Counter: split points tried (= (n³ − n) / 6).
+ */
+export function traceMatrixChain(p) {
+  const n = p.length - 1;
+  const m = Array.from({ length: n }, () => Array(n).fill(null));
+  const split = Array.from({ length: n }, () => Array(n).fill(null));
+  const t = createTrace({ 'split points tried': 0 });
+  const labels = Array.from({ length: n }, (_, i) => `A${i + 1}`);
+  const st = (marks = {}, lists) => ({ table: m, rowLabels: labels, colLabels: labels, marks, lists, caption: 'm[i][j] = fewest multiplications for Ai…Aj (rows i, columns j)' });
+  for (let i = 0; i < n; i++) m[i][i] = 0;
+  t.step({ line: 'init', message: `${n} matrices: ${labels.map((l, i) => `${l} ${p[i]}×${p[i + 1]}`).join(', ')}. A single matrix needs no multiplication: m[i][i] = 0.`, vars: { n }, state: st(Object.fromEntries(labels.map((_, i) => [cell(i, i), 'found']))) });
+  for (let len = 2; len <= n; len++) {
+    for (let i = 0; i + len - 1 < n; i++) {
+      const j = i + len - 1;
+      for (let k = i; k < j; k++) {
+        t.count('split points tried');
+        const cost = m[i][k] + m[k + 1][j] + p[i] * p[k + 1] * p[j + 1];
+        const before = m[i][j];
+        const better = m[i][j] === null || cost < m[i][j];
+        if (better) { m[i][j] = cost; split[i][j] = k; }
+        t.step({ line: better ? 'better' : 'worse', message: `A${i + 1}…A${j + 1}, split after A${k + 1}: m[${i + 1}][${k + 1}] + m[${k + 2}][${j + 1}] + ${p[i]}·${p[k + 1]}·${p[j + 1]} = ${cost}${better ? ` — best so far, m[${i + 1}][${j + 1}] = ${cost}` : ` — not better than ${m[i][j]}`}.`, vars: { i: i + 1, j: j + 1, k: k + 1, cost, best: m[i][j], before, left: m[i][k], right: m[k + 1][j], pi: p[i], pk: p[k + 1], pj: p[j + 1] }, state: st({ [cell(i, k)]: 'compare', [cell(k + 1, j)]: 'compare', [cell(i, j)]: 'active' }) });
+      }
+    }
+  }
+  const paren = (i, j) => (i === j ? `A${i + 1}` : `(${paren(i, split[i][j])}${paren(split[i][j] + 1, j)})`);
+  const order = n ? paren(0, n - 1) : '';
+  t.step({ line: 'done', message: `Fewest multiplications: ${m[0][n - 1]}, with the order ${order}. Time O(n³), space O(n²).`, vars: { best: m[0][n - 1], order }, state: st({ [cell(0, n - 1)]: 'found' }, [{ label: 'Best order', items: [order] }]) });
+  return t.steps;
+}
