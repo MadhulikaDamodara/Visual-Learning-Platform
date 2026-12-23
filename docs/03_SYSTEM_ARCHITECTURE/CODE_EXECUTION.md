@@ -1,13 +1,16 @@
-# Code execution — architecture (Phase 2: Python in the browser · Phase 3: server foundation · Phase 4: engines)
+# Code execution — architecture
 
-**Purpose.** Let students run their own code safely. This document describes what is **implemented and verified in Phase 2** (Python in the browser) and the extension points for later phases. The approved overall plan is in [CODE_EXECUTION_PLAN.md](../reports/CODE_EXECUTION_PLAN.md).
+**Purpose.** Let students run their own code safely, in lessons, a playground and coding exercises. The approved plan is [CODE_EXECUTION_PLAN.md](../reports/CODE_EXECUTION_PLAN.md).
 
-**Status (Phase 2):**
-- Python in the browser works and is tested in **Chromium only**.
-- Firefox, Edge and WebKit tests are prepared but **not yet run**.
-- **Phase 3 (server foundation) is implemented** (§10): API, provider interface, cross-process quotas, degradation, mock provider and conformance suite. - **Phase 4 (engine evaluation)** adds Judge0 and Piston adapters. Judge0 1.13.1 was verified live; Piston could not be run here. **No engine is selected**: the default is still no engine, so C++/Java report "not available on this server" until an operator configures one. See §11 and the [Phase 4 evaluation](../reports/PHASE4_PROVIDER_EVALUATION.md).
-- The editor and lesson integration are not built yet (Phases 5–6).
-- The runner is available at `/run/python` as an unlinked preview page.
+**Status (2026-12-23, Phases 2–7 done):**
+
+| Part | State | § |
+|---|---|---|
+| Python in the browser (sandboxed Pyodide) | ✅ Works; tested in **Chromium only** (Firefox/Edge/WebKit tests prepared, not run) | 1–9 |
+| Server execution for C++/Java (API, quotas, degradation) | ✅ Implemented; **no engine configured by default**, so C++/Java say "not available on this server" | 10 |
+| Engines | Judge0 1.13.1 verified live (pilot candidate, not approved for production); Piston prepared, **not verified** (needs cgroup v2) | 11 |
+| Editor and workbench (`/playground`) | ✅ CodeMirror 6, accessible, drafts in the browser | 12 |
+| *Try it* in all 30 lessons; 6 coding exercises | ✅ Python checked in the browser; C++/Java when an engine is configured | 13 |
 
 ## 1. Overview
 

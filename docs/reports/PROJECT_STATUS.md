@@ -1,7 +1,7 @@
 # Project Status
 
-**Last updated:** 2026-12-22
-**Current state:** Stage 1 complete; Stage 1 audit done; Batch 1 (data integrity) done; Batches 2, 3 and 4 done; Batch 5 done (all five audit batches complete). Code execution: plan approved; Phase 2 (Python in the browser) conditionally approved. K-59 and its audit approved. Code-execution Phase 3 approved. **Phase 4 (engine evaluation) done and awaiting your review**: Judge0 verified live and recommended for a pilot; Piston not verifiable here (cgroup v1). No engine selected or deployed. A verified git bundle at `04d78bb` was given to the owner. All work is on local branch `feature/stage1-mvp`, **not pushed** (needs the owner's approval and write access).
+**Last updated:** 2026-12-23
+**Current state:** Stage 1 and its five audit batches complete. Code execution Phases 2–7 complete: Python in the browser; server execution foundation; engine evaluation (Judge0 verified live, Piston not verifiable here, **no engine approved for production**); CodeMirror workbench; *Try it* in all 30 lessons; 6 coding exercises. All work is on local branch `feature/stage1-mvp`, **not pushed**; verified git bundles were given to the owner.
 
 | Phase | Deliverable | Status |
 |---|---|---|
@@ -19,7 +19,7 @@
 
 ## Headline numbers (final run)
 
-30 interactive + 9 reading lessons · 204 + 27 practice questions · 17 API endpoints · after Phase 4: 714 Vitest (+2 skipped) + 234 pytest + 99 Playwright tests passing (Chromium; full suite 2/2 runs) · 117/117 code listings compile and run · 0 npm vulnerabilities · initial JS 80.8 kB gzip.
+30 interactive + 9 reading lessons · 204 + 27 practice questions · 17 API endpoints · after Phase 7: 731 Vitest (+2 skipped) + 275 pytest + 107 Playwright tests passing (Chromium) · 6 coding exercises (18 reference solutions verified) · 117/117 code listings compile and run · 0 npm vulnerabilities · initial JS 80.8 kB gzip.
 
 ## Audit and remediation
 
@@ -37,7 +37,8 @@
 | K-59 — multi-tab data integrity (guest progress and signed-in outbox) | ✅ Fixed and verified in Chromium, local commit `24e4a26`; conditionally approved |
 | K-59 audit ([report](K59_AUDIT_REPORT.md)) | ✅ 10 findings fixed (none critical), local commit `8bc7f0e`; approved |
 | Code execution Phase 3 — server foundation ([architecture §10](../03_SYSTEM_ARCHITECTURE/CODE_EXECUTION.md#10-server-execution-foundation-phase-3)) | ✅ local commit `04d78bb`; approved |
-| Code execution Phase 4 — engine evaluation ([report](PHASE4_PROVIDER_EVALUATION.md)) | ✅ Judge0 measured live; ⏳ Piston (needs cgroup v2); local commit, **awaiting your review** |
+| Code execution Phase 4 — engine evaluation ([report](PHASE4_PROVIDER_EVALUATION.md)) | ✅ accepted for evaluation; Judge0 pilot **not approved**; ⏳ Piston needs a cgroup v2 host |
+| Code execution Phases 5–7 — editor, Try it, exercises, final verification | ✅ local commits; see [architecture §12–13](../03_SYSTEM_ARCHITECTURE/CODE_EXECUTION.md) |
 | Code execution — Phases 3–7 (server providers, gate, editor, exercises, docs) | ⏸ Not started (each needs approval) |
 
 ## Open items needing the owner
@@ -46,4 +47,4 @@
 2. Complete the contribution record.
 3. Hosting decisions (HTTPS, secret key).
 4. Approve Phase 3 of code execution (server execution foundation), or request changes to Phase 2.
-5. Review the Phase 4 evaluation and decide on a pilot engine.
+5. Provide a cgroup v2 Linux host (or approve a push for the CI job) to run the Piston gate; then choose an engine.

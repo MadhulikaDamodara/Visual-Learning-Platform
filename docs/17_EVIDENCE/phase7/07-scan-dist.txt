@@ -1,0 +1,5 @@
+
+> visual-learning-platform@4.0.0 scan:dist
+> node scripts/scan-dist.mjs
+
+SA-4 passed: 31 built files scanned; no engine URL, token, secret or internal address found.

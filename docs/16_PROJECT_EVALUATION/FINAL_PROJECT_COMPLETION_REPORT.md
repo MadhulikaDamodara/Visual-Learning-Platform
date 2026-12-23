@@ -7,6 +7,11 @@
 
 > **Update after the audit batches (Batch 5, 2026-12-22).** This report describes the Stage 1 delivery. Five remediation batches followed ([audit report](../reports/STAGE1_AUDIT_REPORT.md), [status](../reports/PROJECT_STATUS.md)): reliable saving (1), portability and CI (2), practice quality (3), 8 more lessons and complexity in the visualizer (4), and learning aids (5: mastery, predict mode, comparison page, worked examples, fill-in-the-line questions, better reading lessons). Current numbers are in the [test execution report §9](../11_TESTING_AND_QUALITY/TEST_EXECUTION_REPORT.md#9-batch-5-learning-experience-run). Running students' own code (AU-09 long-term) is still open.
 
+> **Update after code execution (Phases 2–7, 2026-12-23).**
+> - **Added:** students can run and write code. Python runs in the browser in a sandbox; C++/Java run on an execution engine when one is configured. There's a CodeMirror editor, a *Try it* tab in every interactive lesson, a playground and 6 coding exercises that count towards mastery.
+> - **Engines:** Judge0 was verified live, but no engine is approved for production; Piston is still unverified.
+> - **Tests:** 731 unit, 275 backend and 107 browser tests pass. Current state: [PROJECT_STATUS.md](../reports/PROJECT_STATUS.md); architecture: [CODE_EXECUTION.md](../03_SYSTEM_ARCHITECTURE/CODE_EXECUTION.md).
+
 ---
 
 ## 1. Executive summary
