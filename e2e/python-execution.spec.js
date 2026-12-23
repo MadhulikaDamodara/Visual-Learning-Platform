@@ -45,8 +45,12 @@ async function runPython(code, stdin = '', { timeout = 30_000 } = {}) {
   await expect(page.getByRole('button', { name: /^Run$/ })).toBeEnabled({ timeout: 60_000 });
   await page.getByLabel('Python code').fill(code);
   await page.getByLabel('Input (stdin)').fill(stdin);
-  await page.getByRole('button', { name: /^Run$/ }).click();
   const box = page.locator('.run-result');
+  // K-86: the click can return before React removes the previous result. Wait until that old
+  // box is gone, otherwise its status is read and its output vanishes mid-read ("" stdout).
+  const previous = (await box.count()) ? await box.elementHandle() : null;
+  await page.getByRole('button', { name: /^Run$/ }).click();
+  if (previous) await previous.waitForElementState('hidden', { timeout });
   await expect(box).toBeVisible({ timeout });
   const text = async (stream) => ((await box.locator(`[data-stream="${stream}"]`).count()) ? box.locator(`[data-stream="${stream}"]`).textContent() : '');   // exact output, newlines included
   return {

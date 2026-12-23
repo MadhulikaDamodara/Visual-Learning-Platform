@@ -10,7 +10,7 @@ No automated test fails. Everything below is a scope limit, a deliberate trade-o
 | K-83 | Checking a C++/Java solution uses one run per test (5–8), and accounts are limited to 20 runs a minute by default | `VLP_EXEC_USER_PER_MIN` |
 | K-84 | Only 6 coding exercises so far | The format allows more without code changes |
 | K-85 | CodeMirror adds a 200 kB (gzip) download the first time an editor opens | Lazy-loaded; a text area works meanwhile or if it fails |
-| K-86 | One intermittent failure of the Python syntax-error browser test in a full run (DSA batch 2); not reproduced in 3 further runs | Watch in CI; details not captured |
+| K-86 | ~~Intermittent Python runner browser-test failures~~ — **fixed in 4.14.0**: a race in the test helper (it could read the previous result while React was removing it) | Helper waits for the old result to disappear; 138/138 over 6 repeats |
 
 ## Phase 4 — engine evaluation: limitations ([Phase 4 evaluation](../reports/PHASE4_PROVIDER_EVALUATION.md))
 

@@ -617,3 +617,6 @@ kbd { color: var(--text-2); background: #f3f4f6; border: 1px solid var(--border-
 .run-pre.is-error { background: #2b1111; color: #fecaca; }
 .run-message { color: var(--text-2); margin: .3rem 0; }
 
+
+/* Empty memory slots (DSA batch 3b) */
+.array-row .cell.is-empty .box { border-style: dashed; background: transparent; }

@@ -27,6 +27,25 @@ const perOp = (label = 'operations') => ({
 });
 
 export const COMPLEXITY = {
+  // DSA batch 3b — array fundamentals
+  'arrays/introduction': {
+    time: 'O(1) access · O(1) amortised append', space: 'O(n)',
+    run: ({ initial, ops }) => { const stored = initial.length + ops.filter((o) => o.op === 'append').length; return { label: 'element copies', measure: counter('element copies'), op: '<', formula: '2 × elements ever stored', limit: 2 * Math.max(1, stored), note: 'doubling: 1 + 2 + 4 + … < 2n' }; },
+  },
+  'arrays/traversal': {
+    time: 'O(n)', space: 'O(1)',
+    run: ({ array, mode }) => (mode === 'reverse'
+      ? { label: 'swaps', measure: counter('swaps'), op: '=', formula: '⌊n/2⌋', limit: Math.floor(array.length / 2), note: `n = ${array.length}` }
+      : { label: 'elements visited', measure: counter('elements visited'), op: '=', formula: 'n', limit: array.length, note: `n = ${array.length}` }),
+  },
+  'arrays/insertion': {
+    time: 'O(n − k)', space: 'O(1)',
+    run: ({ array, index, capacity }) => ({ label: 'shifts', measure: counter('shifts'), op: '=', formula: 'n − k', limit: array.length === capacity ? 0 : array.length - index, note: `n = ${array.length}, k = ${index}` }),
+  },
+  'arrays/deletion': {
+    time: 'O(n)', space: 'O(1)',
+    run: ({ array }) => ({ label: 'comparisons + shifts', measure: (s) => counter('comparisons')(s) + counter('shifts')(s), op: '≤', formula: 'n', limit: array.length, note: `n = ${array.length}` }),
+  },
   // DSA batch 3
   'graph-algorithms/union-find': {
     time: 'O(α(n)) amortised per operation', space: 'O(n)',

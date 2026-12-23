@@ -13,8 +13,8 @@ test('home page shows honest numbers and no fake subjects', async ({ page }) => 
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('watching them run');
   const stats = page.getByLabel('What is available today');
-  await expect(stats).toContainText('42interactive lessons');
-  await expect(stats).toContainText('8reading lessons');
+  await expect(stats).toContainText('46interactive lessons');
+  await expect(stats).toContainText('3reading lessons');
   await expect(page.getByText('Planned').first()).toBeVisible();
   // Planned subjects are not links
   await expect(page.getByRole('link', { name: /Operating Systems/ })).toHaveCount(0);
@@ -150,9 +150,9 @@ test('regression: switching lessons mid-practice never blanks the app', async ({
   }
   await expect(page.getByText('Question 4 of')).toBeVisible();
   // Client-side navigation (no page reload), exactly like a student clicking the sidebar.
-  await page.locator('.sidebar-topic-btn', { hasText: 'Arrays' }).click();
-  await page.locator('a.sidebar-sub[href="/dsa/arrays/deletion"]').click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Deletion');
+  await page.locator('.sidebar-topic-btn', { hasText: /^Trees/ }).first().click();
+  await page.locator('a.sidebar-sub[href="/dsa/trees/binary-tree"]').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Binary Tree');
   await expect(page.getByText('Question 1 of 3')).toBeVisible();
   await page.getByRole('link', { name: 'Selection Sort' }).first().click();
   await page.getByRole('tab', { name: /Practice/ }).click();
@@ -171,7 +171,7 @@ test('mark complete updates the sidebar immediately and persists for guests', as
   await expect(page.getByRole('button', { name: 'Bookmarked', exact: true })).toBeVisible();
   await page.goto('/dashboard');
   await expect(page.getByText(/You are learning as a guest/)).toBeVisible();
-  await expect(page.getByLabel('Summary')).toContainText('1/50');
+  await expect(page.getByLabel('Summary')).toContainText('1/49');
 });
 
 test('reading and planned lessons are labelled honestly', async ({ page }) => {
@@ -188,7 +188,7 @@ test('every interactive lesson renders all three tabs without errors', async ({ 
   await page.goto('/dsa');
   await page.getByRole('button', { name: 'Interactive only' }).click();
   const hrefs = await page.locator('.topic-subs a.status-interactive').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  expect(hrefs).toHaveLength(42);
+  expect(hrefs).toHaveLength(46);
   for (const href of hrefs) {
     await page.goto(href);
     await expect(page.locator('.learn-section')).toHaveCount(10);

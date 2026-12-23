@@ -7,6 +7,7 @@
 export const INTERACTIVE_KEYS = [
   'sorting/bubble-sort', 'sorting/selection-sort', 'sorting/insertion-sort', 'sorting/merge-sort', 'sorting/quick-sort', 'sorting/heap-sort',
   'searching-algos/linear-search', 'searching-algos/binary-search',
+  'arrays/introduction', 'arrays/traversal', 'arrays/insertion', 'arrays/deletion',
   'arrays/prefix-sum', 'arrays/sliding-window',
   'stack/implementation', 'stack/balanced-parentheses',
   'queue/simple-queue', 'queue/circular-queue',
@@ -24,7 +25,6 @@ export const INTERACTIVE_KEYS = [
 ];
 
 export const READING_KEYS = [
-  'arrays/introduction', 'arrays/traversal', 'arrays/insertion', 'arrays/deletion', 'arrays/searching',
   'strings/string-operations',
   'trees/binary-tree',
   'network-flow/ford-fulkerson',
@@ -78,11 +78,10 @@ export const QUESTION_COUNTS = {
   'strings/frequency-counting': 7,
   'heap/min-heap': 7,
   'heap/heapify': 7,
-  'arrays/introduction': 3,
-  'arrays/traversal': 3,
-  'arrays/insertion': 3,
-  'arrays/deletion': 3,
-  'arrays/searching': 3,
+  'arrays/introduction': 6,
+  'arrays/traversal': 6,
+  'arrays/insertion': 6,
+  'arrays/deletion': 6,
   'strings/string-operations': 3,
   'trees/binary-tree': 3,
   'network-flow/ford-fulkerson': 3,
@@ -101,6 +100,17 @@ export const EXERCISE_COUNTS = {
   'dp/fibonacci': 1,
 };
 
+/**
+ * The latest answers that still belong to a lesson. When a reading lesson becomes interactive
+ * (DSA batch 3), its old quiz answers (ids "lesson#index") stay in the history but are no
+ * longer questions of the lesson, so they must not count towards its mastery.
+ */
+const INTERACTIVE_SET = new Set(INTERACTIVE_KEYS);
+export function currentAnswers(key, latest) {
+  if (!latest || !INTERACTIVE_SET.has(key)) return latest;
+  return Object.fromEntries(Object.entries(latest).filter(([id]) => !id.includes('#')));
+}
+
 /** Everything that counts towards a lesson's mastery: practice questions plus coding exercises. */
 export const masteryTotal = (key) => (QUESTION_COUNTS[key] ?? 0) + (EXERCISE_COUNTS[key] ?? 0);
 
@@ -113,6 +123,7 @@ export const COVERED_BY = {
   'trie/search': 'trie/insert',
   'trie/prefix-match': 'trie/insert',
   // DSA batch 3
+  'arrays/searching': 'searching-algos/linear-search',
   'dp/memoization': 'dp/fibonacci',
   'dp/tabulation': 'dp/fibonacci',
   'divide-conquer/merge-sort-dc': 'sorting/merge-sort',

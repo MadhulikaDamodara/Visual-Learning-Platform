@@ -88,3 +88,78 @@ describe('Matrix-chain multiplication', () => {
     }
   });
 });
+
+describe('Array fundamentals (batch 3b)', () => {
+  it('dynamic array matches a plain list model; doubling keeps copies below 2 × elements ever stored', async () => {
+    const { traceDynamicArray } = await import('./arrayBasics');
+    for (let k = 0; k < 300; k++) {
+      const initial = Array.from({ length: randInt(0, 4) }, () => randInt(1, 50));
+      const ops = Array.from({ length: randInt(1, 8) }, () => { const r = rng(); return r < 0.6 ? { op: 'append', arg: randInt(1, 50) } : r < 0.85 ? { op: 'get', arg: randInt(-1, 6) } : { op: 'pop' }; });
+      const model = [...initial];
+      let stored = initial.length;
+      for (const { op, arg } of ops) { if (op === 'append') { model.push(arg); stored += 1; } else if (op === 'pop') model.pop(); }
+      const steps = traceDynamicArray(initial, ops);
+      const last = steps.at(-1);
+      expect(last.vars.array).toEqual(model);
+      expect(last.vars.capacity).toBeGreaterThanOrEqual(Math.max(1, model.length));
+      expect(last.vars.copies).toBeLessThan(2 * Math.max(1, stored));
+      for (const s of steps.filter((x) => x.line === 'get')) expect(s.vars.address).toBe(s.state.rows[0].values[s.vars.i]);
+    }
+  });
+
+  it('traversal sum/max and in-place reversal match built-ins', async () => {
+    const { traceTraversal } = await import('./arrayBasics');
+    for (let k = 0; k < 300; k++) {
+      const a = Array.from({ length: randInt(1, 9) }, () => randInt(-20, 40));
+      const s = traceTraversal(a, 'sum-max').at(-1);
+      expect([s.vars.sum, s.vars.max]).toEqual([a.reduce((x, y) => x + y, 0), Math.max(...a)]);
+      expect(s.counters['elements visited']).toBe(a.length);
+      const r = traceTraversal(a, 'reverse').at(-1);
+      expect(r.vars.array).toEqual([...a].reverse());
+      expect(r.counters.swaps).toBe(Math.floor(a.length / 2));
+    }
+  });
+
+  it('insertion and deletion match splice; shifts are n − k and n − 1 − k', async () => {
+    const { traceInsert, traceDelete } = await import('./arrayBasics');
+    for (let k = 0; k < 300; k++) {
+      const a = Array.from({ length: randInt(0, 7) }, () => randInt(1, 9));
+      const cap = a.length + randInt(0, 2);
+      const idx = randInt(0, a.length);
+      const v = randInt(10, 99);
+      const ins = traceInsert(a, idx, v, cap).at(-1);
+      if (a.length === cap) expect(ins.vars.inserted).toBe(false);
+      else {
+        const ref = [...a]; ref.splice(idx, 0, v);
+        expect(ins.vars.array).toEqual(ref);
+        expect(ins.counters.shifts).toBe(a.length - idx);
+      }
+      const target = randInt(0, 10);
+      const delV = traceDelete(a, 'value', target).at(-1);
+      const pos = a.indexOf(target);
+      if (pos === -1) expect(delV.vars.deleted).toBe(false);
+      else {
+        const ref = [...a]; ref.splice(pos, 1);
+        expect(delV.vars.array).toEqual(ref);
+        expect([delV.counters.comparisons, delV.counters.shifts]).toEqual([pos + 1, a.length - 1 - pos]);
+      }
+      const di = randInt(-1, a.length);
+      const delI = traceDelete(a, 'index', di).at(-1);
+      if (di < 0 || di >= a.length) expect(delI.vars.deleted).toBe(false);
+      else { const ref = [...a]; ref.splice(di, 1); expect(delI.vars.array).toEqual(ref); }
+    }
+  });
+});
+
+describe('Converted reading lessons keep mastery honest', () => {
+  it('old reading-quiz answers (lesson#index) no longer count towards the interactive lesson', async () => {
+    const { currentAnswers, masteryTotal } = await import('../data/lessonKeys');
+    const { masteryFrom } = await import('../context/progressModel');
+    const latest = { 'arrays/insertion#0': true, 'arrays/insertion#1': true, 'arrays/insertion#2': true, 'ain-mcq-1': true };
+    expect(Object.keys(currentAnswers('arrays/insertion', latest))).toEqual(['ain-mcq-1']);
+    expect(masteryFrom(currentAnswers('arrays/insertion', latest), masteryTotal('arrays/insertion')).correct).toBe(1);
+    // reading lessons keep their quiz answers
+    const reading = { 'trees/binary-tree#0': true };
+    expect(currentAnswers('trees/binary-tree', reading)).toEqual(reading);
+  });
+});

@@ -47,3 +47,24 @@ test('accessibility of the union-find forest and directed weighted graphs', asyn
     expect(r.violations.map((v) => `${url} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
   }
 });
+
+test('array fundamentals are interactive lessons with the right results', async ({ page }) => {
+  const cases = {
+    'arrays/introduction': 'Final array [7, 3, 9, 4]: size 4, capacity 6, 3 element copies in total.',
+    'arrays/traversal': 'Visited all 5 elements once: sum = 27, max = 9.',
+    'arrays/insertion': 'Result [10, 15, 20, 30, 40, 50]: 4 elements shifted',
+    'arrays/deletion': 'Removed 20 from index 1: [10, 30, 40, 50]. 3 elements shifted.',
+  };
+  for (const [key, finalText] of Object.entries(cases)) {
+    await page.goto(`/dsa/${key}?tab=visualize`);
+    await page.getByRole('button', { name: 'Jump to last step' }).click();
+    await expect(page.locator('.step-message'), key).toContainText(finalText);
+  }
+  await page.goto('/dsa/arrays/searching');
+  await expect(page.getByRole('link', { name: 'Open Linear Search' })).toHaveAttribute('href', '/dsa/searching-algos/linear-search');
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(r.violations.map((v) => v.id)).toEqual([]);
+  await page.goto('/dsa/arrays/insertion?tab=visualize');
+  const r2 = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(r2.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
+});

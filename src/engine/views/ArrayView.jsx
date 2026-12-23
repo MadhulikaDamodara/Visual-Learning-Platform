@@ -12,8 +12,9 @@
  */
 export default function ArrayView({ state }) {
   const { array = [], display = 'bars', marks = {}, pointers = {}, range = null, rows = [], note } = state;
-  const min = Math.min(0, ...array);
-  const max = Math.max(1, ...array);
+  const nums = array.filter((v) => v !== null);
+  const min = Math.min(0, ...nums);
+  const max = Math.max(1, ...nums);
   const span = max - min || 1;
 
   const pointerAt = (i) => Object.entries(pointers).filter(([, p]) => p === i).map(([n]) => n);
@@ -30,8 +31,8 @@ export default function ArrayView({ state }) {
             <div
               key={i}
               role="listitem"
-              className={`cell${mark ? ` mark-${mark}` : ''}${outOfRange(i) ? ' is-dim' : ''}`}
-              aria-label={`index ${i}, value ${val}${mark ? `, ${mark}` : ''}${ptrs.length ? `, pointer ${ptrs.join(' ')}` : ''}`}
+              className={`cell${mark ? ` mark-${mark}` : ''}${outOfRange(i) ? ' is-dim' : ''}${val === null ? ' is-empty' : ''}`}
+              aria-label={`index ${i}, ${val === null ? 'empty slot' : `value ${val}`}${mark ? `, ${mark}` : ''}${ptrs.length ? `, pointer ${ptrs.join(' ')}` : ''}`}
             >
               {display === 'bars'
                 ? <div className="bar" style={{ height: `${h}%` }}><span>{val}</span></div>

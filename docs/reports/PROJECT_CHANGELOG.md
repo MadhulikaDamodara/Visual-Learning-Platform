@@ -2,6 +2,23 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.14.0] — 2026-12-23 — DSA batch 3b: array fundamentals become interactive
+
+### Changed
+- **Interactive conversions:** Introduction, Traversal, Insertion and Deletion are now full interactive lessons, replacing their reading versions. Each covers:
+  - memory addresses and dynamic-array doubling (amortised O(1) append);
+  - one-pass sum/max and in-place reversal;
+  - right-to-left shifting on insert and left shifting on delete, by index or by value.
+- **Array Searching** is now "covered" by Linear Search (which links on to Binary Search), not duplicated.
+- **Array view:** shows empty memory slots (dashed, read as "empty slot" by screen readers).
+
+### Fixed
+- **Mastery:** old quiz answers of a converted reading lesson (ids `lesson#index`) no longer count towards the new interactive lesson.
+- **K-86 (intermittent Python runner test failures):** a race in the test helper, not the runner. The click could return before React removed the previous result, so the helper read the old status and then an emptied output. The helper now waits for the previous result to disappear. Verified 23 tests × 6 repeats = 138/138, and 2 full suites 119/119.
+
+### Removed
+- The array sandbox used only by the old reading lessons, and its unit test (the interactive lessons replace it).
+
 ## [4.13.0] — 2026-12-23 — DSA batch 3a: graph algorithms and interval DP
 
 ### Added

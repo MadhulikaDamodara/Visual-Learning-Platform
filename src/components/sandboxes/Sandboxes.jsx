@@ -45,91 +45,6 @@ const Empty = ({ label }) => (
   </div>
 );
 
-// ── Array Simulation ──────────────────────────────────────────
-function ArraySim({ color, light }) {
-  const [arr,  setArr]  = useState([15,8,42,23,5,37,19]);
-  const [val,  setVal]  = useState('');
-  const [pos,  setPos]  = useState('');
-  const [msg,  setMsg]  = useState('Insert, delete, search, or update elements below.');
-  const [hl,   setHl]   = useState({ idx:null, type:'normal' });
-
-  const flash = (m, idx=null, type='found') => {
-    setMsg(m); setHl({idx,type});
-    setTimeout(()=>setHl({idx:null,type:'normal'}),1100);
-  };
-
-  const insert = () => {
-    const v=parseInt(val), p=parseInt(pos);
-    if(isNaN(v)||isNaN(p)||p<0||p>arr.length) return setMsg(`⚠️ Enter valid value and position (0–${arr.length}).`);
-    const n=[...arr]; n.splice(p,0,v); setArr(n);
-    flash(`✅ Inserted ${v} at index ${p}. Elements after shifted right. O(n)`,p,'insert');
-    setVal(''); setPos('');
-  };
-  const del = () => {
-    const p=parseInt(pos);
-    if(isNaN(p)||p<0||p>=arr.length) return setMsg(`⚠️ Position must be 0–${arr.length-1}.`);
-    const v=arr[p]; const n=[...arr]; n.splice(p,1); setArr(n);
-    flash(`🗑️ Deleted ${v} from index ${p}. Elements shifted left. O(n)`);
-  };
-  const search = () => {
-    const v=parseInt(val); if(isNaN(v)) return setMsg('⚠️ Enter a number.');
-    const i=arr.indexOf(v);
-    i===-1 ? flash(`❌ ${v} not found. Checked all ${arr.length} elements.`,null,'notfound')
-            : flash(`✅ Found ${v} at index ${i}!`,i,'found');
-  };
-  const update = () => {
-    const v=parseInt(val), p=parseInt(pos);
-    if(isNaN(v)||isNaN(p)||p<0||p>=arr.length) return setMsg(`⚠️ Enter valid value and index (0–${arr.length-1}).`);
-    const old=arr[p]; const n=[...arr]; n[p]=v; setArr(n);
-    flash(`✅ Updated index ${p}: ${old} → ${v}. Direct access O(1)`,p,'update');
-    setVal(''); setPos('');
-  };
-
-  const cellBg = (i) => {
-    if(hl.idx!==i) return {bg:'#dbeafe',border:'#93c5fd',text:'#1e40af'};
-    if(hl.type==='found')   return {bg:'#f0fdf4',border:'#15803d',text:'#15803d'};
-    if(hl.type==='insert')  return {bg:'#f5f3ff',border:'#7c3aed',text:'#7c3aed'};
-    if(hl.type==='update')  return {bg:'#fffbeb',border:'#b45309',text:'#b45309'};
-    return {bg:'#dbeafe',border:'#93c5fd',text:'#1e40af'};
-  };
-  const max=arr.length?Math.max(...arr):1;
-
-  return (
-    <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e7eb',padding:22}}>
-      <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:10}}>
-        <Input value={val} onChange={setVal} placeholder="Value" width={90} color={color}/>
-        <Input value={pos} onChange={setPos} placeholder="Index" width={80} color={color}/>
-        <Btn bg="#15803d" onClick={insert}>Insert</Btn>
-        <Btn bg="#b91c1c" onClick={del}>Delete</Btn>
-        <Btn bg="#b45309" onClick={search}>Search</Btn>
-        <Btn bg="#7c3aed" onClick={update}>Update</Btn>
-        <Btn bg="#6b7280" onClick={()=>{setArr([15,8,42,23,5,37,19]);setMsg('Array reset.');setHl({idx:null});}}>Reset</Btn>
-      </div>
-      <Msg msg={msg} color={color} light={light}/>
-      <div style={{overflowX:'auto',marginTop:18}}>
-        <div style={{display:'flex',alignItems:'flex-end',gap:5,minWidth:'max-content'}}>
-          {arr.map((v,i)=>{
-            const c=cellBg(i);
-            return (
-              <div key={i} style={{textAlign:'center'}}>
-                <div style={{width:52,height:`${Math.max(28,(v/max)*110)}px`,background:c.bg,border:`2px solid ${c.border}`,borderRadius:'5px 5px 0 0',display:'flex',alignItems:'flex-start',justifyContent:'center',paddingTop:4,transition:'all 0.3s'}}>
-                  <span style={{fontSize:12,fontWeight:700,color:c.text}}>{v}</span>
-                </div>
-                <div style={{width:52,padding:'4px 0',background:hl.idx===i?c.bg:'#eff6ff',border:`2px solid ${c.border}`,borderTop:'none',fontSize:11,fontWeight:700,color:c.text,transition:'all 0.3s'}}>[{i}]</div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      <div style={{marginTop:12,fontSize:12,color:'#6b7280',display:'flex',gap:14}}>
-        <span>Length: <b>{arr.length}</b></span>
-        <span>Min: <b>{arr.length?Math.min(...arr):'-'}</b></span>
-        <span>Max: <b>{arr.length?Math.max(...arr):'-'}</b></span>
-      </div>
-    </div>
-  );
-}
-
 // ── Stack Simulation ──────────────────────────────────────────
 function StackSim({ color, light }) {
   const [stack, setStack] = useState([4,16,17]);
@@ -336,11 +251,6 @@ function HashingSim({ color, light }) {
 
 
 export const SANDBOXES = {
-  'arrays/introduction': ArraySim,
-  'arrays/traversal': ArraySim,
-  'arrays/insertion': ArraySim,
-  'arrays/deletion': ArraySim,
-  'arrays/searching': ArraySim,
   'stack/applications': StackSim,
   'stack/infix-postfix-prefix': StackSim,
   'linked-lists/insertion': LinkedListSim,

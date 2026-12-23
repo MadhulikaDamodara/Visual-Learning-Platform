@@ -76,10 +76,9 @@ describe('pages', () => {
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
   });
 
-  it('reading lesson (lazy-loaded) shows a sandbox and quiz', async () => {
-    app('/dsa/arrays/insertion');
+  it('reading lesson (lazy-loaded) shows its quiz', async () => {
+    app('/dsa/trees/binary-tree');
     expect(await screen.findByText('Reading lesson.')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Sandbox' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Quick quiz' })).toBeInTheDocument();
   });
 });
@@ -90,18 +89,6 @@ describe('legacy components', () => {
     expect(container.querySelectorAll('tbody tr')).toHaveLength(1);
     rerender(<ComplexityTable rows={[]} />);
     expect(container.querySelector('table')).toBeNull();
-  });
-
-  it('array sandbox inserts and validates', async () => {
-    const user = userEvent.setup();
-    const Sandbox = SANDBOXES['arrays/insertion'];
-    render(<Sandbox color="#2563eb" light="#eff6ff" />);
-    await user.type(screen.getByPlaceholderText('Value'), '99');
-    await user.type(screen.getByPlaceholderText('Index'), '0');
-    await user.click(screen.getByRole('button', { name: 'Insert' }));
-    expect(screen.getByText(/Inserted 99 at index 0/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Delete' }));
-    expect(screen.getByText(/Position must be/)).toBeInTheDocument();
   });
 
   it('hashing sandbox reports collisions', async () => {

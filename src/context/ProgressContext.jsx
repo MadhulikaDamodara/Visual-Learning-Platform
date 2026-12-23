@@ -1,4 +1,4 @@
-import { masteryTotal } from '../data/lessonKeys';
+import { currentAnswers, masteryTotal } from '../data/lessonKeys';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api/client';
 import { useAuth } from './AuthContext';
@@ -348,7 +348,7 @@ export function ProgressProvider({ children }) {
       countCompleted: (topicId, subtopics) => subtopics.filter((s) => statusOf(`${topicId}/${s.id}`) === 'completed').length,
       lessonStats: (key) => state.stats.byLesson[key] ?? { total: 0, correct: 0 },
       // Mastery (ED-04): ≥ 80% of the lesson's questions answered correctly the last time they were answered.
-      masteryOf: (key) => masteryFrom(state.stats.latest?.[key], masteryTotal(key)),
+      masteryOf: (key) => masteryFrom(currentAnswers(key, state.stats.latest?.[key]), masteryTotal(key)),
       /** Latest result (true/false) of one question or exercise, or undefined if never answered. */
       latestAnswer: (key, questionId) => state.stats.latest?.[key]?.[questionId],
       isEmpty: isEmptyState(state) && !state.activity.length,
