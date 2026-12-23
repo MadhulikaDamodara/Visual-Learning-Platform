@@ -1,0 +1,7 @@
+## Piston's own start-up check (api/src/docker-entrypoint.sh, unmodified), privileged container on this host
+cgroup dirs: blkio cpu cpuacct cpuset devices freezer memory pids systemd 
+Cgroup v2 not found. Please make sure cgroup v2 is enabled on your system
+exit code 1
+
+## Pulling ghcr.io/engineer-man/piston
+Blocked: image layers are served from pkg-containers.githubusercontent.com, which this session's network does not allow (agent proxy HTTP 403).

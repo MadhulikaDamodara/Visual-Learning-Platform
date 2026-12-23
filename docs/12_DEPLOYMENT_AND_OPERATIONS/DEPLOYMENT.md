@@ -31,8 +31,8 @@ export VLP_FRONTEND_DIST=../dist
 | `VLP_RATE_LIMIT_BACKEND` | `memory` (dev), `sqlite` (prod) | Rate-limit store; `sqlite` is shared by every process on the host |
 | `VLP_TRUSTED_PROXIES` | empty | Proxy IPs/CIDRs whose `X-Forwarded-For` is believed (right-most untrusted address = client) |
 | `VLP_REGISTER_PER_IP_PER_HOUR` | 20 | Sign-ups per IP per hour; raise it for a lab where a class registers together |
-| `VLP_EXEC_PROVIDER` | `none` | Execution engine. Phase 3: `none` or `mock` (tests/dev only; refused in production) |
-| `VLP_EXEC_PROVIDER_URL`, `VLP_EXEC_PROVIDER_TOKEN` | empty | For Phase 4 engines; server-side only, never sent to the browser or logged |
+| `VLP_EXEC_PROVIDER` | `none` | Execution engine: `none`, `judge0`, `piston`, or `mock` (tests/dev only; refused in production) |
+| `VLP_EXEC_PROVIDER_URL`, `VLP_EXEC_PROVIDER_TOKEN`, `VLP_EXEC_PROVIDER_ADMIN_TOKEN` | empty | Engine address and, for Judge0, its two tokens; server-side only, never sent to the browser or logged |
 | `VLP_EXEC_USER_INFLIGHT` / `_USER_PER_MIN` / `_IP_PER_MIN` | 1 / 20 / 300 | Per-user and per-IP quotas |
 | `VLP_EXEC_GLOBAL_CONCURRENCY` / `_QUEUE_MAX` / `_QUEUE_WAIT_S` | 4 / 20 / 3 | Global slots and the bounded queue |
 | `VLP_EXEC_BREAKER_FAILURES` / `_BREAKER_COOLDOWN_S` | 5 / 30 | Circuit breaker (per process) |
@@ -87,9 +87,13 @@ The **development** scripts (`npm run test:backend`, `npm run e2e`, `npm run ver
 
 `npm run build` copies the self-hosted Pyodide 314.0.8 runtime to `dist/pyodide/314.0.8/` with `.br`/`.gz` copies (about 5.9 MB transferred with Brotli on first use, then cached for a year). Flask serves them with the right types, compression, caching and CORS, and serves `/runner/*` with the sandbox CSP. If a reverse proxy serves `dist/` instead of Flask, it must send the same headers. Copy them from `backend/app/security.py`: `RUNNER_CSP_TEMPLATE` and `RUNNER_HEADERS` for `/runner/*`, `PYODIDE_ASSET_HEADERS` for `/pyodide/*`, plus `Content-Type: application/wasm` for `.wasm`. Behind TLS, configure ProxyFix so the runner CSP is built with `https://`. Details: [CODE_EXECUTION.md](../03_SYSTEM_ARCHITECTURE/CODE_EXECUTION.md).
 
-### 4.2 C++ and Java (Phase 3 foundation) — no engine yet
+### 4.2 C++ and Java — optional engine (evaluated in Phase 4, none selected)
 
-Nothing to install. With `VLP_EXEC_PROVIDER` unset (`none`), C++/Java are reported as "not available on this server" and the rest of VLP, Python included, works normally. This is the supported set-up on Windows. A real engine (Piston or Judge0) is evaluated in Phase 4 and will run on a **separate** host; it is not part of this release.
+- **Default (Windows included):** nothing to install. With `VLP_EXEC_PROVIDER` unset (`none`), C++/Java are reported as "not available on this server" and the rest of VLP works.
+- **Judge0 1.13.1:** verified live in Phase 4; needs a dedicated Linux host with cgroup v1. Follow [`deploy/judge0/README.md`](../../deploy/judge0/README.md), then set `VLP_EXEC_PROVIDER=judge0`, `VLP_EXEC_PROVIDER_URL`, `VLP_EXEC_PROVIDER_TOKEN` and `VLP_EXEC_PROVIDER_ADMIN_TOKEN`.
+- **Piston:** not verified; needs a cgroup v2 host. See [`deploy/piston/docker-compose.yml`](../../deploy/piston/docker-compose.yml), then set `VLP_EXEC_PROVIDER=piston` and `VLP_EXEC_PROVIDER_URL`. Run the gate (`scripts/provider_gate.py` and the live conformance suite) before relying on it.
+- **Any engine:** run it on a separate host from the VLP data, reachable only from Flask.
+- **Measurements and recommendation:** [Phase 4 evaluation](../reports/PHASE4_PROVIDER_EVALUATION.md).
 
 ### 4.3 Legacy: live "Run" buttons via Piston (to be removed in Phase 5)
 

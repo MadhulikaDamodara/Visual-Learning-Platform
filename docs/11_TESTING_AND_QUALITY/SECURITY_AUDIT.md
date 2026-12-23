@@ -52,16 +52,16 @@
 |---|---|---|---|
 | SA-4 | No engine URL, token or internal address in the built frontend | ✅ | `npm run scan:dist` builds with dummy secrets set and scans every file (also checked that a leaked URL is detected) |
 | SA-5 | Flask never executes student code | ✅ | AST scan of `backend/app` (no `subprocess`, `pty`, `os.system/exec*/spawn*/fork`, `eval`, `exec`, `compile`) |
-| SA-6 | Engine reachable only from Flask | ⏳ Phase 4 | Needs a deployed engine |
-| SA-7 | Limits enforced by every engine | ⏳ Phase 4 (live) | Conformance suite and 13 fixtures ready; green on the mock = **plumbing only** |
+| SA-6 | Engine reachable only from Flask | ✅ Judge0 · ⏳ Piston | Judge0: API on 127.0.0.1 only (not reachable from the host's other address or another container); database and Redis unpublished; worker with no outbound route (`phase4/03`). Production across hosts also needs a firewall rule (not tested) |
+| SA-7 | Limits enforced by every engine | ✅ Judge0 · ⏳ Piston | Judge0 live: 26/26 conformance cases (CPU, wall, memory, output, processes, network, filesystem); measured trigger points in `phase4/06`. Piston not run (needs cgroup v2) |
 | SA-8 | Limits hold across processes; per-IP configurable; trusted proxies | ✅ | Two real server processes on one SQLite file (exact per-user quota; in-flight and global limits); negative control shows the memory limiter fails; proxy tests |
 | SA-9 | Authentication and authorisation | ✅ | 401 guest; 404 for another user's run (indistinguishable from unknown); 403 without CSRF header; 415 non-JSON |
 | SA-10 | Input validation | ✅ | Unknown language, oversize source/stdin, NUL, invalid Unicode, bad run id → 400 |
 | SA-11 | Graceful degradation, no leaks | ✅ | Fake engine down/slow/500/full/invalid JSON → 503 + `Retry-After`, no URL/stack; breaker; app keeps working (pytest + e2e) |
-| SA-12 | Retention | ✅ schema/purge · ⏳ engine-side (Phase 4) · ⏳ Clear drafts (Phase 5) | No content columns (tested); 24 h purge; account deletion cascades |
+| SA-12 | Retention | ✅ schema/purge · ✅ Judge0 · ⏳ Clear drafts (Phase 5) | No content columns; 24 h purge; Judge0 results deleted on read, stopped runs within about 2 min (measured: 0 left) |
 | SA-13 | Secrets only from the environment, never logged | ✅ | Dummy token, source and stdin markers never appear in logs or responses on any failure path |
-| SA-14 | Dependencies | ✅ npm, pip · ⏳ image digests (Phase 4) | `npm audit` 0; `pip-audit` 0 (pinned dev dependency) |
-| SA-15 | Engine hardening | ⏳ Phase 4 | No engine configured |
+| SA-14 | Dependencies | ✅ npm, pip, Judge0 images · ⏳ Piston image | `npm audit` 0; `pip-audit` 0; Judge0, Postgres and Redis pinned by digest. Piston's image could not be pulled to pin it |
+| SA-15 | Engine hardening | ✅ Judge0 (with one open issue) · ⏳ Piston | Judge0: telemetry off, network off and not enablable, token and admin token, delete enabled, batches/callbacks/compiler options off, caps. **Open:** Judge0 logs its own secrets (measured) → restrict log access |
 
 Also found and fixed during Phase 3: concurrent start-up migrations could fail ("table already exists"), and so could the WAL switch ("database is locked"). Both affect multi-process deployments, and both are fixed and tested.
 

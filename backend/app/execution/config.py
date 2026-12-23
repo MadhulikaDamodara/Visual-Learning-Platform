@@ -20,9 +20,10 @@ class Limits:
 
 @dataclass(frozen=True)
 class ExecConfig:
-    provider: str = "none"            # none | mock (tests/development only); real adapters arrive in Phase 4
+    provider: str = "none"            # none | mock (tests/development only) | judge0 | piston (Phase 4 candidates)
     provider_url: str = ""            # server-side only, never sent to the browser
     provider_token: str = ""          # server-side only, never sent to the browser or logged
+    provider_admin_token: str = ""    # Judge0 authorisation token (deletes each submission after reading it)
     user_inflight: int = 1
     user_per_min: int = 20
     global_concurrency: int = 4
@@ -62,7 +63,7 @@ _LIMIT_INTS = {
     "VLP_EXEC_PROCESSES": ("processes", 1, 4_096),
     "VLP_EXEC_OUTPUT_CHARS": ("output_chars", 1, 65_536),
 }
-KNOWN_PROVIDERS = ("none", "mock")
+KNOWN_PROVIDERS = ("none", "mock", "judge0", "piston")
 
 
 def _number(name, raw, low, high, kind):
@@ -83,6 +84,7 @@ def load_config(env=None, overrides=None):
     values["provider"] = provider
     values["provider_url"] = env.get("VLP_EXEC_PROVIDER_URL", "")
     values["provider_token"] = env.get("VLP_EXEC_PROVIDER_TOKEN", "")
+    values["provider_admin_token"] = env.get("VLP_EXEC_PROVIDER_ADMIN_TOKEN", "")
     for name, (field, low, high) in _INTS.items():
         if name in env:
             values[field] = _number(name, env[name], low, high, int)

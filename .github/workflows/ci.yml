@@ -142,3 +142,39 @@ jobs:
         run: npx playwright test e2e/python-execution.spec.js --project ${{ matrix.browser }}
         env:
           VLP_BROWSERS: ${{ matrix.browser }}
+
+  # Phase 4: live gate for the Piston candidate. GitHub's Ubuntu runners use cgroup v2 and allow
+  # privileged Docker, which Piston needs. Manual only (Actions → CI → Run workflow); never deploys.
+  provider-gate-piston:
+    name: Provider gate (Piston, live)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - run: npm ci
+      - name: Backend virtualenv
+        run: python -m venv backend/.venv && backend/.venv/bin/pip install -r backend/requirements-dev.txt
+      - name: Start Piston and install GCC 10.2.0 and Java 15.0.2
+        run: |
+          docker compose -f deploy/piston/docker-compose.yml up -d
+          for i in $(seq 1 60); do curl -fs 127.0.0.1:2000/api/v2/runtimes && break; sleep 2; done
+          for pkg in '{"language":"gcc","version":"10.2.0"}' '{"language":"java","version":"15.0.2"}'; do
+            curl -fsS -X POST 127.0.0.1:2000/api/v2/packages -H 'Content-Type: application/json' -d "$pkg"; done
+          curl -fsS 127.0.0.1:2000/api/v2/runtimes
+      - name: Export and locally verify the listings
+        run: npm run verify:listings
+      - name: Live conformance suite (limits, isolation)
+        run: backend/.venv/bin/python -m pytest -v backend/tests/test_conformance.py -k test_conformance
+        env: { VLP_CONFORMANCE_PROVIDERS: piston, VLP_EXEC_PROVIDER_URL: 'http://127.0.0.1:2000' }
+      - name: All C++/Java listings, throughput and Stop
+        run: backend/.venv/bin/python scripts/provider_gate.py --json piston-gate.json
+        env: { VLP_EXEC_PROVIDER: piston, VLP_EXEC_PROVIDER_URL: 'http://127.0.0.1:2000', VLP_SECRET_KEY: gate }
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: piston-gate, path: piston-gate.json }
+

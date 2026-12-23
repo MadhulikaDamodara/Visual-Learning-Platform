@@ -135,3 +135,14 @@ Backlog from [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) with final status.
 | P3-g | No-provider mode; frontend server provider | `providers/__init__.py`, `serverProvider.js`, `languages.js` | ✅ Verified (Linux); Windows via CI after a push | TC-P1, e2e |
 | P3-h | SA-4 scan, SA-5 scan, pip-audit, CI steps | `scripts/scan-dist.mjs`, tests, `ci.yml` | ✅ Verified locally; CI not run | TC-P13 |
 | P3-i | Live conformance, engine hardening, deployment check (SA-6/7/15) | — | ⏳ Phase 4 | TC-P12 |
+
+## Code execution Phase 4 — engine evaluation
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| P4-a | Judge0 adapter + hardened deployment | ✅ Verified live | conformance 26/26; listings 78/78; `phase4/01`–`07` |
+| P4-b | Piston adapter + deployment | ⚠️ Implemented; fake-engine tests only | `phase4/00` (cgroup v2 required) |
+| P4-c | Gate script and manual CI job | ✅ Gate run on Judge0; CI job not run (needs push) | `phase4/02` |
+| P4-d | Engine-side retention (clean-up) | ✅ Verified (0 submissions left) | report |
+| P4-e | Windows engine set-ups | ⏳ Not verifiable here | report |
+| P4-f | Production engine choice | ⏳ Owner decision (recommendation: Judge0 pilot, Piston gate before long-term) | report |

@@ -1,6 +1,6 @@
 # Test Execution Report
 
-> **Latest run: code-execution Phase 3, 2026-12-22 — see [§13](#13-code-execution-phase-3-run).** §12 records the K-59 audit, §11 the K-59 remediation, §10 code-execution Phase 2, §9 Batch 5, §8 Batch 4, §7 Batch 3, §6 Batch 2, §5 Batch 1; sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
+> **Latest run: code-execution Phase 4, 2026-12-23 — see [§14](#14-code-execution-phase-4-run).** §13 records Phase 3, §12 the K-59 audit, §11 the K-59 remediation, §10 code-execution Phase 2, §9 Batch 5, §8 Batch 4, §7 Batch 3, §6 Batch 2, §5 Batch 1; sections 1–4 record the Stage 1 run. That run was green, but the later audit showed its tests did not cover failure paths (AU-23).
 
 **Date of final run:** 2026-12-21 · **Branch:** `feature/stage1-mvp` · **Environment:** see [Testing strategy §3](TESTING_STRATEGY.md#3-test-environments)
 **Raw logs:** [`docs/17_EVIDENCE/final-run/`](../17_EVIDENCE/final-run/)
@@ -321,3 +321,27 @@ The remaining complexity tables of all 22 lessons and all 19 find-the-error item
 **Defects found by the new tests and fixed:**
 - Concurrent start-up migrations failed with "table already exists". Reproduced deterministically; the old code fails the test.
 - Switching a new database to WAL mode failed with "database is locked" when another process held a lock.
+
+## 14. Code execution Phase 4 run
+
+**Date:** 2026-12-23 · **Raw logs:** [`docs/17_EVIDENCE/phase4/`](../17_EVIDENCE/phase4/) · **Evaluation:** [PHASE4_PROVIDER_EVALUATION.md](../reports/PHASE4_PROVIDER_EVALUATION.md)
+
+| Suite | Result | Log |
+|---|---|---|
+| Live conformance, Judge0 (+ mock) | ✅ 78 passed (26 Judge0, 26 mock, 26 fixture compiles) | `01` |
+| Listings on Judge0 | ✅ 39/39 C++ and 39/39 Java, byte-identical to local | `02` |
+| Access, sandbox, degradation, limits, hosting | see files | `03`–`07` |
+| npm audit / lint / pip-audit / build / SA-4 scan / listings | ✅ 0 / 0 / 0 / ✓ / ✓ / 117/117 | `10`, `11`, `14`–`17` |
+| Vitest | ✅ 714 passed, 2 skipped | `12` |
+| pytest | ✅ **234 passed** (+29: 26 adapter tests, 3 start-up checks) | `13` |
+| Playwright (Chromium) | ✅ 99/99 in 2 of 2 runs | `18-run1`, `run2` |
+
+**Changed existing test:** `test_config_defaults_env_and_invalid_values` used `judge0` as an example of an unknown provider. It now uses `hosted-api`; the same check, since `judge0` is now valid.
+
+**Defects found live and fixed:**
+- the memory cap unit (256,000 KB vs 262,144);
+- SIGXFSZ reported as a runtime error;
+- Java listings not named `Main`;
+- the compile step limited by the run caps;
+- a secrets file with mode 600 unreadable in the containers;
+- stopped runs left stored in Judge0.

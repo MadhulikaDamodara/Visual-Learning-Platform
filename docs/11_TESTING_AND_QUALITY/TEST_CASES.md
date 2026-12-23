@@ -265,6 +265,19 @@ Legend: ✅ Pass · ❌ Fail · ⛔ Blocked. **Issue** refers to the defect IDs 
 | TC-P12 | Live conformance (SA-7) | real engine | — | **Not run** (Phase 4) | ⏳ | — |
 | TC-P13 | SA-4 / SA-5 / SA-14 | build scan; AST scan; audits | no findings | As expected | ✅ | `08-scan-dist.txt`, pytest, `06-pip-audit.txt` |
 
+## Q. Execution engines (Phase 4)
+
+| ID | Objective | Expected | Actual | Result | Evidence |
+|---|---|---|---|---|---|
+| TC-Q1 | Live conformance, Judge0 | 26/26 | 26/26 | ✅ | `phase4/01` |
+| TC-Q2 | 39 C++ + 39 Java listings on Judge0, byte-identical to local | 78/78 | 78/78 | ✅ | `phase4/02` |
+| TC-Q3 | Engine only reachable from Flask (SA-6) | 127.0.0.1 only; db/redis/worker isolated | As expected | ✅ | `phase4/03` |
+| TC-Q4 | Sandbox probes | no secrets, no host files, own PIDs only | As expected (`/etc/passwd` of the image readable) | ✅ | `phase4/04` |
+| TC-Q5 | Engine down/up through VLP | 503 + Retry-After, breaker, recovery, progress unaffected | As expected | ✅ | `phase4/05` |
+| TC-Q6 | Retention on Judge0 | 0 submissions left | 1 left (stopped run) → fixed by clean-up → 0 | ✅ | report |
+| TC-Q7 | Piston live | — | **Not run**: needs cgroup v2; image blocked | ⏳ | `phase4/00` |
+| TC-Q8 | Engines on Windows (Docker Desktop/WSL2/VM) | — | **Not run** | ⏳ | — |
+
 ## H. Blocked / not executed
 
 | ID | Objective | Status | Reason |

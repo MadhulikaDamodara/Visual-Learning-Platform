@@ -25,8 +25,14 @@ def provider_api(request, tmp_path):
     from app import create_app
     from app.security import limiter
     limiter.clear()
-    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "c.sqlite3"), "SECRET_KEY": "t",
-                      "EXECUTION": {"provider": request.param, "user_per_min": 10_000}})
+    execution = {"provider": request.param, "user_per_min": 10_000}
+    if request.param != "mock":   # live engine: VLP_EXEC_PROVIDER_URL / _TOKEN / _ADMIN_TOKEN as in production
+        if not os.environ.get("VLP_EXEC_PROVIDER_URL"):
+            pytest.skip(f"set VLP_EXEC_PROVIDER_URL to run the live {request.param} conformance suite")
+        execution.update(provider_url=os.environ["VLP_EXEC_PROVIDER_URL"],
+                         provider_token=os.environ.get("VLP_EXEC_PROVIDER_TOKEN", ""),
+                         provider_admin_token=os.environ.get("VLP_EXEC_PROVIDER_ADMIN_TOKEN", ""))
+    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "c.sqlite3"), "SECRET_KEY": "t", "EXECUTION": execution})
     api = Api(app.test_client())
     assert api.register().status_code == 201
     return api

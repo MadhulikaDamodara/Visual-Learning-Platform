@@ -58,3 +58,6 @@
 | 54 | 2026-12-22 | `pip-audit` as a pinned dev dependency (P3-3); gunicorn `gthread` (P3-4); public `/languages` (P3-5) | — | Free; nothing shipped; threads keep the app responsive during runs; guests need to see why C++/Java are unavailable | Owner-approved defaults |
 | 55 | 2026-12-22 | Client may supply the run id | Server-only ids | Stop needs the id before the synchronous call returns; ids are 128-bit random, owner-scoped, and a reuse is a 409 | Engineering |
 | 56 | 2026-12-22 | Migrations take the write lock before reading the version | — | Several workers starting together raced (found by tests) | Engineering |
+| 57 | 2026-12-23 | Recommend Judge0 1.13.1 for a pilot only; run the Piston gate before a long-term choice | Pick Piston now; pick Judge0 for good | Only Judge0 has evidence; its cgroup v1 dependency and lack of maintenance make it a poor long-term base | Recommendation — owner decides |
+| 58 | 2026-12-23 | Judge0: read and delete each result in one call; periodic clean-up of unread submissions | Leave history in Judge0 | D4 retention; measured leftovers from stopped runs | Engineering |
+| 59 | 2026-12-23 | Judge0 Java launcher appended to non-`Main` public classes | Ask students to rename classes | All 39 listings would fail otherwise; line numbers unchanged | Engineering |

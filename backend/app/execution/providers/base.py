@@ -64,6 +64,11 @@ class ExecutionProvider(ABC):
     def health(self):
         return True
 
+    def cleanup(self):
+        """Retention hook, called about once a minute: delete anything the engine still stores
+        (e.g. runs the student stopped). Returns how many items were removed."""
+        return 0
+
 
 def http_json(method, url, *, body=None, headers=None, timeout=5.0):
     """Small stdlib JSON-over-HTTP helper for provider adapters. Every failure becomes a

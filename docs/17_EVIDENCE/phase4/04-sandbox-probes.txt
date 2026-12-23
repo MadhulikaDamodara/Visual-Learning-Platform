@@ -1,0 +1,38 @@
+AUTHN token visible to student code: no
+admin token visible to student code: no
+redis password visible to student code: no
+postgres password visible to student code: no
+status: ok
+uid=60136 pid=3 hostname=1113033cf8f9
+env: LD_LIBRARY_PATH=/usr/local/gcc-9.2.0/lib64
+env: JUDGE0_VERSION=1.13.1
+env: LANGUAGE=en_US:en
+env: PWD=/box
+env: HOME=/tmp
+env: LANG=en_US.UTF-8
+env: JUDGE0_HOMEPAGE=https://judge0.com
+env: JUDGE0_SOURCE_CODE=https://github.com/judge0/judge0
+env: JUDGE0_MAINTAINER=Herman Zvonimir Došilović <hermanz.dosilovic@gmail.com>
+env: SHLVL=1
+env: LC_ALL=en_US.UTF-8
+env: PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+env: LIBC_FATAL_STDERR_=1
+env: _=./a.out
+env vars: 14
+/judge0.conf: absent
+/etc/passwd: exists readable
+/etc/shadow: exists
+/proc/1/environ: absent
+/root: absent
+/api: absent
+/var/run/docker.sock: absent
+/sys/fs/cgroup: absent
+root dir: . .. etc usr tmp proc lib64 lib dev bin box
+write /usr: denied
+write /tmp: allowed (private box /tmp)
+kill(-1): other processes visible
+
+
+## PID namespace
+ok processes visible in /proc: 2(bash) 3(a.out)
+

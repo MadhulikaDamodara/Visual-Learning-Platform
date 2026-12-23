@@ -86,7 +86,7 @@ def test_config_defaults_env_and_invalid_values():
     assert (cfg.limits.source_bytes, cfg.limits.cpu_s, cfg.limits.wall_s, cfg.limits.memory_mb, cfg.limits.network) == (65_536, 2, 5, 256, False)
     cfg = load_config(env={"VLP_EXEC_USER_PER_MIN": "50", "VLP_EXEC_QUEUE_WAIT_S": "1.5", "VLP_EXEC_MEMORY_MB": "512"})
     assert (cfg.user_per_min, cfg.queue_wait_s, cfg.limits.memory_mb) == (50, 1.5, 512)
-    for env in ({"VLP_EXEC_USER_PER_MIN": "lots"}, {"VLP_EXEC_GLOBAL_CONCURRENCY": "0"}, {"VLP_EXEC_PROVIDER": "judge0"},
+    for env in ({"VLP_EXEC_USER_PER_MIN": "lots"}, {"VLP_EXEC_GLOBAL_CONCURRENCY": "0"}, {"VLP_EXEC_PROVIDER": "hosted-api"},
                 {"VLP_EXEC_WALL_S": "999"}):
         with pytest.raises(RuntimeError):
             load_config(env=env)
@@ -97,6 +97,9 @@ def test_config_defaults_env_and_invalid_values():
     ({"VLP_ENV": "production", "VLP_SECRET_KEY": "s", "VLP_RATE_LIMIT_BACKEND": "memory"}, {}),
     ({"VLP_TRUSTED_PROXIES": "not-an-ip"}, {}),
     ({"VLP_REGISTER_PER_IP_PER_HOUR": "-3"}, {}),
+    ({"VLP_EXEC_PROVIDER": "judge0"}, {}),                                                         # no URL
+    ({"VLP_EXEC_PROVIDER": "judge0", "VLP_EXEC_PROVIDER_URL": "http://127.0.0.1:2358"}, {}),       # no token
+    ({"VLP_EXEC_PROVIDER": "piston", "VLP_EXEC_PROVIDER_URL": "ftp://engine"}, {}),                # bad URL
     ({"VLP_RATE_LIMIT_BACKEND": "redis"}, {}),
 ])
 def test_unsafe_configuration_stops_startup(tmp_path, monkeypatch, env, test_config):

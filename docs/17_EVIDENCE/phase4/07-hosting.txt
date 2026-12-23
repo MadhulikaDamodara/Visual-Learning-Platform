@@ -1,0 +1,16 @@
+## docker stats (idle, after the runs)
+j0deploy-worker-1 CPU=4.11% MEM=762.8MiB / 15.71GiB
+j0deploy-server-1 CPU=0.03% MEM=196MiB / 15.71GiB
+j0deploy-db-1 CPU=0.00% MEM=39MiB / 15.71GiB
+j0deploy-redis-1 CPU=0.88% MEM=4.137MiB / 15.71GiB
+
+## images
+postgres:16-alpine 435MB
+redis:7-alpine 58.5MB
+judge0/judge0:1.13.1 14.2GB
+
+## host
+kernel 6.18.44-fc-v5705; 4 vCPU; 15 GB RAM; cgroup filesystem: tmpfs (v1 named hierarchies)
+ Server Version: 29.9.3
+ Cgroup Version: 1
+Judge0 worker processes: 0

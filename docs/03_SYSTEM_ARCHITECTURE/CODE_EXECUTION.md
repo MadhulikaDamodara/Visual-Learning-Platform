@@ -1,11 +1,11 @@
-# Code execution — architecture (Phase 2: Python in the browser · Phase 3: server foundation)
+# Code execution — architecture (Phase 2: Python in the browser · Phase 3: server foundation · Phase 4: engines)
 
 **Purpose.** Let students run their own code safely. This document describes what is **implemented and verified in Phase 2** (Python in the browser) and the extension points for later phases. The approved overall plan is in [CODE_EXECUTION_PLAN.md](../reports/CODE_EXECUTION_PLAN.md).
 
 **Status (Phase 2):**
 - Python in the browser works and is tested in **Chromium only**.
 - Firefox, Edge and WebKit tests are prepared but **not yet run**.
-- **Phase 3 (server foundation) is implemented** (§10): API, provider interface, cross-process quotas, degradation, mock provider and conformance suite. **No real engine is configured or selected**, so C++/Java report "not available on this server" everywhere. Piston and Judge0 remain Phase 4 candidates.
+- **Phase 3 (server foundation) is implemented** (§10): API, provider interface, cross-process quotas, degradation, mock provider and conformance suite. - **Phase 4 (engine evaluation)** adds Judge0 and Piston adapters. Judge0 1.13.1 was verified live; Piston could not be run here. **No engine is selected**: the default is still no engine, so C++/Java report "not available on this server" until an operator configures one. See §11 and the [Phase 4 evaluation](../reports/PHASE4_PROVIDER_EVALUATION.md).
 - The editor and lesson integration are not built yet (Phases 5–6).
 - The runner is available at `/run/python` as an unlinked preview page.
 
@@ -254,3 +254,15 @@ Stop on a running program sets `cancelling`; the slot is released only when the 
 **Graceful degradation:** an engine that is unreachable, slow, broken (5xx, invalid JSON) or full gives `503 provider_unavailable` with `Retry-After`. There is no stack trace, URL or engine message in the response, and the log records no source, input or token. `/api/health` stays 200 and reports `execution: ok | unavailable | not_configured`.
 
 **Conformance suite** (`backend/tests/conformance_fixtures.py`, `test_conformance.py`): 13 real C++/Java programs, compiled locally to prove they are valid. They cover hello, stdin, empty output, compile and runtime errors, CPU and wall timeouts, memory, output flood, process limit, network, filesystem isolation and Unicode. Today they run against the mock, which proves **plumbing only**. At the Phase 4 gate they run live (`VLP_CONFORMANCE_PROVIDERS=<engine>`) for SA-7.
+
+## 11. Engine adapters (Phase 4)
+
+| Adapter | File | How it runs a program | Verified |
+|---|---|---|---|
+| Judge0 1.13.1 | `providers/judge0.py`, `deploy/judge0/` | `POST /submissions` (wait=false) → poll status → `DELETE` (returns the result and removes it). Every VLP limit is sent; `MAX_*` caps hold. Java: `public class X` gets a `Main` launcher appended | **Live**: conformance 26/26, 78/78 listings identical, isolation and access probes, failure handling |
+| Piston (API v2) | `providers/piston.py`, `deploy/piston/` | `POST /api/v2/execute` with limits; runtime versions from `/api/v2/runtimes`; Java compile errors detected on stderr | **Fake server only.** Piston needs a pure cgroup v2 host; the gate is ready (`provider-gate-piston` CI job, `scripts/provider_gate.py`) |
+
+- **Clean-up:** `ExecutionProvider.cleanup()` runs with the once-a-minute retention purge. For Judge0 it deletes finished submissions that VLP did not read, such as stopped runs.
+- **Choosing an engine:** set `VLP_EXEC_PROVIDER`, `VLP_EXEC_PROVIDER_URL` and, for Judge0, `VLP_EXEC_PROVIDER_TOKEN` and `VLP_EXEC_PROVIDER_ADMIN_TOKEN`. A missing setting stops start-up.
+
+Measurements, the Windows assessment and the recommendation: [Phase 4 evaluation](../reports/PHASE4_PROVIDER_EVALUATION.md).

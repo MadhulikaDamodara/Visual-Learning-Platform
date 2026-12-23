@@ -2,6 +2,22 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.8.0] — 2026-12-23 — Code execution Phase 4: engine evaluation
+
+### Added
+- Judge0 1.13.1 and Piston (API v2) adapters.
+- Hardened `deploy/judge0/` (compose, config template, secret generator) and `deploy/piston/`.
+- `scripts/provider_gate.py` and a manual CI job `provider-gate-piston`.
+- `ExecutionProvider.cleanup()` for engine-side retention; adapter tests against fake engines.
+- [Evaluation report](PHASE4_PROVIDER_EVALUATION.md).
+
+### Measured
+- Judge0 live: conformance 26/26, all 78 C++/Java listings byte-identical, isolation, access control, retention, failure handling.
+- Piston could not run here (cgroup v1 host).
+
+### Not done
+- No engine selected or deployed for production. No UI change.
+
 ## [4.7.0] — 2026-12-22 — Code execution Phase 3: server foundation
 
 ### Added

@@ -1,0 +1,34 @@
+## Listening sockets on the host (Judge0 deployment)
+/bin/bash: line 11: ss: command not found
+
+## API from the host's own non-loopback address (192.0.2.2)
+000
+connection failed (expected)
+
+## API from another container on the default bridge network
+not reachable (expected)
+
+## Database and Redis from another container (published?)
+db not reachable (expected)
+redis not reachable (expected)
+
+## Outbound from the worker container (internal network)
+bash: connect: Network is unreachable
+bash: /dev/tcp/1.1.1.1/443: Network is unreachable
+outbound blocked (expected)
+
+## Unauthenticated / unauthorised requests
+no token, POST /submissions: 401
+token without admin token, GET /submissions (list): 403
+
+## Do Judge0's own logs contain its secrets? (count of lines containing each secret)
+AUTHN token: 4  admin token: 4  redis password: 4
+
+## Telemetry setting inside the server container
+JUDGE0_TELEMETRY_ENABLE=false
+
+## Published ports (docker; 'ss' is not installed here)
+2358/tcp -> 127.0.0.1:2358
+db: 0 published ports
+redis: 0 published ports
+worker: 0 published ports

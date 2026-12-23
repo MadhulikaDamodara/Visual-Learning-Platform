@@ -2,11 +2,22 @@
 
 No automated test fails. Everything below is a scope limit, a deliberate trade-off, or something this environment could not verify.
 
+## Phase 4 — engine evaluation: limitations ([Phase 4 evaluation](../reports/PHASE4_PROVIDER_EVALUATION.md))
+
+| ID | Limitation | Notes |
+|---|---|---|
+| K-76 | Piston was **not** run: it needs a pure cgroup v2 host, and its image couldn't be downloaded here | Gate prepared: CI job `provider-gate-piston` (after a push) or your Ubuntu 24.04 VM |
+| K-77 | Judge0 1.13.1 needs a **cgroup v1** host (not Docker Desktop/WSL2 or current default distributions) and is unmaintained since 2024 (GCC 9.2, OpenJDK 13) | Pilot only; re-evaluate Piston for the long term |
+| K-78 | Judge0 prints its own tokens and passwords in its container logs (measured) | Restrict `docker logs` access; cannot be fixed without changing Judge0 |
+| K-79 | Neither engine can stop a running program: Stop answers at once, and the program ends at its time limit (≤ 5 s) | Updates K-74 |
+| K-80 | On Judge0, a Java program whose public class isn't `Main` gets a launcher class appended; a stack trace therefore ends in `Main.main` | Line numbers unchanged |
+| K-81 | About 1.4 s per run on Judge0 even for trivial programs (engine queueing and polling) | Measured on 4 vCPU |
+
 ## Phase 3 — server execution foundation: limitations
 
 | ID | Limitation | Notes |
 |---|---|---|
-| K-68 | **C++ and Java do not run anywhere yet**: no engine is integrated (Phase 4 evaluates Piston and Judge0) | Reported honestly as "not available on this server" |
+| K-68 | C++ and Java run only when an operator configures an engine (none by default) | Judge0 verified in Phase 4; see K-76…K-81 |
 | K-69 | The mock provider and the conformance suite on the mock prove plumbing only, **not** isolation or limits | SA-7 is checked live in Phase 4 |
 | K-70 | The circuit breaker is per process | Each worker learns separately that an engine is down (at most 5 failed calls each) |
 | K-71 | The shared limiter and admission use SQLite: correct for many processes on **one** host, not across hosts | A Redis backend would be needed for several app hosts |

@@ -59,8 +59,10 @@ class ExecutionService:
         try:
             self._next_purge = now + 60
             self.admission.purge()
-        except Exception:  # retention clean-up must never break a run
-            log.exception("execution purge failed")
+            if self.provider:
+                self.provider.cleanup()
+        except Exception as e:  # retention clean-up must never break a run (no details: may involve the engine)
+            log.warning("execution purge failed: %s", type(e).__name__)
         finally:
             self._purge_lock.release()
 
@@ -227,5 +229,7 @@ def init_app(app, env_name):
     @app.cli.command("purge-execution")
     def purge_execution():  # pragma: no cover - thin CLI wrapper around Admission.purge
         """Delete execution bookkeeping older than 24 hours (run from cron)."""
-        removed = app.extensions["vlp_execution"].admission.purge()
-        print(f"Removed {removed} execution records.")
+        svc = app.extensions["vlp_execution"]
+        removed = svc.admission.purge()
+        engine = svc.provider.cleanup() if svc.provider else 0
+        print(f"Removed {removed} execution records and {engine} engine submissions.")
