@@ -34,12 +34,13 @@
 | Engine secrets visible to student code | ✅ none (4 secrets checked) (`04`) | ⏳ (Piston has no secrets) |
 | Engine reachable only from Flask (SA-6) | ✅ published on 127.0.0.1 only; not from the host's other address or another container; database and Redis unpublished; worker has no outbound route (`03`) | ⏳ (no authentication: must be firewalled) |
 | Authentication | ✅ 401 without token; listing submissions needs the admin token (403) | ❌ none built in |
-| Stop (cancellation) | ⚠️ the student gets "Stopped" 0.35 s after pressing Stop, but **Judge0 cannot stop a running program**: it runs to its time limit (≤ 5 s) | ⚠️ no cancel API either |
+| Stop: what the student sees | VLP answers "Stopped" 0.35 s after Stop (UI cancellation) | same design |
+| Stop: the program itself | ⚠️ **keeps running on the engine until its time limit (≤ 5 s CPU / wall)**: Judge0 has no API to kill a submission. It holds the student's run slot until then | ⚠️ no cancel API either (unverified) |
 | Retention | ✅ every result is read and deleted in one call. Stopped runs were initially left behind (measured), so a clean-up now deletes finished leftovers older than 2 min; Judge0 then held **0** submissions | ⏳ (keeps no history by design, per its docs) |
 | Engine failure handling | ✅ engine stopped: immediate 503 + `Retry-After`; breaker opens after 3 failures; progress saving unaffected; automatic recovery (`05`) | n/a |
 | Latency / throughput (4 concurrent students) | 1.4 s per run (p50; Java p95 2.4 s); 1.8–2.1 runs/s on 4 vCPU (`02`) | ⏳ |
 | Hosting | 14.2 GB image plus Postgres and Redis; about 1 GB RAM idle (worker 763 MiB); privileged worker; **cgroup v1 host only** | Small image; privileged; **pure cgroup v2 host only** |
-| Maintenance | Last release April 2024; old toolchains; prints its own secrets in its logs (measured: each secret 4×) | Maintained (commits 2026) |
+| Maintenance | Last release April 2024; old toolchains. Unmodified, it prints its own secrets in its logs (each secret 4×); fixed in `deploy/judge0/` by filtering its start scripts' environment dump (0 after the fix, `08`); secrets can be rotated with `rotate_secrets.py` (old token refused at once, `08`) | Maintained (commits 2026) |
 
 **Compatibility found and handled in the adapters:**
 - **Java on Judge0:** Judge0 always compiles `Main.java`, and none of the 39 Java listings is called `Main`, so all would fail to compile. The adapter makes the public class non-public and appends a `Main` launcher at the end, so line numbers are unchanged.

@@ -8,7 +8,7 @@ No automated test fails. Everything below is a scope limit, a deliberate trade-o
 |---|---|---|
 | K-76 | Piston was **not** run: it needs a pure cgroup v2 host, and its image couldn't be downloaded here | Gate prepared: CI job `provider-gate-piston` (after a push) or your Ubuntu 24.04 VM |
 | K-77 | Judge0 1.13.1 needs a **cgroup v1** host (not Docker Desktop/WSL2 or current default distributions) and is unmaintained since 2024 (GCC 9.2, OpenJDK 13) | Pilot only; re-evaluate Piston for the long term |
-| K-78 | Judge0 prints its own tokens and passwords in its container logs (measured) | Restrict `docker logs` access; cannot be fixed without changing Judge0 |
+| K-78 | Unmodified, Judge0 prints its secrets in its logs | **Fixed in `deploy/judge0/`** (start-script output filtered; measured 0); rotation script added. Still restrict `docker logs` access |
 | K-79 | Neither engine can stop a running program: Stop answers at once, and the program ends at its time limit (≤ 5 s) | Updates K-74 |
 | K-80 | On Judge0, a Java program whose public class isn't `Main` gets a launcher class appended; a stack trace therefore ends in `Main.main` | Line numbers unchanged |
 | K-81 | About 1.4 s per run on Judge0 even for trivial programs (engine queueing and polling) | Measured on 4 vCPU |
