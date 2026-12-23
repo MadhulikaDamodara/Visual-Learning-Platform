@@ -37,6 +37,7 @@ export default function Navbar() {
       >
         <NavLink to="/dsa" className="nav-link">DSA Lessons</NavLink>
         <NavLink to="/playground" className="nav-link">Playground</NavLink>
+        <NavLink to="/exercises" className="nav-link">Exercises</NavLink>
         <NavLink to="/dashboard" className="nav-link">Dashboard</NavLink>
         <div className="nav-auth">
           {user ? (

@@ -74,3 +74,20 @@ export const QUESTION_COUNTS = {
   'trees/binary-tree': 3,
   'network-flow/ford-fulkerson': 3,
 };
+
+/**
+ * Coding exercises per lesson (Phase 6). Kept here, small, so pages need not load the exercise
+ * data; a unit test checks it matches src/exercises/exercises.json.
+ */
+export const EXERCISE_COUNTS = {
+  'arrays/prefix-sum': 1,
+  'searching-algos/linear-search': 1,
+  'searching-algos/binary-search': 1,
+  'sorting/bubble-sort': 1,
+  'stack/balanced-parentheses': 1,
+  'dp/fibonacci': 1,
+};
+
+/** Everything that counts towards a lesson's mastery: practice questions plus coding exercises. */
+export const masteryTotal = (key) => (QUESTION_COUNTS[key] ?? 0) + (EXERCISE_COUNTS[key] ?? 0);
+

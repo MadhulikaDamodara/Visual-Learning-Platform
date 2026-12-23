@@ -73,8 +73,8 @@ input[aria-invalid="true"] { border-color: var(--red); }
 .btn-block { width: 100%; justify-content: center; }
 .btn-primary { background: var(--blue); color: #fff; }
 .btn-primary:hover:not(:disabled) { background: var(--blue-700); }
-.btn-success { background: var(--green); color: #fff; }
-.btn-success:hover:not(:disabled) { background: var(--green-700); }
+.btn-success { background: #15803d; color: #fff; }   /* green-700: 5.0:1 with white (was below AA) */
+.btn-success:hover:not(:disabled) { background: #166534; }
 .btn-danger { background: var(--red); color: #fff; }
 .btn-ghost { background: #fff; color: var(--text); border-color: var(--border-strong); }
 .btn-ghost:hover:not(:disabled) { border-color: var(--blue); color: var(--blue-700); }
@@ -546,6 +546,35 @@ kbd { color: var(--text-2); background: #f3f4f6; border: 1px solid var(--border-
 @media (max-width: 760px) { .runner-grid { grid-template-columns: minmax(0, 1fr); } }
 .code-input { width: 100%; font-family: var(--font-mono); font-size: .9rem; line-height: 1.45; padding: .6rem; border: 1px solid var(--border); border-radius: var(--radius); resize: vertical; tab-size: 4; }
 .runner-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+/* Phase 6 — coding exercises and Try it */
+.exercise { display: grid; gap: .75rem; margin: 1.25rem 0; }
+.exercise-head { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.exercise-head h2, .exercise-head h3 { margin: 0; }
+.badge.diff-intro { background: #dcfce7; color: #14532d; }
+.badge.diff-core { background: #dbeafe; color: #1e3a8a; }
+.badge.diff-stretch { background: #fef3c7; color: #78350f; }
+.badge.badge-ok { background: #dcfce7; color: #14532d; }
+.io-table { border-collapse: collapse; width: 100%; max-width: 40rem; }
+.io-table th, .io-table td { border: 1px solid var(--border); padding: .35rem .5rem; text-align: left; vertical-align: top; }
+.io-table pre, .io-detail pre { margin: 0; font-family: var(--font-mono); font-size: .85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.exercise-report { border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem; }
+.exercise-report.is-pass { border-color: #16a34a; background: #f0fdf4; }
+.exercise-report.is-fail { border-color: #dc2626; background: #fef2f2; }
+.test-list { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; gap: .35rem; }
+.test-list summary { cursor: pointer; }
+.test-list .is-pass summary { color: #14532d; }
+.test-list .is-fail summary { color: #7f1d1d; }
+.io-detail { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .75rem; margin: .5rem 0 0; }
+.io-detail dt { font-weight: 600; }
+.io-detail dd { margin: 0; }
+.io-detail .is-error { color: #7f1d1d; }
+.exercise-help { display: grid; gap: .5rem; justify-items: start; }
+.exercise-help .hint, .exercise-help .explanation { margin: 0; padding: .5rem .75rem; background: #fffbeb; border-left: 3px solid #d97706; border-radius: var(--radius-sm); }
+.exercise-list { list-style: none; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+.exercise-list .card-title { margin: 0 0 .35rem; font-size: 1.1rem; }
+.lesson-exercises { margin-top: 2rem; }
+.try-it { display: grid; gap: .75rem; }
+
 /* Phase 5 — code workbench */
 .workbench { display: grid; gap: .75rem; }
 .workbench .runner-actions { margin: .25rem 0; }
@@ -556,7 +585,8 @@ kbd { color: var(--text-2); background: #f3f4f6; border: 1px solid var(--border-
 .segmented-option:focus-visible { box-shadow: inset var(--focus); }
 .segmented-option:disabled { cursor: not-allowed; opacity: .7; }
 .code-editor-host { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: #fff; }
-.code-editor-host .cm-editor { min-height: calc(var(--editor-rows, 14) * 1.45em + 1.2rem); max-height: 70vh; font-size: .9rem; }
+.code-editor-host .cm-editor { min-height: calc(var(--editor-rows, 14) * 1.45em + 1.2rem); font-size: .9rem; }
+/* The editor grows with its content and wraps long lines, so it is never a separate scroll area (keyboard access, axe). */
 .code-editor-host .cm-scroller { font-family: var(--font-mono); line-height: 1.45; }
 .code-editor-host .cm-editor.cm-focused { outline: none; box-shadow: var(--focus); }
 .small-heading { font-size: 1rem; margin: .25rem 0; }

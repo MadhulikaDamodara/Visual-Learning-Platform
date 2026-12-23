@@ -531,15 +531,16 @@ def test_migration_v4_and_documented_rollback(tmp_path):
     conn = _v3_database(path)
     before = [conn.execute(f"SELECT * FROM {t}").fetchall() for t in ("users", "progress", "attempts")]
     conn.close()
-    assert db.migrate(path) == 4
+    assert db.migrate(path) == len(db.MIGRATIONS)
     conn = sqlite3.connect(path)
     assert [conn.execute(f"SELECT * FROM {t}").fetchall() for t in ("users", "progress", "attempts")] == [list(map(tuple, b)) for b in before]
+    conn.executescript(db.ROLLBACK_V5)                            # newest first
     conn.executescript(db.ROLLBACK_V4)
     tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
     assert conn.execute("PRAGMA user_version").fetchone()[0] == 3 and not tables & {"execution_runs", "rate_limits"}
     assert [conn.execute(f"SELECT * FROM {t}").fetchall() for t in ("users", "progress", "attempts")] == [list(map(tuple, b)) for b in before]
     conn.close()
-    assert db.migrate(path) == 4                                  # and v4 can be re-applied
+    assert db.migrate(path) == len(db.MIGRATIONS)                 # and v4 (and v5) can be re-applied
 
 
 def test_migrations_are_safe_when_several_processes_start_together(tmp_path):
@@ -573,7 +574,7 @@ def test_failed_migration_step_rolls_back_completely(tmp_path, monkeypatch):
     with pytest.raises(sqlite3.OperationalError):
         db.migrate(path)
     conn = sqlite3.connect(path)
-    assert conn.execute("PRAGMA user_version").fetchone()[0] == 4
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == len(db.MIGRATIONS) - 1
     assert conn.execute("SELECT name FROM sqlite_master WHERE name = 'extra'").fetchone() is None
     conn.close()
 

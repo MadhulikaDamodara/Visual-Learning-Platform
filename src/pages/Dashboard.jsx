@@ -4,7 +4,7 @@ import { Award, Bookmark, CheckCircle2, Clock, RotateCcw, Target } from 'lucide-
 import { useAuth } from '../context/AuthContext';
 import { useProgress } from '../context/ProgressContext';
 import { CURRICULUM, availableLessons, describeLesson, lessonStatus } from '../data/catalog';
-import { QUESTION_COUNTS } from '../data/lessonKeys';
+import { masteryTotal } from '../data/lessonKeys';
 import { masteryFrom } from '../context/progressModel';
 import ProgressBar from '../components/ProgressBar';
 
@@ -15,7 +15,7 @@ export function summarize({ progress, bookmarks, stats }) {
   const completed = Object.entries(progress).filter(([k, v]) => v.status === 'completed' && availableKeys.has(k)).map(([k]) => k);
   const inProgress = Object.entries(progress).filter(([k, v]) => v.status === 'in_progress' && availableKeys.has(k)).map(([k]) => k);
   // Mastery (ED-04) is independent of opening a lesson or marking it complete.
-  const mastered = available.filter((l) => masteryFrom(stats.latest?.[l.key], QUESTION_COUNTS[l.key] ?? 0).mastered).map((l) => l.key);
+  const mastered = available.filter((l) => masteryFrom(stats.latest?.[l.key], masteryTotal(l.key)).mastered).map((l) => l.key);
   // All-time totals (server-side aggregation for accounts), not the capped list of recent attempts (AU-04).
   const byLesson = stats.byLesson;
   const topics = CURRICULUM.map((t) => {

@@ -101,6 +101,7 @@ def test_documented_migration_v3_rollback_works(tmp_path):
     conn.execute("INSERT INTO attempts (user_id, lesson_key, question_id, question_type, correct, created_at) "
                  "VALUES (1, 'a/b', 'f', 'fill-line', 1, 'now')")
     conn.commit()
+    conn.executescript(db.ROLLBACK_V5)
     conn.executescript(db.ROLLBACK_V4)   # newest first
     conn.executescript(db.ROLLBACK_V3)
     assert conn.execute("PRAGMA user_version").fetchone()[0] == 2

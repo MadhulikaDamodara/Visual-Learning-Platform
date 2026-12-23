@@ -39,6 +39,7 @@ export function createEditor({ parent, value, language, label, describedBy, onCh
         basicSetup,
         syntaxHighlighting(accessibleHighlighting),
         keymap.of([indentWithTab]),
+        EditorView.lineWrapping,
         languageSlot.of(LANGUAGE_SUPPORT[language]?.() ?? []),
         EditorView.contentAttributes.of({ 'aria-label': label, ...(describedBy ? { 'aria-describedby': describedBy } : {}) }),
         EditorView.updateListener.of((update) => { if (update.docChanged) onChange(update.state.doc.toString()); }),

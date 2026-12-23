@@ -39,6 +39,7 @@ const WHERE = {
  *   stdin      initial input
  *   draftScope where drafts are kept (e.g. "playground" or a lesson key); null = no drafts
  *   onResult   called with (result, { language, source, stdin }) after every run
+ *   extraActions  buttons to add, or a function ({ language, source, stdin, running, canRun }) => buttons
  */
 export default function CodeWorkbench({
   languages = ['python', 'cpp', 'java'], starters = {}, stdin: initialStdin, draftScope = null,
@@ -147,7 +148,7 @@ export default function CodeWorkbench({
             <Eraser size={16} aria-hidden="true" /> {clearArmed ? 'Confirm: clear all drafts' : 'Clear saved drafts'}
           </button>
         )}
-        {extraActions}
+        {typeof extraActions === 'function' ? extraActions({ language, source, stdin, running, canRun }) : extraActions}
       </div>
       {notice && <p className="small" role="status">{notice}</p>}
       <div className="runner-output" aria-live="polite">

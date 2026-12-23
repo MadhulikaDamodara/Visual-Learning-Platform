@@ -71,8 +71,8 @@ describe('mastery (ED-04)', () => {
 
   it('the dashboard counts mastered lessons separately from completed and opened ones', async () => {
     const { summarize } = await import('../pages/Dashboard');
-    const { QUESTION_COUNTS } = await import('../data/lessonKeys');
-    const enough = Math.ceil(0.8 * QUESTION_COUNTS['sorting/bubble-sort']);
+    const { masteryTotal } = await import('../data/lessonKeys');
+    const enough = Math.ceil(0.8 * masteryTotal('sorting/bubble-sort'));   // questions + coding exercise (Phase 6)
     const latest = { 'sorting/bubble-sort': Object.fromEntries(Array.from({ length: enough }, (_, k) => [`q${k}`, true])), 'graphs/bfs': { a: true } };
     const s = summarize({ progress: { 'graphs/bfs': { status: 'in_progress' } }, bookmarks: {}, stats: { total: 6, correct: 6, byLesson: {}, latest } });
     expect(s.mastered).toEqual(['sorting/bubble-sort']); // mastered without "Mark complete"
@@ -85,7 +85,7 @@ describe('mastery (ED-04)', () => {
   const ids = () => LESSONS.find((l) => lessonKey(l.topicId, l.subtopicId) === KEY).practice().map((q) => q.id);
 
   it('the lesson header shows mastery separately from "Completed"', async () => {
-    const total = ids().length;
+    const total = (await import('../data/lessonKeys')).masteryTotal(KEY);   // 7 questions + 1 coding exercise
     const needed = Math.ceil(0.8 * total);
     seed(ids().slice(0, needed - 1).map((id) => [id, true]));
     const first = render(<MemoryRouter initialEntries={[`/dsa/${KEY}`]}><AuthProvider><ProgressProvider><AppRoutes /></ProgressProvider></AuthProvider></MemoryRouter>);
@@ -102,7 +102,7 @@ describe('mastery (ED-04)', () => {
     const userEvent = (await import('@testing-library/user-event')).default;
     const { useProgress } = await import('../context/ProgressContext');
     const Practice = (await import('../practice/Practice')).default;
-    const needed = Math.ceil(0.8 * ids().length);
+    const needed = Math.ceil(0.8 * (await import('../data/lessonKeys')).masteryTotal(KEY));
     seed(ids().slice(0, needed - 1).map((id) => [id, true]));
     const lesson = LESSONS.find((l) => lessonKey(l.topicId, l.subtopicId) === KEY);
     const fifth = ids()[needed - 1];
@@ -264,7 +264,9 @@ describe('every question the app can produce is accepted by the server (contract
   const sql = readFileSync(resolvePath(__dirname, '../../backend/app/db.py'), 'utf8');
   const idRe = new RegExp(py.match(/QUESTION_ID_RE = re\.compile\(r"(.+)"\)/)[1]);
   const types = new Set([...py.match(/QUESTION_TYPES = \{([^}]*)\}/)[1].matchAll(/"([\w-]+)"/g)].map((m) => m[1]));
-  const lastCheck = [...sql.matchAll(/_rebuild_attempts\("([^"]+)"\)/g)].at(0)[1];
+  // The CHECK of the newest migration that rebuilds the table (rollback constants come after the list).
+  const migrations = sql.slice(sql.indexOf('MIGRATIONS = ['), sql.indexOf('\n]', sql.indexOf('MIGRATIONS = [')));
+  const lastCheck = [...migrations.matchAll(/_rebuild_attempts\("([^"]+)"\)/g)].at(-1)[1];
   const dbTypes = new Set([...lastCheck.matchAll(/'([\w-]+)'/g)].map((m) => m[1]));
 
   it('the API and the database allow the same question types', () => {
@@ -287,5 +289,16 @@ describe('every question the app can produce is accepted by the server (contract
     for (const [key, c] of Object.entries(LEGACY)) {
       (c.quiz ?? []).forEach((_, i) => expect(idRe.test(`${key}#${i}`), key).toBe(true));
     }
+  });
+});
+
+describe('Phase 6: coding exercises are counted consistently', () => {
+  it('EXERCISE_COUNTS matches exercises.json, and every exercise belongs to a real interactive lesson', async () => {
+    const { EXERCISE_COUNTS } = await import('../data/lessonKeys');
+    const { EXERCISES } = await import('../exercises');
+    const counts = {};
+    for (const e of EXERCISES) counts[e.lessonKey] = (counts[e.lessonKey] ?? 0) + 1;
+    expect(counts).toEqual(EXERCISE_COUNTS);
+    for (const e of EXERCISES) expect(LESSONS.some((l) => lessonKey(l.topicId, l.subtopicId) === e.lessonKey), e.lessonKey).toBe(true);
   });
 });

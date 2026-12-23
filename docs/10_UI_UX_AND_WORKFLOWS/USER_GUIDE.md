@@ -101,6 +101,17 @@ A banner under the menu appears only when something needs your attention:
 - **Stop:** for Python, Stop ends the program at once. For C++/Java, Stop stops the wait; the server cannot interrupt a program, so it may keep running there until its time limit (a few seconds). It cannot affect your account.
 - **Drafts** are saved in this browser only, never on the server. On a shared computer, press *Clear saved drafts*, then confirm.
 
+## 5b. Try it and coding exercises
+
+- **Try it** (a tab in every interactive lesson) opens the lesson's own code in Python, C++ or Java. Run it, change the input or the algorithm, and run it again. *Reset code* brings the original back.
+- **Coding exercises** (*Exercises* in the top bar, and at the end of the matching lesson's Practice tab):
+  1. Write a complete program in the editor.
+  2. Press *Check my solution*. It runs your program on every test: the examples you can see, plus more that are revealed after checking.
+  3. Each failing test shows its input, the expected output and yours.
+  4. Hints come one at a time; using one is recorded with your answer.
+- **Results:** they are saved with your progress and count towards the lesson's mastery.
+- **Practice check, not an exam:** the checks happen in your browser.
+
 ## 6. Phones and tablets
 
 The layout adapts: the menu becomes a ☰ button, the curriculum opens from **Contents**, and the code panel moves below the visualization.

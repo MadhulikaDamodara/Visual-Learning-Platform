@@ -76,6 +76,11 @@ export function parseBlocks(src = '') {
   return blocks;
 }
 
+/** Inline markdown only (bold, italic, `code`) — for hints and short sentences. */
+export function InlineMarkdown({ text }) {
+  return <>{inline(text, 'x')}</>;
+}
+
 export default function Markdown({ text, className = 'prose' }) {
   const blocks = parseBlocks(text);
   return (

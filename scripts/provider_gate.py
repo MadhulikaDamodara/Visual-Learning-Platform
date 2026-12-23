@@ -9,7 +9,8 @@ normalisation) and measures it. Nothing here is mocked.
    engine and its stdout compared byte-for-byte with the same program compiled locally (g++ -std=c++17,
    javac/java), when those toolchains exist.
 2. Latency (p50/p95) and throughput with 4 concurrent students.
-3. Stop: how long until a cancelled long-running program returns.
+3. The coding exercises: every C++/Java reference solution passes all tests; no starter does.
+4. Stop: how long until a cancelled long-running program returns.
 The live conformance suite (limits, isolation) is separate:
     VLP_CONFORMANCE_PROVIDERS=<engine> pytest backend/tests/test_conformance.py
 """
@@ -116,7 +117,26 @@ def main():
         print(f"Listings: {json.dumps(summary)}; {len(results)} runs with 4 concurrent students in {wall:.1f} s "
               f"({len(results) / wall:.2f} runs/s)")
 
-        # 2. Stop: a program that would run until its time limit
+        # 2. Coding exercises: reference solutions must pass every test, starters must not
+        data = json.loads((ROOT / "src/exercises/exercises.json").read_text())
+        solutions = ROOT / "backend/tests/exercise_solutions"
+        tokens = lambda text: (text or "").split()
+        exercise_rows = []
+        for ex in data["exercises"]:
+            for language, ext in (("cpp", "cpp"), ("java", "java")):
+                for kind, source in (("solution", (solutions / f"{ex['id']}.{ext}").read_text()), ("starter", ex["languages"][language]["starter"])):
+                    passed = 0
+                    for test in ex["tests"]:
+                        code, body, _ = run(language, source, test["stdin"])
+                        result = (body or {}).get("result", {})
+                        passed += code == 200 and result.get("status") == "ok" and tokens(result.get("stdout")) == tokens(test["expected"])
+                    exercise_rows.append({"exercise": ex["id"], "language": language, "kind": kind, "passed": passed, "tests": len(ex["tests"])})
+        good = all(r["passed"] == r["tests"] for r in exercise_rows if r["kind"] == "solution") and \
+            all(r["passed"] < r["tests"] for r in exercise_rows if r["kind"] == "starter")
+        print(f"Exercises: {'OK' if good else 'FAILED'} — solutions pass all tests, starters do not: "
+              + ", ".join(f"{r['exercise']}/{r['language']}/{r['kind']}={r['passed']}/{r['tests']}" for r in exercise_rows))
+
+        # 3. Stop: a program that would run until its time limit
         long_cpp = "#include <thread>\n#include <chrono>\nint main(){ std::this_thread::sleep_for(std::chrono::seconds(60)); }\n"
         rid = "gatestop" + "x" * 20
         holder = {}
@@ -135,10 +155,11 @@ def main():
         print("Stop:", json.dumps(stop))
 
     out = {"provider": provider, "languages": langs, "listings": summary, "throughput_runs_per_s": round(len(results) / wall, 2),
+           "exercises_ok": good, "exercises": exercise_rows,
            "stop": stop, "failures": [r for r in results if not r["ok"]], "runs": results}
     if args.json:
         Path(args.json).write_text(json.dumps(out, indent=2))
-    sys.exit(0 if all(r["ok"] for r in results) else 1)
+    sys.exit(0 if all(r["ok"] for r in results) and good else 1)
 
 
 if __name__ == "__main__":

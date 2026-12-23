@@ -135,6 +135,9 @@ MIGRATIONS = [
         PRIMARY KEY (key, window_start)
     ) WITHOUT ROWID;
     """,
+    # v5 — allow the 'write-code' question type (Phase 6: coding exercises). Same tested rebuild as
+    # v3 (ids, indexes and the AUTOINCREMENT counter are kept). Rollback: ROLLBACK_V5 below.
+    _rebuild_attempts("'mcq', 'predict-next', 'predict-output', 'find-error', 'trace', 'fill-line', 'write-code'"),
 ]
 
 # Rolls a v3 database back to v2 (run it after a backup, with the previous code version).
@@ -188,6 +191,14 @@ def close_db(_exc=None):
 def schema_version(conn):
     return conn.execute("PRAGMA user_version").fetchone()[0]
 
+
+# Rolls a v5 database back to v4 (after a backup, with the previous code version).
+# 'write-code' results cannot be stored under the v4 constraint, so they are deleted first.
+ROLLBACK_V5 = (
+    "BEGIN; DELETE FROM attempts WHERE question_type = 'write-code';"
+    + _rebuild_attempts("'mcq', 'predict-next', 'predict-output', 'find-error', 'trace', 'fill-line'")
+    + "PRAGMA user_version = 4; COMMIT;"
+)
 
 # Rolls a v4 database back to v3. Drops only execution bookkeeping; user data is untouched.
 ROLLBACK_V4 = "BEGIN; DROP TABLE execution_runs; DROP TABLE rate_limits; PRAGMA user_version = 3; COMMIT;"

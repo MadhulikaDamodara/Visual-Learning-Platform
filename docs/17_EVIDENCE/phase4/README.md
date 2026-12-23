@@ -14,3 +14,4 @@ Secrets in these files are replaced with `<redacted>`. The engine was a real Jud
 | `07-hosting.txt` | Container memory, image sizes, host |
 | `10`–`18` | Regression: npm audit, lint, Vitest 714, pytest 234, pip-audit, build, SA-4 scan, listings 117/117, Playwright 99/99 ×2 |
 | `08-log-secrets-and-rotation.txt` | Follow-up: 0 secrets in logs with the filtered start commands; rotation of all 5 secrets (old token 401, new token works) |
+| `09-gate-judge0-with-exercises.txt` | Gate re-run after Phase 6: 78/78 listings identical; all 12 C++/Java exercise solutions pass every test on Judge0; starters fail |

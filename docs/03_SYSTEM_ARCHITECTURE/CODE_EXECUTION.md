@@ -278,3 +278,15 @@ Measurements, the Windows assessment and the recommendation: [Phase 4 evaluation
 | Honest Stop | `backend/app/execution/__init__.py` | Engines that cannot kill a program (`terminates_on_cancel = False`: Judge0, Piston) return "Stopped waiting… may keep running there until its time limit" |
 
 The legacy browser-side Piston hook (`VITE_PISTON_URL`, `useCodeRunner`) was removed: code never goes from the browser to an engine directly.
+
+## 13. Execution in lessons and coding exercises (Phase 6)
+
+- **Try it** tab on every interactive lesson: the workbench starts from the lesson's own Python/C++/Java listing (markers stripped); drafts per lesson.
+- **Coding exercises:** six exercises, in `src/exercises/exercises.json` (schema version 1: prompt, difficulty, lesson, starters per language, tests with `sample`/`after-submit` visibility, check strategy, hints, explanation).
+  - **Where they appear:** in the lesson's Practice tab and on `/exercises`.
+  - **How they're checked:** *Check my solution* runs every test through the same `ExecutionManager` (Python in the browser, C++/Java on the server) and compares the output with `src/exercises/checker.js` (`io-tokens`, `io-exact`; more strategies can be added as data).
+  - **How the result is stored:** as a practice attempt with `question_type = 'write-code'` (migration v5), question id `exercise/<id>`. It counts towards the lesson's mastery: practice questions plus exercises (`masteryTotal`).
+- **Honesty:** these are *practice checks*. The tests ship with the page and are compared in the browser, so they are not secret or tamper-proof, and the UI says so. `server-only` tests and server-side grading are extension points, not implemented.
+- **Reference solutions:** in `backend/tests/exercise_solutions/` (never shipped; a test checks this).
+  - **Local check (`test_exercises.py`):** all 18 solutions pass every test with local Python/g++/javac; all 18 starters run but fail.
+  - **Live check (`scripts/provider_gate.py`, Judge0):** the 12 C++/Java solutions pass and the starters fail (`phase4/09`).

@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
-  AlertTriangle, ArrowLeft, ArrowRight, Award, BookOpen, Bookmark, BookmarkCheck, CheckCircle2, Circle, Dumbbell, ListTree, PlayCircle,
+  AlertTriangle, ArrowLeft, ArrowRight, Award, BookOpen, Bookmark, BookmarkCheck, CheckCircle2, Circle, CodeXml, Dumbbell, ListTree, PlayCircle,
 } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import { LessonSaveIndicator } from '../components/SaveStatus';
@@ -19,10 +19,17 @@ import LEGACY_CONTENT from '../data/legacyContent';
 import { getLesson, lessonKey } from '../lessons';
 import { useProgress } from '../context/ProgressContext';
 import NotFound from './NotFound';
+import { EXERCISE_COUNTS } from '../data/lessonKeys';
+import { parseCodeSet } from '../engine/codeMarkers';
+
+// Loaded only when a student opens "Try it" or a lesson with a coding exercise (Phase 6).
+const CodeWorkbench = lazy(() => import('../execution/CodeWorkbench'));
+const LessonExercises = lazy(() => import('../exercises/LessonExercises'));
 
 const TABS = [
   { id: 'learn', label: 'Learn', icon: BookOpen },
   { id: 'visualize', label: 'Visualize', icon: PlayCircle },
+  { id: 'try', label: 'Try it', icon: CodeXml },
   { id: 'practice', label: 'Practice', icon: Dumbbell },
 ];
 
@@ -132,14 +139,24 @@ function InteractiveLesson({ lesson, lessonKeyValue }) {
             onClick={() => setTab(id)}
           >
             <Icon size={16} aria-hidden="true" /> {label}
-            {id === 'practice' && <span className="tab-count">{questionCount}</span>}
+            {id === 'practice' && <span className="tab-count">{questionCount + (EXERCISE_COUNTS[lessonKeyValue] ?? 0)}</span>}
           </button>
         ))}
       </div>
       <section role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="tab-panel">
         {tab === 'learn' && <LearnTab lesson={lesson} onGo={setTab} questionCount={questionCount} lessonKeyValue={lessonKeyValue} />}
         {tab === 'visualize' && <Visualizer lesson={lesson} />}
-        {tab === 'practice' && <Practice lessonKey={lessonKeyValue} build={lesson.practice} />}
+        {tab === 'try' && <TryItTab lesson={lesson} lessonKeyValue={lessonKeyValue} />}
+        {tab === 'practice' && (
+          <>
+            <Practice lessonKey={lessonKeyValue} build={lesson.practice} />
+            {EXERCISE_COUNTS[lessonKeyValue] > 0 && (
+              <Suspense fallback={<p className="muted">Loading the coding exercise…</p>}>
+                <LessonExercises lessonKey={lessonKeyValue} />
+              </Suspense>
+            )}
+          </>
+        )}
       </section>
     </>
   );
@@ -302,6 +319,30 @@ function LearnSection({ n, title, children }) {
       <h2 id={`learn-${n}`}><span className="section-num" aria-hidden="true">{n}</span>{title}</h2>
       {children}
     </section>
+  );
+}
+
+// ── Try it: run and change the lesson's own code (Phase 6) ──────────────────
+const RUNNABLE = ['python', 'cpp', 'java'];
+
+function TryItTab({ lesson, lessonKeyValue }) {
+  const starters = useMemo(() => {
+    const parsed = parseCodeSet(lesson.code ?? {});
+    return Object.fromEntries(RUNNABLE.filter((l) => parsed[l]).map((l) => [l, `${parsed[l].text}\n`]));
+  }, [lesson]);
+  const languages = Object.keys(starters);
+  if (!languages.length) return <p className="muted">This lesson has no runnable code yet.</p>;
+  return (
+    <div className="try-it">
+      <p>
+        This is the same {lesson.title} code you step through in the visualizer. <strong>Run it, then change it</strong> — use a different
+        input list, print the array after every pass, or break it on purpose and see what happens. Your changes are kept in this
+        browser; <em>Reset code</em> brings the original back.
+      </p>
+      <Suspense fallback={<p className="muted">Loading the code editor…</p>}>
+        <CodeWorkbench languages={languages} starters={starters} stdin="" draftScope={`lesson/${lessonKeyValue}`} heading={`${lesson.title}: try it`} />
+      </Suspense>
+    </div>
   );
 }
 

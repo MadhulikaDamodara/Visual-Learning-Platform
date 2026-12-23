@@ -2,6 +2,15 @@
 
 No automated test fails. Everything below is a scope limit, a deliberate trade-off, or something this environment could not verify.
 
+## Phases 5–6 — editor, Try it, coding exercises: limitations
+
+| ID | Limitation | Notes |
+|---|---|---|
+| K-82 | Exercise checks are practice-grade: tests and comparison are in the browser, so not secret or tamper-proof | Said in the UI; server-side grading is an extension point |
+| K-83 | Checking a C++/Java solution uses one run per test (5–8), and accounts are limited to 20 runs a minute by default | `VLP_EXEC_USER_PER_MIN` |
+| K-84 | Only 6 coding exercises so far | The format allows more without code changes |
+| K-85 | CodeMirror adds a 200 kB (gzip) download the first time an editor opens | Lazy-loaded; a text area works meanwhile or if it fails |
+
 ## Phase 4 — engine evaluation: limitations ([Phase 4 evaluation](../reports/PHASE4_PROVIDER_EVALUATION.md))
 
 | ID | Limitation | Notes |

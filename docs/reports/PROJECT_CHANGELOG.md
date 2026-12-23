@@ -2,6 +2,18 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.10.0] — 2026-12-23 — Code execution Phase 6: lessons and coding exercises
+
+### Added
+- *Try it* tab on all 30 interactive lessons (the lesson's own Python/C++/Java code).
+- Six coding exercises (array sum, linear search, binary search, one bubble pass, balanced brackets, Fibonacci DP) in Python, C++ and Java, with sample and hidden tests, hints and explanations; `/exercises` page; exercise at the end of each matching lesson's Practice tab.
+- Results stored as `write-code` practice attempts (migration v5) and counted in mastery.
+- Reference solutions verified locally (18/18) and on live Judge0 (C++/Java 12/12).
+
+### Fixed
+- `.btn-success` contrast (WCAG AA).
+- Editor scroll area not keyboard-reachable (the editor now grows and wraps).
+
 ## [4.9.0] — 2026-12-23 — Code execution Phase 5: editor and workbench
 
 ### Added

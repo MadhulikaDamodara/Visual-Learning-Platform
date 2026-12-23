@@ -10,6 +10,7 @@ export const TYPE_LABELS = {
   'find-error': 'Find the error',
   trace: 'Trace the algorithm',
   'fill-line': 'Fill in the missing line',
+  'write-code': 'Write the code',
 };
 
 /**
