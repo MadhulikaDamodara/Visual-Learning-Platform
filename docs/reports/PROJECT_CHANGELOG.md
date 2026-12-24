@@ -2,6 +2,21 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.21.0] — 2026-12-24 — DSA batch 3i: hashing applications, recursion trees, job sequencing
+
+### Added
+- **Hash maps:** two sum in one pass (value → index; check before store).
+- **Hash sets:** longest consecutive sequence (walk only from run starts).
+- **Recursion trees:** naive vs memoised Fibonacci, with repeated subproblems highlighted.
+  - Naive makes 2·fib(n + 1) − 1 calls; memoised makes 2n − 1.
+  - Naive fib(n) calls fib(k) exactly fib(n − k + 1) times; a test checks this.
+- **Job sequencing with deadlines:** greedy by profit, each job into the latest free slot.
+- **Correctness tests:** two sum against brute-force pairs; longest run against a sort; call counts against recurrences; job sequencing against brute force over every subset.
+
+### Counts
+- **Lessons:** 75 interactive lessons, 474 practice questions.
+- **Listings:** 225/225 compile, run and agree.
+
 ## [4.20.0] — 2026-12-24 — DSA batch 3h: circular lists, stack and deque applications
 
 ### Added

@@ -27,6 +27,25 @@ const perOp = (label = 'operations') => ({
 });
 
 export const COMPLEXITY = {
+  // DSA batch 3i
+  'hashing/hash-maps': {
+    time: 'O(n) average', space: 'O(n)',
+    run: ({ array }) => ({ label: 'map lookups', measure: counter('map lookups'), op: '≤', formula: 'n', limit: array.length, note: `one lookup per element; n = ${array.length}` }),
+  },
+  'hashing/hash-sets': {
+    time: 'O(n) average', space: 'O(n)',
+    run: ({ array }) => ({ label: 'set lookups', measure: counter('set lookups'), op: '≤', formula: '3n', limit: 3 * array.length, note: `n = ${array.length}` }),
+  },
+  'recursion/recursion-tree': {
+    time: 'naive O(φⁿ) · memoised O(n)', space: 'O(n) stack',
+    run: ({ n, mode }) => { const f = (k) => { let a = 0; let b = 1; for (let i = 0; i < k; i++) [a, b] = [b, a + b]; return a; }; return mode === 'memo'
+      ? { label: 'calls', measure: counter('calls'), op: '=', formula: '2n − 1', limit: n < 2 ? 1 : 2 * n - 1, note: `n = ${n}` }
+      : { label: 'calls', measure: counter('calls'), op: '=', formula: '2·fib(n + 1) − 1', limit: 2 * f(n + 1) - 1, note: `n = ${n}` }; },
+  },
+  'greedy/job-scheduling': {
+    time: 'O(n log n + n · D)', space: 'O(D)',
+    run: ({ jobs }) => { const D = Math.max(...jobs.map(([, d]) => d)); return { label: 'slots checked', measure: counter('slots checked'), op: '≤', formula: 'n · (D + 1)', limit: jobs.length * (D + 1), note: `n = ${jobs.length}, D = ${D}` }; },
+  },
   // DSA batch 3h
   'linked-lists/circular-linked-list': {
     time: 'O(n · k)', space: 'O(n)',

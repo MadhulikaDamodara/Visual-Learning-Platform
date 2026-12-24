@@ -220,3 +220,29 @@ test('batch 3h: circular list, monotonic stack, infix to postfix and deque', asy
     expect(r.violations.map((v) => `${url} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
   }
 });
+
+test('batch 3i: hash map, hash set, recursion tree and job sequencing', async ({ page }) => {
+  const cases = {
+    'hashing/hash-maps': 'answer (2, 4).',
+    'hashing/hash-sets': 'Longest consecutive run: 1, 2, 3, 4 (length 4).',
+    'recursion/recursion-tree': 'fib(5) = 5 after 15 calls',
+    'greedy/job-scheduling': 'total profit 142.',
+  };
+  for (const [key, finalText] of Object.entries(cases)) {
+    await page.goto(`/dsa/${key}?tab=visualize`);
+    await page.getByRole('button', { name: 'Jump to last step' }).click();
+    await expect(page.locator('.step-message'), key).toContainText(finalText);
+    await page.getByRole('tab', { name: /Practice/ }).click();
+    await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible();
+  }
+  await page.goto('/dsa/recursion/recursion-tree?tab=visualize');
+  await page.getByLabel('Preset examples').selectOption({ label: 'fib(5), memoised: 9 calls' });
+  await page.getByRole('button', { name: 'Jump to last step' }).click();
+  await expect(page.locator('.step-message')).toContainText('after 9 calls (each subproblem computed once)');
+  for (const url of ['/dsa/recursion/recursion-tree?tab=visualize', '/dsa/greedy/job-scheduling?tab=visualize', '/dsa/hashing/hash-maps?tab=visualize']) {
+    await page.goto(url);
+    await page.getByRole('button', { name: 'Step forward' }).click();
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(r.violations.map((v) => `${url} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
+  }
+});

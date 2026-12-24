@@ -496,3 +496,48 @@ describe('Batch 3h tracers against independent references', () => {
     }
   });
 });
+
+describe('Batch 3i tracers against independent references', () => {
+  it('two-sum, longest consecutive run, recursion-tree call counts and job sequencing', async () => {
+    const m = await import('./batch3i');
+    for (let k = 0; k < 300; k++) {
+      const a = Array.from({ length: randInt(1, 9) }, () => randInt(-5, 15));
+      const target = randInt(-5, 25);
+      let ref = null;   // brute force: first i with an earlier partner; partner = the latest such j
+      for (let i = 0; i < a.length && !ref; i++) for (let j = i - 1; j >= 0; j--) if (a[i] + a[j] === target) { ref = [j, i]; break; }
+      expect(m.traceTwoSum(a, target).at(-1).vars.pair).toEqual(ref);
+      const sorted = [...new Set(a)].sort((x, y) => x - y);
+      let best = 0; let run = 0;
+      sorted.forEach((v, i) => { run = i && v === sorted[i - 1] + 1 ? run + 1 : 1; best = Math.max(best, run); });
+      expect(m.traceLongestConsecutive(a).at(-1).vars.best).toBe(best);
+    }
+    const fib = (n) => (n < 2 ? n : fib(n - 1) + fib(n - 2));
+    const naiveCalls = (n) => (n < 2 ? 1 : 1 + naiveCalls(n - 1) + naiveCalls(n - 2));
+    for (let n = 0; n <= 7; n++) {
+      const naive = m.traceFibTree(n, false).at(-1).vars;
+      expect([naive.value, naive.calls]).toEqual([fib(n), naiveCalls(n)]);
+      const memo = m.traceFibTree(n, true).at(-1).vars;
+      expect([memo.value, memo.calls]).toEqual([fib(n), n < 2 ? 1 : 2 * n - 1]);
+    }
+    for (let k = 0; k < 200; k++) {
+      const jobs = Array.from({ length: randInt(1, 7) }, () => [randInt(1, 50), randInt(1, 5)]);
+      let best = 0;   // brute force: a set is feasible if, sorted by deadline, the r-th job's deadline ≥ r
+      for (let mask = 0; mask < 1 << jobs.length; mask++) {
+        const chosen = jobs.filter((_, i) => mask & (1 << i)).sort((x, y) => x[1] - y[1]);
+        if (chosen.every(([, d], r) => d >= r + 1)) best = Math.max(best, chosen.reduce((s, [p]) => s + p, 0));
+      }
+      expect(m.traceJobSequencing(jobs).at(-1).vars.profit).toBe(best);
+    }
+  });
+});
+
+describe('Recursion-tree question', () => {
+  it('fib(k) appears fib(n − k + 1) times in naive fib(n) for k ≥ 1 (and fib(n − 1) times for k = 0)', async () => {
+    const { traceFibTree } = await import('./batch3i');
+    const fib = (n) => (n < 2 ? n : fib(n - 1) + fib(n - 2));
+    for (let n = 2; n <= 8; n++) for (let k = 0; k < n; k++) {
+      const times = traceFibTree(n, false).filter((x) => (x.line === 'call' || x.line === 'base') && x.vars.k === k).length;
+      expect(times, `n=${n} k=${k}`).toBe(k === 0 ? fib(n - 1) : fib(n - k + 1));
+    }
+  });
+});

@@ -43,6 +43,7 @@ import bits from './bits';
 import graphBasics from './graphBasics';
 import rangeTrees from './rangeTrees';
 import stackQueueApps from './stackQueueApps';
+import batch3i from './batch3i';
 
 function withLineHints(lesson) {
   const build = lesson.practice;
@@ -62,7 +63,7 @@ function withLineHints(lesson) {
   };
 }
 
-export const LESSONS = [...arrayBasics, ...sorting, ...searching, ...arrays, ...stack, ...queue, ...linkedList, ...trees, ...graphs, ...dp, ...hashing, ...recursion, ...strings, ...heaps, ...greedy, ...trie, ...doublyLinkedList, ...cycleDetection, ...graphAlgorithms, ...matrixChain, ...primFloyd, ...networkFlow, ...binaryTree, ...stringOperations, ...advancedDp, ...greedyMore, ...stringMatching, ...bits, ...graphBasics, ...rangeTrees, ...stackQueueApps].map(withLineHints);
+export const LESSONS = [...arrayBasics, ...sorting, ...searching, ...arrays, ...stack, ...queue, ...linkedList, ...trees, ...graphs, ...dp, ...hashing, ...recursion, ...strings, ...heaps, ...greedy, ...trie, ...doublyLinkedList, ...cycleDetection, ...graphAlgorithms, ...matrixChain, ...primFloyd, ...networkFlow, ...binaryTree, ...stringOperations, ...advancedDp, ...greedyMore, ...stringMatching, ...bits, ...graphBasics, ...rangeTrees, ...stackQueueApps, ...batch3i].map(withLineHints);
 
 export const lessonKey = (topicId, subtopicId) => `${topicId}/${subtopicId}`;
 

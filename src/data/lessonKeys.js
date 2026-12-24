@@ -21,6 +21,7 @@ export const INTERACTIVE_KEYS = [
   'bit-manipulation/and', 'bit-manipulation/xor', 'bit-manipulation/left-shift', 'bit-manipulation/bitmask',
   'graphs/representation', 'graphs/connected-components', 'advanced-trees/fenwick-tree', 'advanced-trees/segment-tree',
   'linked-lists/circular-linked-list', 'stack/applications', 'stack/infix-postfix-prefix', 'queue/deque',
+  'hashing/hash-maps', 'hashing/hash-sets', 'recursion/recursion-tree', 'greedy/job-scheduling',
   'graph-algorithms/dijkstra', 'graph-algorithms/bellman-ford', 'graph-algorithms/prims-mst', 'graph-algorithms/floyd-warshall', 'graph-algorithms/kruskals-mst', 'graph-algorithms/union-find',
   'greedy/activity-selection',
   'dp/fibonacci', 'dp/knapsack', 'dp/lcs', 'dp/lis', 'dp/matrix-chain',
@@ -37,6 +38,10 @@ export const INTERACTIVE_KEYS = [
  * these numbers match the real lessons.
  */
 export const QUESTION_COUNTS = {
+  'hashing/hash-maps': 6,
+  'hashing/hash-sets': 6,
+  'recursion/recursion-tree': 6,
+  'greedy/job-scheduling': 6,
   'linked-lists/circular-linked-list': 6,
   'stack/applications': 6,
   'stack/infix-postfix-prefix': 6,
