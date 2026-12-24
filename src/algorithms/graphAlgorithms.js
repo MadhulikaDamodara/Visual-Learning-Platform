@@ -126,3 +126,84 @@ export function traceBellmanFord(edges, start) {
   t.step({ line: 'done', message: `No edge can improve any distance: no negative cycle. Shortest distances from ${start}: [${dist.map(show).join(', ')}].`, vars: { negativeCycle: false, dist: dist.map(show) }, state: st() });
   return t.steps;
 }
+
+// ── Prim's minimum spanning tree (array version, O(V²)) ─────────────────────
+export function tracePrim(edges, start) {
+  const n = Math.max(start, ...edges.flatMap(([u, v]) => [u, v])) + 1;
+  const adj = Array.from({ length: n }, () => []);
+  for (const [u, v, w] of edges) { adj[u].push([v, w]); adj[v].push([u, w]); }
+  const INF = Infinity;
+  const key = Array(n).fill(INF);
+  const parent = Array(n).fill(null);
+  const inTree = Array(n).fill(false);
+  const ek = (u, v) => (u < v ? `${u}-${v}` : `${v}-${u}`);
+  const t = createTrace({ 'key updates': 0 });
+  const show = (k) => (k === INF ? '∞' : k);
+  let total = 0;
+  const treeEdges = () => parent.map((p, v) => (p !== null && inTree[v] ? ek(p, v) : null)).filter(Boolean);
+  const st = (extra = {}, active = null) => ({
+    n, edges, active, treeEdges: treeEdges(),
+    marks: { ...Object.fromEntries(inTree.map((b, v) => [v, b ? 'visited' : undefined]).filter(([, m]) => m)), ...extra },
+    sub: Object.fromEntries(key.map((k, v) => [v, inTree[v] ? 'in tree' : `key ${show(k)}`])),
+    lists: [{ label: `MST (total ${total})`, items: treeEdges() }],
+  });
+  key[start] = 0;
+  t.step({ line: 'init', message: `key[${start}] = 0, every other key ∞. key[v] = cheapest known edge joining v to the tree.`, vars: { start }, state: st({ [start]: 'current' }) });
+  for (let round = 0; round < n; round++) {
+    let u = -1;
+    for (let v = 0; v < n; v++) if (!inTree[v] && (u === -1 || key[v] < key[u])) u = v;
+    if (u === -1 || key[u] === INF) {
+      t.step({ line: 'unreachable', message: `The remaining vertices have key ∞: they are not connected to the tree. Prim spans only ${start}'s component.`, vars: {}, state: st() });
+      break;
+    }
+    const candidates = key.map((k, v) => [v, k, parent[v]]).filter(([v, k]) => !inTree[v] && k !== INF);
+    inTree[u] = true;
+    total += key[u];
+    t.step({ line: 'pick', message: parent[u] === null ? `Start the tree at ${u}.` : `Pick ${u}: the smallest key outside the tree (${key[u]}, edge ${parent[u]}-${u}). MST weight ${total}.`, vars: { u, key: key[u], via: parent[u], total, candidates }, state: st({ [u]: 'found' }, parent[u] === null ? null : ek(parent[u], u)) });
+    for (const [v, w] of adj[u]) {
+      if (!inTree[v] && w < key[v]) {
+        const old = key[v];
+        key[v] = w; parent[v] = u;
+        t.count('key updates');
+        t.step({ line: 'update', message: `Edge ${u}-${v} (${w}) is cheaper than key[${v}] = ${show(old)}: set key[${v}] = ${w}, parent ${u}.`, vars: { u, v, w, old: show(old), ku: key[u] }, state: st({ [v]: 'active', [u]: 'current' }, ek(u, v)) });
+      }
+    }
+  }
+  const count = inTree.filter(Boolean).length;
+  t.step({ line: 'done', message: `${count - 1} edges join ${count} vertices: the minimum spanning tree weighs ${total}.`, vars: { total, edges: count - 1 }, state: st() });
+  return t.steps;
+}
+
+// ── Floyd–Warshall all-pairs shortest paths ─────────────────────────────────
+export function traceFloydWarshall(edges, nodes) {
+  const n = Math.max(nodes ?? 0, ...edges.flatMap(([u, v]) => [u + 1, v + 1]));
+  const INF = Infinity;
+  const d = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 0 : INF)));
+  for (const [u, v, w] of edges) d[u][v] = Math.min(d[u][v], w);
+  const t = createTrace({ checks: 0 });
+  const labels = Array.from({ length: n }, (_, i) => String(i));
+  const show = (x) => (x === INF ? '∞' : x);
+  const cell = (i, j) => `${i},${j}`;
+  const st = (marks = {}, k = null) => ({ table: d.map((r) => r.map(show)), rowLabels: labels, colLabels: labels, marks, caption: `dist[i][j] (row i = from, column j = to)${k === null ? '' : ` — intermediate vertices 0…${k} allowed`}` });
+  t.step({ line: 'init', message: `dist[i][j] = the direct edge weight (0 on the diagonal, ∞ if there is no edge).`, vars: { n }, state: st() });
+  for (let k = 0; k < n; k++) {
+    t.step({ line: 'phase', message: `Phase k = ${k}: may a path from i to j get cheaper by going through vertex ${k}?`, vars: { k }, state: st(Object.fromEntries(labels.flatMap((_, x) => [[cell(x, k), 'compare'], [cell(k, x), 'compare']])), k) });
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        t.count('checks');
+        if (d[i][k] + d[k][j] < d[i][j]) {
+          const old = d[i][j];
+          d[i][j] = d[i][k] + d[k][j];
+          t.step({ line: 'relax', message: `dist[${i}][${k}] + dist[${k}][${j}] = ${d[i][k]} + ${d[k][j]} = ${d[i][j]} < ${show(old)}: route ${i} → ${j} through ${k}.`, vars: { i, j, k, d: d[i][j], old: show(old), a: d[i][k], b: d[k][j] }, state: st({ [cell(i, k)]: 'compare', [cell(k, j)]: 'compare', [cell(i, j)]: 'active' }, k) });
+        }
+      }
+    }
+  }
+  const neg = labels.map((_, i) => i).filter((i) => d[i][i] < 0);
+  if (neg.length) {
+    t.step({ line: 'negative-cycle', message: `dist[${neg[0]}][${neg[0]}] = ${d[neg[0]][neg[0]]} < 0: vertex ${neg[0]} lies on a negative cycle, so some shortest paths are undefined.`, vars: { negativeCycle: true, dist: d.map((r) => r.map(show)) }, state: st(Object.fromEntries(neg.map((i) => [cell(i, i), 'eliminated']))) });
+    return t.steps;
+  }
+  t.step({ line: 'done', message: `All ${n * n} distances are final: dist[i][j] is the shortest path from i to j.`, vars: { negativeCycle: false, dist: d.map((r) => r.map(show)) }, state: st() });
+  return t.steps;
+}

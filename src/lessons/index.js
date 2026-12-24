@@ -32,6 +32,10 @@ import cycleDetection from './cycleDetection';
 import graphAlgorithms from './graphAlgorithms';
 import matrixChain from './matrixChain';
 import arrayBasics from './arrayBasics';
+import primFloyd from './primFloyd';
+import networkFlow from './networkFlow';
+import binaryTree from './binaryTree';
+import stringOperations from './stringOperations';
 
 function withLineHints(lesson) {
   const build = lesson.practice;
@@ -51,7 +55,7 @@ function withLineHints(lesson) {
   };
 }
 
-export const LESSONS = [...arrayBasics, ...sorting, ...searching, ...arrays, ...stack, ...queue, ...linkedList, ...trees, ...graphs, ...dp, ...hashing, ...recursion, ...strings, ...heaps, ...greedy, ...trie, ...doublyLinkedList, ...cycleDetection, ...graphAlgorithms, ...matrixChain].map(withLineHints);
+export const LESSONS = [...arrayBasics, ...sorting, ...searching, ...arrays, ...stack, ...queue, ...linkedList, ...trees, ...graphs, ...dp, ...hashing, ...recursion, ...strings, ...heaps, ...greedy, ...trie, ...doublyLinkedList, ...cycleDetection, ...graphAlgorithms, ...matrixChain, ...primFloyd, ...networkFlow, ...binaryTree, ...stringOperations].map(withLineHints);
 
 export const lessonKey = (topicId, subtopicId) => `${topicId}/${subtopicId}`;
 

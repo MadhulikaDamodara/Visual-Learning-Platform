@@ -4,8 +4,7 @@ import { createRng, prepareSession } from '../practice/generators';
 import { describeRun } from './complexity';
 import { parseCodeSet } from '../engine/codeMarkers';
 import { CURRICULUM, catalogStats, lessonStatus } from '../data/catalog';
-import LEGACY_CONTENT from '../data/legacyContent';
-import { INTERACTIVE_KEYS, READING_KEYS, COVERED_BY } from '../data/lessonKeys';
+import { INTERACTIVE_KEYS, COVERED_BY } from '../data/lessonKeys';
 
 const CHOICE_TYPES = new Set(['mcq', 'predict-next', 'predict-output', 'find-error', 'fill-line']);
 
@@ -25,25 +24,24 @@ describe('lesson registry', () => {
     }
   });
 
-  it('every legacy reading lesson exists in the catalogue and is not also interactive', () => {
-    for (const key of Object.keys(LEGACY_CONTENT)) {
+  it('every covered subtopic exists, is not interactive itself, and points to an interactive lesson', () => {
+    for (const [key, target] of Object.entries(COVERED_BY)) {
       const [t, s] = key.split('/');
       expect(CURRICULUM.find((x) => x.id === t)?.subtopics.some((x) => x.id === s), key).toBe(true);
       expect(getLesson(t, s), key).toBeNull();
+      expect(INTERACTIVE_KEYS, `${key} → ${target}`).toContain(target);
     }
   });
 
   it('catalogue statistics add up', () => {
     const s = catalogStats();
     expect(s.interactive).toBe(LESSONS.length);
-    expect(s.reading).toBe(READING_KEYS.length);
-    expect(s.interactive + s.reading + s.covered + s.planned).toBe(s.subtopics);
+    expect(s.interactive + s.covered + s.planned).toBe(s.subtopics);
     expect(s.covered).toBe(Object.keys(COVERED_BY).length);
   });
 
   it('the lightweight key lists match the real lesson modules exactly', () => {
     expect([...INTERACTIVE_KEYS].sort()).toEqual(LESSONS.map((l) => lessonKey(l.topicId, l.subtopicId)).sort());
-    expect([...READING_KEYS].sort()).toEqual(Object.keys(LEGACY_CONTENT).sort());
   });
 
   it('all practice question ids are globally unique', () => {

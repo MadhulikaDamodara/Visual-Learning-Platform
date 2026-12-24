@@ -143,6 +143,23 @@ export function parseIntervals(raw, { maxItems = 8, maxTime = 24 } = {}) {
   }
   return { value: out };
 }
+/** Level-order binary tree "1, 2, 3, null, 5" (DSA batch 3c). null or - means "no node here". */
+export function parseLevelOrder(raw, { maxLength = 15, min = -99, max = 99 } = {}) {
+  const items = String(raw ?? '').split(/[,\s]+/).map((s) => s.trim()).filter(Boolean);
+  if (items.length > maxLength) return { error: `At most ${maxLength} positions.` };
+  const values = [];
+  for (const item of items) {
+    if (/^(null|-)$/i.test(item)) { values.push(null); continue; }
+    if (!/^-?\d+$/.test(item)) return { error: `"${item}" is not a number or null.` };
+    const v = Number(item);
+    if (v < min || v > max) return { error: `${v} is out of range — use numbers from ${min} to ${max}.` };
+    values.push(v);
+  }
+  if (values.length && values[0] === null) return { error: 'The root (first value) cannot be null.' };
+  return { value: values };
+}
+export const formatLevelOrder = (values) => values.map((v) => (v === null ? 'null' : v)).join(', ');
+
 /** Directed weighted edges "0>1:4, 1>2:-3" (DSA batch 3: Bellman–Ford). Negative weights allowed. */
 export function parseDirectedWeightedEdges(raw, { maxNodes = 8, maxEdges = 14, minWeight = -99, maxWeight = 99 } = {}) {
   const items = String(raw ?? '').split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);

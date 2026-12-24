@@ -6,7 +6,6 @@ import {
 import Sidebar from '../components/Sidebar';
 import { LessonSaveIndicator } from '../components/SaveStatus';
 import Markdown from '../components/Markdown';
-import ComplexityTable from '../components/ComplexityTable';
 import Visualizer from '../engine/Visualizer';
 import CodePanel from '../engine/CodePanel';
 import Practice from '../practice/Practice';
@@ -15,7 +14,6 @@ import {
   LEVELS, availableLessons, coveredBy, describeLesson, getTopic, hasContent, lessonStatus, STATUS_LABELS,
 } from '../data/catalog';
 import { dependentsOf, prerequisitesOf } from '../lessons/prerequisites';
-import LEGACY_CONTENT from '../data/legacyContent';
 import { getLesson, lessonKey } from '../lessons';
 import { useProgress } from '../context/ProgressContext';
 import NotFound from './NotFound';
@@ -52,7 +50,6 @@ export default function LessonPage() {
       <div className="lesson-main">
         <LessonHeader topic={topic} subtopic={subtopic} status={status} lessonKeyValue={key} onOpenContents={() => setDrawerOpen(true)} />
         {status === 'interactive' && <InteractiveLesson key={key} lesson={getLesson(topicId, subtopicId)} lessonKeyValue={key} />}
-        {status === 'reading' && <ReadingLesson key={key} content={LEGACY_CONTENT[key]} lessonKeyValue={key} />}
         {status === 'planned' && <PlannedLesson key={key} topic={topic} lessonKeyValue={key} />}
         {status === 'covered' && <CoveredLesson subtopic={subtopic} lessonKeyValue={key} />}
         <PrevNext lessonKeyValue={key} />
@@ -179,7 +176,7 @@ function LessonLinks({ lessonKeyValue }) {
   const before = prerequisitesOf(lessonKeyValue).map(describeLesson).filter(Boolean);
   const after = dependentsOf(lessonKeyValue).map(describeLesson).filter(Boolean);
   if (!before.length && !after.length) return null;
-  const chips = (items) => <ul className="pill-list">{items.map((l) => <li key={l.key}><Link to={l.path}>{l.topic.title} › {l.subtopic.title}</Link>{l.status === 'reading' && <span className="small muted"> (reading)</span>}</li>)}</ul>;
+  const chips = (items) => <ul className="pill-list">{items.map((l) => <li key={l.key}><Link to={l.path}>{l.topic.title} › {l.subtopic.title}</Link></li>)}</ul>;
   return (
     <nav className="lesson-links" aria-label="Related lessons">
       {before.length > 0 && <div><h3 className="h4">Before this lesson</h3>{chips(before)}</div>}
@@ -347,36 +344,6 @@ function TryItTab({ lesson, lessonKeyValue }) {
   );
 }
 
-// ── Reading lesson (legacy content) ─────────────────────────────────────────
-function ReadingLesson({ content, lessonKeyValue }) {
-  const Sandbox = SANDBOXES[lessonKeyValue];
-  const questions = useMemo(() => (content.quiz ?? []).map((q, i) => ({
-    id: `${lessonKeyValue}#${i}`, type: 'mcq', prompt: q.q, options: q.opts, answer: q.ans, explanation: q.exp,
-  })), [content, lessonKeyValue]);
-  return (
-    <div className="learn">
-      <div className="notice" role="note">
-        <BookOpen size={18} aria-hidden="true" />
-        <span><strong>Reading lesson.</strong> Explanation, code and a short quiz. A step-by-step visualization for this lesson is planned but not built yet.</span>
-      </div>
-      <section className="learn-section"><h2>Explanation</h2><Markdown text={content.explanation} /></section>
-      {content.keyPoints?.length > 0 && <section className="learn-section"><h2>Key points</h2><ul className="check-list">{content.keyPoints.map((k) => <li key={k}>{k}</li>)}</ul></section>}
-      {content.complexity?.length > 0 && <section className="learn-section"><h2>Complexity</h2><ComplexityTable rows={content.complexity} /></section>}
-      {content.realWorld?.length > 0 && <section className="learn-section"><h2>Real-world applications</h2><ul className="pill-list">{content.realWorld.map((r) => <li key={r}>{r}</li>)}</ul></section>}
-      {Sandbox && (
-        <section className="learn-section">
-          <h2>Sandbox</h2>
-          <p className="muted small">Free-play sandbox: apply one operation at a time. (Not step-recorded.)</p>
-          <Sandbox color="#2563eb" light="#eff6ff" />
-        </section>
-      )}
-      {content.codes && <section className="learn-section"><h2>Code</h2><CodePanel code={content.codes} defaultLang="python" /></section>}
-      {questions.length > 0 && <section className="learn-section"><h2>Quick quiz</h2><Practice lessonKey={lessonKeyValue} questions={questions} /></section>}
-    </div>
-  );
-}
-
-// ── Planned lesson ──────────────────────────────────────────────────────────
 function CoveredLesson({ subtopic, lessonKeyValue }) {
   const target = describeLesson(coveredBy(lessonKeyValue));
   return (

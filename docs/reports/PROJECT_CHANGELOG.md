@@ -2,6 +2,30 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.15.0] — 2026-12-24 — DSA batch 3c: MSTs, all-pairs paths, max flow; last reading lessons converted
+
+### Added
+- **Prim's MST** (array version), shown next to Kruskal; one practice question contrasts it with Dijkstra.
+- **Floyd–Warshall**: the distance matrix is updated phase by phase, and negative cycles are detected.
+- **Correctness tests:** Prim equals Kruskal; Floyd–Warshall equals Bellman–Ford from every source; binary tree equals direct recursion; string comparison equals the language's built-in comparison.
+
+### Changed
+- **Ford–Fulkerson** is now interactive: breadth-first augmenting paths (Edmonds–Karp), flow/capacity labels and the minimum cut.
+  - A test proves max flow equals the brute-force minimum cut.
+  - A constructed preset makes the second augmenting path cancel flow on a backward edge (also tested).
+- **Binary Trees** is now interactive: build from level order with nulls, then a post-order pass for height, size and leaves.
+- **String Operations** is now interactive: lexicographic comparison by character codes, and building with + (quadratic copying) vs a builder (linear).
+- **Covered links:** Height & Depth → Binary Trees, Character Arrays → String Operations, Edmonds–Karp → Ford–Fulkerson.
+
+### Removed
+- **Reading lessons:** none are left, so the "reading" lesson type is retired. That removes its view, the prototype content file (`legacyContent.js`) and the legacy complexity table.
+  - Old quiz answers stay valid on the server, and the batch 3b guard keeps them out of mastery.
+  - The quiz-crash regression test now switches from Bubble Sort question 6 to Linear Search (5 questions).
+
+### Counts
+- **Lessons:** 51 interactive lessons, 10 covered subtopics, 330 practice questions.
+- **Listings:** 153/153 compile, run and agree across the three languages.
+
 ## [4.14.0] — 2026-12-23 — DSA batch 3b: array fundamentals become interactive
 
 ### Changed

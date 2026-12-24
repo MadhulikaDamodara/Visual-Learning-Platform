@@ -1,5 +1,6 @@
 // Batch 5 (learning experience): ED-04 mastery, ED-05 comparison, ED-06 predict mode,
-// ED-07 worked examples and prerequisites, AU-09 fill-in-the-line, ED-10 reading lessons.
+// ED-07 worked examples and prerequisites, AU-09 fill-in-the-line. (ED-10's reading lessons were all
+// converted to interactive lessons in DSA batches 3b–3c; they are covered by the interactive-lesson tests.)
 import { expect, test } from '@playwright/test';
 
 test('ED-07: the Learn tab shows prerequisites and a worked example from the real trace', async ({ page }) => {
@@ -48,11 +49,6 @@ test('ED-04 + AU-09: a fill-in-the-line question counts towards mastery shown in
   }
   await expect(page.getByText('Fill in the missing line')).toBeVisible();
   await expect(page.locator('.practice-code')).toContainText('# ← missing line');
-});
-
-test('ED-10: reading lessons have at least three quiz questions and readable code', async ({ page }) => {
-  await page.goto('/dsa/network-flow/ford-fulkerson');
-  await expect(page.getByText(/Question 1 of 3/)).toBeVisible();
 });
 
 test('ED-05: comparison counts are visible above their bars', async ({ page }) => {

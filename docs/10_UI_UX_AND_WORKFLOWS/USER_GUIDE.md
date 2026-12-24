@@ -3,7 +3,7 @@
 ## 1. Getting around
 
 - **Home**: what is available today, and the subject roadmap (only DSA is available).
-- **DSA Lessons** (`/dsa`): search, filter by level and availability. Each topic card shows its lessons with a status dot: green = **Interactive**, blue = **Reading**, hollow = **Planned**.
+- **DSA Lessons** (`/dsa`): search, filter by level and availability. Each topic card shows its lessons with a status dot: green = **Interactive**, **Covered** (taught inside another lesson, which it links to), hollow = **Planned**.
 - **Topic page** (`/dsa/<topic>`): every lesson in order with its status.
 - **Lesson page**: curriculum sidebar on the left (a **Contents** drawer on phones), lesson header with **Bookmark** and **Mark complete**, and three tabs.
 
@@ -122,8 +122,10 @@ Keyboard and screen-reader users: **Contents** opens the curriculum as a dialog.
 |---|---|
 | ![](../17_EVIDENCE/screenshots/15-mobile-visualize.png) | ![](../17_EVIDENCE/screenshots/16-mobile-contents-drawer.png) |
 
-## 7. Reading and planned lessons
+## 7. Covered and planned lessons
 
-**Reading** lessons have an explanation, code and a quiz (some also have a free-play sandbox), but no step-by-step visualization yet. **Planned** lessons only show what is available in the same topic. They cannot be marked complete.
+**Covered** subtopics are taught inside another lesson (for example *Height & Depth* inside *Binary Trees*); the page links straight to it. **Planned** lessons only show what is available in the same topic (some have a free-play sandbox). Neither can be marked complete.
+
+(The original prototype's "reading" lessons — explanation, code and a quiz without a visualization — were all converted into full interactive lessons in DSA batches 3b–3c. Answers you gave to their old quizzes stay in your history but do not count towards the new lessons' mastery.)
 
 ![Planned lesson](../17_EVIDENCE/screenshots/13-planned-lesson-honest-label.png)

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { INTERACTIVE_KEYS, READING_KEYS } from '../data/lessonKeys';
+import { INTERACTIVE_KEYS } from '../data/lessonKeys';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -119,7 +119,7 @@ describe('dashboard summary', () => {
     expect(s.completed).toEqual(['sorting/bubble-sort']); // planned lesson ignored
     expect(s.inProgress).toEqual(['graphs/bfs']);
     expect(s.accuracy).toBe(67);
-    expect(s.availableCount).toBe(INTERACTIVE_KEYS.length + READING_KEYS.length);
+    expect(s.availableCount).toBe(INTERACTIVE_KEYS.length);
     expect(s.byLesson['dp/knapsack']).toEqual({ total: 2, correct: 1 });
   });
 });

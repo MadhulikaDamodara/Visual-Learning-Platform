@@ -43,16 +43,18 @@ export function layoutHeap(values, size, marks = {}) {
  * Layout for a linked binary tree given as nested objects { val, left, right }.
  * x = in-order position, so a BST is drawn left-to-right in sorted order.
  */
-export function layoutLinkedTree(root, marks = {}) {
+export function layoutLinkedTree(root, marks = {}, subs = {}) {
   const nodes = [];
   const edges = [];
   let order = 0;
+  // Nodes are identified by node.id when present (general binary trees may repeat values), else by value.
   const walk = (node, depth, parent) => {
     if (!node) return;
-    walk(node.left, depth + 1, node.val);
-    nodes.push({ id: node.val, label: node.val, depth, order: order++, mark: marks[node.val] });
-    if (parent !== null) edges.push([parent, node.val]);
-    walk(node.right, depth + 1, node.val);
+    const id = node.id ?? node.val;
+    walk(node.left, depth + 1, id);
+    nodes.push({ id, label: node.val, depth, order: order++, mark: marks[id], sub: subs[id] });
+    if (parent !== null) edges.push([parent, id]);
+    walk(node.right, depth + 1, id);
   };
   walk(root, 0, null);
   const count = nodes.length || 1;

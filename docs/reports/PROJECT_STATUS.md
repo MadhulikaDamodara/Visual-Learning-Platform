@@ -19,7 +19,7 @@
 
 ## Headline numbers (final run)
 
-46 interactive + 3 reading lessons (+7 subtopics covered inside other lessons) · 300 + 9 practice questions · 17 API endpoints · after DSA batch 3b: 922 Vitest (+2 skipped) + 275 pytest + 119 Playwright tests passing (Chromium) · 6 coding exercises (18 reference solutions verified) · 147/147 code listings compile and run · 0 npm vulnerabilities · initial JS 80.8 kB gzip.
+51 interactive lessons (+10 subtopics covered inside them; no reading lessons left) · 330 practice questions · 17 API endpoints · after DSA batch 3c: 982 Vitest (+2 skipped) + 275 pytest + 119 Playwright tests passing (Chromium) · 6 coding exercises (18 reference solutions verified) · 153/153 code listings compile and run · 0 npm vulnerabilities · initial JS 80.8 kB gzip.
 
 ## Audit and remediation
 

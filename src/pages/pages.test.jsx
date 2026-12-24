@@ -6,10 +6,9 @@ import { AuthProvider } from '../context/AuthContext';
 import { ProgressProvider } from '../context/ProgressContext';
 import { AppRoutes } from '../App';
 import { LESSONS } from '../lessons';
-import ComplexityTable from '../components/ComplexityTable';
 import { SANDBOXES } from '../components/sandboxes/Sandboxes';
 import TopicPage from './TopicPage';
-import { INTERACTIVE_KEYS, READING_KEYS } from '../data/lessonKeys';
+import { COVERED_BY, INTERACTIVE_KEYS } from '../data/lessonKeys';
 
 beforeEach(() => { globalThis.fetch = vi.fn(() => Promise.reject(new TypeError('offline'))); });
 afterEach(() => { delete globalThis.fetch; });
@@ -35,7 +34,7 @@ describe('pages', () => {
     app('/');
     const stats = screen.getByLabelText('What is available today');
     expect(within(stats).getByText(String(INTERACTIVE_KEYS.length))).toBeInTheDocument();
-    expect(within(stats).getByText(String(READING_KEYS.length))).toBeInTheDocument();
+    expect(within(stats).getByText(String(Object.keys(COVERED_BY).length))).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Start with Bubble Sort' })).toHaveAttribute('href', '/dsa/sorting/bubble-sort');
   });
 
@@ -44,7 +43,7 @@ describe('pages', () => {
     app('/dsa');
     expect(screen.getAllByRole('article').length).toBeGreaterThan(5);
     await user.click(screen.getByRole('button', { name: 'Competitive' }));
-    // Competitive topics only have reading content for Ford-Fulkerson
+    // Among the competitive topics only Network Flow has a lesson (Ford–Fulkerson)
     expect(screen.getAllByRole('article')).toHaveLength(1);
     await user.click(screen.getByRole('button', { name: 'All levels' }));
     await user.type(screen.getByRole('searchbox'), 'heap sort');
@@ -76,20 +75,14 @@ describe('pages', () => {
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
   });
 
-  it('reading lesson (lazy-loaded) shows its quiz', async () => {
-    app('/dsa/trees/binary-tree');
-    expect(await screen.findByText('Reading lesson.')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Quick quiz' })).toBeInTheDocument();
+  it('a covered subtopic links to the lesson that teaches it', async () => {
+    app('/dsa/trees/height-depth');
+    expect(await screen.findByText('Covered in another lesson.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open Binary Tree' })).toHaveAttribute('href', '/dsa/trees/binary-tree');
   });
 });
 
-describe('legacy components', () => {
-  it('ComplexityTable renders rows and nothing for empty input', () => {
-    const { container, rerender } = render(<ComplexityTable rows={[{ op: 'Search', best: 'O(1)', avg: 'O(n)', worst: 'O(n)', space: 'O(1)' }]} />);
-    expect(container.querySelectorAll('tbody tr')).toHaveLength(1);
-    rerender(<ComplexityTable rows={[]} />);
-    expect(container.querySelector('table')).toBeNull();
-  });
+describe('sandboxes (shown on planned lessons)', () => {
 
   it('hashing sandbox reports collisions', async () => {
     const user = userEvent.setup();

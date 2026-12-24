@@ -68,3 +68,30 @@ test('array fundamentals are interactive lessons with the right results', async 
   const r2 = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(r2.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
 });
+
+test('batch 3c: Prim, Floyd–Warshall, Ford–Fulkerson, binary tree and string operations', async ({ page }) => {
+  const cases = {
+    'graph-algorithms/prims-mst': 'the minimum spanning tree weighs 14',
+    'graph-algorithms/floyd-warshall': 'All 16 distances are final',
+    'network-flow/ford-fulkerson': 'the maximum flow is 23',
+    'trees/binary-tree': 'Height 4, 7 nodes, 3 leaves, 4 internal nodes.',
+    'strings/string-operations': '"cart" > "care"',
+  };
+  for (const [key, finalText] of Object.entries(cases)) {
+    await page.goto(`/dsa/${key}?tab=visualize`);
+    await page.getByRole('button', { name: 'Jump to last step' }).click();
+    await expect(page.locator('.step-message'), key).toContainText(finalText);
+    await page.getByRole('tab', { name: /Practice/ }).click();
+    await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible();
+  }
+  // The cancellation preset really uses a backward residual edge.
+  await page.goto('/dsa/network-flow/ford-fulkerson?tab=visualize');
+  await page.getByLabel('Preset examples').selectOption({ label: 'A backward edge cancels flow' });
+  await page.getByRole('button', { name: 'Jump to last step' }).click();
+  await expect(page.locator('.step-message')).toContainText('the maximum flow is 2');
+  for (const url of ['/dsa/network-flow/ford-fulkerson?tab=visualize', '/dsa/graph-algorithms/floyd-warshall?tab=visualize', '/dsa/trees/binary-tree?tab=visualize', '/dsa/strings/string-operations?tab=visualize', '/']) {
+    await page.goto(url);
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(r.violations.map((v) => `${url} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
+  }
+});

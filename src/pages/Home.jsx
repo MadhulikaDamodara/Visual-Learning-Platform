@@ -39,7 +39,7 @@ export default function Home() {
 
       <section className="stats" aria-label="What is available today">
         <div><strong>{stats.interactive}</strong><span>interactive lessons</span></div>
-        <div><strong>{stats.reading}</strong><span>reading lessons</span></div>
+        <div><strong>{stats.covered}</strong><span>more subtopics covered inside them</span></div>
         <div><strong>{stats.planned}</strong><span>more planned</span></div>
         <div><strong>{stats.topics}</strong><span>DSA topics in the roadmap</span></div>
       </section>

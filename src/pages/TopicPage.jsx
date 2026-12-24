@@ -7,7 +7,6 @@ import ProgressBar from '../components/ProgressBar';
 
 const STATUS_DESC = {
   interactive: 'Learn · Visualize step by step · Practice',
-  reading: 'Explanation · Code · Quiz',
   covered: 'Taught inside another lesson of this topic',
   planned: 'Not available yet',
 };

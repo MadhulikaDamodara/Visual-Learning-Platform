@@ -27,6 +27,34 @@ const perOp = (label = 'operations') => ({
 });
 
 export const COMPLEXITY = {
+  // DSA batch 3c
+  'graph-algorithms/prims-mst': {
+    time: 'O(V²) with an array · O(E log V) with a heap', space: 'O(V)',
+    run: ({ edges }) => ({ label: 'key updates', measure: counter('key updates'), op: '≤', formula: 'E', limit: edges.length, note: `each edge can improve a key at most once; V = ${vertices(edges)}` }),
+  },
+  'graph-algorithms/floyd-warshall': {
+    time: 'O(V³)', space: 'O(V²)',
+    run: ({ edges }) => { const V = Math.max(...edges.flatMap(([u, v]) => [u, v])) + 1; return { label: 'checks', measure: counter('checks'), op: '=', formula: 'V³', limit: V ** 3, note: `V = ${V}` }; },
+  },
+  'network-flow/ford-fulkerson': {
+    time: 'O(V · E²) (Edmonds–Karp)', space: 'O(V + E)',
+    run: ({ edges, source }) => { const out = edges.filter(([u]) => u === source).reduce((s, e) => s + e[2], 0); return { label: 'augmenting paths', measure: counter('augmenting paths'), op: '≤', formula: 'capacity out of the source', limit: out, note: 'each path adds at least 1 unit of flow (integer capacities)' }; },
+  },
+  'trees/binary-tree': {
+    time: 'O(n)', space: 'O(h) recursion',
+    run: ({ values }) => { const n = values.filter((v) => v !== null).length; return { label: 'nodes visited', measure: counter('nodes visited'), op: '≤', formula: 'n', limit: n, note: `n = ${n} values (positions under a missing parent are ignored)` }; },
+  },
+  'strings/string-operations': {
+    time: 'compare O(min(|a|,|b|)) · build with + O(n²) · builder O(n)', space: 'O(n)',
+    run: ({ mode, a, b }) => {
+      if (mode === 'compare') return { label: 'character comparisons', measure: counter('character comparisons'), op: '≤', formula: 'min(|a|, |b|)', limit: Math.min([...a].length, [...b].length), note: 'stops at the first difference' };
+      const pieces = a.split(/\s+/).filter(Boolean);
+      const n = pieces.join('').length;
+      return mode === 'concat'
+        ? { label: 'characters copied', measure: counter('characters copied'), op: '≤', formula: 'k · n', limit: pieces.length * n, note: `k = ${pieces.length} pieces, n = ${n} characters` }
+        : { label: 'characters copied', measure: counter('characters copied'), op: '=', formula: 'n', limit: n, note: `n = ${n} characters` };
+    },
+  },
   // DSA batch 3b — array fundamentals
   'arrays/introduction': {
     time: 'O(1) access · O(1) amortised append', space: 'O(n)',

@@ -36,7 +36,7 @@ export default function DSAHome() {
       <header className="page-head">
         <h1>Data Structures &amp; Algorithms</h1>
         <p className="lead">
-          {stats.interactive} interactive lessons and {stats.reading} reading lessons are available today.
+          {stats.interactive} interactive lessons are available today, and {stats.covered} more subtopics are taught inside them.
           The other {stats.planned} lessons in the {stats.topics}-topic roadmap are planned.
         </p>
       </header>
@@ -70,7 +70,7 @@ export default function DSAHome() {
         <div className="topic-grid">
           {topics.map(({ topic, subs }) => {
             const done = countCompleted(topic.id, topic.subtopics);
-            const counts = { interactive: 0, reading: 0, covered: 0, planned: 0 };
+            const counts = { interactive: 0, covered: 0, planned: 0 };
             for (const s of topic.subtopics) counts[lessonStatus(topic.id, s.id)]++;
             return (
               <article key={topic.id} className="card topic-card" style={{ '--topic': topic.color }}>
@@ -81,7 +81,7 @@ export default function DSAHome() {
                 <p className="muted small">{topic.description}</p>
                 <p className="small">
                   {counts.interactive > 0 && <span className="badge status-interactive">{counts.interactive} interactive</span>}{' '}
-                  {counts.reading > 0 && <span className="badge status-reading">{counts.reading} reading</span>}{' '}
+                  {counts.covered > 0 && <span className="badge status-covered">{counts.covered} covered</span>}{' '}
                   {counts.planned > 0 && <span className="badge status-planned">{counts.planned} planned</span>}
                 </p>
                 <ul className="topic-subs">

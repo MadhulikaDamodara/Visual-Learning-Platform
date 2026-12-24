@@ -17,12 +17,12 @@ beforeEach(() => { globalThis.fetch = vi.fn(() => Promise.reject(new TypeError('
 afterEach(() => { delete globalThis.fetch; });
 
 describe('prerequisites (ED-07)', () => {
-  it('every key and every prerequisite is an existing interactive or reading lesson, never itself', () => {
+  it('every key and every prerequisite is an existing interactive lesson, never itself', () => {
     for (const [key, list] of Object.entries(PREREQUISITES)) {
-      expect(['interactive', 'reading'], key).toContain(describeLesson(key)?.status);
+      expect(describeLesson(key)?.status, key).toBe('interactive');
       for (const p of list) {
         expect(p).not.toBe(key);
-        expect(['interactive', 'reading'], `${key} → ${p}`).toContain(describeLesson(p)?.status);
+        expect(describeLesson(p)?.status, `${key} → ${p}`).toBe('interactive');
       }
     }
   });
@@ -64,9 +64,9 @@ describe('worked examples (ED-07)', () => {
 describe('mastery (ED-04)', () => {
   it('QUESTION_COUNTS matches the real number of questions of every lesson', async () => {
     const { QUESTION_COUNTS } = await import('../data/lessonKeys');
-    const LEGACY = (await import('../data/legacyContent')).default;
     for (const l of LESSONS) expect(QUESTION_COUNTS[lessonKey(l.topicId, l.subtopicId)], lessonKey(l.topicId, l.subtopicId)).toBe(l.practice().length);
-    for (const [k, c] of Object.entries(LEGACY)) expect(QUESTION_COUNTS[k], k).toBe((c.quiz ?? []).length);
+    // no stale counts for lessons that no longer exist (e.g. converted reading lessons)
+    expect(Object.keys(QUESTION_COUNTS).sort()).toEqual(LESSONS.map((l) => lessonKey(l.topicId, l.subtopicId)).sort());
   });
 
   it('the dashboard counts mastered lessons separately from completed and opened ones', async () => {
@@ -284,11 +284,8 @@ describe('every question the app can produce is accepted by the server (contract
     }
   });
 
-  it('reading lessons: quiz ids (lesson#index) pass validation', async () => {
-    const LEGACY = (await import('../data/legacyContent.js')).default;
-    for (const [key, c] of Object.entries(LEGACY)) {
-      (c.quiz ?? []).forEach((_, i) => expect(idRe.test(`${key}#${i}`), key).toBe(true));
-    }
+  it('answers saved by the former reading lessons (ids lesson#index) still pass validation', () => {
+    for (const id of ['arrays/insertion#0', 'trees/binary-tree#2', 'network-flow/ford-fulkerson#1', 'strings/string-operations#0']) expect(idRe.test(id), id).toBe(true);
   });
 });
 

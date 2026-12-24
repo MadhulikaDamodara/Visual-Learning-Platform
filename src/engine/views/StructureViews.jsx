@@ -187,11 +187,11 @@ export function LinkedListView({ state }) {
 
 // ── Binary search tree ──────────────────────────────────────────────────────
 export function BstView({ state }) {
-  const { root, marks = {}, lists = [] } = state;
-  const { nodes, edges } = layoutLinkedTree(root, marks);
+  const { root, marks = {}, subs = {}, lists = [], label = 'Binary search tree' } = state;
+  const { nodes, edges } = layoutLinkedTree(root, marks, subs);
   return (
     <div className="heap-view">
-      {root ? <TreeSvg nodes={nodes} edges={edges} label="Binary search tree" /> : <p className="muted tree-empty">(empty tree)</p>}
+      {root ? <TreeSvg nodes={nodes} edges={edges} label={label} /> : <p className="muted tree-empty">(empty tree)</p>}
       {lists.length > 0 && <div className="struct-row">{lists.map((l) => <Chips key={l.label} label={l.label} items={l.items} />)}</div>}
     </div>
   );
@@ -524,7 +524,7 @@ export function BacktrackView({ state }) {
 
 // ── String tape with pointers, plus an optional character-count table ───────
 export function StringView({ state }) {
-  const { chars, marks = {}, pointers = {}, counts, result, label = 'String' } = state;
+  const { chars, marks = {}, pointers = {}, counts, result, label = 'String', second, note } = state;
   const at = (i) => Object.entries(pointers).filter(([, p]) => p === i).map(([n]) => n);
   return (
     <div className="struct-row" style={{ flexDirection: 'column', alignItems: 'center' }}>
@@ -539,6 +539,17 @@ export function StringView({ state }) {
           )) : <span className="muted small">(empty string)</span>}
         </div>
       </div>
+      {second && (
+        <div>
+          <div className="slot-label">{second.label}</div>
+          <div className="tape" role="list" aria-label={`${second.label}: ${second.chars.join('')}`}>
+            {second.chars.length ? second.chars.map((c, i) => (
+              <span key={i} role="listitem" className={`t${second.marks?.[i] ? ` mark-${second.marks[i]}` : ''}`} aria-label={`position ${i}: ${c === ' ' ? 'space' : c}`}>{c === ' ' ? '␣' : c}</span>
+            )) : <span className="muted small">(empty string)</span>}
+          </div>
+        </div>
+      )}
+      {note && <p className="view-note">{note}</p>}
       {counts && (
         <div className="list-block">
           <div className="slot-label">Counts</div>

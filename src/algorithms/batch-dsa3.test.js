@@ -158,8 +158,100 @@ describe('Converted reading lessons keep mastery honest', () => {
     const latest = { 'arrays/insertion#0': true, 'arrays/insertion#1': true, 'arrays/insertion#2': true, 'ain-mcq-1': true };
     expect(Object.keys(currentAnswers('arrays/insertion', latest))).toEqual(['ain-mcq-1']);
     expect(masteryFrom(currentAnswers('arrays/insertion', latest), masteryTotal('arrays/insertion')).correct).toBe(1);
-    // reading lessons keep their quiz answers
-    const reading = { 'trees/binary-tree#0': true };
-    expect(currentAnswers('trees/binary-tree', reading)).toEqual(reading);
+    // keys that are not interactive lessons are left untouched
+    const other = { 'graphs/connected-components#0': true };
+    expect(currentAnswers('graphs/connected-components', other)).toEqual(other);
+  });
+});
+
+describe('Batch 3c tracers against independent references', () => {
+  it('Prim equals Kruskal on connected graphs', async () => {
+    const { tracePrim } = await import('./graphAlgorithms');
+    for (let k = 0; k < 300; k++) {
+      const n = randInt(2, 7);
+      const edges = [];
+      for (let v = 1; v < n; v++) edges.push([randInt(0, v - 1), v, randInt(1, 20)]);
+      for (let e = 0; e < randInt(0, 6); e++) { const u = randInt(0, n - 1); const v = randInt(0, n - 1); if (u !== v && !edges.some(([a, b]) => (a === u && b === v) || (a === v && b === u))) edges.push([u, v, randInt(1, 20)]); }
+      expect(tracePrim(edges, randInt(0, n - 1)).at(-1).vars.total).toBe(traceKruskal(edges).at(-1).vars.total);
+    }
+  });
+
+  it('Floyd–Warshall equals Bellman–Ford from every source, including negative cycles', async () => {
+    const { traceFloydWarshall } = await import('./graphAlgorithms');
+    for (let k = 0; k < 200; k++) {
+      const n = randInt(2, 5);
+      const edges = [];
+      for (let u = 0; u < n; u++) for (let v = 0; v < n; v++) if (u !== v && rng() < 0.35) edges.push([u, v, randInt(-3, 9)]);
+      edges.push([0, n - 1, randInt(1, 9)].slice(0, 3));
+      const uniq = edges.filter(([u, v], i) => edges.findIndex(([a, b]) => a === u && b === v) === i);
+      const fw = traceFloydWarshall(uniq, n).at(-1).vars;
+      const anyNeg = Array.from({ length: n }, (_, s) => s).some((s) => traceBellmanFord(uniq.concat(Array.from({ length: n }, (_, v) => [s, v, 10 ** 6]).filter(([a, b]) => a !== b && !uniq.some(([x, y]) => x === a && y === b))), s).at(-1).vars.negativeCycle);
+      expect(fw.negativeCycle).toBe(anyNeg);
+      if (!anyNeg) {
+        for (let s = 0; s < n; s++) {
+          const bf = traceBellmanFord(uniq.length ? uniq : [[0, 1, 1]], s).at(-1).vars.dist;
+          for (let v = 0; v < n; v++) expect(fw.dist[s][v]).toEqual(bf[v] ?? '∞');
+        }
+      }
+    }
+  });
+
+  it('max flow equals the brute-force minimum cut (max-flow min-cut theorem)', async () => {
+    const { traceFordFulkerson } = await import('./networkFlow');
+    for (let k = 0; k < 300; k++) {
+      const n = randInt(2, 6);
+      const edges = [];
+      for (let u = 0; u < n; u++) for (let v = 0; v < n; v++) if (u !== v && rng() < 0.4 && !edges.some(([a, b]) => a === v && b === u)) edges.push([u, v, randInt(1, 12)]);
+      if (!edges.length) edges.push([0, n - 1, 5]);
+      const s = 0; const sink = n - 1;
+      let best = Infinity;
+      for (let mask = 0; mask < 1 << n; mask++) {
+        if (!(mask & 1) || mask & (1 << sink)) continue;
+        best = Math.min(best, edges.filter(([u, v]) => mask & (1 << u) && !(mask & (1 << v))).reduce((x, e) => x + e[2], 0));
+      }
+      const last = traceFordFulkerson(edges, s, sink).at(-1);
+      expect(last.vars.maxFlow).toBe(best);
+      expect(last.vars.cut).toBe(best);
+    }
+  });
+
+  it('binary tree height, size and leaves equal a direct recursive computation', async () => {
+    const { traceTreeProperties, buildLevelOrder } = await import('./binaryTree');
+    const height = (t) => (t ? 1 + Math.max(height(t.left), height(t.right)) : 0);
+    const size = (t) => (t ? 1 + size(t.left) + size(t.right) : 0);
+    const leaves = (t) => (!t ? 0 : !t.left && !t.right ? 1 : leaves(t.left) + leaves(t.right));
+    for (let k = 0; k < 300; k++) {
+      const values = Array.from({ length: randInt(0, 12) }, (_, i) => (i > 0 && rng() < 0.3 ? null : randInt(1, 9)));
+      const tree = buildLevelOrder(values);
+      const v = traceTreeProperties(values).at(-1).vars;
+      expect([v.height, v.size, v.leaves]).toEqual([height(tree), size(tree), leaves(tree)]);
+    }
+  });
+
+  it('string comparison agrees with the language; concatenation copies Σ prefix lengths, a builder Σ piece lengths', async () => {
+    const { traceCompare, traceBuild } = await import('./stringOps');
+    const word = () => Array.from({ length: randInt(0, 5) }, () => 'abcz'[randInt(0, 3)]).join('');
+    for (let k = 0; k < 300; k++) {
+      const a = word(); const b = word();
+      expect(traceCompare(a, b).at(-1).vars.result).toBe(a < b ? -1 : a > b ? 1 : 0);
+      const pieces = Array.from({ length: randInt(1, 6) }, () => word() || 'x');
+      let len = 0; let concat = 0;
+      for (const p of pieces) { len += p.length; concat += len; }
+      expect(traceBuild(pieces, 'concat').at(-1).vars.copied).toBe(concat);
+      expect(traceBuild(pieces, 'builder').at(-1).vars.copied).toBe(len);
+      expect(traceBuild(pieces, 'builder').at(-1).vars.result).toBe(pieces.join(''));
+    }
+  });
+});
+
+describe('Ford–Fulkerson cancellation preset', () => {
+  it('the second augmenting path really uses a backward edge (flow on 1>2 drops from 1 to 0)', async () => {
+    const { traceFordFulkerson } = await import('./networkFlow');
+    const { CANCEL } = await import('../lessons/networkFlow');
+    const steps = traceFordFulkerson(CANCEL, 0, 5);
+    const flow12 = steps.filter((s) => s.line === 'augment').map((s) => s.state.edges.find(([u, v]) => u === 1 && v === 2)[2]);
+    expect(flow12).toEqual(['1/1', '0/1']);
+    expect(steps.filter((s) => s.line === 'path')[1].vars.path).toEqual([0, 3, 2, 1, 4, 5]);
+    expect(steps.at(-1).vars.maxFlow).toBe(2);
   });
 });

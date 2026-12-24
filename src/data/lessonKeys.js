@@ -15,7 +15,8 @@ export const INTERACTIVE_KEYS = [
   'trees/bst', 'trees/tree-traversals',
   'graphs/bfs', 'graphs/dfs', 'graphs/topological-sort', 'graphs/cycle-detection',
   'trie/insert',
-  'graph-algorithms/dijkstra', 'graph-algorithms/bellman-ford', 'graph-algorithms/kruskals-mst', 'graph-algorithms/union-find',
+  'trees/binary-tree', 'strings/string-operations', 'network-flow/ford-fulkerson',
+  'graph-algorithms/dijkstra', 'graph-algorithms/bellman-ford', 'graph-algorithms/prims-mst', 'graph-algorithms/floyd-warshall', 'graph-algorithms/kruskals-mst', 'graph-algorithms/union-find',
   'greedy/activity-selection',
   'dp/fibonacci', 'dp/knapsack', 'dp/lcs', 'dp/lis', 'dp/matrix-chain',
   'hashing/hash-tables', 'hashing/collision-handling',
@@ -24,11 +25,6 @@ export const INTERACTIVE_KEYS = [
   'heap/min-heap', 'heap/heapify',
 ];
 
-export const READING_KEYS = [
-  'strings/string-operations',
-  'trees/binary-tree',
-  'network-flow/ford-fulkerson',
-];
 
 /**
  * Number of practice questions per lesson (interactive and reading). Used for mastery
@@ -36,6 +32,11 @@ export const READING_KEYS = [
  * these numbers match the real lessons.
  */
 export const QUESTION_COUNTS = {
+  'graph-algorithms/prims-mst': 6,
+  'graph-algorithms/floyd-warshall': 6,
+  'network-flow/ford-fulkerson': 6,
+  'trees/binary-tree': 6,
+  'strings/string-operations': 6,
   'graph-algorithms/union-find': 6,
   'graph-algorithms/kruskals-mst': 6,
   'graph-algorithms/bellman-ford': 6,
@@ -82,9 +83,6 @@ export const QUESTION_COUNTS = {
   'arrays/traversal': 6,
   'arrays/insertion': 6,
   'arrays/deletion': 6,
-  'strings/string-operations': 3,
-  'trees/binary-tree': 3,
-  'network-flow/ford-fulkerson': 3,
 };
 
 /**
@@ -123,6 +121,9 @@ export const COVERED_BY = {
   'trie/search': 'trie/insert',
   'trie/prefix-match': 'trie/insert',
   // DSA batch 3
+  'trees/height-depth': 'trees/binary-tree',
+  'strings/character-arrays': 'strings/string-operations',
+  'network-flow/edmonds-karp': 'network-flow/ford-fulkerson',
   'arrays/searching': 'searching-algos/linear-search',
   'dp/memoization': 'dp/fibonacci',
   'dp/tabulation': 'dp/fibonacci',
