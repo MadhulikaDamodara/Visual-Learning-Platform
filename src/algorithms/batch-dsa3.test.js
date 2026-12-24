@@ -456,3 +456,43 @@ describe('Batch 3g tracers against independent references', () => {
     }
   });
 });
+
+describe('Batch 3h tracers against independent references', () => {
+  it('Josephus survivor and order, next greater element, sliding-window maximum', async () => {
+    const m = await import('./stackQueueApps');
+    for (let k = 0; k < 300; k++) {
+      const n = randInt(1, 9); const step = randInt(1, 5);
+      const josephus = (nn, kk) => (nn === 1 ? 0 : (josephus(nn - 1, kk) + kk) % nn);   // recurrence
+      const sim = Array.from({ length: n }, (_, i) => i); const order = []; let pos = 0;   // array simulation
+      while (sim.length > 1) { pos = (pos + step - 1) % sim.length; order.push(sim.splice(pos, 1)[0]); }
+      const last = m.traceJosephus(n, step).at(-1).vars;
+      expect(last.survivor).toBe(josephus(n, step));
+      expect(last.order).toEqual(order);
+      const a = Array.from({ length: randInt(1, 10) }, () => randInt(1, 9));
+      expect(m.traceNextGreater(a).at(-1).vars.result).toEqual(a.map((v, i) => a.slice(i + 1).find((w) => w > v) ?? -1));
+      const w = randInt(1, a.length);
+      expect(m.traceSlidingMax(a, w).at(-1).vars.maxima).toEqual(a.slice(0, a.length - w + 1).map((_, i) => Math.max(...a.slice(i, i + w))));
+    }
+  });
+
+  it('shunting-yard postfix equals a recursive-descent parser; the value equals JavaScript evaluation', async () => {
+    const { traceInfixToPostfix } = await import('./stackQueueApps');
+    // independent: recursive descent producing postfix (+ - left, * / left, ^ right)
+    const toPostfix = (s) => {
+      let p = 0;
+      const prim = () => { if (s[p] === '(') { p++; const r = add(); p++; return r; } return s[p++]; };
+      const pow = () => { const b = prim(); if (s[p] === '^') { p++; return b + pow() + '^'; } return b; };
+      const mul = () => { let r = pow(); while (s[p] === '*' || s[p] === '/') { const o = s[p++]; r += pow() + o; } return r; };
+      const add = () => { let r = mul(); while (s[p] === '+' || s[p] === '-') { const o = s[p++]; r += mul() + o; } return r; };
+      return add();
+    };
+    const gen = (d) => { if (d === 0 || rng() < 0.3) return String(randInt(1, 9)); const o = '+-*/^'[randInt(0, 4)]; const e = gen(d - 1) + o + gen(d - 1); return rng() < 0.3 ? `(${e})` : e; };
+    for (let k = 0; k < 400; k++) {
+      const e = gen(3);
+      const last = traceInfixToPostfix(e).at(-1).vars;
+      expect(last.postfix, e).toBe(toPostfix(e));
+      const js = Function(`return (${e.replace(/\^/g, '**')})`)();
+      if (Number.isFinite(js)) expect(last.value, e).toBeCloseTo(js, 6);
+    }
+  });
+});

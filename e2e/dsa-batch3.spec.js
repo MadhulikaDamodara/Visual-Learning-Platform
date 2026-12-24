@@ -194,3 +194,29 @@ test('batch 3g: graph representation, connected components, Fenwick and segment 
     expect(r.violations.map((v) => `${url} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
   }
 });
+
+test('batch 3h: circular list, monotonic stack, infix to postfix and deque', async ({ page }) => {
+  const cases = {
+    'linked-lists/circular-linked-list': 'Survivor 3.',
+    'stack/applications': 'Result [5, 25, 25, -1, 8, 8, -1, -1].',
+    'stack/infix-postfix-prefix': 'evaluates to 3.5.',
+    'queue/deque': 'Window maxima: [3, 3, 5, 5, 6, 7]',
+  };
+  for (const [key, finalText] of Object.entries(cases)) {
+    await page.goto(`/dsa/${key}?tab=visualize`);
+    await page.getByRole('button', { name: 'Jump to last step' }).click();
+    await expect(page.locator('.step-message'), key).toContainText(finalText);
+    await page.getByRole('tab', { name: /Practice/ }).click();
+    await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible();
+  }
+  await page.goto('/dsa/stack/infix-postfix-prefix?tab=visualize');
+  await page.getByLabel('Infix expression').fill('a+*b');
+  await page.getByRole('button', { name: 'Apply input' }).click();
+  await expect(page.getByText('An operand is missing before "*".')).toBeVisible();
+  for (const url of ['/dsa/linked-lists/circular-linked-list?tab=visualize', '/dsa/stack/infix-postfix-prefix?tab=visualize', '/dsa/queue/deque?tab=visualize']) {
+    await page.goto(url);
+    await page.getByRole('button', { name: 'Step forward' }).click();
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(r.violations.map((v) => `${url} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
+  }
+});

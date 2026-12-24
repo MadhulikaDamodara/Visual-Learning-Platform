@@ -2,6 +2,26 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.20.0] — 2026-12-24 — DSA batch 3h: circular lists, stack and deque applications
+
+### Added
+- **Circular linked list:** the Josephus elimination on a ring drawn as a circle.
+- **Stack applications:** next greater element with a monotonic stack.
+- **Infix → postfix:** the shunting-yard algorithm, with precedence and a right-associative ^, then postfix evaluation with a value stack. Malformed expressions get clear error messages.
+- **Deque:** sliding-window maximum with a monotonic deque.
+- **Correctness tests:**
+  - Josephus against its recurrence and an array simulation;
+  - next greater element and window maxima against brute force;
+  - shunting-yard against an independent recursive-descent parser and JavaScript's own evaluation (400 random expressions).
+
+### Fixed
+- **Accessibility (all lessons that dim part of an array):** cells outside the active range were dimmed with 30% opacity, so their numbers failed WCAG AA contrast. The deque scan found it. They now use muted colours with readable text.
+- **Practice variety:** the two infix questions now generate random expressions instead of picking from fixed lists.
+
+### Counts
+- **Lessons:** 71 interactive lessons, 450 practice questions.
+- **Listings:** 213/213 compile, run and agree.
+
 ## [4.19.0] — 2026-12-24 — DSA batch 3g: graph basics and range trees
 
 ### Added

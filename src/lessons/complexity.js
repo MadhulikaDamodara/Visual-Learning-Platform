@@ -27,6 +27,23 @@ const perOp = (label = 'operations') => ({
 });
 
 export const COMPLEXITY = {
+  // DSA batch 3h
+  'linked-lists/circular-linked-list': {
+    time: 'O(n · k)', space: 'O(n)',
+    run: ({ n, k }) => ({ label: 'pointer moves', measure: counter('pointer moves'), op: '=', formula: '(n − 1) · k', limit: (n - 1) * k, note: `n − 1 = ${n - 1} removals, each k − 1 moves plus one re-link` }),
+  },
+  'stack/applications': {
+    time: 'O(n)', space: 'O(n)',
+    run: ({ array }) => ({ label: 'pushes + pops', measure: (c) => c.pushes + c.pops, op: '≤', formula: '2n', limit: 2 * array.length, note: `every index is pushed once and popped at most once; n = ${array.length}` }),
+  },
+  'stack/infix-postfix-prefix': {
+    time: 'O(n)', space: 'O(n)',
+    run: ({ expr }) => { const n = expr.replace(/\s+/g, '').length; return { label: 'stack operations', measure: counter('stack operations'), op: '≤', formula: '2n', limit: 2 * n, note: `n = ${n} tokens` }; },
+  },
+  'queue/deque': {
+    time: 'O(n)', space: 'O(k)',
+    run: ({ array }) => ({ label: 'deque operations', measure: counter('deque operations'), op: '≤', formula: '3n', limit: 3 * array.length, note: `each index is pushed once and popped at most once (back or front); n = ${array.length}` }),
+  },
   // DSA batch 3g
   'graphs/representation': {
     time: 'neighbours: matrix O(V) · lists O(deg)', space: 'matrix O(V²) · lists O(V + E)',
