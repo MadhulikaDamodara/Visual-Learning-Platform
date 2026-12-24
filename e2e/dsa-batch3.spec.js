@@ -172,3 +172,25 @@ test('batch 3f: bit manipulation', async ({ page }) => {
     expect(r.violations.map((v) => `${url} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
   }
 });
+
+test('batch 3g: graph representation, connected components, Fenwick and segment trees', async ({ page }) => {
+  const cases = {
+    'graphs/representation': 'Lists: 14 entries (O(V + E))',
+    'graphs/connected-components': '3 connected components.',
+    'advanced-trees/fenwick-tree': 'Answer: 11, using O(log n) tree entries',
+    'advanced-trees/segment-tree': '= 20.',
+  };
+  for (const [key, finalText] of Object.entries(cases)) {
+    await page.goto(`/dsa/${key}?tab=visualize`);
+    await page.getByRole('button', { name: 'Jump to last step' }).click();
+    await expect(page.locator('.step-message'), key).toContainText(finalText);
+    await page.getByRole('tab', { name: /Practice/ }).click();
+    await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible();
+  }
+  for (const url of ['/dsa/graphs/representation?tab=visualize', '/dsa/graphs/connected-components?tab=visualize', '/dsa/advanced-trees/fenwick-tree?tab=visualize', '/dsa/advanced-trees/segment-tree?tab=visualize']) {
+    await page.goto(url);
+    await page.getByRole('button', { name: 'Step forward' }).click();
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(r.violations.map((v) => `${url} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
+  }
+});

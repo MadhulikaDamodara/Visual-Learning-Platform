@@ -306,17 +306,22 @@ int main() {
 function shiftMisconceptions({ next, input }) {
   if (next.line !== 'shift') return [];
   const out = [];
-  const { s, before } = next.vars;
-  if (input.dir === 'left' && next.vars.lost) out.push(`Shift ${s}: every bit moves one place left; a 0 enters at bit 0. ${before} → ${before * 2} = ${before} × 2.`); // forgets the fixed width
-  if (input.dir === 'arithmetic' && before < 0) {
-    const logical = ((before & 255) >> 1);
-    out.push(`Shift ${s}: every bit moves one place right; the sign bit (0) is copied into bit 7 and bit 0 (${next.vars.lost}) is dropped. ${before} → ${logical} = ⌊${before} / 2⌋.`); // fills with 0 (logical shift)
+  const { s, before, value: v, lost } = next.vars;
+  if (input.dir === 'left') {
+    if (lost) out.push(`Shift ${s}: every bit moves one place left; a 0 enters at bit 0. ${before} → ${before * 2} = ${before} × 2.`); // forgets the fixed width
+    if (!lost) {
+      out.push(`Shift ${s}: every bit moves one place left; a 0 enters at bit 0. ${before} → ${(before * 2 + 1) & 255} = ${before} × 2.`); // thinks a 1 enters
+      if (before * 4 < 256) out.push(`Shift ${s}: every bit moves one place left; a 0 enters at bit 0. ${before} → ${before * 4} = ${before} × 2.`); // moves two places
+    }
+  } else {
+    const wrongWay = (before & 255) * 2 & 255;
+    out.push(next.message.replace(`→ ${v}`, `→ ${input.dir === 'arithmetic' && wrongWay >= 128 ? wrongWay - 256 : wrongWay}`)); // shifts left instead of right
+    if (before % 2 !== 0) out.push(next.message.replace(`→ ${v}`, `→ ${input.dir === 'arithmetic' ? Math.trunc(before / 2) : v + 1}`)); // rounds toward zero / up
+    if (input.dir === 'arithmetic' && before < 0) {
+      out.push(`Shift ${s}: every bit moves one place right; the sign bit (0) is copied into bit 7 and bit 0 (${lost}) is dropped. ${before} → ${(before & 255) >> 1} = ⌊${before} / 2⌋.`); // fills with 0 (logical shift)
+    }
   }
-  if (input.dir === 'logical' || (input.dir === 'arithmetic' && before >= 0)) {
-    const v = next.vars.value;
-    if (before % 2 !== 0) out.push(next.message.replace(`→ ${v}`, `→ ${v + 1}`)); // rounds up instead of down
-  }
-  return out.filter((m) => m !== next.message);
+  return [...new Set(out)].filter((m) => m !== next.message);
 }
 
 export const shifts = {
@@ -362,6 +367,7 @@ In **two’s complement** an 8-bit pattern with the top bit set represents a neg
       { label: '205 >>> 2 (logical)', input: { dir: 'logical', n: 205, k: 2 } },
       { label: '−20 >> 2 (arithmetic)', input: { dir: 'arithmetic', n: -20, k: 2 } },
       { label: '−7 >> 1 rounds down to −4', input: { dir: 'arithmetic', n: -7, k: 1 } },
+      { label: '−77 >> 3 (three halvings, each rounding down)', input: { dir: 'arithmetic', n: -77, k: 3 } },
     ],
     random: () => ({ dir: 'left', n: Math.floor(Math.random() * 64), k: Math.floor(Math.random() * 4) }),
     validate: ({ dir, n }) => (dir !== 'arithmetic' && n < 0 ? 'Use 0–255 for unsigned shifts (or choose the arithmetic shift for negative numbers).' : dir === 'arithmetic' && n > 127 ? 'Signed 8-bit values go from −128 to 127.' : null),

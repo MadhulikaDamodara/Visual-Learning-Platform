@@ -27,6 +27,23 @@ const perOp = (label = 'operations') => ({
 });
 
 export const COMPLEXITY = {
+  // DSA batch 3g
+  'graphs/representation': {
+    time: 'neighbours: matrix O(V) · lists O(deg)', space: 'matrix O(V²) · lists O(V + E)',
+    run: ({ n, edges, kind }) => ({ label: 'list entries stored', measure: () => (kind === 'directed' ? edges.length : 2 * edges.length), op: '=', formula: kind === 'directed' ? 'E' : '2E', limit: kind === 'directed' ? edges.length : 2 * edges.length, note: `the matrix always has V² = ${n * n} cells` }),
+  },
+  'graphs/connected-components': {
+    time: 'O(V + E)', space: 'O(V)',
+    run: ({ n, edges }) => ({ label: 'edges checked', measure: counter('edges checked'), op: '=', formula: '2E', limit: 2 * edges.length, note: `each undirected edge is seen from both ends; V = ${n}` }),
+  },
+  'advanced-trees/fenwick-tree': {
+    time: 'O(log n) per query or update', space: 'O(n)',
+    run: ({ values }) => { const n = values.length; const lg = Math.floor(Math.log2(n)) + 1; return { label: 'tree nodes touched', measure: counter('tree nodes touched'), op: '≤', formula: '(n + 3)(⌊log₂ n⌋ + 1)', limit: (n + 3) * lg, note: `build = n updates, then at most two queries or one update; n = ${n}` }; },
+  },
+  'advanced-trees/segment-tree': {
+    time: 'O(log n) per query or update', space: 'O(n)',
+    run: ({ values }) => { const n = values.length; const h = Math.ceil(Math.log2(n)) + 1; return { label: 'nodes visited', measure: counter('nodes visited'), op: '≤', formula: '4 · (⌈log₂ n⌉ + 1)', limit: 4 * h, note: `n = ${n}` }; },
+  },
   // DSA batch 3f
   'bit-manipulation/and': {
     time: 'O(1) per operation (one instruction per word)', space: 'O(1)',

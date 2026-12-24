@@ -159,8 +159,8 @@ describe('Converted reading lessons keep mastery honest', () => {
     expect(Object.keys(currentAnswers('arrays/insertion', latest))).toEqual(['ain-mcq-1']);
     expect(masteryFrom(currentAnswers('arrays/insertion', latest), masteryTotal('arrays/insertion')).correct).toBe(1);
     // keys that are not interactive lessons are left untouched
-    const other = { 'graphs/connected-components#0': true };
-    expect(currentAnswers('graphs/connected-components', other)).toEqual(other);
+    const other = { 'graph-algorithms/scc#0': true };
+    expect(currentAnswers('graph-algorithms/scc', other)).toEqual(other);
   });
 });
 
@@ -405,6 +405,54 @@ describe('Batch 3f bit manipulation against independent references', () => {
       // independent: recursive include/exclude count
       const count = (i, rest) => (i === values.length ? (rest === 0 ? 1 : 0) : count(i + 1, rest) + count(i + 1, rest - values[i]));
       expect(b.traceSubsets(values, target).at(-1).vars.count).toBe(count(0, target));
+    }
+  });
+});
+
+describe('Batch 3g tracers against independent references', () => {
+  it('representation: matrix and lists agree with the edge list; components agree with a union-find', async () => {
+    const g = await import('./graphBasics');
+    for (let k = 0; k < 300; k++) {
+      const n = randInt(1, 7);
+      const edges = [];
+      for (let e = 0; e < randInt(0, 8); e++) { const u = randInt(0, n - 1); const v = randInt(0, n - 1); if (u !== v && !edges.some(([a, b]) => (a === u && b === v) || (a === v && b === u))) edges.push([u, v]); }
+      const directed = rng() < 0.5;
+      const q = randInt(0, n - 1);
+      const last = g.traceRepresentation(n, edges, directed, q).at(-1).vars;
+      for (let u = 0; u < n; u++) for (let v = 0; v < n; v++) expect(last.matrix[u][v]).toBe(edges.some(([a, b]) => (a === u && b === v) || (!directed && a === v && b === u)) ? 1 : 0);
+      expect(last.neighbours).toEqual(edges.flatMap(([a, b]) => (a === q ? [b] : !directed && b === q ? [a] : [])).sort((a, b) => a - b));
+      expect(last.entries).toBe(directed ? edges.length : 2 * edges.length);
+      const parent = Array.from({ length: n }, (_, i) => i);
+      const find = (x) => (parent[x] === x ? x : (parent[x] = find(parent[x])));
+      for (const [u, v] of edges) parent[find(u)] = find(v);
+      const roots = new Set(Array.from({ length: n }, (_, i) => find(i)));
+      const comp = g.traceComponents(n, edges).at(-1).vars;
+      expect(comp.count).toBe(roots.size);
+      for (const [u, v] of edges) expect(comp.comp[u]).toBe(comp.comp[v]);
+      for (let u = 0; u < n; u++) for (let v = 0; v < n; v++) expect(comp.comp[u] === comp.comp[v]).toBe(find(u) === find(v));
+    }
+  });
+
+  it('Fenwick and segment tree answers equal naive sums; updates change exactly one element', async () => {
+    const r = await import('./rangeTrees');
+    for (let k = 0; k < 300; k++) {
+      const n = randInt(1, 8);
+      const a = Array.from({ length: n }, () => randInt(-9, 20));
+      const sum = (l, h) => a.slice(l, h + 1).reduce((s, v) => s + v, 0);
+      const x = randInt(1, n); const y = randInt(x, n);
+      expect(r.traceFenwick(a, 'prefix', x).at(-1).vars.result).toBe(sum(0, x - 1));
+      expect(r.traceFenwick(a, 'range', x, y).at(-1).vars.result).toBe(sum(x - 1, y - 1));
+      const d = randInt(-5, 5);
+      const tree = r.traceFenwick(a, 'update', x, d).at(-1).vars.tree;
+      const b = [...a]; b[x - 1] += d;
+      for (let i = 1; i <= n; i++) expect(tree[i - 1]).toBe(b.slice(i - (i & -i), i).reduce((s, v) => s + v, 0));   // definition of tree[i]
+      const l = randInt(0, n - 1); const h = randInt(l, n - 1);
+      expect(r.traceSegmentTree(a, 'query', l, h).at(-1).vars.result).toBe(sum(l, h));
+      const v = randInt(-9, 20);
+      const upd = r.traceSegmentTree(a, 'update', l, v).at(-1).vars;
+      const c = [...a]; c[l] = v;
+      expect(upd.result).toBe(c.reduce((s, z) => s + z, 0));
+      expect(upd.leaves).toEqual(c);
     }
   });
 });

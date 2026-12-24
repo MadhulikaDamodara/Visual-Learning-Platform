@@ -2,6 +2,32 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.19.0] — 2026-12-24 — DSA batch 3g: graph basics and range trees
+
+### Added
+- **Graph representation:** an adjacency matrix and adjacency lists built edge by edge, then the neighbours of a vertex read both ways (V reads vs degree reads).
+- **Connected components:** BFS from every unlabelled vertex.
+- **Fenwick tree:** lowbit ranges; queries walk down, updates walk up; range sum = prefix(r) − prefix(l − 1).
+- **Segment tree:** range-sum queries with inside/outside/split nodes, and point updates.
+- **Correctness tests:**
+  - representation equals the edge list;
+  - components equal a separate union-find;
+  - Fenwick and segment-tree answers equal naive sums;
+  - every Fenwick cell equals its definition after an update.
+
+### Fixed
+- **Shift lesson (batch 3f):** its predict questions existed only for some random inputs, so the fairness test failed about one run in five. It now has realistic wrong options for every direction:
+  - a 1 entering;
+  - shifting two places;
+  - shifting the wrong way;
+  - rounding toward zero.
+  - Verified with 15 repeats for the lesson and 10 for all 67 lessons.
+- **Fenwick wrong options:** limited to wordings that real steps of the same trace use.
+
+### Counts
+- **Lessons:** 67 interactive lessons, 20 covered subtopics, 426 practice questions.
+- **Listings:** 201/201 compile, run and agree.
+
 ## [4.18.0] — 2026-12-24 — DSA batch 3f: bit manipulation
 
 ### Added

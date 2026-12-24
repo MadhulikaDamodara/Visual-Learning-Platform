@@ -19,6 +19,7 @@ export const INTERACTIVE_KEYS = [
   'advanced-dp/bitmask-dp', 'advanced-dp/tree-dp', 'greedy/fractional-knapsack', 'greedy/huffman-coding',
   'strings/pattern-matching', 'string-algorithms/kmp', 'string-algorithms/rabin-karp', 'string-algorithms/z-algorithm',
   'bit-manipulation/and', 'bit-manipulation/xor', 'bit-manipulation/left-shift', 'bit-manipulation/bitmask',
+  'graphs/representation', 'graphs/connected-components', 'advanced-trees/fenwick-tree', 'advanced-trees/segment-tree',
   'graph-algorithms/dijkstra', 'graph-algorithms/bellman-ford', 'graph-algorithms/prims-mst', 'graph-algorithms/floyd-warshall', 'graph-algorithms/kruskals-mst', 'graph-algorithms/union-find',
   'greedy/activity-selection',
   'dp/fibonacci', 'dp/knapsack', 'dp/lcs', 'dp/lis', 'dp/matrix-chain',
@@ -35,6 +36,10 @@ export const INTERACTIVE_KEYS = [
  * these numbers match the real lessons.
  */
 export const QUESTION_COUNTS = {
+  'graphs/representation': 6,
+  'graphs/connected-components': 6,
+  'advanced-trees/fenwick-tree': 6,
+  'advanced-trees/segment-tree': 6,
   'bit-manipulation/and': 6,
   'bit-manipulation/xor': 6,
   'bit-manipulation/left-shift': 6,

@@ -40,6 +40,8 @@ import advancedDp from './advancedDp';
 import greedyMore from './greedyMore';
 import stringMatching from './stringMatching';
 import bits from './bits';
+import graphBasics from './graphBasics';
+import rangeTrees from './rangeTrees';
 
 function withLineHints(lesson) {
   const build = lesson.practice;
@@ -59,7 +61,7 @@ function withLineHints(lesson) {
   };
 }
 
-export const LESSONS = [...arrayBasics, ...sorting, ...searching, ...arrays, ...stack, ...queue, ...linkedList, ...trees, ...graphs, ...dp, ...hashing, ...recursion, ...strings, ...heaps, ...greedy, ...trie, ...doublyLinkedList, ...cycleDetection, ...graphAlgorithms, ...matrixChain, ...primFloyd, ...networkFlow, ...binaryTree, ...stringOperations, ...advancedDp, ...greedyMore, ...stringMatching, ...bits].map(withLineHints);
+export const LESSONS = [...arrayBasics, ...sorting, ...searching, ...arrays, ...stack, ...queue, ...linkedList, ...trees, ...graphs, ...dp, ...hashing, ...recursion, ...strings, ...heaps, ...greedy, ...trie, ...doublyLinkedList, ...cycleDetection, ...graphAlgorithms, ...matrixChain, ...primFloyd, ...networkFlow, ...binaryTree, ...stringOperations, ...advancedDp, ...greedyMore, ...stringMatching, ...bits, ...graphBasics, ...rangeTrees].map(withLineHints);
 
 export const lessonKey = (topicId, subtopicId) => `${topicId}/${subtopicId}`;
 
