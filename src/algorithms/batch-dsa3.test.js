@@ -372,3 +372,39 @@ describe('Batch 3e string matching against independent references', () => {
     }
   });
 });
+
+describe('Batch 3f bit manipulation against independent references', () => {
+  it('bitwise ops, single-bit ops, XOR fold, shifts and subset enumeration agree with arithmetic definitions', async () => {
+    const b = await import('./bits');
+    for (let k = 0; k < 300; k++) {
+      const x = randInt(0, 255); const y = randInt(0, 255); const bit = randInt(0, 7);
+      // bitwise via base-2 arithmetic (no bit operators)
+      const digits = (v) => Array.from({ length: 8 }, (_, i) => Math.floor(v / 2 ** i) % 2);
+      const combine = (f) => digits(x).reduce((s, d, i) => s + f(d, digits(y)[i]) * 2 ** i, 0);
+      expect(b.traceBitwise(x, y, 'and').at(-1).vars.result).toBe(combine((p, q) => p * q));
+      expect(b.traceBitwise(x, y, 'or').at(-1).vars.result).toBe(combine((p, q) => Math.max(p, q)));
+      expect(b.traceBitwise(x, y, 'xor').at(-1).vars.result).toBe(combine((p, q) => (p + q) % 2));
+      const d = digits(x)[bit];
+      expect(b.traceBitOp(x, bit, 'get').at(-1).vars.result).toBe(d);
+      expect(b.traceBitOp(x, bit, 'set').at(-1).vars.result).toBe(x + (1 - d) * 2 ** bit);
+      expect(b.traceBitOp(x, bit, 'clear').at(-1).vars.result).toBe(x - d * 2 ** bit);
+      expect(b.traceBitOp(x, bit, 'toggle').at(-1).vars.result).toBe(d ? x - 2 ** bit : x + 2 ** bit);
+      const s = randInt(0, 4);
+      expect(b.traceShift(x, s, 'left').at(-1).vars.value).toBe((x * 2 ** s) % 256);
+      expect(b.traceShift(x, s, 'logical').at(-1).vars.value).toBe(Math.floor(x / 2 ** s));
+      const signed = x >= 128 ? x - 256 : x;
+      expect(b.traceShift(x, s, 'arithmetic').at(-1).vars.value).toBe(Math.floor(signed / 2 ** s));
+    }
+    for (let k = 0; k < 200; k++) {
+      const pairs = Array.from({ length: randInt(0, 4) }, () => randInt(0, 255));
+      const single = randInt(0, 255);
+      const arr = [...pairs, ...pairs, single].sort(() => rng() - 0.5);
+      expect(b.traceXorFold(arr).at(-1).vars.result).toBe(single);
+      const values = Array.from({ length: randInt(1, 5) }, () => randInt(1, 9));
+      const target = randInt(0, 20);
+      // independent: recursive include/exclude count
+      const count = (i, rest) => (i === values.length ? (rest === 0 ? 1 : 0) : count(i + 1, rest) + count(i + 1, rest - values[i]));
+      expect(b.traceSubsets(values, target).at(-1).vars.count).toBe(count(0, target));
+    }
+  });
+});

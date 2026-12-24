@@ -144,3 +144,31 @@ test('batch 3e: naive matching, KMP, Rabin–Karp and Z-algorithm', async ({ pag
     expect(r.violations.map((v) => `${url} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
   }
 });
+
+test('batch 3f: bit manipulation', async ({ page }) => {
+  const cases = {
+    'bit-manipulation/and': '108 AND 57 = 00101000₂ = 40.',
+    'bit-manipulation/xor': 'XOR of everything = 4',
+    'bit-manipulation/left-shift': 'Result: 104 = 01101000₂.',
+    'bit-manipulation/bitmask': '1 subset sums to 11.',
+  };
+  for (const [key, finalText] of Object.entries(cases)) {
+    await page.goto(`/dsa/${key}?tab=visualize`);
+    await page.getByRole('button', { name: 'Jump to last step' }).click();
+    await expect(page.locator('.step-message'), key).toContainText(finalText);
+    await page.getByRole('tab', { name: /Practice/ }).click();
+    await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible();
+  }
+  await page.goto('/dsa/bit-manipulation/left-shift?tab=visualize');
+  await page.getByLabel('Preset examples').selectOption({ label: '−7 >> 1 rounds down to −4' });
+  await page.getByRole('button', { name: 'Jump to last step' }).click();
+  await expect(page.locator('.step-message')).toContainText('Result: -4');
+  await page.goto('/dsa/bit-manipulation/or');
+  await expect(page.getByRole('link', { name: 'Open AND (&)' })).toHaveAttribute('href', '/dsa/bit-manipulation/and');
+  for (const url of ['/dsa/bit-manipulation/and?tab=visualize', '/dsa/bit-manipulation/bitmask?tab=visualize']) {
+    await page.goto(url);
+    await page.getByRole('button', { name: 'Step forward' }).click();
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(r.violations.map((v) => `${url} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
+  }
+});

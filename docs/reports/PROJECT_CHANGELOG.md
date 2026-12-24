@@ -2,6 +2,23 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.18.0] — 2026-12-24 — DSA batch 3f: bit manipulation
+
+### Added
+- **Bitwise AND, OR, NOT and single-bit operations:** column-by-column AND/OR/XOR, plus get/set/clear/toggle with a one-bit mask. OR is a covered link to this lesson.
+- **XOR tricks:** the single number among pairs, with the missing-number variant as a preset.
+- **Shifts:** left shift with visible overflow; logical and arithmetic right shifts in 8-bit two's complement (−7 >> 1 = −4). Right shift is a covered link here.
+- **Bitmasks:** every subset enumerated by counting 0 … 2ⁿ − 1, with those reaching a target sum marked.
+- **BitsView:** fixed-width binary rows with bit positions.
+- **Correctness tests:** checked against plain arithmetic, with no bit operators in the reference: base-2 digits, × 2ᵏ mod 256, ⌊x / 2ᵏ⌋, and an independent recursive subset count.
+
+### Fixed (before release)
+- **Grammar:** "1 subset sum to 11", caught by the browser test.
+
+### Counts
+- **Lessons:** 63 interactive lessons, 20 covered subtopics, 402 practice questions.
+- **Listings:** 189/189 compile, run and agree.
+
 ## [4.17.0] — 2026-12-24 — DSA batch 3e: string matching
 
 ### Added

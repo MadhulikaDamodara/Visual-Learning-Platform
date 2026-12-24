@@ -27,6 +27,25 @@ const perOp = (label = 'operations') => ({
 });
 
 export const COMPLEXITY = {
+  // DSA batch 3f
+  'bit-manipulation/and': {
+    time: 'O(1) per operation (one instruction per word)', space: 'O(1)',
+    run: ({ op }) => (['and', 'or', 'xor'].includes(op)
+      ? { label: 'bit operations', measure: counter('bit operations'), op: '=', formula: 'w (word size)', limit: 8, note: 'shown bit by bit; the CPU does all 8 (or 64) at once' }
+      : { label: 'bit operations', measure: counter('bit operations'), op: '=', formula: '1', limit: 1, note: 'one mask, one operation' }),
+  },
+  'bit-manipulation/xor': {
+    time: 'O(n)', space: 'O(1)',
+    run: ({ array }) => ({ label: 'XOR operations', measure: counter('XOR operations'), op: '=', formula: 'n', limit: array.length, note: `n = ${array.length}` }),
+  },
+  'bit-manipulation/left-shift': {
+    time: 'O(1)', space: 'O(1)',
+    run: ({ k }) => ({ label: 'shifts', measure: counter('shifts'), op: '=', formula: 'k (shown one place at a time)', limit: k, note: 'the CPU shifts by k in one instruction' }),
+  },
+  'bit-manipulation/bitmask': {
+    time: 'O(2ⁿ · n)', space: 'O(1) per subset',
+    run: ({ values }) => ({ label: 'subsets checked', measure: counter('subsets checked'), op: '=', formula: '2ⁿ', limit: 2 ** values.length, note: `n = ${values.length}` }),
+  },
   // DSA batch 3e
   'strings/pattern-matching': {
     time: 'O((n − m + 1) · m) worst case', space: 'O(1)',
