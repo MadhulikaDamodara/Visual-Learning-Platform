@@ -16,6 +16,7 @@ export const INTERACTIVE_KEYS = [
   'graphs/bfs', 'graphs/dfs', 'graphs/topological-sort', 'graphs/cycle-detection',
   'trie/insert',
   'trees/binary-tree', 'strings/string-operations', 'network-flow/ford-fulkerson',
+  'advanced-dp/bitmask-dp', 'advanced-dp/tree-dp', 'greedy/fractional-knapsack', 'greedy/huffman-coding',
   'graph-algorithms/dijkstra', 'graph-algorithms/bellman-ford', 'graph-algorithms/prims-mst', 'graph-algorithms/floyd-warshall', 'graph-algorithms/kruskals-mst', 'graph-algorithms/union-find',
   'greedy/activity-selection',
   'dp/fibonacci', 'dp/knapsack', 'dp/lcs', 'dp/lis', 'dp/matrix-chain',
@@ -32,6 +33,10 @@ export const INTERACTIVE_KEYS = [
  * these numbers match the real lessons.
  */
 export const QUESTION_COUNTS = {
+  'advanced-dp/bitmask-dp': 6,
+  'advanced-dp/tree-dp': 6,
+  'greedy/fractional-knapsack': 6,
+  'greedy/huffman-coding': 6,
   'graph-algorithms/prims-mst': 6,
   'graph-algorithms/floyd-warshall': 6,
   'network-flow/ford-fulkerson': 6,
@@ -121,6 +126,10 @@ export const COVERED_BY = {
   'trie/search': 'trie/insert',
   'trie/prefix-match': 'trie/insert',
   // DSA batch 3
+  'heap/priority-queue-impl': 'heap/min-heap',
+  'queue/priority-queue': 'heap/min-heap',
+  'heap/max-heap': 'sorting/heap-sort',
+  'recursion/base-case': 'recursion/call-stack',
   'trees/height-depth': 'trees/binary-tree',
   'strings/character-arrays': 'strings/string-operations',
   'network-flow/edmonds-karp': 'network-flow/ford-fulkerson',

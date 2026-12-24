@@ -36,6 +36,8 @@ import primFloyd from './primFloyd';
 import networkFlow from './networkFlow';
 import binaryTree from './binaryTree';
 import stringOperations from './stringOperations';
+import advancedDp from './advancedDp';
+import greedyMore from './greedyMore';
 
 function withLineHints(lesson) {
   const build = lesson.practice;
@@ -55,7 +57,7 @@ function withLineHints(lesson) {
   };
 }
 
-export const LESSONS = [...arrayBasics, ...sorting, ...searching, ...arrays, ...stack, ...queue, ...linkedList, ...trees, ...graphs, ...dp, ...hashing, ...recursion, ...strings, ...heaps, ...greedy, ...trie, ...doublyLinkedList, ...cycleDetection, ...graphAlgorithms, ...matrixChain, ...primFloyd, ...networkFlow, ...binaryTree, ...stringOperations].map(withLineHints);
+export const LESSONS = [...arrayBasics, ...sorting, ...searching, ...arrays, ...stack, ...queue, ...linkedList, ...trees, ...graphs, ...dp, ...hashing, ...recursion, ...strings, ...heaps, ...greedy, ...trie, ...doublyLinkedList, ...cycleDetection, ...graphAlgorithms, ...matrixChain, ...primFloyd, ...networkFlow, ...binaryTree, ...stringOperations, ...advancedDp, ...greedyMore].map(withLineHints);
 
 export const lessonKey = (topicId, subtopicId) => `${topicId}/${subtopicId}`;
 

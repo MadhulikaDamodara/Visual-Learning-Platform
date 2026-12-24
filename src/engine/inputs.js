@@ -143,6 +143,24 @@ export function parseIntervals(raw, { maxItems = 8, maxTime = 24 } = {}) {
   }
   return { value: out };
 }
+/** Knapsack items "60:10, 100:20" = value:weight (DSA batch 3d). */
+export function parseItems(raw, { maxItems = 6, maxValue = 999, maxWeight = 99 } = {}) {
+  const parts = String(raw ?? '').split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
+  if (!parts.length) return { error: 'Enter at least one item, e.g. "60:10" (value:weight).' };
+  if (parts.length > maxItems) return { error: `At most ${maxItems} items.` };
+  const items = [];
+  for (const p of parts) {
+    const m = p.match(/^(\d+)\s*:\s*(\d+)$/);
+    if (!m) return { error: `"${p}" is not an item. Write value:weight, e.g. 60:10.` };
+    const [v, w] = [Number(m[1]), Number(m[2])];
+    if (v < 1 || v > maxValue) return { error: `Values must be between 1 and ${maxValue}.` };
+    if (w < 1 || w > maxWeight) return { error: `Weights must be between 1 and ${maxWeight}.` };
+    items.push([v, w]);
+  }
+  return { value: items };
+}
+export const formatItems = (items) => items.map(([v, w]) => `${v}:${w}`).join(', ');
+
 /** Level-order binary tree "1, 2, 3, null, 5" (DSA batch 3c). null or - means "no node here". */
 export function parseLevelOrder(raw, { maxLength = 15, min = -99, max = 99 } = {}) {
   const items = String(raw ?? '').split(/[,\s]+/).map((s) => s.trim()).filter(Boolean);

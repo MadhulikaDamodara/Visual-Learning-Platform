@@ -20,7 +20,7 @@ test('register validates input, merges guest progress and shows the dashboard', 
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page).toHaveURL(/\/dashboard/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back, Test Student');
-  await expect(page.getByLabel('Summary')).toContainText('1/51');   // guest progress merged
+  await expect(page.getByLabel('Summary')).toContainText('1/55');   // guest progress merged
   await expect(page.getByText(/learning as a guest/)).toHaveCount(0);
 });
 
@@ -61,7 +61,7 @@ test('progress, bookmarks and practice are saved to the account and follow the u
   await b.getByLabel('Password').fill(password);
   await b.getByRole('button', { name: 'Log in' }).click();
   await expect(b).toHaveURL(/\/dashboard/);
-  await expect(b.getByLabel('Summary')).toContainText('2/51');
+  await expect(b.getByLabel('Summary')).toContainText('2/55');
   await expect(b.getByLabel('Summary')).toContainText('100%');
   await expect(b.locator('section.card', { has: b.getByRole('heading', { name: 'Bookmarks' }) })).toContainText('0/1 Knapsack');
   await b.goto('/dsa/dp/knapsack');

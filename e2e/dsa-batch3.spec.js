@@ -95,3 +95,26 @@ test('batch 3c: Prim, Floyd–Warshall, Ford–Fulkerson, binary tree and string
     expect(r.violations.map((v) => `${url} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
   }
 });
+
+test('batch 3d: bitmask DP, tree DP, fractional knapsack and Huffman coding', async ({ page }) => {
+  const cases = {
+    'advanced-dp/bitmask-dp': 'Best tour 0 → 2 → 3 → 1 → 0 costs 80.',
+    'advanced-dp/tree-dp': 'max(T, S) = max(8, 9) = 9.',
+    'greedy/fractional-knapsack': 'Maximum value 240.',
+    'greedy/huffman-coding': '"abracadabra" needs 23 bits instead of 88',
+  };
+  for (const [key, finalText] of Object.entries(cases)) {
+    await page.goto(`/dsa/${key}?tab=visualize`);
+    await page.getByRole('button', { name: 'Jump to last step' }).click();
+    await expect(page.locator('.step-message'), key).toContainText(finalText);
+    await page.getByRole('tab', { name: /Practice/ }).click();
+    await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible();
+  }
+  await page.goto('/dsa/heap/priority-queue-impl');
+  await expect(page.getByRole('link', { name: 'Open Min Heap' })).toHaveAttribute('href', '/dsa/heap/min-heap');
+  for (const url of ['/dsa/advanced-dp/bitmask-dp?tab=visualize', '/dsa/advanced-dp/tree-dp?tab=visualize', '/dsa/greedy/fractional-knapsack?tab=visualize', '/dsa/greedy/huffman-coding?tab=visualize']) {
+    await page.goto(url);
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(r.violations.map((v) => `${url} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
+  }
+});

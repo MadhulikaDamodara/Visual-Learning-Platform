@@ -4,8 +4,8 @@
  * value back into text (for presets and random inputs).
  */
 import {
-  formatDirectedEdges, formatDirectedWeightedEdges, formatEdges, formatLevelOrder, formatIntervals, formatList, formatOps, formatWeightedEdges,
-  parseDirectedEdges, parseDirectedWeightedEdges, parseEdges, parseLevelOrder, parseInteger, parseIntervals, parseIntList, parseOps, parseText, parseWeightedEdges,
+  formatDirectedEdges, formatDirectedWeightedEdges, formatEdges, formatItems, formatLevelOrder, formatIntervals, formatList, formatOps, formatWeightedEdges,
+  parseDirectedEdges, parseDirectedWeightedEdges, parseEdges, parseItems, parseLevelOrder, parseInteger, parseIntervals, parseIntList, parseOps, parseText, parseWeightedEdges,
 } from './inputs';
 
 export const listField = (name, label, limits = {}, help = '') => ({
@@ -69,6 +69,12 @@ export const levelOrderField = (name, label, limits = {}, help = 'Level order, l
   name, label, kind: 'text', help, placeholder: '1, 2, 3, null, 5',
   parse: (raw) => parseLevelOrder(raw, limits),
   format: formatLevelOrder,
+});
+
+export const itemsField = (name, label, limits = {}, help = 'Items as value:weight, e.g. 60:10, 100:20, 120:30') => ({
+  name, label, kind: 'text', help, placeholder: '60:10, 100:20',
+  parse: (raw) => parseItems(raw, limits),
+  format: formatItems,
 });
 
 export const selectField = (name, label, options) => ({

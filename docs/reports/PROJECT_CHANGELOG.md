@@ -2,6 +2,23 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.16.0] — 2026-12-24 — DSA batch 3d: advanced DP and greedy
+
+### Added
+- **Bitmask DP: the travelling salesman (Held–Karp).** The table is indexed by visited set × end city, and the best tour is reconstructed. It is checked against brute force over every tour.
+- **Tree DP:** maximum-weight independent set ("house robber III"), with take and skip values per node and the chosen set highlighted. It is checked against brute force over every subset.
+- **Fractional knapsack:** greedy by value per weight; at most one item is split. It is checked against the best fill over every item order.
+- **Huffman coding:** priority-queue merges, code table and bit count. The tests check that the codes are prefix-free, that encoded text decodes back exactly, and that the bit count equals an independent two-queue Huffman's.
+- **New input:** knapsack items written as `value:weight`.
+- **Covered links:**
+  - priority queue (Queue and Heap topics) → Min Heap;
+  - max-heap → Heap Sort;
+  - base case → the call-stack lesson.
+
+### Counts
+- **Lessons:** 55 interactive lessons, 14 covered subtopics, 354 practice questions.
+- **Listings:** 165/165 compile, run and agree.
+
 ## [4.15.0] — 2026-12-24 — DSA batch 3c: MSTs, all-pairs paths, max flow; last reading lessons converted
 
 ### Added

@@ -27,6 +27,23 @@ const perOp = (label = 'operations') => ({
 });
 
 export const COMPLEXITY = {
+  // DSA batch 3d
+  'advanced-dp/bitmask-dp': {
+    time: 'O(2ⁿ · n²)', space: 'O(2ⁿ · n)',
+    run: ({ edges }) => { const n = Math.max(...edges.flatMap(([u, v]) => [u, v])) + 1; return { label: 'transitions', measure: counter('transitions'), op: '≤', formula: '2ⁿ · n²', limit: 2 ** n * n * n, note: `n = ${n} cities (brute force would try ${[...Array(Math.max(0, n - 1)).keys()].reduce((p, k) => p * (k + 1), 1)} orders)` }; },
+  },
+  'advanced-dp/tree-dp': {
+    time: 'O(n)', space: 'O(n)',
+    run: ({ values }) => { const n = values.filter((v) => v !== null).length; return { label: 'nodes visited', measure: counter('nodes visited'), op: '≤', formula: 'n', limit: n, note: `each node once (n = ${n} values)` }; },
+  },
+  'greedy/fractional-knapsack': {
+    time: 'O(n log n)', space: 'O(n)',
+    run: ({ items }) => ({ label: 'items considered', measure: counter('items considered'), op: '≤', formula: 'n', limit: items.length, note: `after sorting; n = ${items.length}` }),
+  },
+  'greedy/huffman-coding': {
+    time: 'O(k log k) to build · O(n) to encode', space: 'O(k)',
+    run: ({ text }) => { const k = new Set(text).size; return { label: 'merges', measure: counter('merges'), op: '=', formula: 'k − 1', limit: Math.max(0, k - 1), note: `k = ${k} distinct characters` }; },
+  },
   // DSA batch 3c
   'graph-algorithms/prims-mst': {
     time: 'O(V²) with an array · O(E log V) with a heap', space: 'O(V)',

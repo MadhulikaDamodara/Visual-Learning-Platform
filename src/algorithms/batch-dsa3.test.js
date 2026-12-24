@@ -255,3 +255,89 @@ describe('Ford–Fulkerson cancellation preset', () => {
     expect(steps.at(-1).vars.maxFlow).toBe(2);
   });
 });
+
+describe('Batch 3d tracers against independent references', () => {
+  it('Held–Karp TSP equals brute force over all tours', async () => {
+    const { traceTsp } = await import('./advancedDp');
+    const perms = (a) => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])));
+    for (let k = 0; k < 150; k++) {
+      const n = randInt(2, 5);
+      const edges = [];
+      for (let u = 0; u < n; u++) for (let v = u + 1; v < n; v++) if (rng() < 0.85) edges.push([u, v, randInt(1, 20)]);
+      if (!edges.length || Math.max(...edges.flatMap(([u, v]) => [u, v])) !== n - 1) edges.push([0, n - 1, randInt(1, 20)]);
+      const w = (a, b) => edges.find(([u, v]) => (u === a && v === b) || (u === b && v === a))?.[2] ?? Infinity;
+      let best = Infinity;
+      for (const p of perms(Array.from({ length: n - 1 }, (_, i) => i + 1))) {
+        const tour = [0, ...p, 0];
+        best = Math.min(best, tour.slice(1).reduce((s, c, i) => s + w(tour[i], c), 0));
+      }
+      const v = traceTsp(edges).at(-1).vars;
+      expect(v.cost ?? Infinity).toBe(best);
+      if (v.tour) expect(v.tour.slice(1).reduce((s, c, i) => s + w(v.tour[i], c), 0)).toBe(best);
+    }
+  });
+
+  it('tree independent set equals brute force over all subsets', async () => {
+    const { traceTreeIndependentSet } = await import('./advancedDp');
+    const { buildLevelOrder } = await import('./binaryTree');
+    for (let k = 0; k < 200; k++) {
+      const values = Array.from({ length: randInt(1, 11) }, (_, i) => (i > 0 && rng() < 0.25 ? null : randInt(1, 20)));
+      const root = buildLevelOrder(values);
+      const nodes = []; const parent = new Map();
+      const walk = (x, p) => { if (!x) return; nodes.push(x); parent.set(x, p); walk(x.left, x); walk(x.right, x); };
+      walk(root, null);
+      let best = 0;
+      for (let mask = 0; mask < 1 << nodes.length; mask++) {
+        const chosen = new Set(nodes.filter((_, i) => mask & (1 << i)));
+        if ([...chosen].some((x) => chosen.has(parent.get(x)))) continue;
+        best = Math.max(best, [...chosen].reduce((s, x) => s + x.val, 0));
+      }
+      const steps = traceTreeIndependentSet(values);
+      expect(steps.at(-1).vars.best).toBe(best);
+      const picked = Object.entries(steps.at(-1).state.marks).filter(([, m]) => m === 'found').map(([id]) => Number(id));
+      const byId = new Map(nodes.map((x) => [x.id, x]));
+      expect(picked.reduce((s, id) => s + byId.get(id).val, 0)).toBe(best);
+      expect(picked.some((id) => picked.includes(parent.get(byId.get(id))?.id))).toBe(false);
+    }
+  });
+
+  it('fractional knapsack equals the best fill over every item order', async () => {
+    const { traceFractionalKnapsack } = await import('./greedyMore');
+    const perms = (a) => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])));
+    for (let k = 0; k < 200; k++) {
+      const items = Array.from({ length: randInt(1, 5) }, () => [randInt(1, 60), randInt(1, 20)]);
+      const cap = randInt(1, 40);
+      let best = 0;
+      for (const p of perms(items.map((_, i) => i))) {
+        let room = cap; let v = 0;
+        for (const i of p) { const take = Math.min(room, items[i][1]); v += items[i][0] * (take / items[i][1]); room -= take; }
+        best = Math.max(best, v);
+      }
+      expect(traceFractionalKnapsack(items, cap).at(-1).vars.total).toBeCloseTo(best, 9);
+    }
+  });
+
+  it('Huffman: prefix-free, decodes the text, and its cost equals an independent two-queue Huffman', async () => {
+    const { traceHuffman } = await import('./greedyMore');
+    for (let k = 0; k < 300; k++) {
+      const text = Array.from({ length: randInt(1, 24) }, () => 'aaabbcdef '[randInt(0, 9)]).join('');
+      const { bits, codes } = traceHuffman(text).at(-1).vars;
+      const list = Object.values(codes);
+      for (const a of list) for (const b of list) if (a !== b) expect(b.startsWith(a)).toBe(false);
+      const encoded = [...text].map((c) => codes[c]).join('');
+      expect(encoded.length).toBe(bits);
+      const inverse = Object.fromEntries(Object.entries(codes).map(([c, code]) => [code, c]));
+      let out = ''; let cur = '';
+      for (const bit of encoded) { cur += bit; if (inverse[cur] !== undefined) { out += inverse[cur]; cur = ''; } }
+      expect(out).toBe(text);
+      // independent: two-queue Huffman on the sorted frequencies (cost = Σ merged weights)
+      const freq = Object.values([...text].reduce((m, c) => ({ ...m, [c]: (m[c] ?? 0) + 1 }), {})).sort((a, b) => a - b);
+      if (freq.length > 1) {
+        const q1 = [...freq]; const q2 = []; let cost = 0;
+        const pop = () => (q2.length && (!q1.length || q2[0] < q1[0]) ? q2.shift() : q1.shift());
+        while (q1.length + q2.length > 1) { const s = pop() + pop(); cost += s; q2.push(s); }
+        expect(bits).toBe(cost);
+      }
+    }
+  });
+});

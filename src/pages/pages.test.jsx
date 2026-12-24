@@ -56,8 +56,9 @@ describe('pages', () => {
   it('topic page lists every subtopic with its status', () => {
     render(<MemoryRouter initialEntries={['/dsa/queue']}><AuthProvider><ProgressProvider><Routes><Route path="/dsa/:topicId" element={<TopicPage />} /></Routes></ProgressProvider></AuthProvider></MemoryRouter>);
     expect(screen.getByRole('heading', { level: 1, name: 'Queue' })).toBeInTheDocument();
-    expect(screen.getAllByText('Interactive')).toHaveLength(2);
-    expect(screen.getAllByText('Planned')).toHaveLength(2);
+    expect(screen.getAllByText('Interactive')).toHaveLength(2);   // simple and circular queue
+    expect(screen.getAllByText('Covered')).toHaveLength(1);       // priority queue → Min Heap
+    expect(screen.getAllByText('Planned')).toHaveLength(1);       // deque
   });
 
   it('dashboard explains guest mode', () => {
