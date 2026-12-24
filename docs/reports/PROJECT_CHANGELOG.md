@@ -2,6 +2,29 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.17.0] — 2026-12-24 — DSA batch 3e: string matching
+
+### Added
+- **Naive pattern matching** (the baseline that shows the wasted work).
+- **KMP:** the prefix function (lps) is built step by step, then a single pass over the text. A test checks it stays within 2n + 2m comparisons.
+- **Rabin–Karp:** rolling hash (base 256, modulus 101); collisions are shown as spurious hits.
+  - The preset "ju" vs "ab" is a real collision, checked by computing both hashes.
+  - A test runs it with modulus 3 to force many collisions.
+- **Z-algorithm** on pattern + "$" + text, with the reused Z-box made visible.
+- **Correctness tests:** all four find exactly the occurrences `String.indexOf` finds (400 random cases). The prefix function and Z-array match their brute-force definitions.
+- **String view:** the pattern is aligned under the text at each shift, with number rows for lps and Z.
+- **Covered links:**
+  - linked-list insertion and deletion → Singly Linked List;
+  - trie autocomplete → the trie lesson;
+  - divide-and-conquer binary search → Binary Search.
+
+### Fixed (before release)
+- **A false collision claim:** my first draft said "xb" collides with "ab" modulo 101. It does not (13 vs 84), and the question's computed check caught it. It was replaced by a verified collision.
+
+### Counts
+- **Lessons:** 59 interactive lessons, 18 covered subtopics, 378 practice questions.
+- **Listings:** 177/177 compile, run and agree.
+
 ## [4.16.0] — 2026-12-24 — DSA batch 3d: advanced DP and greedy
 
 ### Added

@@ -341,3 +341,34 @@ describe('Batch 3d tracers against independent references', () => {
     }
   });
 });
+
+describe('Batch 3e string matching against independent references', () => {
+  const occurrences = (text, p) => { const out = []; for (let i = text.indexOf(p); i !== -1; i = text.indexOf(p, i + 1)) out.push(i); return out; };
+  const randStr = (alpha, lo, hi) => Array.from({ length: randInt(lo, hi) }, () => alpha[randInt(0, alpha.length - 1)]).join('');
+  it('naive, KMP, Rabin–Karp and Z find exactly the occurrences String.indexOf finds', async () => {
+    const m = await import('./stringMatching');
+    for (let k = 0; k < 400; k++) {
+      const p = randStr(k % 2 ? 'ab' : 'abc', 1, 4);
+      const text = randStr(k % 2 ? 'ab' : 'abc', p.length, 18);
+      const ref = occurrences(text, p);
+      expect(m.traceNaiveMatch(text, p).at(-1).vars.matches, `naive ${text}/${p}`).toEqual(ref);
+      expect(m.traceKmp(text, p).at(-1).vars.matches, `kmp ${text}/${p}`).toEqual(ref);
+      expect(m.traceRabinKarp(text, p).at(-1).vars.matches, `rk ${text}/${p}`).toEqual(ref);
+      expect(m.traceRabinKarp(text, p, 3).at(-1).vars.matches, `rk mod 3 ${text}/${p}`).toEqual(ref);   // many collisions, still correct
+      expect(m.traceZ(text, p).at(-1).vars.matches, `z ${text}/${p}`).toEqual(ref);
+    }
+  });
+  it('prefix function and Z array equal brute-force definitions; KMP stays within 2n + 2m comparisons', async () => {
+    const m = await import('./stringMatching');
+    for (let k = 0; k < 300; k++) {
+      const p = randStr('aab', 1, 8);
+      const lps = p.split('').map((_, i) => { let best = 0; for (let len = 1; len <= i; len++) if (p.slice(0, len) === p.slice(i - len + 1, i + 1)) best = len; return best; });
+      expect(m.prefixFunction(p)).toEqual(lps);
+      const text = randStr('ab', 1, 16);
+      const s = `${p}$${text}`;
+      const z = s.split('').map((_, i) => { if (i === 0) return 0; let q = 0; while (i + q < s.length && s[q] === s[i + q]) q++; return q; });
+      expect(m.traceZ(text, p).at(-1).vars.z).toEqual(z);
+      expect(m.traceKmp(text, p).at(-1).counters['character comparisons']).toBeLessThanOrEqual(2 * text.length + 2 * p.length);
+    }
+  });
+});

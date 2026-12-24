@@ -524,7 +524,7 @@ export function BacktrackView({ state }) {
 
 // ── String tape with pointers, plus an optional character-count table ───────
 export function StringView({ state }) {
-  const { chars, marks = {}, pointers = {}, counts, result, label = 'String', second, note } = state;
+  const { chars, marks = {}, pointers = {}, counts, result, label = 'String', second, note, arrays = [] } = state;
   const at = (i) => Object.entries(pointers).filter(([, p]) => p === i).map(([n]) => n);
   return (
     <div className="struct-row" style={{ flexDirection: 'column', alignItems: 'center' }}>
@@ -543,12 +543,22 @@ export function StringView({ state }) {
         <div>
           <div className="slot-label">{second.label}</div>
           <div className="tape" role="list" aria-label={`${second.label}: ${second.chars.join('')}`}>
+            {Array.from({ length: second.offset ?? 0 }, (_, k) => <span key={`pad${k}`} className="t is-pad" aria-hidden="true" />)}
             {second.chars.length ? second.chars.map((c, i) => (
               <span key={i} role="listitem" className={`t${second.marks?.[i] ? ` mark-${second.marks[i]}` : ''}`} aria-label={`position ${i}: ${c === ' ' ? 'space' : c}`}>{c === ' ' ? '␣' : c}</span>
             )) : <span className="muted small">(empty string)</span>}
           </div>
         </div>
       )}
+      {arrays.map((arr) => (
+        <div key={arr.label}>
+          <div className="slot-label">{arr.label}</div>
+          <div className="tape" role="list" aria-label={`${arr.label}: ${arr.values.map((v) => v ?? 'not computed').join(', ')}`}>
+            {Array.from({ length: arr.offset ?? 0 }, (_, k) => <span key={`pad${k}`} className="t is-pad" aria-hidden="true" />)}
+            {arr.values.map((v, i) => <span key={i} role="listitem" className={`t${arr.marks?.[i] ? ` mark-${arr.marks[i]}` : ''}`}>{v ?? ''}</span>)}
+          </div>
+        </div>
+      ))}
       {note && <p className="view-note">{note}</p>}
       {counts && (
         <div className="list-block">

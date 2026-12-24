@@ -27,6 +27,23 @@ const perOp = (label = 'operations') => ({
 });
 
 export const COMPLEXITY = {
+  // DSA batch 3e
+  'strings/pattern-matching': {
+    time: 'O((n − m + 1) · m) worst case', space: 'O(1)',
+    run: ({ text, pattern }) => ({ label: 'character comparisons', measure: counter('character comparisons'), op: '≤', formula: '(n − m + 1) · m', limit: (text.length - pattern.length + 1) * pattern.length, note: `n = ${text.length}, m = ${pattern.length}` }),
+  },
+  'string-algorithms/kmp': {
+    time: 'O(n + m)', space: 'O(m)',
+    run: ({ text, pattern }) => ({ label: 'character comparisons', measure: counter('character comparisons'), op: '≤', formula: '2n + 2m', limit: 2 * text.length + 2 * pattern.length, note: `n = ${text.length}, m = ${pattern.length}` }),
+  },
+  'string-algorithms/rabin-karp': {
+    time: 'O(n + m) expected · O(n · m) worst', space: 'O(1)',
+    run: ({ text, pattern }) => ({ label: 'hash comparisons', measure: counter('hash comparisons'), op: '=', formula: 'n − m + 1', limit: text.length - pattern.length + 1, note: 'one per window; characters are checked only when hashes agree' }),
+  },
+  'string-algorithms/z-algorithm': {
+    time: 'O(n + m)', space: 'O(n + m)',
+    run: ({ text, pattern }) => { const L = text.length + pattern.length + 1; return { label: 'character comparisons', measure: counter('character comparisons'), op: '≤', formula: '2(n + m + 1)', limit: 2 * L, note: `|S| = ${L}` }; },
+  },
   // DSA batch 3d
   'advanced-dp/bitmask-dp': {
     time: 'O(2ⁿ · n²)', space: 'O(2ⁿ · n)',

@@ -17,6 +17,7 @@ export const INTERACTIVE_KEYS = [
   'trie/insert',
   'trees/binary-tree', 'strings/string-operations', 'network-flow/ford-fulkerson',
   'advanced-dp/bitmask-dp', 'advanced-dp/tree-dp', 'greedy/fractional-knapsack', 'greedy/huffman-coding',
+  'strings/pattern-matching', 'string-algorithms/kmp', 'string-algorithms/rabin-karp', 'string-algorithms/z-algorithm',
   'graph-algorithms/dijkstra', 'graph-algorithms/bellman-ford', 'graph-algorithms/prims-mst', 'graph-algorithms/floyd-warshall', 'graph-algorithms/kruskals-mst', 'graph-algorithms/union-find',
   'greedy/activity-selection',
   'dp/fibonacci', 'dp/knapsack', 'dp/lcs', 'dp/lis', 'dp/matrix-chain',
@@ -33,6 +34,10 @@ export const INTERACTIVE_KEYS = [
  * these numbers match the real lessons.
  */
 export const QUESTION_COUNTS = {
+  'strings/pattern-matching': 6,
+  'string-algorithms/kmp': 6,
+  'string-algorithms/rabin-karp': 6,
+  'string-algorithms/z-algorithm': 6,
   'advanced-dp/bitmask-dp': 6,
   'advanced-dp/tree-dp': 6,
   'greedy/fractional-knapsack': 6,
@@ -126,6 +131,10 @@ export const COVERED_BY = {
   'trie/search': 'trie/insert',
   'trie/prefix-match': 'trie/insert',
   // DSA batch 3
+  'linked-lists/insertion': 'linked-lists/singly-linked-list',
+  'linked-lists/deletion': 'linked-lists/singly-linked-list',
+  'trie/autocomplete': 'trie/insert',
+  'divide-conquer/binary-search-dc': 'searching-algos/binary-search',
   'heap/priority-queue-impl': 'heap/min-heap',
   'queue/priority-queue': 'heap/min-heap',
   'heap/max-heap': 'sorting/heap-sort',

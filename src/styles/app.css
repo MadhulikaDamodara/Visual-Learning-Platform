@@ -620,3 +620,6 @@ kbd { color: var(--text-2); background: #f3f4f6; border: 1px solid var(--border-
 
 /* Empty memory slots (DSA batch 3b) */
 .array-row .cell.is-empty .box { border-style: dashed; background: transparent; }
+
+/* Alignment padding in string tapes (DSA batch 3e) */
+.tape .t.is-pad { visibility: hidden; }

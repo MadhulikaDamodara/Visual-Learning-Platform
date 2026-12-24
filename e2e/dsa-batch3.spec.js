@@ -118,3 +118,29 @@ test('batch 3d: bitmask DP, tree DP, fractional knapsack and Huffman coding', as
     expect(r.violations.map((v) => `${url} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
   }
 });
+
+test('batch 3e: naive matching, KMP, Rabin–Karp and Z-algorithm', async ({ page }) => {
+  const cases = {
+    'strings/pattern-matching': '"abra" occurs at indices 0, 7.',
+    'string-algorithms/kmp': 'Found at indices 0, 7, 9 with one pass over the text.',
+    'string-algorithms/rabin-karp': 'Matches at 4; 0 spurious hits.',
+    'string-algorithms/z-algorithm': 'Z equals 3 at text indices 1, 4, 7',
+  };
+  for (const [key, finalText] of Object.entries(cases)) {
+    await page.goto(`/dsa/${key}?tab=visualize`);
+    await page.getByRole('button', { name: 'Jump to last step' }).click();
+    await expect(page.locator('.step-message'), key).toContainText(finalText);
+    await page.getByRole('tab', { name: /Practice/ }).click();
+    await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible();
+  }
+  await page.goto('/dsa/string-algorithms/rabin-karp?tab=visualize');
+  await page.getByLabel('Preset examples').selectOption({ label: 'A spurious hit: "ju" collides with "ab"' });
+  await page.getByRole('button', { name: 'Jump to last step' }).click();
+  await expect(page.locator('.step-message')).toContainText('Matches at 3; 1 spurious hit.');
+  for (const url of ['/dsa/string-algorithms/kmp?tab=visualize', '/dsa/string-algorithms/z-algorithm?tab=visualize', '/dsa/strings/pattern-matching?tab=visualize']) {
+    await page.goto(url);
+    await page.getByRole('button', { name: 'Step forward' }).click();
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(r.violations.map((v) => `${url} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
+  }
+});
