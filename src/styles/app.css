@@ -244,13 +244,16 @@ input[aria-invalid="true"] { border-color: var(--red); }
 
 /* ── Visualizer ───────────────────────────────────────────────────────── */
 .viz { display: grid; gap: 1rem; }
-.viz-input { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.1rem; display: grid; gap: .7rem; }
+.viz-input { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; min-width: 0; }
 .viz-fields { display: flex; flex-wrap: wrap; gap: .8rem; }
-.viz-fields .field { flex: 1 1 220px; }
+.viz-fields .field { flex: 1 1 220px; min-width: 0; }
+.viz-fields .field input, .viz-fields .field select { min-width: 0; width: 100%; box-sizing: border-box; }
+.field-label, .field-help { overflow-wrap: anywhere; }
 .field { display: grid; gap: .25rem; }
 .field-label { font-weight: 600; font-size: .88rem; }
 .field-help { font-size: .78rem; color: var(--text-3); }
 .viz-input-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.viz-input-actions .preset-select { max-width: 100%; min-width: 0; text-overflow: ellipsis; } /* long preset labels must not widen the page on phones (audit D-A5) */
 .preset-select { padding: .38rem .6rem; font-size: .85rem; }
 .viz-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .viz-main { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem; display: grid; gap: .8rem; min-width: 0; }
@@ -336,7 +339,7 @@ kbd { color: var(--text-2); background: #f3f4f6; border: 1px solid var(--border-
 .tree-edge { stroke: #93c5fd; stroke-width: 2; }
 :where(.tree-node) { --c: #2563eb; --bg-m: #eff6ff; }
 .tree-node circle { fill: var(--bg-m); stroke: var(--c); stroke-width: 2.5; transition: fill .2s; }
-.tree-node text { font-family: var(--font); font-weight: 700; font-size: 13px; fill: var(--c); }
+.tree-node text { font-family: var(--font); font-weight: 700; font-size: 13px; fill: color-mix(in srgb, var(--c) 55%, #000); }
 .tree-node .tree-sub { font-size: 10px; font-weight: 500; fill: var(--text-3); }
 .heap-view { display: grid; gap: .8rem; }
 .tree-empty { text-align: center; padding: 2rem; }
@@ -444,7 +447,7 @@ kbd { color: var(--text-2); background: #f3f4f6; border: 1px solid var(--border-
 
 /* ── Responsive ───────────────────────────────────────────────────────── */
 @media (max-width: 1100px) {
-  .viz-grid { grid-template-columns: 1fr; }
+  .viz-grid { grid-template-columns: minmax(0, 1fr); }
   .complexity-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 960px) {

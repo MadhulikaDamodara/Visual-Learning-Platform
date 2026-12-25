@@ -346,7 +346,7 @@ bool isAnagram(const string& a, const string& b) {
 
 int main() {
     for (auto& [c, n] : frequencies("mississippi")) cout << c << "=" << n << " ";
-    cout << "\\n" << isAnagram("listen", "silent") << isAnagram("aab", "abb") << isAnagram("apple", "ape") << "\\n";
+    cout << "\\n" << boolalpha << isAnagram("listen", "silent") << " " << isAnagram("aab", "abb") << " " << isAnagram("apple", "ape") << "\\n";
     return 0;
 }`,
     java: `import java.util.HashMap;

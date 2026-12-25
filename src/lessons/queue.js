@@ -318,7 +318,7 @@ for v in (10, 20, 30):
 print(cq.dequeue(), cq.dequeue())
 for v in (40, 50, 60):
     cq.enqueue(v)
-print(cq.buf, cq.front, cq.size)`,
+print(cq.dequeue())   # same output as the C++ and Java versions: 30`,
     cpp: `#include <iostream>
 #include <stdexcept>
 #include <vector>

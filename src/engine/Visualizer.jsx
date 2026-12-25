@@ -36,6 +36,7 @@ export default function Visualizer({ lesson }) {
   }, [v, input]);
 
   const player = usePlayer(steps);
+  const restartPlayer = player.reset;
   const step = player.step;
   const run = useMemo(() => describeRun(v.complexity, input, steps.at(-1)), [v.complexity, input, steps]);
 
@@ -82,12 +83,14 @@ export default function Visualizer({ lesson }) {
     if (problem) { setError(problem); return; }
     setError('');
     setInput(next);
-  }, [drafts, v]);
+    restartPlayer(); // loading an input always restarts at step 1, even if it equals the current one (audit D-A4)
+  }, [drafts, v, restartPlayer]);
 
   const load = (value) => {
     setDrafts(formatAll(v.fields, value));
     setError('');
     setInput(value);
+    restartPlayer();
   };
 
   const onKeyDown = (e) => {

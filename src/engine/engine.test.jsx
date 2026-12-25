@@ -180,6 +180,22 @@ describe('<Visualizer>', () => {
   });
 });
 
+describe('<Visualizer> loading an input (DSA execution audit D-A4)', () => {
+  it('choosing a preset restarts at step 1 even when it equals the current input', async () => {
+    const user = userEvent.setup();
+    const lesson = { ...bubbleSort, visual: { ...bubbleSort.visual, presets: [{ label: 'Same as default', input: bubbleSort.visual.defaults }] } };
+    render(<Visualizer lesson={lesson} />);
+    const first = document.querySelector('.step-message').textContent;
+    await user.click(screen.getByRole('button', { name: 'Jump to last step' }));
+    expect(document.querySelector('.step-message').textContent).not.toBe(first);
+    await user.selectOptions(screen.getByLabelText('Preset examples'), '0');
+    expect(document.querySelector('.step-message').textContent).toBe(first);
+    await user.click(screen.getByRole('button', { name: 'Jump to last step' }));
+    await user.click(screen.getByRole('button', { name: 'Apply input' }));
+    expect(document.querySelector('.step-message').textContent).toBe(first);
+  });
+});
+
 describe('<CodePanel>', () => {
   it('switches language and keeps the matching line highlighted', async () => {
     const user = userEvent.setup();
