@@ -2,6 +2,28 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.22.0] — 2026-12-25 — DSA milestone A: advanced trees
+
+### Added
+- **Lowest common ancestor:** binary lifting; equalise the depths by bits, then jump both nodes. Binary lifting is now a covered link to this lesson.
+- **AVL tree:** LL/RR/LR/RL rotations with balance factors.
+- **Red-black tree:** recolouring and rotations by uncle colour, with red/black node colours that keep text readable.
+- **Sparse table:** range minimum in O(1) with two overlapping blocks.
+- **Heavy-light decomposition:** heavy chains and path sums by chain segments.
+- **TreeView:** a general rooted tree or forest drawn from a parent array.
+- **Correctness tests:**
+  - LCA against naive climbing;
+  - AVL and red-black against their full invariants plus key-set equality, including sorted inserts;
+  - sparse table against `Math.min`;
+  - HLD against naive path sums, with at most 2⌊log₂ n⌋ + 2 chain segments.
+
+### Fixed (before release)
+- **A wrong answer key:** my first HLD question claimed the path sum was 28. Its computed check rejected it; the real sum is 32.
+
+### Counts
+- **Lessons:** 80 interactive lessons, 21 covered subtopics, 504 practice questions.
+- **Listings:** 240/240 compile, run and agree.
+
 ## [4.21.0] — 2026-12-24 — DSA batch 3i: hashing applications, recursion trees, job sequencing
 
 ### Added

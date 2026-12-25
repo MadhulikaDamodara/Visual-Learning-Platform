@@ -1,0 +1,29 @@
+// DSA advanced phase: every new lesson reaches its textbook result, has practice, and passes an axe scan mid-run.
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+async function checkLessons(page, cases) {
+  for (const [key, finalText] of Object.entries(cases)) {
+    await page.goto(`/dsa/${key}?tab=visualize`);
+    await page.getByRole('button', { name: 'Step forward' }).click();
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(r.violations.map((v) => `${key} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
+    await page.getByRole('button', { name: 'Reset' }).click();
+    await page.getByRole('button', { name: 'Jump to last step' }).click();
+    await expect(page.locator('.step-message'), key).toContainText(finalText);
+    await page.getByRole('tab', { name: /Practice/ }).click();
+    await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible();
+  }
+}
+
+test('milestone A: advanced trees', async ({ page }) => {
+  await checkLessons(page, {
+    'trees/lca': 'LCA(6, 9) = parent(',
+    'trees/avl-tree': '6 keys, height 3',
+    'trees/red-black-tree': 'All rules hold.',
+    'advanced-trees/sparse-table': 'every later query reads just 2 cells',
+    'advanced-trees/hld': 'Path sum from 9 to 8 = 32',
+  });
+  await page.goto('/dsa/advanced-techniques/binary-lifting');
+  await expect(page.getByRole('link', { name: 'Open Lowest Common Ancestor' })).toHaveAttribute('href', '/dsa/trees/lca');
+});

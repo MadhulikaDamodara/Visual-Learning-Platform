@@ -22,6 +22,7 @@ export const INTERACTIVE_KEYS = [
   'graphs/representation', 'graphs/connected-components', 'advanced-trees/fenwick-tree', 'advanced-trees/segment-tree',
   'linked-lists/circular-linked-list', 'stack/applications', 'stack/infix-postfix-prefix', 'queue/deque',
   'hashing/hash-maps', 'hashing/hash-sets', 'recursion/recursion-tree', 'greedy/job-scheduling',
+  'trees/lca', 'trees/avl-tree', 'trees/red-black-tree', 'advanced-trees/sparse-table', 'advanced-trees/hld',
   'graph-algorithms/dijkstra', 'graph-algorithms/bellman-ford', 'graph-algorithms/prims-mst', 'graph-algorithms/floyd-warshall', 'graph-algorithms/kruskals-mst', 'graph-algorithms/union-find',
   'greedy/activity-selection',
   'dp/fibonacci', 'dp/knapsack', 'dp/lcs', 'dp/lis', 'dp/matrix-chain',
@@ -38,6 +39,11 @@ export const INTERACTIVE_KEYS = [
  * these numbers match the real lessons.
  */
 export const QUESTION_COUNTS = {
+  'trees/lca': 6,
+  'trees/avl-tree': 6,
+  'trees/red-black-tree': 6,
+  'advanced-trees/sparse-table': 6,
+  'advanced-trees/hld': 6,
   'hashing/hash-maps': 6,
   'hashing/hash-sets': 6,
   'recursion/recursion-tree': 6,
@@ -150,6 +156,8 @@ export const masteryTotal = (key) => (QUESTION_COUNTS[key] ?? 0) + (EXERCISE_COU
 export const COVERED_BY = {
   'trie/search': 'trie/insert',
   'trie/prefix-match': 'trie/insert',
+  // DSA advanced phase
+  'advanced-techniques/binary-lifting': 'trees/lca',
   // DSA batch 3
   'bit-manipulation/or': 'bit-manipulation/and',
   'bit-manipulation/right-shift': 'bit-manipulation/left-shift',

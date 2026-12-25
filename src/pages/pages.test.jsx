@@ -43,8 +43,11 @@ describe('pages', () => {
     app('/dsa');
     expect(screen.getAllByRole('article').length).toBeGreaterThan(5);
     await user.click(screen.getByRole('button', { name: 'Competitive' }));
-    // Among the competitive topics only Network Flow has a lesson (Ford–Fulkerson)
-    expect(screen.getAllByRole('article')).toHaveLength(1);
+    // "Available now" shows exactly the competitive topics with at least one interactive or covered subtopic
+    const { CURRICULUM, lessonStatus } = await import('../data/catalog');
+    const expected = CURRICULUM.filter((t) => t.level === 'competitive' && t.subtopics.some((x) => lessonStatus(t.id, x.id) !== 'planned')).length;
+    expect(expected).toBeGreaterThan(0);
+    expect(screen.getAllByRole('article')).toHaveLength(expected);
     await user.click(screen.getByRole('button', { name: 'All levels' }));
     await user.type(screen.getByRole('searchbox'), 'heap sort');
     expect(screen.getAllByRole('article')).toHaveLength(1);

@@ -1,0 +1,56 @@
+# DSA curriculum completion tracker
+
+Baseline for the advanced phase: `8b414f0` — 134 subtopics: 75 interactive, 20 covered, **39 planned**.
+
+Every planned subtopic becomes either a full interactive lesson or, only where another lesson genuinely teaches it, a
+**covered** link to that lesson. Each new algorithm is checked against an independent reference implementation on random
+and boundary inputs; every code listing (Python, C++, Java) is compiled, run and compared.
+
+## Roadmap
+
+| Milestone | Subtopic | Plan | Status | Commit |
+|---|---|---|---|---|
+| A — Advanced trees | trees/lca | Binary lifting (also k-th ancestor) | interactive ✅ | |
+| A | advanced-techniques/binary-lifting | Covered by trees/lca (the lesson *is* binary lifting) | covered ✅ | |
+| A | trees/avl-tree | Insert with rotations, balance factors | interactive ✅ | |
+| A | trees/red-black-tree | Insert with recolouring and rotations | interactive ✅ | |
+| A | advanced-trees/sparse-table | Range-minimum queries, O(1) | interactive ✅ | |
+| A | advanced-trees/hld | Heavy-light decomposition, path sums | interactive ✅ | |
+| B — Graphs & strings | graph-algorithms/scc | Kosaraju | planned | |
+| B | graph-algorithms/bridges | Tarjan low-link | planned | |
+| B | graph-algorithms/articulation | Tarjan low-link | planned | |
+| B | network-flow/dinic | Level graph + blocking flow | planned | |
+| B | string-algorithms/manacher | Longest palindromic substring | planned | |
+| B | string-algorithms/suffix-array | Prefix doubling + LCP (Kasai) | planned | |
+| B | string-algorithms/suffix-tree | Compressed suffix trie by insertion (naive O(n²)); Ukkonen explained | planned | |
+| C — DP & geometry | divide-conquer/closest-pair | Divide and conquer | planned | |
+| C | advanced-dp/digit-dp | Count numbers ≤ N with a digit property | planned | |
+| C | advanced-dp/dp-opt | Convex hull trick | planned | |
+| C | geometry/line-intersection | Orientation tests | planned | |
+| C | geometry/polygon-area | Shoelace formula | planned | |
+| C | geometry/convex-hull | Andrew's monotone chain | planned | |
+| C | geometry/sweep-line | Orthogonal segment intersections | planned | |
+| D — Matching & NP | graph-matching/bipartite-matching | Augmenting paths (Kuhn) | planned | |
+| D | graph-matching/hopcroft-karp | Phases of shortest augmenting paths | planned | |
+| D | graph-matching/min-vertex-cover | König's theorem | planned | |
+| D | graph-matching/max-independent-set | Covered by min-vertex-cover (MIS = V − MVC) | planned | |
+| D | np-complete/sat | DPLL | planned | |
+| D | np-complete/clique | Bron–Kerbosch | planned | |
+| D | np-complete/hamiltonian-cycle | Backtracking | planned | |
+| D | np-complete/graph-coloring | Backtracking k-colouring | planned | |
+| D | np-complete/reductions | Independent set ↔ vertex cover ↔ clique | planned | |
+| E — Advanced DS & techniques | advanced-ds/treap | Insert with priority rotations | planned | |
+| E | advanced-ds/splay-tree | Splaying (zig, zig-zig, zig-zag) | planned | |
+| E | advanced-ds/persistent-seg-tree | Path copying, versions | planned | |
+| E | advanced-ds/rope | Concatenation and indexing | planned | |
+| E | advanced-ds/skip-list | Search and insert across levels | planned | |
+| E | advanced-techniques/mos-algorithm | Offline distinct-count queries | planned | |
+| E | advanced-techniques/sqrt-decomposition | Block sums | planned | |
+| E | advanced-techniques/centroid-decomp | Recursive centroids | planned | |
+| E | advanced-techniques/euler-tour | Flattening for subtree queries | planned | |
+| E | advanced-techniques/randomized | Randomized quickselect (Las Vegas) | planned | |
+
+## Milestone log
+
+| Milestone | Commit | Tests | Bundle (SHA-256) |
+|---|---|---|---|

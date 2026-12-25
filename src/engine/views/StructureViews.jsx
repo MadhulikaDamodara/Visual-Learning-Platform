@@ -257,6 +257,37 @@ export function GraphView({ state }) {
   );
 }
 
+// ── General rooted tree / forest from a parent array (DSA advanced phase) ────
+/** state = { parent: (number|-1)[], labels?: {[v]: text}, marks?, subs?, lists?, label? } */
+export function TreeView({ state }) {
+  const { parent, labels = {}, marks = {}, subs = {}, lists = [], label = 'Tree' } = state;
+  const n = parent.length;
+  const children = Array.from({ length: n }, () => []);
+  parent.forEach((p, v) => { if (p !== -1 && p !== null && p !== v) children[p].push(v); });
+  const roots = parent.map((p, v) => (p === -1 || p === null || p === v ? v : null)).filter((v) => v !== null);
+  const width = (v) => Math.max(1, children[v].reduce((s, c) => s + width(c), 0));
+  const total = Math.max(1, roots.reduce((s, r) => s + width(r), 0));
+  const nodes = [];
+  const edges = [];
+  let slot = 0;
+  const place = (v, depth) => {
+    let fx;
+    if (!children[v].length) { fx = (slot + 0.5) / total; slot += 1; } else {
+      const xs = children[v].map((c) => { edges.push([v, c]); return place(c, depth + 1); });
+      fx = (xs[0] + xs.at(-1)) / 2;
+    }
+    nodes.push({ id: v, label: labels[v] ?? v, depth, fx, mark: marks[v], sub: subs[v] });
+    return fx;
+  };
+  for (const r of roots) place(r, 0);
+  return (
+    <div className="heap-view">
+      <TreeSvg nodes={nodes} edges={edges} label={`${label}: ${n} nodes`} />
+      {lists.length > 0 && <div className="struct-row">{lists.map((l) => <Chips key={l.label} label={l.label} items={l.items} />)}</div>}
+    </div>
+  );
+}
+
 // ── Union-find forest (DSA batch 3) ─────────────────────────────────────────
 export function UnionFindView({ state }) {
   const { parent, rank, marks = {}, lists = [] } = state;

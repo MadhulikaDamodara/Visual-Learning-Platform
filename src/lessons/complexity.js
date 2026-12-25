@@ -27,6 +27,27 @@ const perOp = (label = 'operations') => ({
 });
 
 export const COMPLEXITY = {
+  // DSA advanced phase — milestone A
+  'trees/lca': {
+    time: 'O(n log n) build · O(log n) query', space: 'O(n log n)',
+    run: ({ n }) => { const LOG = Math.max(1, Math.ceil(Math.log2(n))); return { label: 'jumps', measure: counter('jumps'), op: '≤', formula: '3 · ⌈log₂ n⌉', limit: 3 * LOG, note: `lift ≤ ⌈log₂ n⌉ jumps, then ≤ 2 per row; n = ${n}` }; },
+  },
+  'trees/avl-tree': {
+    time: 'O(log n) per insert', space: 'O(n)',
+    run: ({ values }) => ({ label: 'rotations', measure: counter('rotations'), op: '≤', formula: 'number of inserts', limit: values.length, note: 'at most one single or double rotation per insert (a double counts once here)' }),
+  },
+  'trees/red-black-tree': {
+    time: 'O(log n) per insert', space: 'O(n)',
+    run: ({ values }) => ({ label: 'rotations', measure: counter('rotations'), op: '≤', formula: '2 · inserts', limit: 2 * values.length, note: 'at most two rotations per insert' }),
+  },
+  'advanced-trees/sparse-table': {
+    time: 'O(n log n) build · O(1) query', space: 'O(n log n)',
+    run: () => ({ label: 'cells read by the query', measure: counter('cells read'), op: '=', formula: '2', limit: 2, note: 'whatever the range length' }),
+  },
+  'advanced-trees/hld': {
+    time: 'O(log² n) per path query (with a segment tree)', space: 'O(n)',
+    run: ({ n }) => ({ label: 'chain segments', measure: counter('chain segments'), op: '≤', formula: '2⌊log₂ n⌋ + 2', limit: 2 * Math.floor(Math.log2(n)) + 2, note: `n = ${n}` }),
+  },
   // DSA batch 3i
   'hashing/hash-maps': {
     time: 'O(n) average', space: 'O(n)',
