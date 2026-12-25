@@ -2,6 +2,22 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.26.1] — 2026-12-25 — DSA acceptance review and execution audit
+
+### Fixed
+Seven defects were found by the audit (report: `docs/reports/DSA_EXECUTION_AUDIT.md`); all are fixed:
+- **D-A3 (high):** some random trace questions expected an empty list, which can't be submitted.
+- **D-A4 (medium):** choosing a preset equal to the current input didn't restart the player.
+- **D-A5 (medium):** 8 lessons scrolled sideways on a phone.
+- **D-A6 (medium):** labels on coloured tree nodes had low contrast (about 3.6:1).
+- **D-A1 (low):** a balanced-brackets step highlighted no code line.
+- **D-A2 (low):** bottom-up Fibonacci showed no result variable for n < 2.
+- **D-A7 (low):** two listings printed differently across languages.
+
+### Added
+- **Audit harness:** `vitest.audit.config.js`, `src/audit/`, `e2e/dsa-audit*.spec.js` (run with `VLP_AUDIT=1`), `scripts/audit/`.
+- **Evidence:** `docs/17_EVIDENCE/dsa-audit/`.
+
 ## [4.26.0] — 2026-12-25 — DSA milestone E: advanced data structures and techniques; DSA roadmap complete
 
 ### Added

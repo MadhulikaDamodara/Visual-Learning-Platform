@@ -1,0 +1,445 @@
+{
+ "families": [
+  {
+   "key": "sorting/bubble-sort",
+   "mode": "exhaustive",
+   "space": "1092 sequences + 5040 permutations",
+   "run": 6132,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "sorting/selection-sort",
+   "mode": "exhaustive",
+   "space": "1092 sequences + 5040 permutations",
+   "run": 6132,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "sorting/insertion-sort",
+   "mode": "exhaustive",
+   "space": "1092 sequences + 5040 permutations",
+   "run": 6132,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "sorting/merge-sort",
+   "mode": "exhaustive",
+   "space": "1092 sequences + 5040 permutations",
+   "run": 6132,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "sorting/quick-sort",
+   "mode": "exhaustive",
+   "space": "1092 sequences + 5040 permutations",
+   "run": 6132,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "sorting/heap-sort",
+   "mode": "exhaustive",
+   "space": "1092 sequences + 5040 permutations",
+   "run": 6132,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "searching-algos/linear-search",
+   "mode": "exhaustive",
+   "space": "arrays over {1,2,3} len 1–5 × targets 0–4",
+   "run": 1815,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "searching-algos/binary-search",
+   "mode": "exhaustive",
+   "space": "sorted arrays over 0–5 len 1–5 × targets −1–6",
+   "run": 3688,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "arrays/prefix-sum",
+   "mode": "exhaustive",
+   "space": "arrays over {−2,0,3} len 1–5 × all ranges",
+   "run": 4647,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "arrays/sliding-window",
+   "mode": "exhaustive",
+   "space": "arrays over {−2,1,4} len 1–6 × all k",
+   "run": 6015,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "stack/balanced-parentheses",
+   "mode": "exhaustive",
+   "space": "all strings over \"()[]a\" len 1–6",
+   "run": 19530,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "strings/palindrome",
+   "mode": "exhaustive",
+   "space": "all strings over {a,b,c} len 1–7 (exact mode)",
+   "run": 3279,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "strings/pattern-matching",
+   "mode": "exhaustive",
+   "space": "510 texts × 14 patterns",
+   "run": 7084,
+   "skipped": 56,
+   "failed": 0
+  },
+  {
+   "key": "string-algorithms/kmp",
+   "mode": "exhaustive",
+   "space": "510 texts × 14 patterns",
+   "run": 7084,
+   "skipped": 56,
+   "failed": 0
+  },
+  {
+   "key": "string-algorithms/rabin-karp",
+   "mode": "exhaustive",
+   "space": "510 texts × 14 patterns",
+   "run": 7084,
+   "skipped": 56,
+   "failed": 0
+  },
+  {
+   "key": "string-algorithms/z-algorithm",
+   "mode": "exhaustive",
+   "space": "510 texts × 14 patterns",
+   "run": 7084,
+   "skipped": 56,
+   "failed": 0
+  },
+  {
+   "key": "string-algorithms/suffix-tree",
+   "mode": "exhaustive",
+   "space": "510 texts × 14 patterns",
+   "run": 7140,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "string-algorithms/manacher",
+   "mode": "exhaustive",
+   "space": "all strings over {a,b} len 1–10",
+   "run": 2046,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "string-algorithms/suffix-array",
+   "mode": "exhaustive",
+   "space": "all strings over {a,b,c} len 1–6",
+   "run": 1092,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "dp/lcs",
+   "mode": "exhaustive",
+   "space": "all pairs of strings over {a,b} len 1–5",
+   "run": 3844,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "dp/lis",
+   "mode": "exhaustive",
+   "space": "all arrays over {0,1,2,3} len 1–6",
+   "run": 5460,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "graphs/connected-components",
+   "mode": "exhaustive",
+   "space": "all 1023 non-empty edge sets on 5 vertices",
+   "run": 1023,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "graphs/bfs",
+   "mode": "exhaustive",
+   "space": "all edge sets on 4 vertices × every start",
+   "run": 206,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "graphs/dfs",
+   "mode": "exhaustive",
+   "space": "all edge sets on 4 vertices × every start",
+   "run": 206,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "graphs/cycle-detection",
+   "mode": "exhaustive",
+   "space": "all directed edge sets on 4 vertices",
+   "run": 4095,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "graphs/topological-sort",
+   "mode": "exhaustive",
+   "space": "all directed edge sets on 4 vertices",
+   "run": 4095,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "graph-algorithms/scc",
+   "mode": "exhaustive",
+   "space": "all directed edge sets on 4 vertices",
+   "run": 4095,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "graph-algorithms/bridges",
+   "mode": "exhaustive",
+   "space": "all 1023 edge sets on 5 vertices",
+   "run": 1023,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "graph-algorithms/articulation",
+   "mode": "exhaustive",
+   "space": "all 1023 edge sets on 5 vertices",
+   "run": 1023,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "np-complete/clique",
+   "mode": "exhaustive",
+   "space": "all 1023 edge sets on 5 vertices",
+   "run": 1023,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "np-complete/hamiltonian-cycle",
+   "mode": "exhaustive",
+   "space": "all 1023 edge sets on 5 vertices",
+   "run": 1023,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "np-complete/graph-coloring",
+   "mode": "exhaustive",
+   "space": "all 1023 edge sets on 5 vertices, k = 3",
+   "run": 1023,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "np-complete/reductions",
+   "mode": "exhaustive",
+   "space": "all 1023 edge sets on 5 vertices",
+   "run": 1023,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "graph-matching/bipartite-matching",
+   "mode": "exhaustive",
+   "space": "all 511 bipartite edge sets 3×3",
+   "run": 511,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "graph-matching/hopcroft-karp",
+   "mode": "exhaustive",
+   "space": "all 511 bipartite edge sets 3×3",
+   "run": 511,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "graph-matching/min-vertex-cover",
+   "mode": "exhaustive",
+   "space": "all 511 bipartite edge sets 3×3",
+   "run": 511,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "np-complete/sat",
+   "mode": "random",
+   "space": "3000 seeded CNFs (≤ 4 variables, ≤ 7 clauses) vs all assignments",
+   "run": 3000,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "graph-algorithms/dijkstra",
+   "mode": "random",
+   "space": "≤400 seeded undirected graphs, 5 vertices, weights 1–9, vs all simple paths",
+   "run": 365,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "graph-algorithms/kruskals-mst",
+   "mode": "random",
+   "space": "seeded connected graphs on 5 vertices vs all spanning trees",
+   "run": 266,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "graph-algorithms/prims-mst",
+   "mode": "random",
+   "space": "same graphs as Kruskal",
+   "run": 266,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "network-flow/ford-fulkerson",
+   "mode": "random",
+   "space": "≤400 seeded networks on 5 vertices vs brute-force minimum cut",
+   "run": 195,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "network-flow/dinic",
+   "mode": "random",
+   "space": "≤400 seeded networks on 5 vertices vs brute-force minimum cut",
+   "run": 195,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "dp/fibonacci",
+   "mode": "exhaustive",
+   "space": "n = 0–40 × every method",
+   "run": 82,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "dp/knapsack",
+   "mode": "random",
+   "space": "600 seeded instances vs all subsets",
+   "run": 600,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "advanced-dp/digit-dp",
+   "mode": "exhaustive",
+   "space": "N = 0–400 × S = 0–20",
+   "run": 8421,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "linked-lists/circular-linked-list",
+   "mode": "exhaustive",
+   "space": "n = 1–20 × k = 1–8",
+   "run": 160,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "bit-manipulation/xor",
+   "mode": "exhaustive",
+   "space": "all arrays over {0,1,2,3,5} len 1–5",
+   "run": 3905,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "greedy/activity-selection",
+   "mode": "random",
+   "space": "500 seeded interval sets vs all subsets",
+   "run": 500,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "divide-conquer/closest-pair",
+   "mode": "exhaustive",
+   "space": "all 502 subsets (≥ 2 points) of the 3×3 grid",
+   "run": 502,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "geometry/convex-hull",
+   "mode": "exhaustive",
+   "space": "all subsets (≥ 3 points, not all collinear) of the 3×3 grid",
+   "run": 458,
+   "skipped": 8,
+   "failed": 0
+  },
+  {
+   "key": "geometry/line-intersection",
+   "mode": "exhaustive",
+   "space": "all 630 pairs of the 36 segments between 3×3 grid points",
+   "run": 630,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "advanced-ds/treap",
+   "mode": "exhaustive",
+   "space": "keys 10–50 × all 120 priority orders",
+   "run": 120,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "advanced-techniques/randomized",
+   "mode": "exhaustive",
+   "space": "all 720 arrangements of [3,1,4,1,5,9] × every k",
+   "run": 4320,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "advanced-techniques/centroid-decomp",
+   "mode": "exhaustive",
+   "space": "all 1296 labelled trees on 6 vertices (Prüfer)",
+   "run": 1296,
+   "skipped": 0,
+   "failed": 0
+  },
+  {
+   "key": "advanced-techniques/euler-tour",
+   "mode": "exhaustive",
+   "space": "all 1296 labelled trees on 6 vertices, query = every vertex",
+   "run": 7776,
+   "skipped": 0,
+   "failed": 0
+  }
+ ],
+ "failures": []
+}

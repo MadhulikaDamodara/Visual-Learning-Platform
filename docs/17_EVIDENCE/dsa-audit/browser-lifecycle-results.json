@@ -1,0 +1,2123 @@
+{
+ "lessons": 112,
+ "linkTargets": 161,
+ "broken": [],
+ "rows": [
+  {
+   "key": "arrays/introduction",
+   "steps": 12,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/arrays/introduction",
+    "/dsa/arrays/traversal",
+    "/dsa/arrays/insertion",
+    "/dsa/arrays/deletion",
+    "/dsa/arrays/searching",
+    "/dsa/arrays/prefix-sum",
+    "/dsa/arrays/sliding-window",
+    "/dsa/arrays",
+    "/dsa/stack/implementation",
+    "/dsa/queue/simple-queue",
+    "/dsa/linked-lists/singly-linked-list",
+    "/dsa/bit-manipulation/and",
+    "/dsa/graphs/representation",
+    "/dsa/strings/string-operations",
+    "/dsa/hashing/hash-tables"
+   ]
+  },
+  {
+   "key": "arrays/traversal",
+   "steps": 7,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/arrays/introduction",
+    "/dsa/arrays/traversal",
+    "/dsa/arrays/insertion",
+    "/dsa/arrays/deletion",
+    "/dsa/arrays/searching",
+    "/dsa/arrays/prefix-sum",
+    "/dsa/arrays/sliding-window",
+    "/dsa/arrays",
+    "/dsa/searching-algos/linear-search"
+   ]
+  },
+  {
+   "key": "arrays/insertion",
+   "steps": 7,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/arrays/introduction",
+    "/dsa/arrays/traversal",
+    "/dsa/arrays/insertion",
+    "/dsa/arrays/deletion",
+    "/dsa/arrays/searching",
+    "/dsa/arrays/prefix-sum",
+    "/dsa/arrays/sliding-window",
+    "/dsa/arrays"
+   ]
+  },
+  {
+   "key": "arrays/deletion",
+   "steps": 6,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/arrays/introduction",
+    "/dsa/arrays/traversal",
+    "/dsa/arrays/insertion",
+    "/dsa/arrays/deletion",
+    "/dsa/arrays/searching",
+    "/dsa/arrays/prefix-sum",
+    "/dsa/arrays/sliding-window",
+    "/dsa/arrays"
+   ]
+  },
+  {
+   "key": "sorting/bubble-sort",
+   "steps": 21,
+   "checks": 39,
+   "codeChecks": 9,
+   "presets": 6,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/sorting/bubble-sort",
+    "/dsa/sorting/selection-sort",
+    "/dsa/sorting/insertion-sort",
+    "/dsa/sorting/merge-sort",
+    "/dsa/sorting/quick-sort",
+    "/dsa/sorting/heap-sort",
+    "/dsa/sorting",
+    "/dsa/recursion/recursion-tree"
+   ]
+  },
+  {
+   "key": "sorting/selection-sort",
+   "steps": 23,
+   "checks": 39,
+   "codeChecks": 9,
+   "presets": 6,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/sorting/bubble-sort",
+    "/dsa/sorting/selection-sort",
+    "/dsa/sorting/insertion-sort",
+    "/dsa/sorting/merge-sort",
+    "/dsa/sorting/quick-sort",
+    "/dsa/sorting/heap-sort",
+    "/dsa/sorting"
+   ]
+  },
+  {
+   "key": "sorting/insertion-sort",
+   "steps": 22,
+   "checks": 39,
+   "codeChecks": 9,
+   "presets": 6,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/sorting/bubble-sort",
+    "/dsa/sorting/selection-sort",
+    "/dsa/sorting/insertion-sort",
+    "/dsa/sorting/merge-sort",
+    "/dsa/sorting/quick-sort",
+    "/dsa/sorting/heap-sort",
+    "/dsa/sorting"
+   ]
+  },
+  {
+   "key": "sorting/merge-sort",
+   "steps": 39,
+   "checks": 39,
+   "codeChecks": 9,
+   "presets": 6,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/sorting/bubble-sort",
+    "/dsa/sorting/selection-sort",
+    "/dsa/sorting/insertion-sort",
+    "/dsa/sorting/merge-sort",
+    "/dsa/sorting/quick-sort",
+    "/dsa/sorting/heap-sort",
+    "/dsa/sorting",
+    "/dsa/recursion/call-stack",
+    "/dsa/divide-conquer/closest-pair",
+    "/dsa/geometry/convex-hull",
+    "/dsa/geometry/sweep-line",
+    "/dsa/string-algorithms/suffix-array",
+    "/dsa/greedy/job-scheduling",
+    "/dsa/graph-algorithms/kruskals-mst",
+    "/dsa/greedy/activity-selection"
+   ]
+  },
+  {
+   "key": "sorting/quick-sort",
+   "steps": 26,
+   "checks": 39,
+   "codeChecks": 9,
+   "presets": 6,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/sorting/bubble-sort",
+    "/dsa/sorting/selection-sort",
+    "/dsa/sorting/insertion-sort",
+    "/dsa/sorting/merge-sort",
+    "/dsa/sorting/quick-sort",
+    "/dsa/sorting/heap-sort",
+    "/dsa/sorting",
+    "/dsa/recursion/call-stack",
+    "/dsa/advanced-techniques/randomized"
+   ]
+  },
+  {
+   "key": "sorting/heap-sort",
+   "steps": 33,
+   "checks": 39,
+   "codeChecks": 9,
+   "presets": 6,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/sorting/bubble-sort",
+    "/dsa/sorting/selection-sort",
+    "/dsa/sorting/insertion-sort",
+    "/dsa/sorting/merge-sort",
+    "/dsa/sorting/quick-sort",
+    "/dsa/sorting/heap-sort",
+    "/dsa/sorting",
+    "/dsa/heap/min-heap",
+    "/dsa/heap/heapify",
+    "/dsa/searching-algos/linear-search"
+   ]
+  },
+  {
+   "key": "searching-algos/linear-search",
+   "steps": 7,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/searching-algos/linear-search",
+    "/dsa/searching-algos/binary-search",
+    "/dsa/searching-algos",
+    "/dsa/arrays/traversal",
+    "/dsa/sorting/heap-sort"
+   ]
+  },
+  {
+   "key": "searching-algos/binary-search",
+   "steps": 10,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/searching-algos/linear-search",
+    "/dsa/searching-algos/binary-search",
+    "/dsa/searching-algos",
+    "/dsa/trees/bst",
+    "/dsa/dp/lis",
+    "/dsa/advanced-ds/skip-list",
+    "/dsa/trees/binary-tree"
+   ]
+  },
+  {
+   "key": "arrays/prefix-sum",
+   "steps": 10,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/arrays/introduction",
+    "/dsa/arrays/traversal",
+    "/dsa/arrays/insertion",
+    "/dsa/arrays/deletion",
+    "/dsa/arrays/searching",
+    "/dsa/arrays/prefix-sum",
+    "/dsa/arrays/sliding-window",
+    "/dsa/arrays",
+    "/dsa/advanced-techniques/sqrt-decomposition",
+    "/dsa/advanced-trees/fenwick-tree"
+   ]
+  },
+  {
+   "key": "arrays/sliding-window",
+   "steps": 12,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/arrays/introduction",
+    "/dsa/arrays/traversal",
+    "/dsa/arrays/insertion",
+    "/dsa/arrays/deletion",
+    "/dsa/arrays/searching",
+    "/dsa/arrays/prefix-sum",
+    "/dsa/arrays/sliding-window",
+    "/dsa/arrays",
+    "/dsa/queue/deque",
+    "/dsa/strings/string-operations"
+   ]
+  },
+  {
+   "key": "stack/implementation",
+   "steps": 18,
+   "checks": 31,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/stack/implementation",
+    "/dsa/stack/applications",
+    "/dsa/stack/balanced-parentheses",
+    "/dsa/stack/infix-postfix-prefix",
+    "/dsa/stack",
+    "/dsa/arrays/introduction",
+    "/dsa/graphs/dfs",
+    "/dsa/geometry/convex-hull",
+    "/dsa/recursion/call-stack",
+    "/dsa/linked-lists/reversal"
+   ]
+  },
+  {
+   "key": "stack/balanced-parentheses",
+   "steps": 14,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 5,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/stack/implementation",
+    "/dsa/stack/applications",
+    "/dsa/stack/balanced-parentheses",
+    "/dsa/stack/infix-postfix-prefix",
+    "/dsa/stack"
+   ]
+  },
+  {
+   "key": "queue/simple-queue",
+   "steps": 12,
+   "checks": 29,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/queue/simple-queue",
+    "/dsa/queue/circular-queue",
+    "/dsa/queue/deque",
+    "/dsa/queue/priority-queue",
+    "/dsa/queue",
+    "/dsa/arrays/introduction",
+    "/dsa/trees/tree-traversals",
+    "/dsa/graphs/bfs",
+    "/dsa/trees/binary-tree",
+    "/dsa/graphs/topological-sort",
+    "/dsa/stack/infix-postfix-prefix"
+   ]
+  },
+  {
+   "key": "queue/circular-queue",
+   "steps": 26,
+   "checks": 29,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/queue/simple-queue",
+    "/dsa/queue/circular-queue",
+    "/dsa/queue/deque",
+    "/dsa/queue/priority-queue",
+    "/dsa/queue"
+   ]
+  },
+  {
+   "key": "linked-lists/singly-linked-list",
+   "steps": 25,
+   "checks": 31,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/linked-lists/singly-linked-list",
+    "/dsa/linked-lists/doubly-linked-list",
+    "/dsa/linked-lists/circular-linked-list",
+    "/dsa/linked-lists/insertion",
+    "/dsa/linked-lists/deletion",
+    "/dsa/linked-lists/reversal",
+    "/dsa/linked-lists",
+    "/dsa/arrays/introduction",
+    "/dsa/advanced-ds/skip-list",
+    "/dsa/graphs/representation",
+    "/dsa/hashing/hash-tables",
+    "/dsa/strings/frequency-counting"
+   ]
+  },
+  {
+   "key": "linked-lists/reversal",
+   "steps": 27,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/linked-lists/singly-linked-list",
+    "/dsa/linked-lists/doubly-linked-list",
+    "/dsa/linked-lists/circular-linked-list",
+    "/dsa/linked-lists/insertion",
+    "/dsa/linked-lists/deletion",
+    "/dsa/linked-lists/reversal",
+    "/dsa/linked-lists",
+    "/dsa/stack/implementation"
+   ]
+  },
+  {
+   "key": "trees/bst",
+   "steps": 21,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/trees/binary-tree",
+    "/dsa/trees/bst",
+    "/dsa/trees/tree-traversals",
+    "/dsa/trees/height-depth",
+    "/dsa/trees/lca",
+    "/dsa/trees/avl-tree",
+    "/dsa/trees/red-black-tree",
+    "/dsa/trees",
+    "/dsa/searching-algos/binary-search",
+    "/dsa/advanced-ds/treap",
+    "/dsa/advanced-ds/splay-tree",
+    "/dsa/trie/insert"
+   ]
+  },
+  {
+   "key": "trees/tree-traversals",
+   "steps": 28,
+   "checks": 37,
+   "codeChecks": 9,
+   "presets": 5,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/trees/binary-tree",
+    "/dsa/trees/bst",
+    "/dsa/trees/tree-traversals",
+    "/dsa/trees/height-depth",
+    "/dsa/trees/lca",
+    "/dsa/trees/avl-tree",
+    "/dsa/trees/red-black-tree",
+    "/dsa/trees",
+    "/dsa/recursion/call-stack",
+    "/dsa/queue/simple-queue",
+    "/dsa/graphs/bfs",
+    "/dsa/advanced-techniques/centroid-decomp",
+    "/dsa/advanced-techniques/euler-tour",
+    "/dsa/graph-algorithms/union-find"
+   ]
+  },
+  {
+   "key": "graphs/bfs",
+   "steps": 17,
+   "checks": 37,
+   "codeChecks": 9,
+   "presets": 5,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/graphs/representation",
+    "/dsa/graphs/bfs",
+    "/dsa/graphs/dfs",
+    "/dsa/graphs/connected-components",
+    "/dsa/graphs/cycle-detection",
+    "/dsa/graphs/topological-sort",
+    "/dsa/graphs",
+    "/dsa/queue/simple-queue",
+    "/dsa/trees/tree-traversals",
+    "/dsa/graph-matching/hopcroft-karp",
+    "/dsa/network-flow/dinic",
+    "/dsa/network-flow/ford-fulkerson",
+    "/dsa/graph-algorithms/union-find",
+    "/dsa/graph-algorithms/dijkstra"
+   ]
+  },
+  {
+   "key": "graphs/dfs",
+   "steps": 26,
+   "checks": 37,
+   "codeChecks": 9,
+   "presets": 5,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/graphs/representation",
+    "/dsa/graphs/bfs",
+    "/dsa/graphs/dfs",
+    "/dsa/graphs/connected-components",
+    "/dsa/graphs/cycle-detection",
+    "/dsa/graphs/topological-sort",
+    "/dsa/graphs",
+    "/dsa/recursion/call-stack",
+    "/dsa/stack/implementation",
+    "/dsa/graph-algorithms/scc",
+    "/dsa/graph-matching/bipartite-matching",
+    "/dsa/advanced-techniques/centroid-decomp",
+    "/dsa/np-complete/hamiltonian-cycle",
+    "/dsa/graph-algorithms/bridges"
+   ]
+  },
+  {
+   "key": "graphs/topological-sort",
+   "steps": 16,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/graphs/representation",
+    "/dsa/graphs/bfs",
+    "/dsa/graphs/dfs",
+    "/dsa/graphs/connected-components",
+    "/dsa/graphs/cycle-detection",
+    "/dsa/graphs/topological-sort",
+    "/dsa/graphs",
+    "/dsa/queue/simple-queue",
+    "/dsa/graph-algorithms/scc",
+    "/dsa/greedy/activity-selection"
+   ]
+  },
+  {
+   "key": "graph-algorithms/dijkstra",
+   "steps": 13,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/graph-algorithms/dijkstra",
+    "/dsa/graph-algorithms/bellman-ford",
+    "/dsa/graph-algorithms/floyd-warshall",
+    "/dsa/graph-algorithms/prims-mst",
+    "/dsa/graph-algorithms/kruskals-mst",
+    "/dsa/graph-algorithms/union-find",
+    "/dsa/graph-algorithms/scc",
+    "/dsa/graph-algorithms/articulation",
+    "/dsa/graph-algorithms/bridges",
+    "/dsa/graph-algorithms",
+    "/dsa/graphs/bfs",
+    "/dsa/heap/min-heap",
+    "/dsa/bit-manipulation/bitmask"
+   ]
+  },
+  {
+   "key": "dp/fibonacci",
+   "steps": 18,
+   "checks": 31,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/dp/memoization",
+    "/dsa/dp/tabulation",
+    "/dsa/dp/fibonacci",
+    "/dsa/dp/knapsack",
+    "/dsa/dp/lis",
+    "/dsa/dp/lcs",
+    "/dsa/dp/matrix-chain",
+    "/dsa/dp",
+    "/dsa/recursion/call-stack",
+    "/dsa/advanced-dp/digit-dp",
+    "/dsa/advanced-trees/sparse-table",
+    "/dsa/recursion/recursion-tree",
+    "/dsa/advanced-dp/tree-dp",
+    "/dsa/divide-conquer/closest-pair"
+   ]
+  },
+  {
+   "key": "dp/knapsack",
+   "steps": 38,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/dp/memoization",
+    "/dsa/dp/tabulation",
+    "/dsa/dp/fibonacci",
+    "/dsa/dp/knapsack",
+    "/dsa/dp/lis",
+    "/dsa/dp/lcs",
+    "/dsa/dp/matrix-chain",
+    "/dsa/dp",
+    "/dsa/recursion/backtracking",
+    "/dsa/advanced-dp/digit-dp",
+    "/dsa/advanced-dp/bitmask-dp",
+    "/dsa/greedy/fractional-knapsack",
+    "/dsa/greedy/activity-selection"
+   ]
+  },
+  {
+   "key": "dp/lcs",
+   "steps": 52,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/dp/memoization",
+    "/dsa/dp/tabulation",
+    "/dsa/dp/fibonacci",
+    "/dsa/dp/knapsack",
+    "/dsa/dp/lis",
+    "/dsa/dp/lcs",
+    "/dsa/dp/matrix-chain",
+    "/dsa/dp",
+    "/dsa/strings/palindrome"
+   ]
+  },
+  {
+   "key": "dp/lis",
+   "steps": 42,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/dp/memoization",
+    "/dsa/dp/tabulation",
+    "/dsa/dp/fibonacci",
+    "/dsa/dp/knapsack",
+    "/dsa/dp/lis",
+    "/dsa/dp/lcs",
+    "/dsa/dp/matrix-chain",
+    "/dsa/dp",
+    "/dsa/searching-algos/binary-search",
+    "/dsa/advanced-dp/dp-opt"
+   ]
+  },
+  {
+   "key": "hashing/hash-tables",
+   "steps": 31,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/hashing/hash-tables",
+    "/dsa/hashing/collision-handling",
+    "/dsa/hashing/hash-maps",
+    "/dsa/hashing/hash-sets",
+    "/dsa/hashing",
+    "/dsa/arrays/introduction",
+    "/dsa/linked-lists/singly-linked-list",
+    "/dsa/string-algorithms/rabin-karp",
+    "/dsa/trie/insert",
+    "/dsa/strings/frequency-counting",
+    "/dsa/queue/deque"
+   ]
+  },
+  {
+   "key": "hashing/collision-handling",
+   "steps": 33,
+   "checks": 37,
+   "codeChecks": 9,
+   "presets": 5,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/hashing/hash-tables",
+    "/dsa/hashing/collision-handling",
+    "/dsa/hashing/hash-maps",
+    "/dsa/hashing/hash-sets",
+    "/dsa/hashing"
+   ]
+  },
+  {
+   "key": "recursion/call-stack",
+   "steps": 17,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/recursion/base-case",
+    "/dsa/recursion/call-stack",
+    "/dsa/recursion/backtracking",
+    "/dsa/recursion/recursion-tree",
+    "/dsa/recursion",
+    "/dsa/stack/implementation",
+    "/dsa/sorting/merge-sort",
+    "/dsa/sorting/quick-sort",
+    "/dsa/trees/tree-traversals",
+    "/dsa/graphs/dfs",
+    "/dsa/dp/fibonacci",
+    "/dsa/advanced-trees/segment-tree",
+    "/dsa/trees/binary-tree",
+    "/dsa/dp/matrix-chain",
+    "/dsa/hashing/hash-sets"
+   ]
+  },
+  {
+   "key": "recursion/backtracking",
+   "steps": 42,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/recursion/base-case",
+    "/dsa/recursion/call-stack",
+    "/dsa/recursion/backtracking",
+    "/dsa/recursion/recursion-tree",
+    "/dsa/recursion",
+    "/dsa/dp/knapsack",
+    "/dsa/np-complete/sat",
+    "/dsa/np-complete/clique",
+    "/dsa/np-complete/hamiltonian-cycle",
+    "/dsa/np-complete/graph-coloring",
+    "/dsa/bit-manipulation/bitmask"
+   ]
+  },
+  {
+   "key": "strings/palindrome",
+   "steps": 5,
+   "checks": 37,
+   "codeChecks": 9,
+   "presets": 5,
+   "invalidRejected": false,
+   "links": [
+    "/dsa/strings/string-operations",
+    "/dsa/strings/character-arrays",
+    "/dsa/strings/pattern-matching",
+    "/dsa/strings/palindrome",
+    "/dsa/strings/frequency-counting",
+    "/dsa/strings",
+    "/dsa/dp/lcs",
+    "/dsa/string-algorithms/manacher"
+   ]
+  },
+  {
+   "key": "strings/frequency-counting",
+   "steps": 15,
+   "checks": 37,
+   "codeChecks": 9,
+   "presets": 5,
+   "invalidRejected": false,
+   "links": [
+    "/dsa/strings/string-operations",
+    "/dsa/strings/character-arrays",
+    "/dsa/strings/pattern-matching",
+    "/dsa/strings/palindrome",
+    "/dsa/strings/frequency-counting",
+    "/dsa/strings",
+    "/dsa/hashing/hash-tables",
+    "/dsa/linked-lists/singly-linked-list"
+   ]
+  },
+  {
+   "key": "heap/min-heap",
+   "steps": 22,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/heap/min-heap",
+    "/dsa/heap/max-heap",
+    "/dsa/heap/heapify",
+    "/dsa/heap/priority-queue-impl",
+    "/dsa/heap",
+    "/dsa/trees/binary-tree",
+    "/dsa/sorting/heap-sort",
+    "/dsa/advanced-ds/treap",
+    "/dsa/greedy/huffman-coding",
+    "/dsa/graph-algorithms/prims-mst",
+    "/dsa/graph-algorithms/dijkstra",
+    "/dsa/trees/red-black-tree"
+   ]
+  },
+  {
+   "key": "heap/heapify",
+   "steps": 12,
+   "checks": 37,
+   "codeChecks": 9,
+   "presets": 5,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/heap/min-heap",
+    "/dsa/heap/max-heap",
+    "/dsa/heap/heapify",
+    "/dsa/heap/priority-queue-impl",
+    "/dsa/heap",
+    "/dsa/sorting/heap-sort",
+    "/dsa/trie/insert"
+   ]
+  },
+  {
+   "key": "greedy/activity-selection",
+   "steps": 10,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/greedy/activity-selection",
+    "/dsa/greedy/huffman-coding",
+    "/dsa/greedy/fractional-knapsack",
+    "/dsa/greedy/job-scheduling",
+    "/dsa/greedy",
+    "/dsa/sorting/merge-sort",
+    "/dsa/dp/knapsack",
+    "/dsa/graphs/topological-sort"
+   ]
+  },
+  {
+   "key": "trie/insert",
+   "steps": 25,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/trie/insert",
+    "/dsa/trie/search",
+    "/dsa/trie/prefix-match",
+    "/dsa/trie/autocomplete",
+    "/dsa/trie",
+    "/dsa/trees/bst",
+    "/dsa/hashing/hash-tables",
+    "/dsa/string-algorithms/suffix-tree",
+    "/dsa/heap/heapify",
+    "/dsa/graphs/representation"
+   ]
+  },
+  {
+   "key": "linked-lists/doubly-linked-list",
+   "steps": 14,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/linked-lists/singly-linked-list",
+    "/dsa/linked-lists/doubly-linked-list",
+    "/dsa/linked-lists/circular-linked-list",
+    "/dsa/linked-lists/insertion",
+    "/dsa/linked-lists/deletion",
+    "/dsa/linked-lists/reversal",
+    "/dsa/linked-lists"
+   ]
+  },
+  {
+   "key": "graphs/cycle-detection",
+   "steps": 12,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/graphs/representation",
+    "/dsa/graphs/bfs",
+    "/dsa/graphs/dfs",
+    "/dsa/graphs/connected-components",
+    "/dsa/graphs/cycle-detection",
+    "/dsa/graphs/topological-sort",
+    "/dsa/graphs",
+    "/dsa/graph-algorithms/bellman-ford"
+   ]
+  },
+  {
+   "key": "graph-algorithms/union-find",
+   "steps": 25,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/graph-algorithms/dijkstra",
+    "/dsa/graph-algorithms/bellman-ford",
+    "/dsa/graph-algorithms/floyd-warshall",
+    "/dsa/graph-algorithms/prims-mst",
+    "/dsa/graph-algorithms/kruskals-mst",
+    "/dsa/graph-algorithms/union-find",
+    "/dsa/graph-algorithms/scc",
+    "/dsa/graph-algorithms/articulation",
+    "/dsa/graph-algorithms/bridges",
+    "/dsa/graph-algorithms",
+    "/dsa/trees/tree-traversals",
+    "/dsa/graphs/bfs",
+    "/dsa/graphs/connected-components"
+   ]
+  },
+  {
+   "key": "graph-algorithms/kruskals-mst",
+   "steps": 9,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/graph-algorithms/dijkstra",
+    "/dsa/graph-algorithms/bellman-ford",
+    "/dsa/graph-algorithms/floyd-warshall",
+    "/dsa/graph-algorithms/prims-mst",
+    "/dsa/graph-algorithms/kruskals-mst",
+    "/dsa/graph-algorithms/union-find",
+    "/dsa/graph-algorithms/scc",
+    "/dsa/graph-algorithms/articulation",
+    "/dsa/graph-algorithms/bridges",
+    "/dsa/graph-algorithms",
+    "/dsa/sorting/merge-sort"
+   ]
+  },
+  {
+   "key": "graph-algorithms/bellman-ford",
+   "steps": 12,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/graph-algorithms/dijkstra",
+    "/dsa/graph-algorithms/bellman-ford",
+    "/dsa/graph-algorithms/floyd-warshall",
+    "/dsa/graph-algorithms/prims-mst",
+    "/dsa/graph-algorithms/kruskals-mst",
+    "/dsa/graph-algorithms/union-find",
+    "/dsa/graph-algorithms/scc",
+    "/dsa/graph-algorithms/articulation",
+    "/dsa/graph-algorithms/bridges",
+    "/dsa/graph-algorithms",
+    "/dsa/graphs/cycle-detection",
+    "/dsa/network-flow/ford-fulkerson"
+   ]
+  },
+  {
+   "key": "dp/matrix-chain",
+   "steps": 37,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/dp/memoization",
+    "/dsa/dp/tabulation",
+    "/dsa/dp/fibonacci",
+    "/dsa/dp/knapsack",
+    "/dsa/dp/lis",
+    "/dsa/dp/lcs",
+    "/dsa/dp/matrix-chain",
+    "/dsa/dp",
+    "/dsa/recursion/call-stack",
+    "/dsa/graph-algorithms/floyd-warshall",
+    "/dsa/bit-manipulation/and"
+   ]
+  },
+  {
+   "key": "graph-algorithms/prims-mst",
+   "steps": 16,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/graph-algorithms/dijkstra",
+    "/dsa/graph-algorithms/bellman-ford",
+    "/dsa/graph-algorithms/floyd-warshall",
+    "/dsa/graph-algorithms/prims-mst",
+    "/dsa/graph-algorithms/kruskals-mst",
+    "/dsa/graph-algorithms/union-find",
+    "/dsa/graph-algorithms/scc",
+    "/dsa/graph-algorithms/articulation",
+    "/dsa/graph-algorithms/bridges",
+    "/dsa/graph-algorithms",
+    "/dsa/heap/min-heap"
+   ]
+  },
+  {
+   "key": "graph-algorithms/floyd-warshall",
+   "steps": 17,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/graph-algorithms/dijkstra",
+    "/dsa/graph-algorithms/bellman-ford",
+    "/dsa/graph-algorithms/floyd-warshall",
+    "/dsa/graph-algorithms/prims-mst",
+    "/dsa/graph-algorithms/kruskals-mst",
+    "/dsa/graph-algorithms/union-find",
+    "/dsa/graph-algorithms/scc",
+    "/dsa/graph-algorithms/articulation",
+    "/dsa/graph-algorithms/bridges",
+    "/dsa/graph-algorithms",
+    "/dsa/dp/matrix-chain",
+    "/dsa/advanced-dp/bitmask-dp"
+   ]
+  },
+  {
+   "key": "network-flow/ford-fulkerson",
+   "steps": 8,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/network-flow/ford-fulkerson",
+    "/dsa/network-flow/edmonds-karp",
+    "/dsa/network-flow/dinic",
+    "/dsa/network-flow",
+    "/dsa/graphs/bfs",
+    "/dsa/graph-algorithms/bellman-ford",
+    "/dsa/graph-matching/bipartite-matching",
+    "/dsa/advanced-dp/dp-opt"
+   ]
+  },
+  {
+   "key": "trees/binary-tree",
+   "steps": 9,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/trees/binary-tree",
+    "/dsa/trees/bst",
+    "/dsa/trees/tree-traversals",
+    "/dsa/trees/height-depth",
+    "/dsa/trees/lca",
+    "/dsa/trees/avl-tree",
+    "/dsa/trees/red-black-tree",
+    "/dsa/trees",
+    "/dsa/recursion/call-stack",
+    "/dsa/queue/simple-queue",
+    "/dsa/advanced-ds/rope",
+    "/dsa/advanced-dp/tree-dp",
+    "/dsa/greedy/huffman-coding",
+    "/dsa/heap/min-heap",
+    "/dsa/searching-algos/binary-search"
+   ]
+  },
+  {
+   "key": "strings/string-operations",
+   "steps": 5,
+   "checks": 37,
+   "codeChecks": 9,
+   "presets": 5,
+   "invalidRejected": false,
+   "links": [
+    "/dsa/strings/string-operations",
+    "/dsa/strings/character-arrays",
+    "/dsa/strings/pattern-matching",
+    "/dsa/strings/palindrome",
+    "/dsa/strings/frequency-counting",
+    "/dsa/strings",
+    "/dsa/arrays/introduction",
+    "/dsa/advanced-ds/rope",
+    "/dsa/arrays/sliding-window"
+   ]
+  },
+  {
+   "key": "advanced-dp/bitmask-dp",
+   "steps": 14,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/advanced-dp/digit-dp",
+    "/dsa/advanced-dp/bitmask-dp",
+    "/dsa/advanced-dp/tree-dp",
+    "/dsa/advanced-dp/dp-opt",
+    "/dsa/advanced-dp",
+    "/dsa/dp/knapsack",
+    "/dsa/graph-algorithms/floyd-warshall"
+   ]
+  },
+  {
+   "key": "advanced-dp/tree-dp",
+   "steps": 8,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/advanced-dp/digit-dp",
+    "/dsa/advanced-dp/bitmask-dp",
+    "/dsa/advanced-dp/tree-dp",
+    "/dsa/advanced-dp/dp-opt",
+    "/dsa/advanced-dp",
+    "/dsa/trees/binary-tree",
+    "/dsa/dp/fibonacci"
+   ]
+  },
+  {
+   "key": "greedy/fractional-knapsack",
+   "steps": 5,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/greedy/activity-selection",
+    "/dsa/greedy/huffman-coding",
+    "/dsa/greedy/fractional-knapsack",
+    "/dsa/greedy/job-scheduling",
+    "/dsa/greedy",
+    "/dsa/dp/knapsack"
+   ]
+  },
+  {
+   "key": "greedy/huffman-coding",
+   "steps": 6,
+   "checks": 37,
+   "codeChecks": 9,
+   "presets": 5,
+   "invalidRejected": false,
+   "links": [
+    "/dsa/greedy/activity-selection",
+    "/dsa/greedy/huffman-coding",
+    "/dsa/greedy/fractional-knapsack",
+    "/dsa/greedy/job-scheduling",
+    "/dsa/greedy",
+    "/dsa/heap/min-heap",
+    "/dsa/trees/binary-tree"
+   ]
+  },
+  {
+   "key": "strings/pattern-matching",
+   "steps": 10,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": false,
+   "links": [
+    "/dsa/strings/string-operations",
+    "/dsa/strings/character-arrays",
+    "/dsa/strings/pattern-matching",
+    "/dsa/strings/palindrome",
+    "/dsa/strings/frequency-counting",
+    "/dsa/strings",
+    "/dsa/string-algorithms/kmp",
+    "/dsa/string-algorithms/rabin-karp"
+   ]
+  },
+  {
+   "key": "string-algorithms/kmp",
+   "steps": 23,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": false,
+   "links": [
+    "/dsa/string-algorithms/kmp",
+    "/dsa/string-algorithms/rabin-karp",
+    "/dsa/string-algorithms/z-algorithm",
+    "/dsa/string-algorithms/manacher",
+    "/dsa/string-algorithms/suffix-array",
+    "/dsa/string-algorithms/suffix-tree",
+    "/dsa/string-algorithms",
+    "/dsa/strings/pattern-matching",
+    "/dsa/advanced-trees/hld"
+   ]
+  },
+  {
+   "key": "string-algorithms/rabin-karp",
+   "steps": 19,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": false,
+   "links": [
+    "/dsa/string-algorithms/kmp",
+    "/dsa/string-algorithms/rabin-karp",
+    "/dsa/string-algorithms/z-algorithm",
+    "/dsa/string-algorithms/manacher",
+    "/dsa/string-algorithms/suffix-array",
+    "/dsa/string-algorithms/suffix-tree",
+    "/dsa/string-algorithms",
+    "/dsa/strings/pattern-matching",
+    "/dsa/hashing/hash-tables"
+   ]
+  },
+  {
+   "key": "string-algorithms/z-algorithm",
+   "steps": 15,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": false,
+   "links": [
+    "/dsa/string-algorithms/kmp",
+    "/dsa/string-algorithms/rabin-karp",
+    "/dsa/string-algorithms/z-algorithm",
+    "/dsa/string-algorithms/manacher",
+    "/dsa/string-algorithms/suffix-array",
+    "/dsa/string-algorithms/suffix-tree",
+    "/dsa/string-algorithms"
+   ]
+  },
+  {
+   "key": "bit-manipulation/and",
+   "steps": 10,
+   "checks": 39,
+   "codeChecks": 9,
+   "presets": 6,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/bit-manipulation/and",
+    "/dsa/bit-manipulation/or",
+    "/dsa/bit-manipulation/xor",
+    "/dsa/bit-manipulation/left-shift",
+    "/dsa/bit-manipulation/right-shift",
+    "/dsa/bit-manipulation/bitmask",
+    "/dsa/bit-manipulation",
+    "/dsa/arrays/introduction",
+    "/dsa/advanced-trees/fenwick-tree",
+    "/dsa/dp/matrix-chain"
+   ]
+  },
+  {
+   "key": "bit-manipulation/xor",
+   "steps": 7,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/bit-manipulation/and",
+    "/dsa/bit-manipulation/or",
+    "/dsa/bit-manipulation/xor",
+    "/dsa/bit-manipulation/left-shift",
+    "/dsa/bit-manipulation/right-shift",
+    "/dsa/bit-manipulation/bitmask",
+    "/dsa/bit-manipulation"
+   ]
+  },
+  {
+   "key": "bit-manipulation/left-shift",
+   "steps": 5,
+   "checks": 39,
+   "codeChecks": 9,
+   "presets": 6,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/bit-manipulation/and",
+    "/dsa/bit-manipulation/or",
+    "/dsa/bit-manipulation/xor",
+    "/dsa/bit-manipulation/left-shift",
+    "/dsa/bit-manipulation/right-shift",
+    "/dsa/bit-manipulation/bitmask",
+    "/dsa/bit-manipulation",
+    "/dsa/trees/lca"
+   ]
+  },
+  {
+   "key": "bit-manipulation/bitmask",
+   "steps": 18,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/bit-manipulation/and",
+    "/dsa/bit-manipulation/or",
+    "/dsa/bit-manipulation/xor",
+    "/dsa/bit-manipulation/left-shift",
+    "/dsa/bit-manipulation/right-shift",
+    "/dsa/bit-manipulation/bitmask",
+    "/dsa/bit-manipulation",
+    "/dsa/recursion/backtracking",
+    "/dsa/graph-algorithms/dijkstra"
+   ]
+  },
+  {
+   "key": "graphs/representation",
+   "steps": 11,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/graphs/representation",
+    "/dsa/graphs/bfs",
+    "/dsa/graphs/dfs",
+    "/dsa/graphs/connected-components",
+    "/dsa/graphs/cycle-detection",
+    "/dsa/graphs/topological-sort",
+    "/dsa/graphs",
+    "/dsa/linked-lists/singly-linked-list",
+    "/dsa/arrays/introduction",
+    "/dsa/trie/insert"
+   ]
+  },
+  {
+   "key": "graphs/connected-components",
+   "steps": 13,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/graphs/representation",
+    "/dsa/graphs/bfs",
+    "/dsa/graphs/dfs",
+    "/dsa/graphs/connected-components",
+    "/dsa/graphs/cycle-detection",
+    "/dsa/graphs/topological-sort",
+    "/dsa/graphs",
+    "/dsa/graph-algorithms/union-find",
+    "/dsa/graph-algorithms/bridges"
+   ]
+  },
+  {
+   "key": "advanced-trees/fenwick-tree",
+   "steps": 13,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/advanced-trees/segment-tree",
+    "/dsa/advanced-trees/fenwick-tree",
+    "/dsa/advanced-trees/sparse-table",
+    "/dsa/advanced-trees/hld",
+    "/dsa/advanced-trees",
+    "/dsa/arrays/prefix-sum",
+    "/dsa/bit-manipulation/and",
+    "/dsa/advanced-techniques/euler-tour"
+   ]
+  },
+  {
+   "key": "advanced-trees/segment-tree",
+   "steps": 11,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/advanced-trees/segment-tree",
+    "/dsa/advanced-trees/fenwick-tree",
+    "/dsa/advanced-trees/sparse-table",
+    "/dsa/advanced-trees/hld",
+    "/dsa/advanced-trees",
+    "/dsa/recursion/call-stack",
+    "/dsa/advanced-ds/persistent-seg-tree",
+    "/dsa/graph-algorithms/bridges"
+   ]
+  },
+  {
+   "key": "linked-lists/circular-linked-list",
+   "steps": 8,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/linked-lists/singly-linked-list",
+    "/dsa/linked-lists/doubly-linked-list",
+    "/dsa/linked-lists/circular-linked-list",
+    "/dsa/linked-lists/insertion",
+    "/dsa/linked-lists/deletion",
+    "/dsa/linked-lists/reversal",
+    "/dsa/linked-lists"
+   ]
+  },
+  {
+   "key": "stack/applications",
+   "steps": 15,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/stack/implementation",
+    "/dsa/stack/applications",
+    "/dsa/stack/balanced-parentheses",
+    "/dsa/stack/infix-postfix-prefix",
+    "/dsa/stack"
+   ]
+  },
+  {
+   "key": "stack/infix-postfix-prefix",
+   "steps": 27,
+   "checks": 37,
+   "codeChecks": 9,
+   "presets": 5,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/stack/implementation",
+    "/dsa/stack/applications",
+    "/dsa/stack/balanced-parentheses",
+    "/dsa/stack/infix-postfix-prefix",
+    "/dsa/stack",
+    "/dsa/queue/simple-queue"
+   ]
+  },
+  {
+   "key": "queue/deque",
+   "steps": 23,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/queue/simple-queue",
+    "/dsa/queue/circular-queue",
+    "/dsa/queue/deque",
+    "/dsa/queue/priority-queue",
+    "/dsa/queue",
+    "/dsa/arrays/sliding-window",
+    "/dsa/hashing/hash-tables"
+   ]
+  },
+  {
+   "key": "hashing/hash-maps",
+   "steps": 6,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/hashing/hash-tables",
+    "/dsa/hashing/collision-handling",
+    "/dsa/hashing/hash-maps",
+    "/dsa/hashing/hash-sets",
+    "/dsa/hashing",
+    "/dsa/advanced-techniques/mos-algorithm"
+   ]
+  },
+  {
+   "key": "hashing/hash-sets",
+   "steps": 8,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/hashing/hash-tables",
+    "/dsa/hashing/collision-handling",
+    "/dsa/hashing/hash-maps",
+    "/dsa/hashing/hash-sets",
+    "/dsa/hashing",
+    "/dsa/recursion/call-stack"
+   ]
+  },
+  {
+   "key": "recursion/recursion-tree",
+   "steps": 24,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/recursion/base-case",
+    "/dsa/recursion/call-stack",
+    "/dsa/recursion/backtracking",
+    "/dsa/recursion/recursion-tree",
+    "/dsa/recursion",
+    "/dsa/dp/fibonacci",
+    "/dsa/sorting/bubble-sort"
+   ]
+  },
+  {
+   "key": "greedy/job-scheduling",
+   "steps": 7,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/greedy/activity-selection",
+    "/dsa/greedy/huffman-coding",
+    "/dsa/greedy/fractional-knapsack",
+    "/dsa/greedy/job-scheduling",
+    "/dsa/greedy",
+    "/dsa/sorting/merge-sort",
+    "/dsa/divide-conquer/closest-pair"
+   ]
+  },
+  {
+   "key": "trees/lca",
+   "steps": 12,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/trees/binary-tree",
+    "/dsa/trees/bst",
+    "/dsa/trees/tree-traversals",
+    "/dsa/trees/height-depth",
+    "/dsa/trees/lca",
+    "/dsa/trees/avl-tree",
+    "/dsa/trees/red-black-tree",
+    "/dsa/trees",
+    "/dsa/bit-manipulation/left-shift",
+    "/dsa/advanced-trees/hld"
+   ]
+  },
+  {
+   "key": "trees/avl-tree",
+   "steps": 8,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/trees/binary-tree",
+    "/dsa/trees/bst",
+    "/dsa/trees/tree-traversals",
+    "/dsa/trees/height-depth",
+    "/dsa/trees/lca",
+    "/dsa/trees/avl-tree",
+    "/dsa/trees/red-black-tree",
+    "/dsa/trees",
+    "/dsa/advanced-ds/splay-tree"
+   ]
+  },
+  {
+   "key": "trees/red-black-tree",
+   "steps": 14,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/trees/binary-tree",
+    "/dsa/trees/bst",
+    "/dsa/trees/tree-traversals",
+    "/dsa/trees/height-depth",
+    "/dsa/trees/lca",
+    "/dsa/trees/avl-tree",
+    "/dsa/trees/red-black-tree",
+    "/dsa/trees",
+    "/dsa/heap/min-heap"
+   ]
+  },
+  {
+   "key": "advanced-trees/sparse-table",
+   "steps": 6,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/advanced-trees/segment-tree",
+    "/dsa/advanced-trees/fenwick-tree",
+    "/dsa/advanced-trees/sparse-table",
+    "/dsa/advanced-trees/hld",
+    "/dsa/advanced-trees",
+    "/dsa/dp/fibonacci"
+   ]
+  },
+  {
+   "key": "advanced-trees/hld",
+   "steps": 6,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/advanced-trees/segment-tree",
+    "/dsa/advanced-trees/fenwick-tree",
+    "/dsa/advanced-trees/sparse-table",
+    "/dsa/advanced-trees/hld",
+    "/dsa/advanced-trees",
+    "/dsa/trees/lca",
+    "/dsa/string-algorithms/kmp"
+   ]
+  },
+  {
+   "key": "graph-algorithms/scc",
+   "steps": 14,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/graph-algorithms/dijkstra",
+    "/dsa/graph-algorithms/bellman-ford",
+    "/dsa/graph-algorithms/floyd-warshall",
+    "/dsa/graph-algorithms/prims-mst",
+    "/dsa/graph-algorithms/kruskals-mst",
+    "/dsa/graph-algorithms/union-find",
+    "/dsa/graph-algorithms/scc",
+    "/dsa/graph-algorithms/articulation",
+    "/dsa/graph-algorithms/bridges",
+    "/dsa/graph-algorithms",
+    "/dsa/graphs/dfs",
+    "/dsa/graphs/topological-sort"
+   ]
+  },
+  {
+   "key": "graph-algorithms/bridges",
+   "steps": 17,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/graph-algorithms/dijkstra",
+    "/dsa/graph-algorithms/bellman-ford",
+    "/dsa/graph-algorithms/floyd-warshall",
+    "/dsa/graph-algorithms/prims-mst",
+    "/dsa/graph-algorithms/kruskals-mst",
+    "/dsa/graph-algorithms/union-find",
+    "/dsa/graph-algorithms/scc",
+    "/dsa/graph-algorithms/articulation",
+    "/dsa/graph-algorithms/bridges",
+    "/dsa/graph-algorithms",
+    "/dsa/graphs/dfs",
+    "/dsa/graphs/connected-components",
+    "/dsa/advanced-trees/segment-tree"
+   ]
+  },
+  {
+   "key": "graph-algorithms/articulation",
+   "steps": 17,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/graph-algorithms/dijkstra",
+    "/dsa/graph-algorithms/bellman-ford",
+    "/dsa/graph-algorithms/floyd-warshall",
+    "/dsa/graph-algorithms/prims-mst",
+    "/dsa/graph-algorithms/kruskals-mst",
+    "/dsa/graph-algorithms/union-find",
+    "/dsa/graph-algorithms/scc",
+    "/dsa/graph-algorithms/articulation",
+    "/dsa/graph-algorithms/bridges",
+    "/dsa/graph-algorithms"
+   ]
+  },
+  {
+   "key": "network-flow/dinic",
+   "steps": 10,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/network-flow/ford-fulkerson",
+    "/dsa/network-flow/edmonds-karp",
+    "/dsa/network-flow/dinic",
+    "/dsa/network-flow",
+    "/dsa/graphs/bfs",
+    "/dsa/graph-matching/hopcroft-karp",
+    "/dsa/graph-matching/bipartite-matching"
+   ]
+  },
+  {
+   "key": "string-algorithms/manacher",
+   "steps": 10,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/string-algorithms/kmp",
+    "/dsa/string-algorithms/rabin-karp",
+    "/dsa/string-algorithms/z-algorithm",
+    "/dsa/string-algorithms/manacher",
+    "/dsa/string-algorithms/suffix-array",
+    "/dsa/string-algorithms/suffix-tree",
+    "/dsa/string-algorithms",
+    "/dsa/strings/palindrome"
+   ]
+  },
+  {
+   "key": "string-algorithms/suffix-array",
+   "steps": 5,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/string-algorithms/kmp",
+    "/dsa/string-algorithms/rabin-karp",
+    "/dsa/string-algorithms/z-algorithm",
+    "/dsa/string-algorithms/manacher",
+    "/dsa/string-algorithms/suffix-array",
+    "/dsa/string-algorithms/suffix-tree",
+    "/dsa/string-algorithms",
+    "/dsa/sorting/merge-sort"
+   ]
+  },
+  {
+   "key": "string-algorithms/suffix-tree",
+   "steps": 10,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/string-algorithms/kmp",
+    "/dsa/string-algorithms/rabin-karp",
+    "/dsa/string-algorithms/z-algorithm",
+    "/dsa/string-algorithms/manacher",
+    "/dsa/string-algorithms/suffix-array",
+    "/dsa/string-algorithms/suffix-tree",
+    "/dsa/string-algorithms",
+    "/dsa/trie/insert",
+    "/dsa/geometry/line-intersection"
+   ]
+  },
+  {
+   "key": "divide-conquer/closest-pair",
+   "steps": 12,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/divide-conquer/merge-sort-dc",
+    "/dsa/divide-conquer/quick-sort-dc",
+    "/dsa/divide-conquer/closest-pair",
+    "/dsa/divide-conquer/binary-search-dc",
+    "/dsa/divide-conquer",
+    "/dsa/sorting/merge-sort",
+    "/dsa/greedy/job-scheduling",
+    "/dsa/dp/fibonacci"
+   ]
+  },
+  {
+   "key": "advanced-dp/digit-dp",
+   "steps": 9,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/advanced-dp/digit-dp",
+    "/dsa/advanced-dp/bitmask-dp",
+    "/dsa/advanced-dp/tree-dp",
+    "/dsa/advanced-dp/dp-opt",
+    "/dsa/advanced-dp",
+    "/dsa/dp/fibonacci",
+    "/dsa/dp/knapsack",
+    "/dsa/geometry/sweep-line"
+   ]
+  },
+  {
+   "key": "advanced-dp/dp-opt",
+   "steps": 12,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/advanced-dp/digit-dp",
+    "/dsa/advanced-dp/bitmask-dp",
+    "/dsa/advanced-dp/tree-dp",
+    "/dsa/advanced-dp/dp-opt",
+    "/dsa/advanced-dp",
+    "/dsa/geometry/convex-hull",
+    "/dsa/dp/lis",
+    "/dsa/network-flow/ford-fulkerson"
+   ]
+  },
+  {
+   "key": "geometry/line-intersection",
+   "steps": 12,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/geometry/line-intersection",
+    "/dsa/geometry/polygon-area",
+    "/dsa/geometry/convex-hull",
+    "/dsa/geometry/sweep-line",
+    "/dsa/geometry",
+    "/dsa/string-algorithms/suffix-tree"
+   ]
+  },
+  {
+   "key": "geometry/polygon-area",
+   "steps": 7,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/geometry/line-intersection",
+    "/dsa/geometry/polygon-area",
+    "/dsa/geometry/convex-hull",
+    "/dsa/geometry/sweep-line",
+    "/dsa/geometry"
+   ]
+  },
+  {
+   "key": "geometry/convex-hull",
+   "steps": 28,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/geometry/line-intersection",
+    "/dsa/geometry/polygon-area",
+    "/dsa/geometry/convex-hull",
+    "/dsa/geometry/sweep-line",
+    "/dsa/geometry",
+    "/dsa/sorting/merge-sort",
+    "/dsa/stack/implementation",
+    "/dsa/advanced-dp/dp-opt"
+   ]
+  },
+  {
+   "key": "geometry/sweep-line",
+   "steps": 11,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/geometry/line-intersection",
+    "/dsa/geometry/polygon-area",
+    "/dsa/geometry/convex-hull",
+    "/dsa/geometry/sweep-line",
+    "/dsa/geometry",
+    "/dsa/sorting/merge-sort",
+    "/dsa/advanced-dp/digit-dp"
+   ]
+  },
+  {
+   "key": "graph-matching/bipartite-matching",
+   "steps": 6,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/graph-matching/bipartite-matching",
+    "/dsa/graph-matching/hopcroft-karp",
+    "/dsa/graph-matching/min-vertex-cover",
+    "/dsa/graph-matching/max-independent-set",
+    "/dsa/graph-matching",
+    "/dsa/graphs/dfs",
+    "/dsa/network-flow/ford-fulkerson",
+    "/dsa/network-flow/dinic"
+   ]
+  },
+  {
+   "key": "graph-matching/hopcroft-karp",
+   "steps": 7,
+   "checks": 35,
+   "codeChecks": 9,
+   "presets": 4,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/graph-matching/bipartite-matching",
+    "/dsa/graph-matching/hopcroft-karp",
+    "/dsa/graph-matching/min-vertex-cover",
+    "/dsa/graph-matching/max-independent-set",
+    "/dsa/graph-matching",
+    "/dsa/graphs/bfs",
+    "/dsa/network-flow/dinic"
+   ]
+  },
+  {
+   "key": "graph-matching/min-vertex-cover",
+   "steps": 7,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/graph-matching/bipartite-matching",
+    "/dsa/graph-matching/hopcroft-karp",
+    "/dsa/graph-matching/min-vertex-cover",
+    "/dsa/graph-matching/max-independent-set",
+    "/dsa/graph-matching",
+    "/dsa/np-complete/reductions",
+    "/dsa/np-complete/sat"
+   ]
+  },
+  {
+   "key": "np-complete/sat",
+   "steps": 8,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/np-complete/sat",
+    "/dsa/np-complete/clique",
+    "/dsa/np-complete/hamiltonian-cycle",
+    "/dsa/np-complete/graph-coloring",
+    "/dsa/np-complete/reductions",
+    "/dsa/np-complete",
+    "/dsa/recursion/backtracking",
+    "/dsa/graph-matching/min-vertex-cover"
+   ]
+  },
+  {
+   "key": "np-complete/clique",
+   "steps": 26,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/np-complete/sat",
+    "/dsa/np-complete/clique",
+    "/dsa/np-complete/hamiltonian-cycle",
+    "/dsa/np-complete/graph-coloring",
+    "/dsa/np-complete/reductions",
+    "/dsa/np-complete",
+    "/dsa/recursion/backtracking"
+   ]
+  },
+  {
+   "key": "np-complete/hamiltonian-cycle",
+   "steps": 16,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/np-complete/sat",
+    "/dsa/np-complete/clique",
+    "/dsa/np-complete/hamiltonian-cycle",
+    "/dsa/np-complete/graph-coloring",
+    "/dsa/np-complete/reductions",
+    "/dsa/np-complete",
+    "/dsa/recursion/backtracking",
+    "/dsa/graphs/dfs"
+   ]
+  },
+  {
+   "key": "np-complete/graph-coloring",
+   "steps": 12,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/np-complete/sat",
+    "/dsa/np-complete/clique",
+    "/dsa/np-complete/hamiltonian-cycle",
+    "/dsa/np-complete/graph-coloring",
+    "/dsa/np-complete/reductions",
+    "/dsa/np-complete",
+    "/dsa/recursion/backtracking"
+   ]
+  },
+  {
+   "key": "np-complete/reductions",
+   "steps": 11,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/np-complete/sat",
+    "/dsa/np-complete/clique",
+    "/dsa/np-complete/hamiltonian-cycle",
+    "/dsa/np-complete/graph-coloring",
+    "/dsa/np-complete/reductions",
+    "/dsa/np-complete",
+    "/dsa/graph-matching/min-vertex-cover",
+    "/dsa/advanced-ds/treap"
+   ]
+  },
+  {
+   "key": "advanced-ds/treap",
+   "steps": 13,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/advanced-ds/treap",
+    "/dsa/advanced-ds/splay-tree",
+    "/dsa/advanced-ds/persistent-seg-tree",
+    "/dsa/advanced-ds/rope",
+    "/dsa/advanced-ds/skip-list",
+    "/dsa/advanced-ds",
+    "/dsa/trees/bst",
+    "/dsa/heap/min-heap",
+    "/dsa/np-complete/reductions"
+   ]
+  },
+  {
+   "key": "advanced-ds/splay-tree",
+   "steps": 6,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/advanced-ds/treap",
+    "/dsa/advanced-ds/splay-tree",
+    "/dsa/advanced-ds/persistent-seg-tree",
+    "/dsa/advanced-ds/rope",
+    "/dsa/advanced-ds/skip-list",
+    "/dsa/advanced-ds",
+    "/dsa/trees/bst",
+    "/dsa/trees/avl-tree"
+   ]
+  },
+  {
+   "key": "advanced-ds/persistent-seg-tree",
+   "steps": 6,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/advanced-ds/treap",
+    "/dsa/advanced-ds/splay-tree",
+    "/dsa/advanced-ds/persistent-seg-tree",
+    "/dsa/advanced-ds/rope",
+    "/dsa/advanced-ds/skip-list",
+    "/dsa/advanced-ds",
+    "/dsa/advanced-trees/segment-tree"
+   ]
+  },
+  {
+   "key": "advanced-ds/rope",
+   "steps": 10,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/advanced-ds/treap",
+    "/dsa/advanced-ds/splay-tree",
+    "/dsa/advanced-ds/persistent-seg-tree",
+    "/dsa/advanced-ds/rope",
+    "/dsa/advanced-ds/skip-list",
+    "/dsa/advanced-ds",
+    "/dsa/trees/binary-tree",
+    "/dsa/strings/string-operations"
+   ]
+  },
+  {
+   "key": "advanced-ds/skip-list",
+   "steps": 7,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/advanced-ds/treap",
+    "/dsa/advanced-ds/splay-tree",
+    "/dsa/advanced-ds/persistent-seg-tree",
+    "/dsa/advanced-ds/rope",
+    "/dsa/advanced-ds/skip-list",
+    "/dsa/advanced-ds",
+    "/dsa/linked-lists/singly-linked-list",
+    "/dsa/searching-algos/binary-search",
+    "/dsa/advanced-techniques/mos-algorithm"
+   ]
+  },
+  {
+   "key": "advanced-techniques/mos-algorithm",
+   "steps": 7,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/advanced-techniques/mos-algorithm",
+    "/dsa/advanced-techniques/sqrt-decomposition",
+    "/dsa/advanced-techniques/centroid-decomp",
+    "/dsa/advanced-techniques/euler-tour",
+    "/dsa/advanced-techniques/binary-lifting",
+    "/dsa/advanced-techniques/randomized",
+    "/dsa/advanced-techniques",
+    "/dsa/hashing/hash-maps",
+    "/dsa/advanced-ds/skip-list"
+   ]
+  },
+  {
+   "key": "advanced-techniques/sqrt-decomposition",
+   "steps": 6,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/advanced-techniques/mos-algorithm",
+    "/dsa/advanced-techniques/sqrt-decomposition",
+    "/dsa/advanced-techniques/centroid-decomp",
+    "/dsa/advanced-techniques/euler-tour",
+    "/dsa/advanced-techniques/binary-lifting",
+    "/dsa/advanced-techniques/randomized",
+    "/dsa/advanced-techniques",
+    "/dsa/arrays/prefix-sum"
+   ]
+  },
+  {
+   "key": "advanced-techniques/centroid-decomp",
+   "steps": 11,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/advanced-techniques/mos-algorithm",
+    "/dsa/advanced-techniques/sqrt-decomposition",
+    "/dsa/advanced-techniques/centroid-decomp",
+    "/dsa/advanced-techniques/euler-tour",
+    "/dsa/advanced-techniques/binary-lifting",
+    "/dsa/advanced-techniques/randomized",
+    "/dsa/advanced-techniques",
+    "/dsa/trees/tree-traversals",
+    "/dsa/graphs/dfs"
+   ]
+  },
+  {
+   "key": "advanced-techniques/euler-tour",
+   "steps": 16,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/advanced-techniques/mos-algorithm",
+    "/dsa/advanced-techniques/sqrt-decomposition",
+    "/dsa/advanced-techniques/centroid-decomp",
+    "/dsa/advanced-techniques/euler-tour",
+    "/dsa/advanced-techniques/binary-lifting",
+    "/dsa/advanced-techniques/randomized",
+    "/dsa/advanced-techniques",
+    "/dsa/trees/tree-traversals",
+    "/dsa/advanced-trees/fenwick-tree"
+   ]
+  },
+  {
+   "key": "advanced-techniques/randomized",
+   "steps": 9,
+   "checks": 33,
+   "codeChecks": 9,
+   "presets": 3,
+   "invalidRejected": true,
+   "links": [
+    "/dsa/advanced-techniques/mos-algorithm",
+    "/dsa/advanced-techniques/sqrt-decomposition",
+    "/dsa/advanced-techniques/centroid-decomp",
+    "/dsa/advanced-techniques/euler-tour",
+    "/dsa/advanced-techniques/binary-lifting",
+    "/dsa/advanced-techniques/randomized",
+    "/dsa/advanced-techniques",
+    "/dsa/sorting/quick-sort"
+   ]
+  }
+ ]
+}
