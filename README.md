@@ -150,7 +150,7 @@ All scripts are plain Node.js (`scripts/py.mjs` finds `backend/.venv/Scripts/pyt
 | Algorithms & the tracing engine | [docs/08_ALGORITHMS_AND_CORE_CONCEPTS](docs/08_ALGORITHMS_AND_CORE_CONCEPTS/ALGORITHMS.md) |
 | User guide (with screenshots) | [docs/10_UI_UX_AND_WORKFLOWS](docs/10_UI_UX_AND_WORKFLOWS/USER_GUIDE.md) |
 | Testing, security, performance, known issues | [docs/11_TESTING_AND_QUALITY](docs/11_TESTING_AND_QUALITY/) |
-| Deployment & operations | [docs/12_DEPLOYMENT_AND_OPERATIONS](docs/12_DEPLOYMENT_AND_OPERATIONS/DEPLOYMENT.md) |
+| Deployment & operations | [docs/12_DEPLOYMENT_AND_OPERATIONS](docs/12_DEPLOYMENT_AND_OPERATIONS/DEPLOYMENT.md) · Netlify + Render: [NETLIFY_RENDER.md](docs/12_DEPLOYMENT_AND_OPERATIONS/NETLIFY_RENDER.md) |
 | Contribution record | [docs/13_PERSONAL_CONTRIBUTION](docs/13_PERSONAL_CONTRIBUTION/CONTRIBUTION_RECORD.md) |
 | Learning roadmap & exercises | [docs/14_LEARNING_AND_KNOWLEDGE](docs/14_LEARNING_AND_KNOWLEDGE/LEARNING_ROADMAP.md) |
 | Interview preparation | [docs/15_INTERVIEW_PREPARATION](docs/15_INTERVIEW_PREPARATION/INTERVIEW_GUIDE.md) |

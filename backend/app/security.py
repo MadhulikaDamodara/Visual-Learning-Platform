@@ -1,5 +1,9 @@
 """Cross-cutting security: CSRF guard, rate limiting (memory or shared SQLite), client IP, headers."""
+import base64
+import hashlib
+import hmac
 import ipaddress
+import json
 import sqlite3
 import threading
 import time
@@ -243,10 +247,91 @@ def _ip_in(addr, networks):
     return any(ip in net for net in networks)
 
 
+# ── Signed proxy (Netlify → Render deployment) ─────────────────────────────────
+# The static site proxies /api/* to the backend with a "signed" rewrite: Netlify adds an X-Nf-Sign header, a JWS
+# (HS256) signed with a secret only Netlify and this server know (VLP_PROXY_SIGNATURE_SECRET). A valid signature
+# proves the request came through the site's proxy, so the client address Netlify reports can be believed.
+PROXY_SIGN_HEADER = "X-Nf-Sign"
+PROXY_CLIENT_IP_HEADER = "X-Nf-Client-Connection-Ip"
+
+
+def _b64url_decode(part):
+    return base64.urlsafe_b64decode(part + "=" * (-len(part) % 4))
+
+
+def verify_proxy_signature(token, secret, now=None):
+    """True if `token` is an HS256 JWS signed with `secret`, issued by Netlify and not expired."""
+    if not token or not secret:
+        return False
+    try:
+        header_b64, payload_b64, sig_b64 = token.split(".")
+        header = json.loads(_b64url_decode(header_b64))
+        payload = json.loads(_b64url_decode(payload_b64))
+        signature = _b64url_decode(sig_b64)
+    except (ValueError, json.JSONDecodeError):
+        return False
+    if header.get("alg") != "HS256":
+        return False
+    expected = hmac.new(secret.encode(), f"{header_b64}.{payload_b64}".encode(), hashlib.sha256).digest()
+    if not hmac.compare_digest(expected, signature):
+        return False
+    if payload.get("iss") != "netlify":
+        return False
+    exp = payload.get("exp")
+    if exp is not None and (not isinstance(exp, (int, float)) or exp < (now or time.time())):
+        return False
+    return True
+
+
+def proxy_signed():
+    """Did this request come through the signed site proxy? (cached per request)"""
+    from flask import g
+    if "vlp_proxy_signed" not in g:
+        g.vlp_proxy_signed = verify_proxy_signature(request.headers.get(PROXY_SIGN_HEADER), current_app.config.get("PROXY_SIGNATURE_SECRET"))
+    return g.vlp_proxy_signed
+
+
+def _valid_ip(value):
+    try:
+        return str(ipaddress.ip_address((value or "").strip()))
+    except ValueError:
+        return None
+
+
+def proxied_client_ip():
+    """(address, source) for a request that came through the signed proxy, else (None, None)."""
+    if not proxy_signed():
+        return None, None
+    ip = _valid_ip(request.headers.get(PROXY_CLIENT_IP_HEADER))
+    if ip:
+        return ip, "x-nf-client-connection-ip"
+    # Fallback: Netlify appends the client to X-Forwarded-For and the host's own proxy then appends Netlify's address.
+    chain = [p.strip() for p in request.headers.get("X-Forwarded-For", "").split(",") if p.strip()]
+    if len(chain) >= 2 and _valid_ip(chain[-2]):
+        return _valid_ip(chain[-2]), "x-forwarded-for"
+    return None, None
+
+
+def proxy_guard():
+    """With VLP_REQUIRE_PROXY_SIGNATURE, API requests must come through the signed site proxy (the health check,
+    used by the host's monitor, is exempt). Stops anyone calling the backend's own URL directly to sidestep the
+    site (and its client-address handling)."""
+    if not current_app.config.get("REQUIRE_PROXY_SIGNATURE"):
+        return None
+    if not request.path.startswith("/api/") or request.path == "/api/health":
+        return None
+    if not proxy_signed():
+        raise ApiError(403, "Requests must come through the website.")
+    return None
+
+
 def client_ip():
     """The client's address. X-Forwarded-For is used only when the request comes from a configured
     trusted proxy (VLP_TRUSTED_PROXIES); then the right-most address that is not a trusted proxy is
     the client. Anything else could be spoofed by the client and is ignored."""
+    proxied, _source = proxied_client_ip()
+    if proxied:
+        return proxied
     remote = request.remote_addr or "unknown"
     trusted = current_app.config.get("TRUSTED_PROXIES") or []
     if not trusted or not _ip_in(remote, trusted):

@@ -11,7 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "lint": "eslint src scripts e2e public/runner playwright.config.js vite.config.js",
+    "lint": "eslint src scripts e2e public/runner playwright.config.js playwright.prod.config.js vite.config.js",
     "e2e": "playwright test",
     "verify:listings": "node scripts/py.mjs listings",
     "build:fill-bank": "node scripts/py.mjs fill-bank",

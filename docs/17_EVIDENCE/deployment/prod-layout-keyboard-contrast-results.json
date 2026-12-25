@@ -1,0 +1,1393 @@
+{
+ "layout": [
+  {
+   "viewport": "phone",
+   "key": "arrays/introduction",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "arrays/traversal",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "arrays/insertion",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "arrays/deletion",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "sorting/bubble-sort",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "sorting/selection-sort",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "sorting/insertion-sort",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "sorting/merge-sort",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "sorting/quick-sort",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "sorting/heap-sort",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "searching-algos/linear-search",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "searching-algos/binary-search",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "arrays/prefix-sum",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "arrays/sliding-window",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "stack/implementation",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "stack/balanced-parentheses",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "queue/simple-queue",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "queue/circular-queue",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "linked-lists/singly-linked-list",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "linked-lists/reversal",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "trees/bst",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "trees/tree-traversals",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "graphs/bfs",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "graphs/dfs",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "graphs/topological-sort",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "graph-algorithms/dijkstra",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "dp/fibonacci",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "dp/knapsack",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "dp/lcs",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "dp/lis",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "hashing/hash-tables",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "hashing/collision-handling",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "recursion/call-stack",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "recursion/backtracking",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "strings/palindrome",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "strings/frequency-counting",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "heap/min-heap",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "heap/heapify",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "greedy/activity-selection",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "trie/insert",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "linked-lists/doubly-linked-list",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "graphs/cycle-detection",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "graph-algorithms/union-find",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "graph-algorithms/kruskals-mst",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "graph-algorithms/bellman-ford",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "dp/matrix-chain",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "graph-algorithms/prims-mst",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "graph-algorithms/floyd-warshall",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "network-flow/ford-fulkerson",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "trees/binary-tree",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "strings/string-operations",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "advanced-dp/bitmask-dp",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "advanced-dp/tree-dp",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "greedy/fractional-knapsack",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "greedy/huffman-coding",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "strings/pattern-matching",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "string-algorithms/kmp",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "string-algorithms/rabin-karp",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "string-algorithms/z-algorithm",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "bit-manipulation/and",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "bit-manipulation/xor",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "bit-manipulation/left-shift",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "bit-manipulation/bitmask",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "graphs/representation",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "graphs/connected-components",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "advanced-trees/fenwick-tree",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "advanced-trees/segment-tree",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "linked-lists/circular-linked-list",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "stack/applications",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "stack/infix-postfix-prefix",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "queue/deque",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "hashing/hash-maps",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "hashing/hash-sets",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "recursion/recursion-tree",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "greedy/job-scheduling",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "trees/lca",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "trees/avl-tree",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "trees/red-black-tree",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "advanced-trees/sparse-table",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "advanced-trees/hld",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "graph-algorithms/scc",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "graph-algorithms/bridges",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "graph-algorithms/articulation",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "network-flow/dinic",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "string-algorithms/manacher",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "string-algorithms/suffix-array",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "string-algorithms/suffix-tree",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "divide-conquer/closest-pair",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "advanced-dp/digit-dp",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "advanced-dp/dp-opt",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "geometry/line-intersection",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "geometry/polygon-area",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "geometry/convex-hull",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "geometry/sweep-line",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "graph-matching/bipartite-matching",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "graph-matching/hopcroft-karp",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "graph-matching/min-vertex-cover",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "np-complete/sat",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "np-complete/clique",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "np-complete/hamiltonian-cycle",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "np-complete/graph-coloring",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "np-complete/reductions",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "advanced-ds/treap",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "advanced-ds/splay-tree",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "advanced-ds/persistent-seg-tree",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "advanced-ds/rope",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "advanced-ds/skip-list",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "advanced-techniques/mos-algorithm",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "advanced-techniques/sqrt-decomposition",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "advanced-techniques/centroid-decomp",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "advanced-techniques/euler-tour",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "phone",
+   "key": "advanced-techniques/randomized",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "arrays/introduction",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "arrays/traversal",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "arrays/insertion",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "arrays/deletion",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "sorting/bubble-sort",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "sorting/selection-sort",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "sorting/insertion-sort",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "sorting/merge-sort",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "sorting/quick-sort",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "sorting/heap-sort",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "searching-algos/linear-search",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "searching-algos/binary-search",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "arrays/prefix-sum",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "arrays/sliding-window",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "stack/implementation",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "stack/balanced-parentheses",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "queue/simple-queue",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "queue/circular-queue",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "linked-lists/singly-linked-list",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "linked-lists/reversal",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "trees/bst",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "trees/tree-traversals",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "graphs/bfs",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "graphs/dfs",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "graphs/topological-sort",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "graph-algorithms/dijkstra",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "dp/fibonacci",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "dp/knapsack",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "dp/lcs",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "dp/lis",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "hashing/hash-tables",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "hashing/collision-handling",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "recursion/call-stack",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "recursion/backtracking",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "strings/palindrome",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "strings/frequency-counting",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "heap/min-heap",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "heap/heapify",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "greedy/activity-selection",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "trie/insert",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "linked-lists/doubly-linked-list",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "graphs/cycle-detection",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "graph-algorithms/union-find",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "graph-algorithms/kruskals-mst",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "graph-algorithms/bellman-ford",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "dp/matrix-chain",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "graph-algorithms/prims-mst",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "graph-algorithms/floyd-warshall",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "network-flow/ford-fulkerson",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "trees/binary-tree",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "strings/string-operations",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "advanced-dp/bitmask-dp",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "advanced-dp/tree-dp",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "greedy/fractional-knapsack",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "greedy/huffman-coding",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "strings/pattern-matching",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "string-algorithms/kmp",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "string-algorithms/rabin-karp",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "string-algorithms/z-algorithm",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "bit-manipulation/and",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "bit-manipulation/xor",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "bit-manipulation/left-shift",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "bit-manipulation/bitmask",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "graphs/representation",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "graphs/connected-components",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "advanced-trees/fenwick-tree",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "advanced-trees/segment-tree",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "linked-lists/circular-linked-list",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "stack/applications",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "stack/infix-postfix-prefix",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "queue/deque",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "hashing/hash-maps",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "hashing/hash-sets",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "recursion/recursion-tree",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "greedy/job-scheduling",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "trees/lca",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "trees/avl-tree",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "trees/red-black-tree",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "advanced-trees/sparse-table",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "advanced-trees/hld",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "graph-algorithms/scc",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "graph-algorithms/bridges",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "graph-algorithms/articulation",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "network-flow/dinic",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "string-algorithms/manacher",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "string-algorithms/suffix-array",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "string-algorithms/suffix-tree",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "divide-conquer/closest-pair",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "advanced-dp/digit-dp",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "advanced-dp/dp-opt",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "geometry/line-intersection",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "geometry/polygon-area",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "geometry/convex-hull",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "geometry/sweep-line",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "graph-matching/bipartite-matching",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "graph-matching/hopcroft-karp",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "graph-matching/min-vertex-cover",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "np-complete/sat",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "np-complete/clique",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "np-complete/hamiltonian-cycle",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "np-complete/graph-coloring",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "np-complete/reductions",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "advanced-ds/treap",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "advanced-ds/splay-tree",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "advanced-ds/persistent-seg-tree",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "advanced-ds/rope",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "advanced-ds/skip-list",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "advanced-techniques/mos-algorithm",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "advanced-techniques/sqrt-decomposition",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "advanced-techniques/centroid-decomp",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "advanced-techniques/euler-tour",
+   "overflowPx": 0,
+   "stepButton": true
+  },
+  {
+   "viewport": "tablet",
+   "key": "advanced-techniques/randomized",
+   "overflowPx": 0,
+   "stepButton": true
+  }
+ ],
+ "focus": [
+  {
+   "key": "sorting/bubble-sort",
+   "focusable": 69,
+   "missing": [],
+   "invisible": []
+  },
+  {
+   "key": "graph-algorithms/dijkstra",
+   "focusable": 71,
+   "missing": [],
+   "invisible": []
+  },
+  {
+   "key": "trees/avl-tree",
+   "focusable": 69,
+   "missing": [],
+   "invisible": []
+  },
+  {
+   "key": "dp/lcs",
+   "focusable": 69,
+   "missing": [],
+   "invisible": []
+  },
+  {
+   "key": "string-algorithms/kmp",
+   "focusable": 68,
+   "missing": [],
+   "invisible": []
+  },
+  {
+   "key": "geometry/convex-hull",
+   "focusable": 66,
+   "missing": [],
+   "invisible": []
+  },
+  {
+   "key": "advanced-ds/treap",
+   "focusable": 67,
+   "missing": [],
+   "invisible": []
+  }
+ ],
+ "contrast": []
+}

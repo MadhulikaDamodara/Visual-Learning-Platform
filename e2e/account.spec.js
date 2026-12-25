@@ -95,7 +95,7 @@ test('profile: change name and password, then delete the account', async ({ page
   page.once('dialog', (d) => d.accept());
   await page.getByLabel('Password to confirm account deletion').fill('newpass456');
   await page.getByRole('button', { name: 'Delete account' }).click();
-  await expect(page).toHaveURL('http://localhost:4173/');
+  await expect(page).toHaveURL(new URL('/', test.info().project.use.baseURL ?? 'http://localhost:4173').href);
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill('newpass456');

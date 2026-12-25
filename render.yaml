@@ -1,0 +1,30 @@
+# Render Blueprint: the Flask API (backend/) with a persistent disk for SQLite.
+# The browser never calls this service directly: the Netlify site proxies /api/* here (see netlify.toml).
+# A persistent disk needs a paid instance type; the database lives on the disk, so it survives deploys and restarts.
+services:
+  - type: web
+    name: vlp-api                 # → https://vlp-api.onrender.com (if the name is free; else update netlify.toml)
+    runtime: python
+    plan: starter
+    rootDir: backend
+    buildCommand: pip install -r requirements-prod.txt
+    # 2 workers × 4 threads share one SQLite file (WAL) and the SQLite rate limiter; migrations run at start-up.
+    startCommand: gunicorn wsgi:app --workers 2 --threads 4 --bind 0.0.0.0:$PORT --timeout 30 --access-logfile -
+    healthCheckPath: /api/health
+    disk:
+      name: vlp-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: VLP_ENV
+        value: production
+      - key: VLP_SECRET_KEY        # signs session cookies; generated once by Render, never shown in the repo
+        generateValue: true
+      - key: VLP_DATABASE          # must be inside the disk's mountPath
+        value: /var/data/vlp.sqlite3
+      - key: VLP_PROXY_SIGNATURE_SECRET   # same value as on Netlify; entered by hand in the dashboard
+        sync: false
+      - key: VLP_REQUIRE_PROXY_SIGNATURE  # API requests must come through the Netlify site (health check exempt)
+        value: "1"

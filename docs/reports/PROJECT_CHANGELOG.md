@@ -2,6 +2,24 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.27.0] — 2026-12-25 — Deployment preparation: Netlify (frontend) + Render (API)
+
+### Added
+- **Netlify:** `netlify.toml` with the signed `/api/*` proxy to Render (one origin for the browser: first-party session cookie, unchanged CSRF design, no CORS), 404s for missing static files, the SPA fallback and Node 22.
+- **Header generation:** `scripts/netlify-postbuild.mjs` writes `dist/_headers` with the SPA CSP, the sandboxed runner CSP and Pyodide CORS/caching, from the same sources Flask and Vite use. The rules don't overlap, because Netlify merges duplicate headers.
+- **Render:** `render.yaml` (Blueprint) with gunicorn, a health check, a 1 GB persistent disk at `/var/data` (`VLP_DATABASE=/var/data/vlp.sqlite3`), a generated `VLP_SECRET_KEY`, and the proxy-signature settings.
+- **Signed proxy in the backend:** `VLP_PROXY_SIGNATURE_SECRET` verifies Netlify's `X-Nf-Sign` (HS256: algorithm, signature, issuer and expiry checked). Only then is the client-address header trusted, so rate limits apply per student, not per proxy. `VLP_REQUIRE_PROXY_SIGNATURE=1` refuses API calls that bypass the site (`/api/health` exempt). `/api/health` reports the proxy status, without addresses. 8 new backend tests.
+- **Local production tests:** `scripts/netlify-emulator.mjs`, `playwright.prod.config.js`, `scripts/prod-restart-check.mjs`. Guides: `docs/12_DEPLOYMENT_AND_OPERATIONS/NETLIFY_RENDER.md`, `docs/reports/DEPLOYMENT_READINESS.md`.
+
+### Changed
+- **Multiple origins:** `runnerCsp()` accepts several origins (the main site URL and a deploy URL).
+- **Test base URLs:** three browser tests used the hard-coded development URL; they now use the configured base URL. The production project expects the stricter production CSP in one positive-control test.
+
+### Verified (locally, production mode behind the Netlify stand-in)
+- **Browser tests:** 130/130.
+- **Audits:** 119/119 audit tests (112-lesson lifecycle, layout, keyboard, contrast, Pyodide against CPython).
+- **Restart check:** 12/12; data and sessions survive an API restart, and direct API access is refused.
+
 ## [4.26.1] — 2026-12-25 — DSA acceptance review and execution audit
 
 ### Fixed

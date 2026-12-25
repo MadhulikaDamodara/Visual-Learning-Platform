@@ -9,6 +9,9 @@ Configuration (environment variables):
                     the default and the only option allowed in production)
   VLP_TRUSTED_PROXIES     comma-separated proxy IPs/CIDRs whose X-Forwarded-For is believed
   VLP_REGISTER_PER_IP_PER_HOUR  sign-ups per IP per hour (default 20; raise it for a shared lab)
+  VLP_PROXY_SIGNATURE_SECRET    secret shared with the Netlify signed proxy (X-Nf-Sign); when a request carries a
+                    valid signature, Netlify's client-address header is used for rate limiting
+  VLP_REQUIRE_PROXY_SIGNATURE   '1' = API requests (except /api/health) must carry a valid proxy signature
   VLP_EXEC_*        code execution settings (see app/execution/config.py and DEPLOYMENT.md)
 """
 import logging
@@ -21,7 +24,7 @@ from flask import Flask, jsonify, request, send_from_directory
 from werkzeug.exceptions import NotFound
 
 from . import auth, db, errors, execution, progress
-from .security import RateLimiter, SqliteLimiter, add_security_headers, csrf_guard, limiter, parse_trusted_proxies
+from .security import RateLimiter, SqliteLimiter, add_security_headers, csrf_guard, limiter, parse_trusted_proxies, proxied_client_ip, proxy_guard, proxy_signed
 
 
 def _positive_int(name, default):
@@ -59,6 +62,8 @@ def create_app(test_config=None):
         RATE_LIMIT_BACKEND=os.environ.get("VLP_RATE_LIMIT_BACKEND", "sqlite" if env == "production" else "memory"),
         TRUSTED_PROXIES=parse_trusted_proxies(os.environ.get("VLP_TRUSTED_PROXIES", "")),
         REGISTER_PER_IP_PER_HOUR=_positive_int("VLP_REGISTER_PER_IP_PER_HOUR", 20),
+        PROXY_SIGNATURE_SECRET=os.environ.get("VLP_PROXY_SIGNATURE_SECRET") or None,
+        REQUIRE_PROXY_SIGNATURE=os.environ.get("VLP_REQUIRE_PROXY_SIGNATURE", "") == "1",
     )
     if test_config:
         app.config.update(test_config)
@@ -68,6 +73,8 @@ def create_app(test_config=None):
     if backend == "memory" and env == "production":
         # Several worker processes would each count separately, multiplying every limit.
         raise RuntimeError("VLP_RATE_LIMIT_BACKEND=memory is not allowed in production; use 'sqlite'.")
+    if app.config.get("REQUIRE_PROXY_SIGNATURE") and not app.config.get("PROXY_SIGNATURE_SECRET"):
+        raise RuntimeError("VLP_REQUIRE_PROXY_SIGNATURE=1 needs VLP_PROXY_SIGNATURE_SECRET (the secret the site proxy signs with).")
 
     if not app.logger.handlers:
         logging.basicConfig(level=logging.INFO)
@@ -78,6 +85,7 @@ def create_app(test_config=None):
     errors.init_app(app)
     limiter.use(SqliteLimiter(app.config["DATABASE"]) if backend == "sqlite" else RateLimiter())
 
+    app.before_request(proxy_guard)
     app.before_request(csrf_guard)
     app.before_request(auth.load_current_user)
     app.after_request(add_security_headers)
@@ -89,7 +97,11 @@ def create_app(test_config=None):
     def health():
         db.get_db().execute("SELECT 1").fetchone()
         # The app is healthy even when the execution engine is not (graceful degradation).
-        return jsonify({"status": "ok", "database": "ok", "execution": app.extensions["vlp_execution"].health_label()})
+        # "proxy" says whether this request came through the signed site proxy and where the client address was
+        # taken from (never the address itself) — used to verify a Netlify + Render deployment.
+        _ip, source = proxied_client_ip()
+        proxy = {"signed": proxy_signed(), "client_ip_source": source or "remote"}
+        return jsonify({"status": "ok", "database": "ok", "execution": app.extensions["vlp_execution"].health_label(), "proxy": proxy})
 
     dist = app.config.get("FRONTEND_DIST")
     if dist and Path(dist, "index.html").is_file():

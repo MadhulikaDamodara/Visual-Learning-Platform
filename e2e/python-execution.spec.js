@@ -67,7 +67,8 @@ test.describe('Python execution', () => {
     await expect(page.locator('.runner-status')).toContainText(`Pyodide ${PYODIDE_VERSION}`);
     const pyodideRequests = seen.filter((u) => /pyodide/i.test(u));
     expect(pyodideRequests.length).toBeGreaterThan(0);
-    for (const u of pyodideRequests) expect(u.startsWith(`http://localhost:4173/pyodide/${PYODIDE_VERSION}/`) || u.includes('/runner/')).toBe(true);
+    const origin = new URL(test.info().project.use.baseURL ?? 'http://localhost:4173').origin;
+    for (const u of pyodideRequests) expect(u.startsWith(`${origin}/pyodide/${PYODIDE_VERSION}/`) || u.includes('/runner/')).toBe(true);
     expect(seen.some((u) => /jsdelivr|unpkg|pyodide\.org/.test(u))).toBe(false);
   });
 
@@ -160,7 +161,7 @@ test.describe('Python execution', () => {
 test.describe('Served headers (Vite preview; Flask mirrors them — see pytest)', () => {
   test('runner page: sandbox CSP and same-origin framing only', async () => {
     const res = await page.request.get('/runner/python.html');
-    expect(res.headers()['content-security-policy']).toBe(runnerCsp('http://localhost:4173'));
+    expect(res.headers()['content-security-policy']).toBe(runnerCsp(new URL(test.info().project.use.baseURL ?? 'http://localhost:4173').origin));
     expect(res.headers()['x-frame-options']).toBe('SAMEORIGIN');
     expect(res.headers()['referrer-policy']).toBe('no-referrer');
   });
@@ -170,7 +171,8 @@ test.describe('Served headers (Vite preview; Flask mirrors them — see pytest)'
     const h = res.headers();
     expect(res.status()).toBe(200);
     expect(h['content-type']).toBe('application/wasm');
-    expect(h['content-encoding']).toBe('br');
+    // Pre-compressed brotli is served by Vite preview and Flask; on Netlify the CDN compresses (checked after deployment).
+    if (test.info().project.name !== 'production') expect(h['content-encoding']).toBe('br');
     expect(h['cache-control']).toBe('public, max-age=31536000, immutable');
     expect(h['access-control-allow-origin']).toBe('*');
     expect((await page.request.get('/pyodide/0.0.1/pyodide.asm.wasm')).status()).toBe(404);
@@ -270,8 +272,14 @@ test.describe('SA-2: no network channel except the Pyodide files', () => {
   test('positive controls: the detectors see requests from the unsandboxed app page', async () => {
     canaryHits = [];
     const before = seen.length;
-    await page.evaluate(async (c) => { await fetch(`${c}/control`, { mode: 'no-cors' }); await fetch('/__vlp_canary_control').catch(() => {}); }, CANARY);
-    expect(canaryHits).toContain('GET /control');
+    const external = await page.evaluate(async (c) => { let ok = true; await fetch(`${c}/control`, { mode: 'no-cors' }).catch(() => { ok = false; }); await fetch('/__vlp_canary_control').catch(() => {}); return ok; }, CANARY);
+    if (test.info().project.name === 'production') {
+      // In production the app page itself has the SPA CSP (connect-src 'self'), so even it cannot reach another origin.
+      expect(external).toBe(false);
+      expect(canaryHits).toEqual([]);
+    } else {
+      expect(canaryHits).toContain('GET /control');
+    }
     expect(seen.slice(before).some((u) => u.includes('/__vlp_canary_control'))).toBe(true);
   });
 

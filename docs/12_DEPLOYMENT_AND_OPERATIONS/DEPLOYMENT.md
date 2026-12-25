@@ -4,6 +4,8 @@
 
 See the [README quick start](../../README.md#quick-start). Two processes: `python backend/run.py` (API :5000) and `npm run dev` (UI :5173, proxies `/api`).
 
+**Public deployment (Netlify frontend + Render API):** see [NETLIFY_RENDER.md](NETLIFY_RENDER.md). It is prepared and tested in a production-like local set-up, but not yet deployed.
+
 ## 2. Production (single server, single origin) — verified on Linux
 
 Build the frontend, then let Flask serve it with the API:

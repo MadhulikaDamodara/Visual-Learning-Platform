@@ -1,0 +1,62 @@
+[
+ {
+  "name": "register through the proxy",
+  "ok": true,
+  "detail": "cookie set; attributes: Expires, Secure, HttpOnly, Path, SameSite"
+ },
+ {
+  "name": "direct API access without the proxy is refused",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "bookmark saved",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "progress saved",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "practice attempt saved",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "API process stopped",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "database file still on disk after restart",
+  "ok": true,
+  "detail": "94208 bytes at test-results/prod-restart/vlp.sqlite3"
+ },
+ {
+  "name": "existing session still valid after restart",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "login after restart",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "bookmarks survived",
+  "ok": true,
+  "detail": "sorting/bubble-sort"
+ },
+ {
+  "name": "progress survived",
+  "ok": true,
+  "detail": "[{\"lesson_key\":\"graphs/bfs\",\"status\":\"completed\",\"updated_at\":\"2026-12-25T16:25:44.423Z\"}]"
+ },
+ {
+  "name": "practice statistics survived",
+  "ok": true,
+  "detail": ""
+ }
+]

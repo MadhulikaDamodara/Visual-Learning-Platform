@@ -27,15 +27,17 @@ export const RUNNER_SCRIPT = '/runner/python-runner.js';
  * - sandbox allow-scripts → opaque origin even if the page is opened directly
  */
 export function runnerCsp(origin) {
-  const pyodide = `${origin}${PYODIDE_PATH}`;
+  // One origin, or several (a static host may serve the same build from its main URL and a deploy URL).
+  const origins = [].concat(origin);
+  const each = (fn) => origins.map(fn).join(' ');
   return [
     "default-src 'none'",
-    `script-src ${origin}${RUNNER_SCRIPT} ${pyodide} 'wasm-unsafe-eval'`,
+    `script-src ${each((o) => `${o}${RUNNER_SCRIPT} ${o}${PYODIDE_PATH}`)} 'wasm-unsafe-eval'`,
     'worker-src data:',
-    `connect-src ${pyodide}`,
+    `connect-src ${each((o) => `${o}${PYODIDE_PATH}`)}`,
     "base-uri 'none'",
     "form-action 'none'",
-    `frame-ancestors ${origin}`,
+    `frame-ancestors ${each((o) => o)}`,
     'sandbox allow-scripts',
   ].join('; ');
 }
