@@ -168,12 +168,16 @@ export function traceState({ id, trace, input, randomInput, rng, pick, select = 
     build: (inp) => {
       const step = pick(trace(inp));
       if (!step) return null;
+      // A trace answer is typed as a list of numbers; an empty list cannot be submitted, so draw another input
+      // (DSA execution audit D-A3).
+      const answer = select(step);
+      if (!Array.isArray(answer) || answer.length === 0) return null;
       return {
         id,
         type: 'trace',
         prompt: resolve(prompt, inp),
-        answer: select(step),
-        explanation: resolve(explanation, inp) ?? `Recorded state: [${select(step).join(', ')}] — “${step.message}”`,
+        answer,
+        explanation: resolve(explanation, inp) ?? `Recorded state: [${answer.join(', ')}] — “${step.message}”`,
         hint: resolve(hint, inp) ?? 'Work through it on paper one comparison at a time.',
       };
     },

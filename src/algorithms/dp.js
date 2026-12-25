@@ -13,7 +13,7 @@ export function traceFibonacci(n, method) {
   if (method === 'tab') {
     if (n < 2) {
       table[0][n] = n;
-      t.step({ line: 'base', message: `n = ${n} < 2, so F(${n}) = ${n} directly.`, vars: { n }, state: st({ [cell(0, n)]: 'found' }) });
+      t.step({ line: 'base', message: `n = ${n} < 2, so F(${n}) = ${n} directly.`, vars: { n, result: n }, state: st({ [cell(0, n)]: 'found' }) });
       return t.steps;
     }
     table[0][0] = 0;

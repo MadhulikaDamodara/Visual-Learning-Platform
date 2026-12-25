@@ -541,3 +541,35 @@ describe('Recursion-tree question', () => {
     }
   });
 });
+
+// DSA execution audit (D-A1): a skipped non-bracket character used to highlight no code line mid-trace.
+describe('balanced brackets highlights the scanning loop for skipped characters', () => {
+  it('every middle step has a code line', async () => {
+    const { LESSONS } = await import('../lessons');
+    const lesson = LESSONS.find((l) => l.subtopicId === 'balanced-parentheses');
+    const steps = lesson.visual.trace({ text: 'a+(b*[c])' });
+    expect(steps.slice(1, -1).every((s) => s.line)).toBe(true);
+    expect(steps.filter((s) => s.message.includes('is not a bracket')).every((s) => s.line === 'scan')).toBe(true);
+  });
+});
+
+// DSA execution audit (D-A2): bottom-up Fibonacci for n < 2 showed no result variable.
+describe('Fibonacci reports its result variable for every n and method', () => {
+  it('n = 0 … 5, memo and tab', async () => {
+    const { traceFibonacci } = await import('./dp');
+    const fib = [0, 1, 1, 2, 3, 5];
+    for (let n = 0; n <= 5; n++) for (const m of ['memo', 'tab']) expect(traceFibonacci(n, m).at(-1).vars.result).toBe(fib[n]);
+  });
+});
+
+// DSA execution audit (D-A3): some random trace questions expected an empty list, which cannot be submitted.
+describe('trace questions always have a non-empty answer', () => {
+  it('doubly linked list, Rabin–Karp and suffix tree over 200 sessions', async () => {
+    const { LESSONS } = await import('../lessons');
+    const { seededRandom } = await import('../engine/inputs');
+    for (const sub of ['doubly-linked-list', 'rabin-karp', 'suffix-tree']) {
+      const lesson = LESSONS.find((l) => l.subtopicId === sub);
+      for (let seed = 1; seed <= 200; seed++) for (const q of lesson.practice(seededRandom(seed)).filter((x) => x.type === 'trace')) expect(q.answer.length, `${sub} seed ${seed}`).toBeGreaterThan(0);
+    }
+  });
+});

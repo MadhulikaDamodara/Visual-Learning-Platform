@@ -67,7 +67,7 @@ export function traceBalanced(text) {
       tapeMarks[top.i] = 'sorted';
       t.step({ line: 'match', message: `Pop '${top.ch}': the pair at positions ${top.i} and ${i} is matched.`, vars: { i, ch, stack: stack.map((s) => s.ch) }, state: st() });
     } else {
-      t.step({ line: null, message: `'${ch}' is not a bracket — ignore it.`, vars: { i, ch, stack: stack.map((s) => s.ch) }, state: st({ [i]: 'eliminated' }) });
+      t.step({ line: 'scan', message: `'${ch}' is not a bracket — ignore it.`, vars: { i, ch, stack: stack.map((s) => s.ch) }, state: st({ [i]: 'eliminated' }) });
       tapeMarks[i] = 'eliminated';
     }
   }

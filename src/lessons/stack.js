@@ -311,7 +311,7 @@ A stack solves this naturally: push every opening bracket; when a closing bracke
   code: {
     pseudo: `function isBalanced(s)
   stack ← empty
-  for each ch in s do
+  for each ch in s do (skip anything that is not a bracket)   //@scan
     if ch is ( or [ or { then push ch                      //@open
     else if ch is ) or ] or } then
       if stack is empty or top ≠ partner(ch) then return false   //@mismatch
@@ -320,7 +320,7 @@ A stack solves this naturally: push every opening bracket; when a closing bracke
     python: `def is_balanced(s):
     pairs = {')': '(', ']': '[', '}': '{'}
     stack = []
-    for ch in s:
+    for ch in s:                                       #@scan
         if ch in '([{':
             stack.append(ch)                           #@open
         elif ch in pairs:
@@ -338,7 +338,7 @@ using namespace std;
 
 bool isBalanced(const string& s) {
     stack<char> st;
-    for (char ch : s) {
+    for (char ch : s) {                                        //@scan
         if (ch == '(' || ch == '[' || ch == '{') {
             st.push(ch);                                       //@open
         } else if (ch == ')' || ch == ']' || ch == '}') {
@@ -359,7 +359,7 @@ import java.util.Deque;
 public class Balanced {
     static boolean isBalanced(String s) {
         Deque<Character> st = new ArrayDeque<>();
-        for (char ch : s.toCharArray()) {
+        for (char ch : s.toCharArray()) {                              //@scan
             if (ch == '(' || ch == '[' || ch == '{') {
                 st.push(ch);                                           //@open
             } else if (ch == ')' || ch == ']' || ch == '}') {
@@ -377,6 +377,7 @@ public class Balanced {
 }`,
   },
   lineNotes: {
+    scan: 'Read the next character; anything that is not a bracket is simply skipped.',
     open: 'An opening bracket waits on the stack until its partner arrives.',
     mismatch: 'A closing bracket must match the most recent unmatched opener — the top of the stack.',
     match: 'The pair is complete; remove the opener from the stack.',
