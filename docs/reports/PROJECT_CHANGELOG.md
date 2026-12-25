@@ -2,6 +2,32 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.25.0] — 2026-12-25 — DSA milestone D: matching and NP-complete problems
+
+### Added
+- **Matching:**
+  - bipartite matching with augmenting paths (Kuhn);
+  - Hopcroft–Karp (phases of shortest augmenting paths);
+  - minimum vertex cover by König's theorem.
+- **NP-complete problems:**
+  - SAT with DPLL (unit propagation and backtracking);
+  - maximum clique (Bron–Kerbosch);
+  - Hamiltonian cycle (backtracking);
+  - k-colouring (backtracking);
+  - reductions between independent set, vertex cover and clique.
+- **Covered link:** *Maximum Independent Set* now links to the vertex cover lesson, which teaches it as the complement of a minimum cover.
+- **`GraphView`:** an optional two-column bipartite layout and vertex labels.
+- **Correctness tests:** brute-force maximum matching, minimum cover and maximum independent set; all 2ⁿ assignments for SAT; brute-force cliques; every permutation for Hamiltonian cycles; every kⁿ colouring.
+
+### Fixed (before release)
+- **Preset descriptions:** my first descriptions of three presets ("needs backtracking", "after a conflict", "several phases") did not match what the traces actually did. I replaced them with inputs found by search that really show those behaviours.
+- **König lesson:** its first default had a perfect matching, so the alternating search never ran; it is now a preset.
+- **Step wording:** the König cover and reduction steps now list vertices in [ … ], so the predict questions can offer the wrong-rule options in the same wording.
+
+### Counts
+- **Lessons:** 102 interactive lessons, 636 practice questions.
+- **Listings:** 306/306 compile, run and agree.
+
 ## [4.24.0] — 2026-12-25 — DSA milestone C: advanced DP and computational geometry
 
 ### Added

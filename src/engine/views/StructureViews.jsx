@@ -199,17 +199,18 @@ export function BstView({ state }) {
 
 // ── Graph ───────────────────────────────────────────────────────────────────
 export function GraphView({ state }) {
-  const { n, edges, marks = {}, treeEdges = [], active, sub = {}, lists = [], directed = false } = state;
+  // bipartite = number of left vertices (0 … bipartite−1 on the left, the rest on the right); labels replace vertex numbers.
+  const { n, edges, marks = {}, treeEdges = [], active, sub = {}, lists = [], directed = false, bipartite, labels = {} } = state;
   const W = 520;
   const H = 300;
   const R = 22;
   const cx = W / 2;
   const cy = H / 2;
   const rad = Math.min(W, H) / 2 - 40;
-  const pos = Array.from({ length: n }, (_, i) => ({
-    x: cx + rad * Math.cos((2 * Math.PI * i) / n - Math.PI / 2),
-    y: cy + rad * Math.sin((2 * Math.PI * i) / n - Math.PI / 2),
-  }));
+  const column = (i, count, x) => ({ x, y: count <= 1 ? cy : 34 + ((H - 68) * i) / (count - 1) });
+  const pos = Array.from({ length: n }, (_, i) => (bipartite !== undefined
+    ? (i < bipartite ? column(i, bipartite, 150) : column(i - bipartite, n - bipartite, 370))
+    : { x: cx + rad * Math.cos((2 * Math.PI * i) / n - Math.PI / 2), y: cy + rad * Math.sin((2 * Math.PI * i) / n - Math.PI / 2) }));
   const tree = new Set(treeEdges);
   // Undirected edges are keyed "small-large"; directed ones "from>to" (DSA batch 1).
   const key = (u, v) => (directed ? `${u}>${v}` : u < v ? `${u}-${v}` : `${v}-${u}`);
@@ -247,7 +248,7 @@ export function GraphView({ state }) {
         {pos.map((p, i) => (
           <g key={i} className={`graph-node${marks[i] ? ` mark-${marks[i]}` : ''}`} transform={`translate(${p.x},${p.y})`}>
             <circle r={R} />
-            <text textAnchor="middle" dominantBaseline="central">{i}</text>
+            <text textAnchor="middle" dominantBaseline="central">{labels[i] ?? i}</text>
             {sub[i] !== undefined && <text className="node-sub" y={R + 13} textAnchor="middle">{sub[i]}</text>}
           </g>
         ))}

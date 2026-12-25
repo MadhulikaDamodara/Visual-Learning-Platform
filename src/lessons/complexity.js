@@ -27,6 +27,39 @@ const perOp = (label = 'operations') => ({
 });
 
 export const COMPLEXITY = {
+  // DSA advanced phase — milestone D
+  'graph-matching/bipartite-matching': {
+    time: 'O(V · E)', space: 'O(V + E)',
+    run: ({ a, edges }) => ({ label: 'edge checks', measure: counter('edge checks'), op: '≤', formula: 'L · E', limit: a * edges.length, note: `L = ${a} left vertices, E = ${edges.length}` }),
+  },
+  'graph-matching/hopcroft-karp': {
+    time: 'O(E √V)', space: 'O(V + E)',
+    run: ({ a, b }) => ({ label: 'phases', measure: counter('phases'), op: '≤', formula: '2√V + 1', limit: Math.floor(2 * Math.sqrt(a + b) + 1), note: `V = ${a + b}` }),
+  },
+  'graph-matching/min-vertex-cover': {
+    time: 'matching + O(V + E)', space: 'O(V + E)',
+    run: ({ edges }) => ({ label: 'edge checks (alternating search)', measure: counter('edge checks'), op: '≤', formula: 'E', limit: edges.length, note: 'each left vertex is expanded once' }),
+  },
+  'np-complete/sat': {
+    time: 'O(2ⁿ · m) worst case', space: 'O(n + m)',
+    run: ({ n }) => ({ label: 'search nodes', measure: counter('search nodes'), op: '≤', formula: '2ⁿ⁺¹ − 1', limit: 2 ** (n + 1) - 1, note: `n = ${n} variables` }),
+  },
+  'np-complete/clique': {
+    time: 'O(3^{n/3}) with pivoting', space: 'O(n²)',
+    run: ({ n }) => ({ label: 'recursive calls', measure: counter('calls'), op: '≤', formula: '2ⁿ', limit: 2 ** n, note: `n = ${n}: one call per distinct clique R` }),
+  },
+  'np-complete/hamiltonian-cycle': {
+    time: 'O(n!) worst case', space: 'O(n)',
+    run: ({ n }) => { let f = 1; for (let i = 2; i < n; i++) f *= i; return { label: 'extensions tried', measure: counter('extensions tried'), op: '≤', formula: 'e · (n − 1)!', limit: Math.floor(Math.E * f), note: `n = ${n}` }; },
+  },
+  'np-complete/graph-coloring': {
+    time: 'O(kⁿ) worst case', space: 'O(n)',
+    run: ({ n, k }) => { let s = 0; for (let i = 1; i <= n; i++) s += k ** i; return { label: 'colours tried', measure: counter('colours tried'), op: '≤', formula: 'k + k² + … + kⁿ', limit: s, note: `n = ${n}, k = ${k}` }; },
+  },
+  'np-complete/reductions': {
+    time: 'O(n²) per reduction · O(2ⁿ · E) brute force', space: 'O(n²)',
+    run: ({ edges }) => ({ label: 'edges checked', measure: counter('pairs checked'), op: '=', formula: 'E', limit: edges.length, note: 'one check per edge for the cover' }),
+  },
   // DSA advanced phase — milestone C
   'divide-conquer/closest-pair': {
     time: 'O(n log n)', space: 'O(n)',

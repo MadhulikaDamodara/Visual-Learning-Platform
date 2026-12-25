@@ -26,6 +26,7 @@ export const INTERACTIVE_KEYS = [
   'graph-algorithms/scc', 'graph-algorithms/bridges', 'graph-algorithms/articulation', 'network-flow/dinic',
   'string-algorithms/manacher', 'string-algorithms/suffix-array', 'string-algorithms/suffix-tree',
   'divide-conquer/closest-pair', 'advanced-dp/digit-dp', 'advanced-dp/dp-opt', 'geometry/line-intersection', 'geometry/polygon-area', 'geometry/convex-hull', 'geometry/sweep-line',
+  'graph-matching/bipartite-matching', 'graph-matching/hopcroft-karp', 'graph-matching/min-vertex-cover', 'np-complete/sat', 'np-complete/clique', 'np-complete/hamiltonian-cycle', 'np-complete/graph-coloring', 'np-complete/reductions',
   'graph-algorithms/dijkstra', 'graph-algorithms/bellman-ford', 'graph-algorithms/prims-mst', 'graph-algorithms/floyd-warshall', 'graph-algorithms/kruskals-mst', 'graph-algorithms/union-find',
   'greedy/activity-selection',
   'dp/fibonacci', 'dp/knapsack', 'dp/lcs', 'dp/lis', 'dp/matrix-chain',
@@ -42,6 +43,14 @@ export const INTERACTIVE_KEYS = [
  * these numbers match the real lessons.
  */
 export const QUESTION_COUNTS = {
+  'graph-matching/bipartite-matching': 6,
+  'graph-matching/hopcroft-karp': 6,
+  'graph-matching/min-vertex-cover': 6,
+  'np-complete/sat': 6,
+  'np-complete/clique': 6,
+  'np-complete/hamiltonian-cycle': 6,
+  'np-complete/graph-coloring': 6,
+  'np-complete/reductions': 6,
   'divide-conquer/closest-pair': 6,
   'advanced-dp/digit-dp': 6,
   'advanced-dp/dp-opt': 6,
@@ -171,6 +180,7 @@ export const masteryTotal = (key) => (QUESTION_COUNTS[key] ?? 0) + (EXERCISE_COU
  * lessons in progress figures.
  */
 export const COVERED_BY = {
+  'graph-matching/max-independent-set': 'graph-matching/min-vertex-cover',
   'trie/search': 'trie/insert',
   'trie/prefix-match': 'trie/insert',
   // DSA advanced phase

@@ -51,3 +51,16 @@ test('milestone C: advanced DP and computational geometry', async ({ page }) => 
     'geometry/sweep-line': '6 intersections in total.',
   });
 });
+
+test('milestone D: matching and NP-complete problems', async ({ page }) => {
+  await checkLessons(page, {
+    'graph-matching/bipartite-matching': 'Maximum matching of size 4: L0–R1, L1–R0, L2–R2, L3–R3.',
+    'graph-matching/hopcroft-karp': 'maximum matching of size 3 after 2 phases.',
+    'graph-matching/min-vertex-cover': 'Minimum vertex cover: 3 vertices = matching size 3.',
+    'np-complete/sat': 'Satisfiable: x1 = 0, x2 = 1, x3 = 1, x4 = 1',
+    'np-complete/clique': 'Maximum clique: [1, 2, 3, 4] of size 4',
+    'np-complete/hamiltonian-cycle': 'Hamiltonian cycle [0, 1, 4, 3, 2, 5, 0] found',
+    'np-complete/graph-coloring': 'A proper 3-colouring: [0, 1, 1, 0, 2, 2].',
+    'np-complete/reductions': '|S| = 2, minimum vertex cover = 4',
+  });
+});
