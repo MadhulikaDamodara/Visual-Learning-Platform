@@ -159,8 +159,8 @@ describe('Converted reading lessons keep mastery honest', () => {
     expect(Object.keys(currentAnswers('arrays/insertion', latest))).toEqual(['ain-mcq-1']);
     expect(masteryFrom(currentAnswers('arrays/insertion', latest), masteryTotal('arrays/insertion')).correct).toBe(1);
     // keys that are not interactive lessons are left untouched
-    const other = { 'graph-algorithms/scc#0': true };
-    expect(currentAnswers('graph-algorithms/scc', other)).toEqual(other);
+    const other = { 'no-such-topic/none#0': true };   // a key that is not an interactive lesson
+    expect(currentAnswers('no-such-topic/none', other)).toEqual(other);
   });
 });
 

@@ -2,6 +2,31 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.23.0] — 2026-12-25 — DSA milestone B: advanced graphs and strings
+
+### Added
+- **Strongly connected components (Kosaraju):** finish order, then the reversed graph.
+- **Bridges and articulation points:** Tarjan low-link, including the root rule.
+- **Dinic's max flow:** BFS level graph and blocking flow; at most V phases.
+- **Manacher:** longest palindromic substring in O(n).
+- **Suffix array:** prefix doubling, plus LCP by Kasai.
+- **Suffix tree:** compressed suffix trie built by insertion (naive O(n²), with Ukkonen explained), and pattern search by leaves.
+- **Correctness tests:**
+  - SCC against mutual reachability from a transitive closure;
+  - bridges and articulation points against removing each edge or vertex and recounting;
+  - Dinic against Edmonds–Karp;
+  - Manacher against brute force;
+  - suffix array against direct sorting, with LCP against brute force;
+  - suffix tree occurrences against `indexOf`, with n + 1 leaves and ≤ 2n nodes.
+
+### Fixed (before release)
+- **Predict questions:** SCC step messages listed members as {…} sets, which the wording check cannot compare across set sizes, so the lesson only got questions for some random inputs. They now use [ … ] lists.
+- **Bridge order:** bridges are listed in sorted order.
+
+### Counts
+- **Lessons:** 87 interactive lessons, 546 practice questions.
+- **Listings:** 261/261 compile, run and agree.
+
 ## [4.22.0] — 2026-12-25 — DSA milestone A: advanced trees
 
 ### Added

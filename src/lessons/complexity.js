@@ -27,6 +27,35 @@ const perOp = (label = 'operations') => ({
 });
 
 export const COMPLEXITY = {
+  // DSA advanced phase — milestone B
+  'graph-algorithms/scc': {
+    time: 'O(V + E)', space: 'O(V + E)',
+    run: ({ edges }) => ({ label: 'edges examined', measure: counter('edges examined'), op: '=', formula: '2E', limit: 2 * edges.length, note: 'each edge once per pass' }),
+  },
+  'graph-algorithms/bridges': {
+    time: 'O(V + E)', space: 'O(V)',
+    run: ({ edges }) => ({ label: 'edges examined', measure: counter('edges examined'), op: '≤', formula: '2E', limit: 2 * edges.length, note: 'from both endpoints, minus the parent edges' }),
+  },
+  'graph-algorithms/articulation': {
+    time: 'O(V + E)', space: 'O(V)',
+    run: ({ edges }) => ({ label: 'edges examined', measure: counter('edges examined'), op: '≤', formula: '2E', limit: 2 * edges.length, note: 'from both endpoints, minus the parent edges' }),
+  },
+  'network-flow/dinic': {
+    time: 'O(V² E)', space: 'O(V + E)',
+    run: ({ edges, source, sink }) => { const V = Math.max(source, sink, ...edges.flatMap(([u, v]) => [u, v])) + 1; return { label: 'phases', measure: counter('phases'), op: '≤', formula: 'V − 1', limit: V - 1, note: `each phase lengthens the shortest path; V = ${V}` }; },
+  },
+  'string-algorithms/manacher': {
+    time: 'O(n)', space: 'O(n)',
+    run: ({ s }) => ({ label: 'character comparisons', measure: counter('character comparisons'), op: '≤', formula: '4(2n + 1)', limit: 4 * (2 * s.length + 1), note: `n = ${s.length}` }),
+  },
+  'string-algorithms/suffix-array': {
+    time: 'O(n log² n)', space: 'O(n)',
+    run: ({ s }) => ({ label: 'doubling rounds', measure: counter('rounds'), op: '≤', formula: '⌈log₂ n⌉ + 1', limit: Math.ceil(Math.log2(Math.max(1, s.length))) + 1, note: `n = ${s.length}` }),
+  },
+  'string-algorithms/suffix-tree': {
+    time: 'naive O(n²) build · O(m) search', space: 'O(n) nodes',
+    run: ({ text, pattern }) => { const n = text.length + 1; return { label: 'characters compared', measure: counter('characters compared'), op: '≤', formula: 'n(n + 1)/2 + m', limit: (n * (n + 1)) / 2 + pattern.length, note: `n = ${n} (with $), m = ${pattern.length}` }; },
+  },
   // DSA advanced phase — milestone A
   'trees/lca': {
     time: 'O(n log n) build · O(log n) query', space: 'O(n log n)',

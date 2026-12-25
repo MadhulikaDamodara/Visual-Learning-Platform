@@ -10,19 +10,19 @@ and boundary inputs; every code listing (Python, C++, Java) is compiled, run and
 
 | Milestone | Subtopic | Plan | Status | Commit |
 |---|---|---|---|---|
-| A — Advanced trees | trees/lca | Binary lifting (also k-th ancestor) | interactive ✅ | |
-| A | advanced-techniques/binary-lifting | Covered by trees/lca (the lesson *is* binary lifting) | covered ✅ | |
-| A | trees/avl-tree | Insert with rotations, balance factors | interactive ✅ | |
-| A | trees/red-black-tree | Insert with recolouring and rotations | interactive ✅ | |
-| A | advanced-trees/sparse-table | Range-minimum queries, O(1) | interactive ✅ | |
-| A | advanced-trees/hld | Heavy-light decomposition, path sums | interactive ✅ | |
-| B — Graphs & strings | graph-algorithms/scc | Kosaraju | planned | |
-| B | graph-algorithms/bridges | Tarjan low-link | planned | |
-| B | graph-algorithms/articulation | Tarjan low-link | planned | |
-| B | network-flow/dinic | Level graph + blocking flow | planned | |
-| B | string-algorithms/manacher | Longest palindromic substring | planned | |
-| B | string-algorithms/suffix-array | Prefix doubling + LCP (Kasai) | planned | |
-| B | string-algorithms/suffix-tree | Compressed suffix trie by insertion (naive O(n²)); Ukkonen explained | planned | |
+| A — Advanced trees | trees/lca | Binary lifting (also k-th ancestor) | interactive ✅ | `547feaf` |
+| A | advanced-techniques/binary-lifting | Covered by trees/lca (the lesson *is* binary lifting) | covered ✅ | `547feaf` |
+| A | trees/avl-tree | Insert with rotations, balance factors | interactive ✅ | `547feaf` |
+| A | trees/red-black-tree | Insert with recolouring and rotations | interactive ✅ | `547feaf` |
+| A | advanced-trees/sparse-table | Range-minimum queries, O(1) | interactive ✅ | `547feaf` |
+| A | advanced-trees/hld | Heavy-light decomposition, path sums | interactive ✅ | `547feaf` |
+| B — Graphs & strings | graph-algorithms/scc | Kosaraju | interactive ✅ | |
+| B | graph-algorithms/bridges | Tarjan low-link | interactive ✅ | |
+| B | graph-algorithms/articulation | Tarjan low-link | interactive ✅ | |
+| B | network-flow/dinic | Level graph + blocking flow | interactive ✅ | |
+| B | string-algorithms/manacher | Longest palindromic substring | interactive ✅ | |
+| B | string-algorithms/suffix-array | Prefix doubling + LCP (Kasai) | interactive ✅ | |
+| B | string-algorithms/suffix-tree | Compressed suffix trie by insertion (naive O(n²)); Ukkonen explained | interactive ✅ | |
 | C — DP & geometry | divide-conquer/closest-pair | Divide and conquer | planned | |
 | C | advanced-dp/digit-dp | Count numbers ≤ N with a digit property | planned | |
 | C | advanced-dp/dp-opt | Convex hull trick | planned | |
@@ -54,3 +54,4 @@ and boundary inputs; every code listing (Python, C++, Java) is compiled, run and
 
 | Milestone | Commit | Tests | Bundle (SHA-256) |
 |---|---|---|---|
+| A — Advanced trees | `547feaf` | Vitest 1319, pytest 275, Playwright 126/126, listings 240/240 | `vlp-feature-stage1-mvp-547feaf.bundle` · `4a6a9f96fda57979e6e91565e3c5a031e83ef032cb240b925086127522cd4ef4` |

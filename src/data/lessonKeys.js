@@ -23,6 +23,8 @@ export const INTERACTIVE_KEYS = [
   'linked-lists/circular-linked-list', 'stack/applications', 'stack/infix-postfix-prefix', 'queue/deque',
   'hashing/hash-maps', 'hashing/hash-sets', 'recursion/recursion-tree', 'greedy/job-scheduling',
   'trees/lca', 'trees/avl-tree', 'trees/red-black-tree', 'advanced-trees/sparse-table', 'advanced-trees/hld',
+  'graph-algorithms/scc', 'graph-algorithms/bridges', 'graph-algorithms/articulation', 'network-flow/dinic',
+  'string-algorithms/manacher', 'string-algorithms/suffix-array', 'string-algorithms/suffix-tree',
   'graph-algorithms/dijkstra', 'graph-algorithms/bellman-ford', 'graph-algorithms/prims-mst', 'graph-algorithms/floyd-warshall', 'graph-algorithms/kruskals-mst', 'graph-algorithms/union-find',
   'greedy/activity-selection',
   'dp/fibonacci', 'dp/knapsack', 'dp/lcs', 'dp/lis', 'dp/matrix-chain',
@@ -39,6 +41,13 @@ export const INTERACTIVE_KEYS = [
  * these numbers match the real lessons.
  */
 export const QUESTION_COUNTS = {
+  'graph-algorithms/scc': 6,
+  'graph-algorithms/bridges': 6,
+  'graph-algorithms/articulation': 6,
+  'network-flow/dinic': 6,
+  'string-algorithms/manacher': 6,
+  'string-algorithms/suffix-array': 6,
+  'string-algorithms/suffix-tree': 6,
   'trees/lca': 6,
   'trees/avl-tree': 6,
   'trees/red-black-tree': 6,

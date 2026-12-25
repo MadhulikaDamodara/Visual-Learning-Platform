@@ -111,7 +111,7 @@ describe('<Practice>', () => {
 describe('dashboard summary', () => {
   it('counts only real lessons and computes accuracy from all-time totals (not the capped attempt list)', () => {
     const s = summarize({
-      progress: { 'sorting/bubble-sort': { status: 'completed' }, 'graphs/bfs': { status: 'in_progress' }, 'graph-algorithms/scc': { status: 'completed' } },
+      progress: { 'sorting/bubble-sort': { status: 'completed' }, 'graphs/bfs': { status: 'in_progress' }, 'advanced-techniques/randomized': { status: 'completed' } },
       bookmarks: { 'dp/knapsack': 'x' },
       attempts: [], // deliberately empty: statistics must not depend on it (AU-04)
       stats: { total: 3, correct: 2, byLesson: { 'dp/knapsack': { total: 2, correct: 1 }, 'graphs/bfs': { total: 1, correct: 1 } } },
@@ -136,7 +136,7 @@ describe('<LessonPage>', () => {
   });
 
   it('labels planned lessons honestly with no completion button', () => {
-    at('/dsa/graph-algorithms/scc');
+    at('/dsa/advanced-techniques/randomized');
     expect(screen.getByText('Planned lesson.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Mark complete' })).not.toBeInTheDocument();
   });

@@ -27,3 +27,15 @@ test('milestone A: advanced trees', async ({ page }) => {
   await page.goto('/dsa/advanced-techniques/binary-lifting');
   await expect(page.getByRole('link', { name: 'Open Lowest Common Ancestor' })).toHaveAttribute('href', '/dsa/trees/lca');
 });
+
+test('milestone B: advanced graphs and strings', async ({ page }) => {
+  await checkLessons(page, {
+    'graph-algorithms/scc': '3 strongly connected components.',
+    'graph-algorithms/bridges': 'Bridges: 1–3, 5–6.',
+    'graph-algorithms/articulation': 'Articulation points: 1, 3, 5.',
+    'network-flow/dinic': 'Maximum flow = 19',
+    'string-algorithms/manacher': '"abacaba" (length 7)',
+    'string-algorithms/suffix-array': 'Suffix array [5, 3, 1, 0, 4, 2].',
+    'string-algorithms/suffix-tree': '7 leaves (one per suffix)',
+  });
+});
