@@ -25,6 +25,7 @@ export const INTERACTIVE_KEYS = [
   'trees/lca', 'trees/avl-tree', 'trees/red-black-tree', 'advanced-trees/sparse-table', 'advanced-trees/hld',
   'graph-algorithms/scc', 'graph-algorithms/bridges', 'graph-algorithms/articulation', 'network-flow/dinic',
   'string-algorithms/manacher', 'string-algorithms/suffix-array', 'string-algorithms/suffix-tree',
+  'divide-conquer/closest-pair', 'advanced-dp/digit-dp', 'advanced-dp/dp-opt', 'geometry/line-intersection', 'geometry/polygon-area', 'geometry/convex-hull', 'geometry/sweep-line',
   'graph-algorithms/dijkstra', 'graph-algorithms/bellman-ford', 'graph-algorithms/prims-mst', 'graph-algorithms/floyd-warshall', 'graph-algorithms/kruskals-mst', 'graph-algorithms/union-find',
   'greedy/activity-selection',
   'dp/fibonacci', 'dp/knapsack', 'dp/lcs', 'dp/lis', 'dp/matrix-chain',
@@ -41,6 +42,13 @@ export const INTERACTIVE_KEYS = [
  * these numbers match the real lessons.
  */
 export const QUESTION_COUNTS = {
+  'divide-conquer/closest-pair': 6,
+  'advanced-dp/digit-dp': 6,
+  'advanced-dp/dp-opt': 6,
+  'geometry/line-intersection': 6,
+  'geometry/polygon-area': 6,
+  'geometry/convex-hull': 6,
+  'geometry/sweep-line': 6,
   'graph-algorithms/scc': 6,
   'graph-algorithms/bridges': 6,
   'graph-algorithms/articulation': 6,

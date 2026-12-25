@@ -4,8 +4,8 @@
  * value back into text (for presets and random inputs).
  */
 import {
-  formatDirectedEdges, formatDirectedWeightedEdges, formatEdges, formatItems, formatLevelOrder, formatIntervals, formatList, formatOps, formatWeightedEdges,
-  parseDirectedEdges, parseDirectedWeightedEdges, parseEdges, parseItems, parseLevelOrder, parseInteger, parseIntervals, parseIntList, parseOps, parseText, parseWeightedEdges,
+  formatDirectedEdges, formatDirectedWeightedEdges, formatEdges, formatItems, formatPairs, formatLevelOrder, formatIntervals, formatList, formatOps, formatWeightedEdges,
+  parseDirectedEdges, parseDirectedWeightedEdges, parseEdges, parseItems, parsePairs, parseLevelOrder, parseInteger, parseIntervals, parseIntList, parseOps, parseText, parseWeightedEdges,
 } from './inputs';
 
 export const listField = (name, label, limits = {}, help = '') => ({
@@ -75,6 +75,12 @@ export const itemsField = (name, label, limits = {}, help = 'Items as value:weig
   name, label, kind: 'text', help, placeholder: '60:10, 100:20',
   parse: (raw) => parseItems(raw, limits),
   format: formatItems,
+});
+
+export const pairsField = (name, label, limits = {}, help = 'Pairs like 1:2, -3:4') => ({
+  name, label, kind: 'text', help, placeholder: '1:2, -3:4',
+  parse: (raw) => parsePairs(raw, { label, ...limits }),
+  format: formatPairs,
 });
 
 export const selectField = (name, label, options) => ({

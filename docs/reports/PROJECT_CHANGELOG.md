@@ -2,6 +2,30 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.24.0] — 2026-12-25 — DSA milestone C: advanced DP and computational geometry
+
+### Added
+- **Closest pair of points:** divide and conquer with the strip step, using squared distances.
+- **Digit DP:** counts the numbers ≤ N with a given digit sum.
+- **DP optimisation:** the convex hull trick (monotone deque).
+- **Segment intersection:** orientation tests on every pair, including touching and collinear overlap.
+- **Polygon area:** the shoelace formula, with orientation from the sign.
+- **Convex hull:** Andrew's monotone chain.
+- **Sweep line:** horizontal–vertical segment intersections.
+- **`PlaneView`:** a new coordinate-plane view for points, segments and polygons.
+- **`pairsField`:** a new input field for signed `x:y` pairs.
+- **Correctness tests:** brute force for closest pair, digit sums and the line minima; an exact parametric/projection test on 500 segment pairs, including collinear and touching ones; Pick's theorem for polygon areas; brute-force extreme points for the hull; all horizontal–vertical pairs for the sweep.
+
+### Fixed (before release)
+- **Polygon area:** the C++ listing printed `\n` into a raw string; I found it via the listing compiler.
+- **Question id clash:** the segment-intersection ids now use `segx-`, because `seg-` already belonged to the segment-tree lesson.
+- **Lost line ids:** the convex-hull-trick step data dropped line ids inside arrays. They are now stored as objects, so the predict question options name real lines.
+- **Wrong answers in my drafts:** my first drafts of two answers (polygon area, sweep count) were wrong; the computed answer checks caught both before commit.
+
+### Counts
+- **Lessons:** 94 interactive lessons, 588 practice questions.
+- **Listings:** 282/282 compile, run and agree.
+
 ## [4.23.0] — 2026-12-25 — DSA milestone B: advanced graphs and strings
 
 ### Added

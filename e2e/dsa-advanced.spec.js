@@ -39,3 +39,15 @@ test('milestone B: advanced graphs and strings', async ({ page }) => {
     'string-algorithms/suffix-tree': '7 leaves (one per suffix)',
   });
 });
+
+test('milestone C: advanced DP and computational geometry', async ({ page }) => {
+  await checkLessons(page, {
+    'divide-conquer/closest-pair': 'squared distance 2 (distance 1.41)',
+    'advanced-dp/digit-dp': 'There are 33 numbers between 0 and 345 with digit sum 10.',
+    'advanced-dp/dp-opt': 'Minima: x=-2 → -12',
+    'geometry/line-intersection': '4 intersecting pairs: [0–1, 0–3, 1–3, 2–4].',
+    'geometry/polygon-area': 'Area = |84| / 2 = 42.',
+    'geometry/convex-hull': '(0, 0) → (3, 0) → (3, 3) → (0, 3) — 4 vertices.',
+    'geometry/sweep-line': '6 intersections in total.',
+  });
+});

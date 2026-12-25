@@ -143,6 +143,24 @@ export function parseIntervals(raw, { maxItems = 8, maxTime = 24 } = {}) {
   }
   return { value: out };
 }
+/** Signed integer pairs "1:2, -3:4" (points x:y, lines slope:intercept, …) — DSA advanced phase. */
+export function parsePairs(raw, { minLength = 1, maxLength = 10, min = -99, max = 99, label = 'Pairs', distinct = false } = {}) {
+  const parts = String(raw ?? '').split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
+  if (parts.length < minLength) return { error: `${label}: give at least ${minLength} pair${minLength === 1 ? '' : 's'} like 3:-2.` };
+  if (parts.length > maxLength) return { error: `${label}: at most ${maxLength} pairs.` };
+  const out = [];
+  for (const p of parts) {
+    const m = p.match(/^\(?\s*(-?\d+)\s*[:]\s*(-?\d+)\s*\)?$/);
+    if (!m) return { error: `"${p}" is not a pair. Write two integers separated by a colon, e.g. 3:-2.` };
+    const a = Number(m[1]); const b = Number(m[2]);
+    if (a < min || a > max || b < min || b > max) return { error: `Numbers must be between ${min} and ${max}.` };
+    out.push([a, b]);
+  }
+  if (distinct && new Set(out.map(([a, b]) => `${a}:${b}`)).size !== out.length) return { error: `${label}: every pair must be different.` };
+  return { value: out };
+}
+export const formatPairs = (pairs) => pairs.map(([a, b]) => `${a}:${b}`).join(', ');
+
 /** Knapsack items "60:10, 100:20" = value:weight (DSA batch 3d). */
 export function parseItems(raw, { maxItems = 6, maxValue = 999, maxWeight = 99 } = {}) {
   const parts = String(raw ?? '').split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);

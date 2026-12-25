@@ -27,6 +27,35 @@ const perOp = (label = 'operations') => ({
 });
 
 export const COMPLEXITY = {
+  // DSA advanced phase — milestone C
+  'divide-conquer/closest-pair': {
+    time: 'O(n log n)', space: 'O(n)',
+    run: ({ pts }) => { const n = pts.length; const lg = Math.ceil(Math.log2(Math.max(2, n))); return { label: 'distance computations', measure: counter('distance computations'), op: '≤', formula: 'n(7⌈log₂ n⌉ + 1)', limit: n * (7 * lg + 1), note: `n = ${n}; brute force needs ${(n * (n - 1)) / 2}` }; },
+  },
+  'advanced-dp/digit-dp': {
+    time: 'O(L · S · 10)', space: 'O(L · S)',
+    run: ({ N, S }) => { const L = String(N).length; return { label: 'table cells', measure: counter('table cells'), op: '=', formula: 'L · (S + 1)', limit: L * (S + 1), note: `L = ${L} digits` }; },
+  },
+  'advanced-dp/dp-opt': {
+    time: 'O(n + q) after sorting', space: 'O(n)',
+    run: ({ lines, queries }) => ({ label: 'line operations', measure: counter('line operations'), op: '≤', formula: '3n', limit: 3 * lines.length, note: `n = ${lines.length} lines, q = ${queries.length} queries` }),
+  },
+  'geometry/line-intersection': {
+    time: 'O(1) per pair · O(n²) for all pairs', space: 'O(1)',
+    run: ({ ends }) => { const n = Math.floor(ends.length / 2); return { label: 'orientation tests', measure: counter('orientation tests'), op: '=', formula: '4 · n(n − 1)/2', limit: 2 * n * (n - 1), note: `n = ${n} segments` }; },
+  },
+  'geometry/polygon-area': {
+    time: 'O(n)', space: 'O(1)',
+    run: ({ pts }) => ({ label: 'cross products', measure: counter('cross products'), op: '=', formula: 'n', limit: pts.length, note: `n = ${pts.length} vertices` }),
+  },
+  'geometry/convex-hull': {
+    time: 'O(n log n)', space: 'O(n)',
+    run: ({ pts }) => ({ label: 'cross products', measure: counter('cross products'), op: '≤', formula: '4n', limit: 4 * pts.length, note: `n = ${pts.length}` }),
+  },
+  'geometry/sweep-line': {
+    time: 'O((n + k) log n)', space: 'O(n)',
+    run: ({ ends }) => { const segs = []; for (let k = 0; k + 1 < ends.length; k += 2) segs.push([ends[k], ends[k + 1]]); const h = segs.filter(([a, b]) => a[1] === b[1]).length; const v = segs.length - h; return { label: 'events', measure: counter('events'), op: '=', formula: '2H + V', limit: 2 * h + v, note: `H = ${h} horizontal, V = ${v} vertical` }; },
+  },
   // DSA advanced phase — milestone B
   'graph-algorithms/scc': {
     time: 'O(V + E)', space: 'O(V + E)',
