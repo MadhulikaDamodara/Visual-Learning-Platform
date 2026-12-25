@@ -86,6 +86,14 @@ describe('pages', () => {
   });
 });
 
+describe('DSA curriculum completeness', () => {
+  it('every catalogue subtopic is an interactive lesson or covered by one (none left planned)', async () => {
+    const { CURRICULUM, lessonStatus } = await import('../data/catalog');
+    const planned = CURRICULUM.flatMap((t) => t.subtopics.filter((x) => lessonStatus(t.id, x.id) === 'planned').map((x) => `${t.id}/${x.id}`));
+    expect(planned).toEqual([]);
+  });
+});
+
 describe('sandboxes (shown on planned lessons)', () => {
 
   it('hashing sandbox reports collisions', async () => {

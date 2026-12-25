@@ -27,6 +27,47 @@ const perOp = (label = 'operations') => ({
 });
 
 export const COMPLEXITY = {
+  // DSA advanced phase — milestone E
+  'advanced-ds/treap': {
+    time: 'O(log n) expected per insert', space: 'O(n)',
+    run: ({ items }) => { const n = items.length; return { label: 'rotations', measure: counter('rotations'), op: '≤', formula: 'n(n − 1)/2', limit: (n * (n - 1)) / 2, note: `n = ${n}; each rotation lifts a new key one level (expected < 2 per insert)` }; },
+  },
+  'advanced-ds/splay-tree': {
+    time: 'O(log n) amortised per access', space: 'O(n)',
+    run: ({ keys, accesses }) => ({ label: 'rotations', measure: counter('rotations'), op: '≤', formula: 'm · n', limit: accesses.length * keys.length, note: `m = ${accesses.length} accesses, n = ${keys.length} keys` }),
+  },
+  'advanced-ds/persistent-seg-tree': {
+    time: 'O(log n) per update and query', space: 'O(n + u log n)',
+    run: ({ arr, updates }) => { const n = arr.length; const d = (m) => (m <= 1 ? 1 : 1 + d(Math.ceil(m / 2))); return { label: 'nodes created', measure: counter('nodes created'), op: '≤', formula: '(2n − 1) + u(⌈log₂ n⌉ + 1)', limit: 2 * n - 1 + updates.length * d(n), note: `n = ${n}, u = ${updates.length}` }; },
+  },
+  'advanced-ds/rope': {
+    time: 'O(log n) index · O(1) concatenate', space: 'O(n)',
+    run: ({ pieces }) => { const p = String(pieces).trim().split(/\s+/).filter(Boolean).length; return { label: 'internal nodes visited', measure: counter('nodes visited'), op: '≤', formula: '⌈log₂ pieces⌉', limit: Math.ceil(Math.log2(Math.max(1, p))), note: `${p} pieces` }; },
+  },
+  'advanced-ds/skip-list': {
+    time: 'O(log n) expected', space: 'O(n) expected',
+    run: ({ keys }) => ({ label: 'next-node comparisons', measure: counter('nodes compared'), op: '≤', formula: 'n + levels', limit: new Set(keys).size + 4, note: `n = ${new Set(keys).size}, at most 4 levels` }),
+  },
+  'advanced-techniques/mos-algorithm': {
+    time: 'O((n + q)√n)', space: 'O(n + q)',
+    run: ({ arr, queries }) => { const n = arr.length; const B = Math.max(1, Math.round(Math.sqrt(n))); return { label: 'pointer moves', measure: counter('pointer moves'), op: '≤', formula: '2qB + n(⌈n/B⌉ + 2)', limit: 2 * queries.length * B + n * (Math.ceil(n / B) + 2), note: `n = ${n}, q = ${queries.length}, B = ${B}` }; },
+  },
+  'advanced-techniques/sqrt-decomposition': {
+    time: 'O(√n) query · O(1) update', space: 'O(n)',
+    run: ({ arr, ops }) => { const n = arr.length; const B = Math.max(1, Math.ceil(Math.sqrt(n))); const m = String(ops).split(/[;,\n]+/).filter((x) => x.trim()).length; return { label: 'pieces touched', measure: counter('elements + blocks touched'), op: '≤', formula: 'ops · (2B + ⌈n/B⌉)', limit: m * (2 * B + Math.ceil(n / B)), note: `n = ${n}, B = ${B}, ${m} operations` }; },
+  },
+  'advanced-techniques/centroid-decomp': {
+    time: 'O(n log n)', space: 'O(n)',
+    run: ({ n }) => ({ label: 'size computations', measure: counter('size computations'), op: '≤', formula: 'n(⌊log₂ n⌋ + 1)', limit: n * (Math.floor(Math.log2(n)) + 1), note: `n = ${n}` }),
+  },
+  'advanced-techniques/euler-tour': {
+    time: 'O(n) flattening', space: 'O(n)',
+    run: ({ n }) => ({ label: 'vertices visited', measure: counter('visits'), op: '=', formula: 'n', limit: n, note: 'one entry per vertex' }),
+  },
+  'advanced-techniques/randomized': {
+    time: 'O(n) expected · O(n²) worst', space: 'O(1)',
+    run: ({ arr }) => { const n = arr.length; return { label: 'comparisons', measure: counter('comparisons'), op: '≤', formula: 'n(n − 1)/2', limit: (n * (n - 1)) / 2, note: `n = ${n}; expected about 2n–3.4n` }; },
+  },
   // DSA advanced phase — milestone D
   'graph-matching/bipartite-matching': {
     time: 'O(V · E)', space: 'O(V + E)',

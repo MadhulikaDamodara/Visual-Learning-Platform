@@ -50,6 +50,8 @@ import advancedStrings from './advancedStrings';
 import geometryDp from './geometryDp';
 import matchingNp from './matchingNp';
 import npComplete from './npComplete';
+import advancedDs from './advancedDs';
+import advancedTechniques from './advancedTechniques';
 
 function withLineHints(lesson) {
   const build = lesson.practice;
@@ -69,7 +71,7 @@ function withLineHints(lesson) {
   };
 }
 
-export const LESSONS = [...arrayBasics, ...sorting, ...searching, ...arrays, ...stack, ...queue, ...linkedList, ...trees, ...graphs, ...dp, ...hashing, ...recursion, ...strings, ...heaps, ...greedy, ...trie, ...doublyLinkedList, ...cycleDetection, ...graphAlgorithms, ...matrixChain, ...primFloyd, ...networkFlow, ...binaryTree, ...stringOperations, ...advancedDp, ...greedyMore, ...stringMatching, ...bits, ...graphBasics, ...rangeTrees, ...stackQueueApps, ...batch3i, ...advancedTrees, ...advancedGraphs, ...advancedStrings, ...geometryDp, ...matchingNp, ...npComplete].map(withLineHints);
+export const LESSONS = [...arrayBasics, ...sorting, ...searching, ...arrays, ...stack, ...queue, ...linkedList, ...trees, ...graphs, ...dp, ...hashing, ...recursion, ...strings, ...heaps, ...greedy, ...trie, ...doublyLinkedList, ...cycleDetection, ...graphAlgorithms, ...matrixChain, ...primFloyd, ...networkFlow, ...binaryTree, ...stringOperations, ...advancedDp, ...greedyMore, ...stringMatching, ...bits, ...graphBasics, ...rangeTrees, ...stackQueueApps, ...batch3i, ...advancedTrees, ...advancedGraphs, ...advancedStrings, ...geometryDp, ...matchingNp, ...npComplete, ...advancedDs, ...advancedTechniques].map(withLineHints);
 
 export const lessonKey = (topicId, subtopicId) => `${topicId}/${subtopicId}`;
 

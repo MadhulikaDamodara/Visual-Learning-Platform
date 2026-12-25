@@ -124,7 +124,7 @@ Keyboard and screen-reader users: **Contents** opens the curriculum as a dialog.
 
 ## 7. Covered and planned lessons
 
-**Covered** subtopics are taught inside another lesson (for example *Height & Depth* inside *Binary Trees*); the page links straight to it. **Planned** lessons only show what is available in the same topic (some have a free-play sandbox). Neither can be marked complete.
+**Covered** subtopics are taught inside another lesson (for example *Height & Depth* inside *Binary Trees*); the page links straight to it. **Planned** lessons only show what is available in the same topic (some have a free-play sandbox). Neither can be marked complete. Since version 4.26.0 every DSA subtopic is interactive or covered, so the planned view only matters for future subjects.
 
 (The original prototype's "reading" lessons — explanation, code and a quiz without a visualization — were all converted into full interactive lessons in DSA batches 3b–3c. Answers you gave to their old quizzes stay in your history but do not count towards the new lessons' mastery.)
 

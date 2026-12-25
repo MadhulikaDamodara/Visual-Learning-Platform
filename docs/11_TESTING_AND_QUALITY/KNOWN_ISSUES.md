@@ -146,7 +146,7 @@ How it works: [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSI
 |---|---|---|
 | K-39 | All 30 lessons load in one lazy chunk (148.7 kB gzip, +35 kB in Batch 4) | Slower first lesson open on slow connections; the home page is unaffected. Fix: split lessons per topic |
 | K-40 | One intermittent E2E failure (AU-03 test) seen once in 5 full runs; likely a test race, mitigated | See TEST_EXECUTION_REPORT §8 |
-| K-41 | Still planned in the DSA catalogue: e.g. hash maps/sets as separate lessons, max-heap, recursion tree, tries, advanced graphs | Shown as **Planned**; 30 of 134 subtopics are interactive |
+| K-41 | ~~Still planned in the DSA catalogue~~ — **resolved in DSA milestone E (4.26.0)**: all 134 subtopics are interactive (112) or covered (22) | Resolved; asserted by `src/pages/pages.test.jsx` |
 
 ## Practice limitations (after Batch 3)
 
@@ -171,8 +171,8 @@ How it works: [PROGRESS_PERSISTENCE.md](../03_SYSTEM_ARCHITECTURE/PROGRESS_PERSI
 
 | ID | Item | Status | Notes |
 |---|---|---|---|
-| K-01 | 101 of the 134 DSA subtopics have no content | Planned | Labelled "Planned" in the UI; no fake content is shown |
-| K-02 | 11 "reading" lessons have no step-recorded visualization | Partial | Explanation, code and quiz only; some have free-play sandboxes |
+| K-01 | ~~101 of the 134 DSA subtopics have no content~~ | **Resolved (4.26.0)** | Every DSA subtopic is an interactive lesson or covered by one |
+| K-02 | ~~11 "reading" lessons have no step-recorded visualization~~ | **Resolved (DSA batches 3b–3e)** | All were converted into interactive lessons |
 | K-03 | DBMS, OS, Computer Networks, Mathematics, AI/ML subjects | Not implemented | Shown as "Planned" on the home page |
 | K-04 | AI tutor (explanations, hints, recommendations) | Not implemented | No paid API used. Hints and explanations are authored per question |
 | K-05 | Password reset / email verification | Not implemented | Needs an email service |

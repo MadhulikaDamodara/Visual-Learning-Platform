@@ -111,12 +111,12 @@ describe('<Practice>', () => {
 describe('dashboard summary', () => {
   it('counts only real lessons and computes accuracy from all-time totals (not the capped attempt list)', () => {
     const s = summarize({
-      progress: { 'sorting/bubble-sort': { status: 'completed' }, 'graphs/bfs': { status: 'in_progress' }, 'advanced-techniques/randomized': { status: 'completed' } },
+      progress: { 'sorting/bubble-sort': { status: 'completed' }, 'graphs/bfs': { status: 'in_progress' }, 'no-such-topic/none': { status: 'completed' } },
       bookmarks: { 'dp/knapsack': 'x' },
       attempts: [], // deliberately empty: statistics must not depend on it (AU-04)
       stats: { total: 3, correct: 2, byLesson: { 'dp/knapsack': { total: 2, correct: 1 }, 'graphs/bfs': { total: 1, correct: 1 } } },
     });
-    expect(s.completed).toEqual(['sorting/bubble-sort']); // planned lesson ignored
+    expect(s.completed).toEqual(['sorting/bubble-sort']); // a key that is not a real lesson is ignored
     expect(s.inProgress).toEqual(['graphs/bfs']);
     expect(s.accuracy).toBe(67);
     expect(s.availableCount).toBe(INTERACTIVE_KEYS.length);
@@ -135,11 +135,8 @@ describe('<LessonPage>', () => {
     expect(document.querySelectorAll('.learn-section')).toHaveLength(10);
   });
 
-  it('labels planned lessons honestly with no completion button', () => {
-    at('/dsa/advanced-techniques/randomized');
-    expect(screen.getByText('Planned lesson.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Mark complete' })).not.toBeInTheDocument();
-  });
+  // The "planned lesson" view is tested in src/pages/plannedLesson.test.jsx with a mocked catalogue,
+  // because no DSA subtopic is planned any more (DSA advanced phase, milestone E).
 
   it('shows not-found for unknown lessons', () => {
     at('/dsa/sorting/nope');

@@ -27,6 +27,7 @@ export const INTERACTIVE_KEYS = [
   'string-algorithms/manacher', 'string-algorithms/suffix-array', 'string-algorithms/suffix-tree',
   'divide-conquer/closest-pair', 'advanced-dp/digit-dp', 'advanced-dp/dp-opt', 'geometry/line-intersection', 'geometry/polygon-area', 'geometry/convex-hull', 'geometry/sweep-line',
   'graph-matching/bipartite-matching', 'graph-matching/hopcroft-karp', 'graph-matching/min-vertex-cover', 'np-complete/sat', 'np-complete/clique', 'np-complete/hamiltonian-cycle', 'np-complete/graph-coloring', 'np-complete/reductions',
+  'advanced-ds/treap', 'advanced-ds/splay-tree', 'advanced-ds/persistent-seg-tree', 'advanced-ds/rope', 'advanced-ds/skip-list', 'advanced-techniques/mos-algorithm', 'advanced-techniques/sqrt-decomposition', 'advanced-techniques/centroid-decomp', 'advanced-techniques/euler-tour', 'advanced-techniques/randomized',
   'graph-algorithms/dijkstra', 'graph-algorithms/bellman-ford', 'graph-algorithms/prims-mst', 'graph-algorithms/floyd-warshall', 'graph-algorithms/kruskals-mst', 'graph-algorithms/union-find',
   'greedy/activity-selection',
   'dp/fibonacci', 'dp/knapsack', 'dp/lcs', 'dp/lis', 'dp/matrix-chain',
@@ -43,6 +44,16 @@ export const INTERACTIVE_KEYS = [
  * these numbers match the real lessons.
  */
 export const QUESTION_COUNTS = {
+  'advanced-ds/treap': 6,
+  'advanced-ds/splay-tree': 6,
+  'advanced-ds/persistent-seg-tree': 6,
+  'advanced-ds/rope': 6,
+  'advanced-ds/skip-list': 6,
+  'advanced-techniques/mos-algorithm': 6,
+  'advanced-techniques/sqrt-decomposition': 6,
+  'advanced-techniques/centroid-decomp': 6,
+  'advanced-techniques/euler-tour': 6,
+  'advanced-techniques/randomized': 6,
   'graph-matching/bipartite-matching': 6,
   'graph-matching/hopcroft-karp': 6,
   'graph-matching/min-vertex-cover': 6,

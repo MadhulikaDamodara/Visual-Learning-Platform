@@ -2,6 +2,45 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.26.0] — 2026-12-25 — DSA milestone E: advanced data structures and techniques; DSA roadmap complete
+
+### Added
+- **Advanced data structures:**
+  - treap (rotations by priority);
+  - splay tree (zig, zig-zig and zig-zag access);
+  - persistent segment tree (path copying, versions);
+  - rope (weights, O(1) concatenation, indexing);
+  - skip list (seeded coin flips, right-then-down search).
+- **Advanced techniques:**
+  - Mo's algorithm (offline distinct counts);
+  - square-root decomposition (block sums);
+  - centroid decomposition;
+  - Euler tour (subtree ranges);
+  - randomized quickselect (Las Vegas).
+- **Correctness tests:**
+  - treap shape against inserting by decreasing priority;
+  - splay tree: BST order kept and the accessed key reaches the root;
+  - every persistent version against copied arrays;
+  - rope indexing, skip-list search and Mo's algorithm against direct computation;
+  - square-root decomposition against a plain array;
+  - centroid piece sizes and depth bound;
+  - Euler-tour subtree sums against search;
+  - quickselect against sorting, for any seed.
+- **Every one of the 134 DSA subtopics is now interactive (112) or covered (22).** A new test asserts that none is left planned.
+
+### Changed
+- **Planned-lesson test:** the test of the "Planned lesson" page now uses a mocked catalogue (`src/pages/plannedLesson.test.jsx`), because no real DSA subtopic is planned any more. Its assertions are the same, and the browser test now checks instead that the catalogue shows no planned subtopic.
+- **Dashboard test key:** the summary test uses an unknown key instead of a formerly planned one.
+- **Home page wording:** the statistic reads "0 DSA subtopics still planned".
+- **Stale README text:** "101 planned DSA subtopics" and "21 covered" are corrected.
+
+### Fixed (before release)
+- **Treap rotation steps:** my first version showed the finished tree at every rotation. It now rotates up through parent pointers, so each step shows the tree at that moment.
+
+### Counts
+- **Lessons:** 112 interactive lessons, 696 practice questions.
+- **Listings:** 336/336 compile, run and agree.
+
 ## [4.25.0] — 2026-12-25 — DSA milestone D: matching and NP-complete problems
 
 ### Added

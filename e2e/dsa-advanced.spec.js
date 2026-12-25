@@ -64,3 +64,18 @@ test('milestone D: matching and NP-complete problems', async ({ page }) => {
     'np-complete/reductions': '|S| = 2, minimum vertex cover = 4',
   });
 });
+
+test('milestone E: advanced data structures and techniques', async ({ page }) => {
+  await checkLessons(page, {
+    'advanced-ds/treap': 'In-order [20, 30, 40, 50, 60, 70]',
+    'advanced-ds/splay-tree': 'Root 50, height 4.',
+    'advanced-ds/persistent-seg-tree': '4 versions using 27 nodes',
+    'advanced-ds/rope': 'concatenation of two ropes is O(1)',
+    'advanced-ds/skip-list': 'The next key on level 1 is 38: found',
+    'advanced-techniques/mos-algorithm': 'Answers in the original order: [3, 4, 3, 4, 3]',
+    'advanced-techniques/sqrt-decomposition': 'Query answers [34, 26, 13].',
+    'advanced-techniques/centroid-decomp': 'Centroid tree depth 4',
+    'advanced-techniques/euler-tour': 'Flat array [5, 3, 1, 4, 8, 2, 7]',
+    'advanced-techniques/randomized': '5-th smallest = 5',
+  });
+});
