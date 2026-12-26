@@ -63,7 +63,9 @@ function run(cmd, args, options) {
 }
 
 export function removeDatabase(file) {
-  for (const suffix of ['', '-wal', '-shm']) rmSync(file + suffix, { force: true });
+  // -journal too: a rollback journal left by a crash (VLP_SQLITE_JOURNAL_MODE=delete) would be replayed onto the
+  // new database of the same name.
+  for (const suffix of ['', '-wal', '-shm', '-journal']) rmSync(file + suffix, { force: true });
 }
 
 function main([command, ...rest]) {

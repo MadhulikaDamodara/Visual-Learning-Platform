@@ -17,7 +17,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.js'],
-    include: ['src/**/*.test.{js,jsx}', 'scripts/py.test.js'],
+    include: ['src/**/*.test.{js,jsx}', 'scripts/py.test.js', 'scripts/netlify-api-target.test.js'],
     restoreMocks: true,
   },
 });

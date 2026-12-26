@@ -65,6 +65,12 @@ jobs:
       - name: Backend tests (includes the no-provider mode, the default on Windows)
         run: npm run test:backend
 
+      - name: Backend tests in SQLite rollback-journal mode (the PythonAnywhere set-up)
+        if: runner.os == 'Linux'
+        env:
+          VLP_SQLITE_JOURNAL_MODE: delete
+        run: npm run test:backend
+
       - name: Python dependency audit (SA-14)
         if: runner.os == 'Linux'
         run: backend/.venv/bin/pip-audit -r backend/requirements.txt -r backend/requirements-prod.txt

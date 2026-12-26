@@ -4,7 +4,7 @@
 
 See the [README quick start](../../README.md#quick-start). Two processes: `python backend/run.py` (API :5000) and `npm run dev` (UI :5173, proxies `/api`).
 
-**Public deployment (Netlify frontend + Render API):** see [NETLIFY_RENDER.md](NETLIFY_RENDER.md). It is prepared and tested in a production-like local set-up, but not yet deployed.
+**Public deployment:** two prepared options, neither deployed yet. Netlify + Render (paid persistent disk): [NETLIFY_RENDER.md](NETLIFY_RENDER.md). Netlify + PythonAnywhere (free, but needs its storage check to pass first): [PYTHONANYWHERE.md](PYTHONANYWHERE.md).
 
 ## 2. Production (single server, single origin) — verified on Linux
 
@@ -33,6 +33,8 @@ export VLP_FRONTEND_DIST=../dist
 | `VLP_RATE_LIMIT_BACKEND` | `memory` (dev), `sqlite` (prod) | Rate-limit store; `sqlite` is shared by every process on the host |
 | `VLP_TRUSTED_PROXIES` | empty | Proxy IPs/CIDRs whose `X-Forwarded-For` is believed (right-most untrusted address = client) |
 | `VLP_REGISTER_PER_IP_PER_HOUR` | 20 | Sign-ups per IP per hour; raise it for a lab where a class registers together |
+| `VLP_SQLITE_JOURNAL_MODE` | `wal` | `wal` for a local disk used by one machine; `delete` (rollback journal) for storage that may be a network file system, such as PythonAnywhere's. A mode SQLite refuses stops the app from starting |
+| `VLP_REGISTRATION` | `open` | `closed` refuses new accounts (existing ones still log in). Keep it closed on a new host until its storage check has passed |
 | `VLP_EXEC_PROVIDER` | `none` | Execution engine: `none`, `judge0`, `piston`, or `mock` (tests/dev only; refused in production) |
 | `VLP_EXEC_PROVIDER_URL`, `VLP_EXEC_PROVIDER_TOKEN`, `VLP_EXEC_PROVIDER_ADMIN_TOKEN` | empty | Engine address and, for Judge0, its two tokens; server-side only, never sent to the browser or logged |
 | `VLP_EXEC_USER_INFLIGHT` / `_USER_PER_MIN` / `_IP_PER_MIN` | 1 / 20 / 300 | Per-user and per-IP quotas |

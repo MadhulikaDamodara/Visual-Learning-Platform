@@ -90,6 +90,8 @@ Open http://localhost:5173. The dev server forwards `/api/*` to Flask. **The fro
 | `VLP_ENV` | `development` | `production` enables Secure cookies and requires a secret key |
 | `VLP_SECRET_KEY` | random per start (dev only) | Signs session cookies. **Required in production.** |
 | `VLP_DATABASE` | `backend/instance/vlp.sqlite3` | SQLite file location |
+| `VLP_SQLITE_JOURNAL_MODE` | `wal` | `delete` (rollback journal) for storage that may be a network file system, such as PythonAnywhere's |
+| `VLP_REGISTRATION` | `open` | `closed` stops new sign-ups (existing accounts still log in) |
 | `VLP_FRONTEND_DIST` | unset | Path to `dist/` to let Flask serve the built frontend |
 | `VLP_EXEC_PROVIDER` | `none` | Server execution engine for C++/Java: `none` (C++/Java reported as not available), `judge0` (verified live in Phase 4) or `piston` (not yet verified). See the [evaluation](docs/reports/PHASE4_PROVIDER_EVALUATION.md) and [settings](docs/12_DEPLOYMENT_AND_OPERATIONS/DEPLOYMENT.md) |
 | `VLP_BROWSERS` | unset | Extra browsers for the Python execution tests: `firefox`, `webkit`, `msedge` (install them first with `npx playwright install …`) |
@@ -150,7 +152,7 @@ All scripts are plain Node.js (`scripts/py.mjs` finds `backend/.venv/Scripts/pyt
 | Algorithms & the tracing engine | [docs/08_ALGORITHMS_AND_CORE_CONCEPTS](docs/08_ALGORITHMS_AND_CORE_CONCEPTS/ALGORITHMS.md) |
 | User guide (with screenshots) | [docs/10_UI_UX_AND_WORKFLOWS](docs/10_UI_UX_AND_WORKFLOWS/USER_GUIDE.md) |
 | Testing, security, performance, known issues | [docs/11_TESTING_AND_QUALITY](docs/11_TESTING_AND_QUALITY/) |
-| Deployment & operations | [docs/12_DEPLOYMENT_AND_OPERATIONS](docs/12_DEPLOYMENT_AND_OPERATIONS/DEPLOYMENT.md) · Netlify + Render: [NETLIFY_RENDER.md](docs/12_DEPLOYMENT_AND_OPERATIONS/NETLIFY_RENDER.md) |
+| Deployment & operations | [docs/12_DEPLOYMENT_AND_OPERATIONS](docs/12_DEPLOYMENT_AND_OPERATIONS/DEPLOYMENT.md) · Netlify + Render: [NETLIFY_RENDER.md](docs/12_DEPLOYMENT_AND_OPERATIONS/NETLIFY_RENDER.md) · Netlify + PythonAnywhere (free): [PYTHONANYWHERE.md](docs/12_DEPLOYMENT_AND_OPERATIONS/PYTHONANYWHERE.md) |
 | Contribution record | [docs/13_PERSONAL_CONTRIBUTION](docs/13_PERSONAL_CONTRIBUTION/CONTRIBUTION_RECORD.md) |
 | Learning roadmap & exercises | [docs/14_LEARNING_AND_KNOWLEDGE](docs/14_LEARNING_AND_KNOWLEDGE/LEARNING_ROADMAP.md) |
 | Interview preparation | [docs/15_INTERVIEW_PREPARATION](docs/15_INTERVIEW_PREPARATION/INTERVIEW_GUIDE.md) |

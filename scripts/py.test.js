@@ -17,12 +17,13 @@ describe('scripts/py.mjs', () => {
     expect(findPython({ env: { VLP_PYTHON: 'C:\\Python313\\python.exe' } })).toEqual(['C:\\Python313\\python.exe']);
   });
 
-  it('removes the database and its WAL/SHM files without a shell, and tolerates missing files', () => {
+  it('removes the database and its WAL/SHM/rollback-journal files without a shell, and tolerates missing files', () => {
     const dir = mkdtempSync(join(tmpdir(), 'vlp-py-'));
     const db = join(dir, 'e2e.sqlite3');
-    for (const s of ['', '-wal', '-shm']) writeFileSync(db + s, 'x');
+    const suffixes = ['', '-wal', '-shm', '-journal'];
+    for (const s of suffixes) writeFileSync(db + s, 'x');
     removeDatabase(db);
-    expect(['', '-wal', '-shm'].map((s) => existsSync(db + s))).toEqual([false, false, false]);
+    expect(suffixes.map((s) => existsSync(db + s))).toEqual([false, false, false, false]);
     expect(() => removeDatabase(db)).not.toThrow();
   });
 });

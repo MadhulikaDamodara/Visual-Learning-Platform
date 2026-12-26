@@ -24,7 +24,8 @@ flowchart LR
 
 | File | Purpose |
 |---|---|
-| `netlify.toml` | Build command, publish directory, Node 22, the signed `/api` proxy, 404s for missing static files, SPA fallback |
+| `netlify.toml` | Build command, publish directory, Node 22, the signed `/api` proxy (to Render), 404s for missing static files, SPA fallback |
+| `scripts/netlify-api-target.mjs` | First step of the build. Without `VLP_API_ORIGIN` it changes nothing (Render). With it, it points the `/api` proxy at that origin instead ([PythonAnywhere set-up](PYTHONANYWHERE.md)) |
 | `scripts/netlify-postbuild.mjs` | Writes `dist/_headers` for the site's origin(s) (`URL`, `DEPLOY_PRIME_URL`, or `VLP_SITE_ORIGINS`) |
 | `render.yaml` | Render Blueprint: web service `vlp-api` (rootDir `backend`), gunicorn, health check, 1 GB disk at `/var/data`, environment variables |
 | `public/404.html` | Real 404 page for missing static files |

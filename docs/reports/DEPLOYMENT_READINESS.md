@@ -46,3 +46,15 @@ Calling a Render domain directly from a Netlify page would need `SameSite=None` 
 | B7 code on GitHub | **Owner action:** push the branch (or authorise me to) | — |
 | B8 cold starts | Starter instance in `render.yaml` (also needed for the disk) | Live |
 | B9 versions | `NODE_VERSION=22` (Netlify) and `PYTHON_VERSION=3.13.5` (Render) | Live |
+
+## 4. Free option: Netlify + PythonAnywhere (2026-12-26)
+
+Render's persistent disk needs a paid plan, so a free option was prepared alongside it; the Render configuration is unchanged. Guide: [PYTHONANYWHERE.md](../12_DEPLOYMENT_AND_OPERATIONS/PYTHONANYWHERE.md).
+
+| Risk | Resolution | Status |
+|---|---|---|
+| PythonAnywhere storage is reportedly a network file system, where SQLite's WAL mode does not work | `VLP_SQLITE_JOURNAL_MODE=delete` (rollback journal) on that host; the mode SQLite actually uses is checked at start-up | Backend suite passes in both modes (322 each). **The real storage is unverified** until `tools/storage_check.py` passes on the account |
+| Students signing up before the storage is known to be safe | `VLP_REGISTRATION=closed` in the PythonAnywhere WSGI file until the check passes | Tested |
+| Proxy target is fixed to Render in `netlify.toml` (signed proxies can't be set in `_redirects`) | `VLP_API_ORIGIN` on the Netlify site; `scripts/netlify-api-target.mjs` rewrites only the `/api/*` target at build time | Tested locally. Live: the deploy log must show the new target |
+| Netlify's real signature format unverified | Signature enforcement starts off; it is enabled only after `/api/health` through the site shows `signed: true` | Live check |
+| Cross-machine access to the live database (console + web worker) | Guide: disable the web app before backups or any console access to the live database | Procedure |

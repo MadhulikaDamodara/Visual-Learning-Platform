@@ -388,7 +388,7 @@ def test_engine_failure_is_a_503_without_details_and_trips_the_breaker(tmp_path)
     r = run(api)                                                  # breaker open: no engine call at all
     assert r.status_code == 503 and int(r.headers["Retry-After"]) >= 1
     assert {l["reason"] for l in api.get("/execution/languages").get_json()["languages"]} == {"provider_unavailable"}
-    assert {k: v for k, v in api.get("/health").get_json().items() if k != "proxy"} == {"status": "ok", "database": "ok", "execution": "unavailable"}
+    assert {k: v for k, v in api.get("/health").get_json().items() if k not in ("proxy", "journal_mode", "registration")} == {"status": "ok", "database": "ok", "execution": "unavailable"}
     assert api.put("/me/bookmarks/sorting/bubble-sort").status_code == 200                # the app keeps working
     assert [r["status"] for r in rows(app)] == ["failed", "failed"]
 

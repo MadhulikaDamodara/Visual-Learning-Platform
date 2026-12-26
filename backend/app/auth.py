@@ -57,6 +57,8 @@ def _start_session(row):
 
 @bp.post("/register")
 def register():
+    if not current_app.config.get("REGISTRATION_OPEN", True):
+        raise ApiError(403, "New accounts can't be created on this site yet. You can still learn as a guest.")
     limiter.hit(f"register:{client_ip()}", limit=current_app.config["REGISTER_PER_IP_PER_HOUR"], window_seconds=3600)
     data = v.require_json_object(request.get_json(silent=True))
     fields = {}

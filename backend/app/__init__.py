@@ -4,6 +4,10 @@ Configuration (environment variables):
   VLP_ENV           'development' (default) or 'production'
   VLP_SECRET_KEY    required in production; signs the session cookie
   VLP_DATABASE      path to the SQLite file (default: backend/instance/vlp.sqlite3)
+  VLP_SQLITE_JOURNAL_MODE  'wal' (default; local disk) or 'delete' (rollback journal, for storage that may be a
+                    network file system such as PythonAnywhere's; see app/db.py)
+  VLP_REGISTRATION  'open' (default) or 'closed': whether new accounts can be created. Existing accounts can
+                    always log in. Keep it closed on a new host until its storage check has passed.
   VLP_FRONTEND_DIST optional path to the built frontend (dist/) to serve the SPA from Flask
   VLP_RATE_LIMIT_BACKEND  'memory' (development default) or 'sqlite' (shared across processes;
                     the default and the only option allowed in production)
@@ -36,6 +40,13 @@ def _positive_int(name, default):
     return int(raw)
 
 
+def _registration_open(raw):
+    value = (raw or "open").strip().lower()
+    if value not in ("open", "closed"):
+        raise RuntimeError(f"VLP_REGISTRATION must be 'open' or 'closed', got {raw!r}")
+    return value == "open"
+
+
 def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True)
     env = os.environ.get("VLP_ENV", "development")
@@ -51,6 +62,8 @@ def create_app(test_config=None):
     app.config.update(
         SECRET_KEY=secret,
         DATABASE=os.environ.get("VLP_DATABASE", str(instance / "vlp.sqlite3")),
+        SQLITE_JOURNAL_MODE=db.parse_journal_mode(os.environ.get("VLP_SQLITE_JOURNAL_MODE")),
+        REGISTRATION_OPEN=_registration_open(os.environ.get("VLP_REGISTRATION")),
         FRONTEND_DIST=os.environ.get("VLP_FRONTEND_DIST"),
         SESSION_COOKIE_NAME="vlp_session",
         SESSION_COOKIE_HTTPONLY=True,
@@ -67,6 +80,7 @@ def create_app(test_config=None):
     )
     if test_config:
         app.config.update(test_config)
+    app.config["SQLITE_JOURNAL_MODE"] = db.parse_journal_mode(app.config["SQLITE_JOURNAL_MODE"])
     backend = app.config["RATE_LIMIT_BACKEND"]
     if backend not in ("memory", "sqlite"):
         raise RuntimeError("VLP_RATE_LIMIT_BACKEND must be 'memory' or 'sqlite'.")
@@ -80,7 +94,7 @@ def create_app(test_config=None):
         logging.basicConfig(level=logging.INFO)
 
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
-    db.migrate(app.config["DATABASE"])
+    db.migrate(app.config["DATABASE"], app.config["SQLITE_JOURNAL_MODE"])
     db.init_app(app)
     errors.init_app(app)
     limiter.use(SqliteLimiter(app.config["DATABASE"]) if backend == "sqlite" else RateLimiter())
@@ -95,13 +109,17 @@ def create_app(test_config=None):
 
     @app.get("/api/health")
     def health():
-        db.get_db().execute("SELECT 1").fetchone()
+        conn = db.get_db()
+        conn.execute("SELECT 1").fetchone()
         # The app is healthy even when the execution engine is not (graceful degradation).
         # "proxy" says whether this request came through the signed site proxy and where the client address was
         # taken from (never the address itself) — used to verify a Netlify + Render deployment.
         _ip, source = proxied_client_ip()
         proxy = {"signed": proxy_signed(), "client_ip_source": source or "remote"}
-        return jsonify({"status": "ok", "database": "ok", "execution": app.extensions["vlp_execution"].health_label(), "proxy": proxy})
+        # "journal_mode" and "registration" let a new deployment be checked against its settings from outside.
+        return jsonify({"status": "ok", "database": "ok", "journal_mode": db.journal_mode(conn),
+                        "registration": "open" if app.config["REGISTRATION_OPEN"] else "closed",
+                        "execution": app.extensions["vlp_execution"].health_label(), "proxy": proxy})
 
     dist = app.config.get("FRONTEND_DIST")
     if dist and Path(dist, "index.html").is_file():

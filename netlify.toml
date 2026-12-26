@@ -1,7 +1,7 @@
 # Netlify: static frontend. The browser only talks to this site; /api/* is proxied to the Flask backend on Render,
 # so the session cookie stays first-party and the CSRF design is unchanged (see docs/12_DEPLOYMENT_AND_OPERATIONS).
 [build]
-  command = "npm run build && node scripts/netlify-postbuild.mjs"
+  command = "node scripts/netlify-api-target.mjs && npm run build && node scripts/netlify-postbuild.mjs"
   publish = "dist"
 
 [build.environment]

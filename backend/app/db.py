@@ -154,31 +154,59 @@ def utcnow():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
-def connect(path):
+# SQLite journal modes the app supports (VLP_SQLITE_JOURNAL_MODE):
+#   wal    — default. Readers never block the writer; needs shared memory, so the database must be on a local disk
+#            used by one machine (development, gunicorn, Render's persistent disk).
+#   delete — the classic rollback journal. Needs no shared memory, so it is the mode for storage that may be a
+#            network file system (PythonAnywhere). Writers and readers lock the whole file; with one web worker
+#            that costs nothing. Durability and atomicity are the same (synchronous = FULL, SQLite's default).
+JOURNAL_MODES = ("wal", "delete")
+DEFAULT_JOURNAL_MODE = "wal"
+
+
+def parse_journal_mode(raw):
+    mode = (raw or DEFAULT_JOURNAL_MODE).strip().lower()
+    if mode not in JOURNAL_MODES:
+        raise RuntimeError(f"VLP_SQLITE_JOURNAL_MODE must be one of {', '.join(JOURNAL_MODES)}; got {raw!r}.")
+    return mode
+
+
+def connect(path, journal_mode=DEFAULT_JOURNAL_MODE):
     conn = sqlite3.connect(path, detect_types=0, timeout=10)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
-    _enable_wal(conn)
+    _set_journal_mode(conn, path, journal_mode)
     return conn
 
 
-def _enable_wal(conn, attempts=200):
-    """Switching a database to WAL needs a moment without other locks, and SQLite does not wait for
-    it (no busy handler), so workers starting together on a new database would fail. Retry briefly;
-    once a database is in WAL mode the statement is a no-op."""
+def _set_journal_mode(conn, path, mode, attempts=200):
+    """Puts the database in `mode` and checks that SQLite really did it.
+
+    Changing the mode needs a moment without other connections' locks, and SQLite does not wait for that (no busy
+    handler), so workers starting together would fail: retry briefly. Once the file is in the mode, the statement
+    is a no-op. SQLite answers a mode it cannot use (for example WAL where shared memory is unavailable) by keeping
+    the old one, so the answer is checked: running in a mode other than the configured one is refused, never
+    silently accepted."""
     for attempt in range(attempts):
         try:
-            conn.execute("PRAGMA journal_mode = WAL")
-            return
+            actual = conn.execute(f"PRAGMA journal_mode = {mode}").fetchone()[0].lower()
+            break
         except sqlite3.OperationalError as e:
             if "locked" not in str(e) or attempt == attempts - 1:
                 raise
             time.sleep(0.05)
+    if actual != mode and not (actual == "memory" and str(path) == ":memory:"):
+        conn.close()
+        raise RuntimeError(f"SQLite could not use journal_mode={mode} for {path} (it reports {actual!r}).")
+
+
+def journal_mode(conn):
+    return conn.execute("PRAGMA journal_mode").fetchone()[0].lower()
 
 
 def get_db():
     if "db" not in g:
-        g.db = connect(current_app.config["DATABASE"])
+        g.db = connect(current_app.config["DATABASE"], current_app.config.get("SQLITE_JOURNAL_MODE", DEFAULT_JOURNAL_MODE))
     return g.db
 
 
@@ -217,12 +245,12 @@ def _statements(script):
         raise ValueError("incomplete SQL statement in migration")
 
 
-def migrate(path):
+def migrate(path, journal_mode=DEFAULT_JOURNAL_MODE):
     """Applies pending migrations, one transaction each. Safe to run repeatedly — and from several
     processes at once (gunicorn workers starting together, Phase 3): each step takes the write lock
     first (BEGIN IMMEDIATE) and re-reads the version inside the transaction, so a step that another
     process has just applied is skipped instead of failing with "table already exists"."""
-    conn = connect(path)
+    conn = connect(path, journal_mode)
     conn.isolation_level = None   # transactions are controlled explicitly below
     try:
         for version, sql in enumerate(MIGRATIONS, start=1):

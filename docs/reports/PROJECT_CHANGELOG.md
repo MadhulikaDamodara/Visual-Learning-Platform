@@ -2,6 +2,33 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.28.0] — 2026-12-26 — Free deployment option: Netlify + PythonAnywhere (prepared, not deployed)
+
+### Added
+- **`VLP_SQLITE_JOURNAL_MODE`:** `wal` (default, unchanged) or `delete` (rollback journal, for storage that may be a network file system). Applied to every connection the app opens. SQLite's answer is checked, so a mode it refuses stops the app instead of silently running in another mode; before this, a failed switch to WAL went unnoticed. `/api/health` reports the mode.
+- **`VLP_REGISTRATION`:** `open` (default, unchanged) or `closed`. When closed, new accounts are refused (403, explained on the sign-up page) while existing accounts still log in. `/api/health` reports it.
+- **Storage check, `backend/tools/storage_check.py`:** a one-time check of a new host's storage, using the real application code on its own test database:
+  - concurrent students across several processes and threads;
+  - every confirmed write compared after a restart;
+  - writers killed in the middle of transactions;
+  - `integrity_check` and `foreign_key_check`.
+
+  It exits non-zero on any problem, and `--check-only` checks a backup read-only.
+- **`deploy/pythonanywhere/wsgi.py`:** reads the secrets from a private file, refusing one others can read. It sets the rollback journal and starts with sign-ups closed and signature enforcement off.
+- **`scripts/netlify-api-target.mjs`:** run first in the Netlify build. With `VLP_API_ORIGIN` set, it points the signed `/api/*` proxy at that https origin; without it, it changes nothing (the Render configuration is preserved). Malformed values fail the build.
+- **Guide:** `docs/12_DEPLOYMENT_AND_OPERATIONS/PYTHONANYWHERE.md`, with a staged rollout: storage check → web app → signed proxy verified → signature enforced → sign-ups opened. It also covers monthly renewal, backups (web app disabled first), limits and troubleshooting.
+- **CI:** the backend suite also runs in rollback-journal mode.
+
+### Changed
+- **Netlify build command:** `node scripts/netlify-api-target.mjs && npm run build && node scripts/netlify-postbuild.mjs`.
+- **Development database cleanup:** `scripts/py.mjs` now also removes a leftover `-journal` file.
+
+### Verified (locally, stand-ins for PythonAnywhere and Netlify)
+- **Backend tests:** 322 in WAL mode and 322 in rollback-journal mode (283 existing + 39 new).
+- **Rehearsal with the real WSGI file under one-worker uWSGI:** all three rollout stages, and the browser suite (130/130).
+- **Client IP, timing and restart checks:** all pass.
+- **Not verified:** PythonAnywhere's real storage, and Netlify's live signature and headers.
+
 ## [4.27.0] — 2026-12-25 — Deployment preparation: Netlify (frontend) + Render (API)
 
 ### Added
