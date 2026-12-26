@@ -2,6 +2,23 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.28.1] — 2026-12-26 — SQLite error diagnostics (after the first PythonAnywhere storage check)
+
+### Changed
+- **SQLite error classification:** `app/dbdiag.py` classifies SQLite errors by their result code (`sqlite_errorcode`, primary code = `code & 0xFF`, extended codes included), never by message text. Only `SQLITE_BUSY` and `SQLITE_LOCKED` count as contention.
+- **Rate limiter:** returns 503 `busy` only for contention, with the same response as before. An I/O, corruption, protocol or other database fault is now logged and raised (500) instead of being shown as "busy". On Python 3.10, whose exceptions carry no code, errors are labelled `unknown` and keep the previous response.
+- **Run admission:** the same rule.
+- **Logging:** each limiter failure is logged with its code and lock wait, and each database fault in a request with its route pattern, method, code and elapsed time. Nothing sensitive is logged: no passwords, secrets, cookies, e-mail or IP addresses, rate-limit keys or URLs with data. Best-effort limiter housekeeping errors are logged instead of silently ignored.
+- **Storage check:** its report gains a `diagnostics` section with the server-side cause of each failed request, lock-wait and latency statistics, `crash_kills_before_first_commit`, SQLite compile options and the file-system type. Problem text names students as `w<worker>-t<thread>`, not by e-mail. Workload, seeds, timeouts and the pass rule are unchanged, and all existing report fields are kept.
+
+### Not changed
+- Timeouts, retries, concurrency, journal mode, sign-up defaults, WSGI settings and deployment configuration.
+
+### Verified
+- **Backend tests:** 356 in WAL mode and 356 in rollback-journal mode (322 existing + 34 new). The new tests fail if the old "everything is busy" rule, full-key logging or message-based classification is restored.
+- **Other suites:** Vitest 1718; Playwright 130/130 each for the development suite, the Render topology and the PythonAnywhere WSGI file.
+- **Reproduction:** with disk sync slowed by 10 ms locally, the report now names each failure as `SQLITE_BUSY` in the rate limiter, with its lock wait.
+
 ## [4.28.0] — 2026-12-26 — Free deployment option: Netlify + PythonAnywhere (prepared, not deployed)
 
 ### Added

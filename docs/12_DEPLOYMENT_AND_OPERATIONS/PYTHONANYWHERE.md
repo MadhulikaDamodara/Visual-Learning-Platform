@@ -2,6 +2,8 @@
 
 **Status:** prepared and rehearsed locally with stand-ins for PythonAnywhere and Netlify (section 9). **Not deployed.** PythonAnywhere's storage is **not yet known to be safe** for the database: the storage check (step 5) must pass on the real account before anyone creates an account. The other host-side behaviour is checked during the steps below.
 
+**First real run (2026-12-26): not approved.** Run 1 passed; run 2 (`--seed 2`) failed with one registration refused as 503 `busy`, with integrity intact. The investigation and the diagnostics added since are in [PYTHONANYWHERE_STORAGE_CHECK_RCA.md](../reports/PYTHONANYWHERE_STORAGE_CHECK_RCA.md). PythonAnywhere stays unapproved for student data until a run with the new diagnostics has been reviewed.
+
 The paid alternative, Netlify + Render with a persistent disk, is in [NETLIFY_RENDER.md](NETLIFY_RENDER.md) and is unchanged. Both use the same code and the same signed-proxy design; only the host and three settings differ.
 
 ## 1. How it fits together
@@ -73,6 +75,8 @@ It runs the real application code against that test database:
 - **SQLite's own checks:** `integrity_check` and `foreign_key_check`.
 
 It takes about 10 seconds and 6–10 of the 100 daily console CPU-seconds.
+
+The report's `diagnostics` section explains every failed request with the SQLite result code found on the server: `busy` or `locked` means lock contention, while `io`, `corrupt`, `protocol` and the others mean a storage fault. It also records the rate limiter's lock waits, request latencies, how many crash-test writers were killed before their first commit (a high number means the crash test proved little), and the storage's file-system type. None of this changes the verdict: any failed request is a FAIL.
 
 - **`PASS: every check passed`:** run it once more, at another time of day, with `--seed 2`. Continue only if both pass.
 - **`FAIL` (or any error):** **stop here.** Don't create the web app's database and don't open sign-ups. Keep the report file it names (`~/vlp-data/storage-check-…-report.json`; it contains no secrets) and the test database it kept. That storage can't be used with this configuration, and nothing should be weakened to make it pass.

@@ -20,13 +20,22 @@ What it checks, all with the real application code (Flask test client, real SQL,
 
 A JSON report is written next to the test database (or to --report). The test database is deleted when every check
 passes (unless --keep) and kept for investigation when one fails.
+
+The report's "diagnostics" section (added after the first PythonAnywhere run) records, for every failed request, the
+server-side SQLite result code behind it (BUSY/LOCKED contention versus I/O, corruption or protocol faults; see
+app/dbdiag.py), how long it ran and how long the rate limiter waited for the lock; plus latency and lock-wait
+statistics, how many crash-test writers were killed before their first commit, SQLite's compile options and the
+storage's file-system type. It never contains passwords, secrets, cookies, e-mail addresses or IP addresses: students
+are identified as w<worker>-t<thread>. Diagnostics never change the verdict: any failed request is still a failure.
 """
 import argparse
 import json
+import math
 import multiprocessing as mp
 import os
 import platform
 import random
+import re
 import resource
 import signal
 import sqlite3
@@ -42,6 +51,19 @@ BACKEND = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND))
 
 H = {"X-Requested-With": "VLP"}
+LESSON_IN_PATH = re.compile(r"storage-check/lesson-\d+")
+MOUNT_OPTIONS_KEPT = ("vers", "nfsvers", "proto", "lock", "nolock", "local_lock", "hard", "soft", "sync", "async",
+                      "noac", "actimeo", "acregmin", "acregmax", "lookupcache", "ro", "rw", "relatime", "noatime")
+_tls = threading.local()
+
+
+def _capture(event):
+    """dbdiag observer: collects the server-side events of the request running in this thread."""
+    events = getattr(_tls, "events", None)
+    if events is not None:
+        events.append(event)
+
+
 PASSWORD = "storage-check-password-2026"
 LESSONS = [f"storage-check/lesson-{i}" for i in range(12)]
 
@@ -62,13 +84,31 @@ def _student(app, worker, thread, rounds, seed, out):
     rng = random.Random(seed)
     client = app.test_client()
     email = f"w{worker}-t{thread}-{seed}@storage-check.example"
-    ledger = {"email": email, "progress": {}, "bookmarks": set(), "attempts": 0, "correct": 0, "errors": [], "requests": 0}
+    ledger = {"email": email, "student": f"w{worker}-t{thread}", "progress": {}, "bookmarks": set(), "attempts": 0,
+              "correct": 0, "errors": [], "requests": 0, "latencies_ms": [], "limiter_waits_ms": [], "failures": []}
 
     def call(method, path, json=None, expect=(200, 201)):
         ledger["requests"] += 1
+        _tls.events = []
+        started = time.monotonic()
         r = client.open(f"/api{path}", method=method, json=json if json is not None else {}, headers=H)
+        elapsed = round((time.monotonic() - started) * 1000, 1)
+        events, _tls.events = _tls.events, None
+        ledger["latencies_ms"].append(elapsed)
+        ledger["limiter_waits_ms"] += [e["waited_ms"] for e in events
+                                       if e.get("component") == "rate_limiter" and e.get("operation") == "hit"]
         if r.status_code not in expect:
             ledger["errors"].append(f"{method} {path} -> {r.status_code} {r.get_data(as_text=True)[:200]}")
+            body = r.get_json(silent=True) or {}
+            error = body.get("error") if isinstance(body, dict) else None
+            ledger["failures"].append({
+                "student": ledger["student"], "method": method, "path": LESSON_IN_PATH.sub("<lesson>", path),
+                "status": r.status_code, "error_code": error.get("code") if isinstance(error, dict) else None,
+                "elapsed_ms": elapsed,
+                "server_events": [e for e in events if e.get("category") != "ok"],
+                "rate_limiter_waits_ms": [e["waited_ms"] for e in events if e.get("component") == "rate_limiter"
+                                          and e.get("operation") == "hit"],
+            })
         return r
 
     if call("POST", "/auth/register", {"display_name": "Storage Check", "email": email, "password": PASSWORD}).status_code != 201:
@@ -127,6 +167,8 @@ def _worker(args):
     path, mode, worker, threads, rounds, seed = args
     try:
         app = _make_app(path, mode)
+        from app import dbdiag
+        dbdiag.add_observer(_capture)
         out = []
         ts = [threading.Thread(target=_student, args=(app, worker, t, rounds, seed * 1000 + worker * 10 + t, out))
               for t in range(threads)]
@@ -167,7 +209,7 @@ def crash_test(path, mode, rounds, rng):
                  "n INTEGER NOT NULL, filler TEXT NOT NULL)")
     conn.commit()
     conn.close()
-    reported, next_batch, problems = set(), 0, []
+    reported, next_batch, problems, no_commit = set(), 0, [], 0
     for _ in range(rounds):
         proc = subprocess.Popen([sys.executable, "-c", CRASH_WRITER, str(path), mode, str(BACKEND), str(next_batch)],
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -177,6 +219,7 @@ def crash_test(path, mode, rounds, rng):
         if stderr.strip() and "Traceback" in stderr:
             problems.append(f"writer failed before it was killed: {stderr.strip()[-300:]}")
         done = [int(x) for x in stdout.split()]
+        no_commit += not done
         reported.update(done)
         next_batch = (max(done) + 1 if done else next_batch) + 1000   # fresh batch numbers for the next writer
     conn = db.connect(path, mode)   # opening after a kill recovers a hot rollback journal (delete mode)
@@ -190,7 +233,8 @@ def crash_test(path, mode, rounds, rng):
     if lost:
         problems.append(f"transactions confirmed as committed are missing: {lost[:5]}")
     return {"kills": rounds, "committed_batches_confirmed": len(reported), "batches_present": len(present),
-            "partial_batches": len(partial), "lost_batches": len(lost), "problems": problems}
+            "partial_batches": len(partial), "lost_batches": len(lost), "problems": problems,
+            "kills_before_first_commit": no_commit}
 
 
 # ---------------------------------------------------------------- 2 + 4. verification after a "restart"
@@ -200,21 +244,22 @@ def verify(path, mode, ledgers):
     problems = []
     app = _make_app(path, mode)   # a new app instance: migrations re-run (no-op) and data is read back fresh
     for led in ledgers:
+        led = {**led, "student": led.get("student") or "a student"}   # problem text never uses the e-mail address
         client = app.test_client()
         r = client.post("/api/auth/login", json={"email": led["email"], "password": PASSWORD}, headers=H)
         if r.status_code != 200:
-            problems.append(f"{led['email']}: login after restart failed ({r.status_code})")
+            problems.append(f"{led['student']}: login after restart failed ({r.status_code})")
             continue
         state = client.get("/api/me/state").get_json()
         progress = {p["lesson_key"]: p["status"] for p in state["progress"]}
         bookmarks = sorted(b["lesson_key"] for b in state["bookmarks"])
         if progress != led["progress"]:
-            problems.append(f"{led['email']}: progress differs: stored {progress} expected {led['progress']}")
+            problems.append(f"{led['student']}: progress differs: stored {progress} expected {led['progress']}")
         if bookmarks != led["bookmarks"]:
-            problems.append(f"{led['email']}: bookmarks differ: stored {bookmarks} expected {led['bookmarks']}")
+            problems.append(f"{led['student']}: bookmarks differ: stored {bookmarks} expected {led['bookmarks']}")
         stats = state["stats"]
         if (stats["total"], stats["correct"]) != (led["attempts"], led["correct"]):
-            problems.append(f"{led['email']}: practice totals stored {stats['total']}/{stats['correct']} "
+            problems.append(f"{led['student']}: practice totals stored {stats['total']}/{stats['correct']} "
                             f"expected {led['attempts']}/{led['correct']}")
     conn = sqlite3.connect(path)
     try:
@@ -242,6 +287,62 @@ def verify(path, mode, ledgers):
         problems.append(f"{dup} practice answers stored more than once")
     return {"integrity_check": integrity[:5], "foreign_key_problems": len(fk), "schema_version": version,
             "journal_mode": actual_mode, "duplicate_answers": dup, "problems": problems}
+
+
+def _stats(values):
+    if not values:
+        return {"count": 0, "p50": None, "p95": None, "max": None}
+    ordered = sorted(values)
+    pick = lambda q: ordered[min(len(ordered) - 1, max(0, math.ceil(q * len(ordered)) - 1))]  # noqa: E731
+    return {"count": len(ordered), "p50": pick(0.50), "p95": pick(0.95), "max": ordered[-1]}
+
+
+def storage_info(directory):
+    """File-system type and lock-related mount options of the folder under test (Linux; None elsewhere).
+    Server addresses and other options are left out."""
+    try:
+        target = str(Path(directory).resolve())
+        best = None
+        for line in Path("/proc/self/mountinfo").read_text().splitlines():
+            left, _, right = line.partition(" - ")
+            fields, extra = left.split(), right.split()
+            mount_point = fields[4].replace("\\040", " ")
+            if (target == mount_point or target.startswith(mount_point.rstrip("/") + "/")) and \
+                    (best is None or len(mount_point) > len(best[0])):
+                best = (mount_point, extra[0], fields[5].split(",") + (extra[2].split(",") if len(extra) > 2 else []))
+        if best is None:
+            return {"fstype": None, "mount_options": []}
+        kept = sorted({o for o in best[2] if o.split("=", 1)[0] in MOUNT_OPTIONS_KEPT})
+        return {"fstype": best[1], "mount_options": kept}
+    except (OSError, IndexError):
+        return {"fstype": None, "mount_options": []}
+
+
+def diagnostics(ledgers, crash, directory):
+    """The report's diagnostics section (safe values only; see the module docstring)."""
+    failures = [f for led in ledgers for f in led.get("failures", [])]
+    by_category = {}
+    for f in failures:
+        cats = sorted({e.get("category") for e in f["server_events"]}) or ["no_database_error"]
+        for c in cats:
+            by_category[c] = by_category.get(c, 0) + 1
+    conn = sqlite3.connect(":memory:")
+    try:
+        compile_options = [r[0] for r in conn.execute("PRAGMA compile_options")]
+    finally:
+        conn.close()
+    return {
+        "version": 1,
+        "classification": "SQLite result code (sqlite_errorcode; primary = code & 0xFF); busy/locked = contention",
+        "failed_requests": len(failures),
+        "failures_by_category": by_category,
+        "failures": failures[:200],
+        "request_latency_ms": _stats([x for led in ledgers for x in led.get("latencies_ms", [])]),
+        "rate_limiter_wait_ms": _stats([x for led in ledgers for x in led.get("limiter_waits_ms", [])]),
+        "crash_kills_before_first_commit": crash.get("kills_before_first_commit") if crash else None,
+        "sqlite_compile_options": compile_options,
+        "storage": storage_info(directory),
+    }
 
 
 def integrity_only(path):
@@ -311,6 +412,13 @@ def run(directory, mode, processes, threads, rounds, crash_rounds, seed, keep=Fa
     log(f"    {result['crash']['committed_batches_confirmed']} committed transactions confirmed, "
         f"{result['crash']['partial_batches']} partial, {result['crash']['lost_batches']} lost; "
         f"integrity_check: {after['integrity_check'][0]}")
+
+    result["diagnostics"] = diagnostics(ledgers, result["crash"], directory)
+    diag = result["diagnostics"]
+    if diag["failed_requests"]:
+        log(f"    failed requests by server-side cause: {diag['failures_by_category']}")
+    log(f"    rate-limiter lock wait: max {diag['rate_limiter_wait_ms']['max']} ms, "
+        f"p95 {diag['rate_limiter_wait_ms']['p95']} ms; storage: {diag['storage']['fstype']}")
 
     usage = resource.getrusage(resource.RUSAGE_SELF), resource.getrusage(resource.RUSAGE_CHILDREN)
     result["cpu_seconds"] = round(sum(u.ru_utime + u.ru_stime for u in usage), 1)

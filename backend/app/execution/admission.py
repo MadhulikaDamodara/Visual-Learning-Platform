@@ -13,6 +13,7 @@ import sqlite3
 import time
 from datetime import datetime, timedelta, timezone
 
+from .. import dbdiag
 from ..errors import ApiError
 
 ACTIVE = ("queued", "running", "cancelling")
@@ -83,10 +84,14 @@ class Admission:
             except sqlite3.IntegrityError:
                 conn.execute("ROLLBACK")
                 raise ApiError(409, "This run id is already in use.", code="run_id_conflict") from None
-            except sqlite3.OperationalError:
+            except sqlite3.OperationalError as e:
                 if conn.in_transaction:
                     conn.execute("ROLLBACK")
-                raise _busy() from None
+                info = dbdiag.classify(e)
+                dbdiag.emit({"component": "admission", "operation": "admit", **info}, dbdiag.level_for(info))
+                if dbdiag.is_contention(info) or info["category"] == "unknown":   # unknown: Python 3.10, as before
+                    raise _busy() from None
+                raise
             if status == "running":
                 return
             self._wait_for_slot(conn, run_id)

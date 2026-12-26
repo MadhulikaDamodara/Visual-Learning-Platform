@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import ipaddress
 import json
+import logging
 import sqlite3
 import threading
 import time
@@ -11,6 +12,7 @@ from collections import OrderedDict, deque
 
 from flask import current_app, request
 
+from . import dbdiag
 from .errors import ApiError
 
 MUTATING = {"POST", "PUT", "PATCH", "DELETE"}
@@ -142,6 +144,8 @@ class SqliteLimiter:
     One atomic statement per hit (INSERT … ON CONFLICT … DO UPDATE … RETURNING), so
     concurrent processes can never both take the last slot. Table: ``rate_limits`` (migration v4).
     If the database stays locked past ``busy_timeout`` the request is refused (503), never let through.
+    Only SQLite's BUSY/LOCKED result codes mean "locked" (see app/dbdiag.py); any other database error is logged and
+    raised (500), so a storage fault is never presented as "busy". Each hit reports its lock wait to app/dbdiag.
     """
 
     def __init__(self, path, clock=time.time, busy_timeout=2.0):
@@ -157,6 +161,10 @@ class SqliteLimiter:
     def hit(self, key, limit, window_seconds):
         now = self._clock()
         window_start = int(now // window_seconds * window_seconds)
+        # Only the part before the first ':' (e.g. "register", "login") — never the IP address or e-mail in the key.
+        event = {"component": "rate_limiter", "operation": "hit", "limit_kind": key.split(":", 1)[0],
+                 "timeout_ms": int(self._busy_timeout * 1000)}
+        started = time.monotonic()
         try:
             conn = self._connect()
             try:
@@ -167,9 +175,15 @@ class SqliteLimiter:
                 ).fetchone()[0]
             finally:
                 conn.close()
-        except sqlite3.OperationalError as e:
-            raise ApiError(503, "The server is busy. Please try again in a moment.",
-                           code="busy", headers={"Retry-After": 2}) from e
+        except sqlite3.Error as e:
+            info = dbdiag.classify(e)
+            dbdiag.emit({**event, **info, "waited_ms": dbdiag.elapsed_ms(started)}, dbdiag.level_for(info))
+            # "unknown": Python 3.10 gives no result code; keep the previous answer there rather than guess.
+            if dbdiag.is_contention(info) or (info["category"] == "unknown" and isinstance(e, sqlite3.OperationalError)):
+                raise ApiError(503, "The server is busy. Please try again in a moment.",
+                               code="busy", headers={"Retry-After": 2}) from e
+            raise
+        dbdiag.emit({**event, "category": "ok", "waited_ms": dbdiag.elapsed_ms(started)})
         if count > limit:
             retry = max(1, int(window_start + window_seconds - now) + 1)
             raise ApiError(429, f"Too many attempts. Try again in {retry} seconds.",
@@ -183,7 +197,11 @@ class SqliteLimiter:
                 return conn.execute(sql, args).fetchone()
             finally:
                 conn.close()
-        except sqlite3.OperationalError:
+        except sqlite3.OperationalError as e:
+            # Best effort, as before (e.g. the table is gone after a test removed the database), but never silent.
+            info = dbdiag.classify(e)
+            level = logging.DEBUG if info["category"] == "sql_error" else dbdiag.level_for(info)
+            dbdiag.emit({"component": "rate_limiter", "operation": "maintenance", **info}, level)
             return None
 
     def reset(self, key):
