@@ -6,8 +6,9 @@ protocol fault on network storage looked exactly like ordinary lock contention, 
 Classification uses SQLite's own result code (``sqlite_errorcode``, Python 3.11+), never the message text:
 the primary code is ``code & 0xFF`` (extended codes such as SQLITE_IOERR_LOCK = 3850 or SQLITE_BUSY_SNAPSHOT = 517
 keep their primary code in the low byte). Only SQLITE_BUSY and SQLITE_LOCKED are contention; everything else is a
-database fault and must fail visibly. On Python 3.10 exceptions carry no code: those are reported as "unknown" (never
-as contention) and callers keep their previous behaviour.
+database fault and must fail visibly. The project requires Python 3.11+ (README); Python 3.10 is not supported. Its
+exceptions carry no code, so if the code ever runs there such errors are reported as "unknown" (never as
+contention) and callers keep their pre-diagnostics behaviour: a harmless fallback, not a supported mode.
 
 Diagnostic events never contain request bodies, cookies, secrets, e-mail addresses, IP addresses or rate-limit keys:
 only the component, a coarse operation name, timings and SQLite's code, name and message (SQLite messages describe

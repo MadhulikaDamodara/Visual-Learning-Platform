@@ -71,12 +71,12 @@ mkdir -p ~/vlp-data && cd ~/visual-learning-platform/backend && workon vlp && py
 It runs the real application code against that test database:
 - **Concurrent use:** several processes and threads act as students and write at the same time.
 - **Nothing lost or duplicated:** after a restart, every student's stored data is compared with what the server confirmed.
-- **Crash safety:** writers are killed in the middle of transactions, and every transaction must be either fully present or fully absent afterwards.
+- **Crash safety:** 12 writer processes are each killed inside a transaction that is proven open at that moment. A handshake keeps the writer from committing, and an independent connection must find the write lock taken. SQLite must then report the rollback journal as hot. After every kill the database must hold exactly the confirmed commits: no partial transaction and nothing lost. A handshake timeout or any kill that can't be proven in-transaction fails the check.
 - **SQLite's own checks:** `integrity_check` and `foreign_key_check`.
 
 It takes about 10 seconds and 6–10 of the 100 daily console CPU-seconds.
 
-The report's `diagnostics` section explains every failed request with the SQLite result code found on the server: `busy` or `locked` means lock contention, while `io`, `corrupt`, `protocol` and the others mean a storage fault. It also records the rate limiter's lock waits, request latencies, how many crash-test writers were killed before their first commit (a high number means the crash test proved little), and the storage's file-system type. None of this changes the verdict: any failed request is a FAIL.
+The report's `diagnostics` section explains every failed request with the SQLite result code found on the server: `busy` or `locked` means lock contention, while `io`, `corrupt`, `protocol` and the others mean a storage fault. It also records the rate limiter's lock waits, request latencies, the crash test's coverage (attempted kills, kills confirmed inside an open transaction, hot journals seen, recoveries verified), and the storage's file-system type. None of this changes the verdict: any failed request is a FAIL.
 
 - **`PASS: every check passed`:** run it once more, at another time of day, with `--seed 2`. Continue only if both pass.
 - **`FAIL` (or any error):** **stop here.** Don't create the web app's database and don't open sign-ups. Keep the report file it names (`~/vlp-data/storage-check-…-report.json`; it contains no secrets) and the test database it kept. That storage can't be used with this configuration, and nothing should be weakened to make it pass.

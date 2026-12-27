@@ -87,6 +87,34 @@ jobs:
         env:
           CI: 'true'
 
+  backend-python:
+    # The minimum supported Python is 3.11 (SQLite result codes on exceptions); 3.13 runs in the main job above.
+    name: Backend on Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Backend virtualenv
+        run: |
+          python -m venv backend/.venv
+          backend/.venv/bin/python -m pip install --upgrade pip
+          backend/.venv/bin/python -m pip install -r backend/requirements-dev.txt
+      - name: Backend tests (WAL)
+        working-directory: backend
+        run: .venv/bin/python -m pytest -q
+      - name: Backend tests (rollback journal, the PythonAnywhere set-up)
+        working-directory: backend
+        env:
+          VLP_SQLITE_JOURNAL_MODE: delete
+        run: .venv/bin/python -m pytest -q
+
   listings:
     name: Code listings compile and run
     runs-on: ubuntu-latest

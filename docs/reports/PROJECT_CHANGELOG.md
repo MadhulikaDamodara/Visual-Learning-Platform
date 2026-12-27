@@ -2,6 +2,18 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.29.0] — 2026-12-27 — Python 3.11 minimum; crash test proves every kill
+
+### Changed
+- **Minimum Python is now 3.11** (README); Python 3.10, past end-of-life, is no longer supported. CI adds a Linux job running the backend suite on Python 3.11 and 3.12, in WAL and rollback-journal modes; the main job stays on 3.13. The diagnostics module keeps a harmless fallback for code-less exceptions, documented as unsupported.
+- **Storage-check crash test redesigned.** A handshake means a writer can only commit on the parent's explicit command. Every kill happens inside a transaction proven open by an independent `SQLITE_BUSY` probe. In rollback mode SQLite must report a hot journal afterwards (`SQLITE_READONLY_ROLLBACK`). Recovery is checked after every kill: the uncommitted batch must be gone, the commit counter must equal the confirmed commits, and `quick_check` must pass.
+- **Failing conditions:** handshake timeouts, unconfirmed kills and missing hot journals fail the check.
+- **Unchanged:** the 12 kills and every existing check. New report fields: `attempted_kills`, `confirmed_in_transaction_kills`, `hot_journal_observations`, `kills_with_uncommitted_pages_in_database_file`, `handshake_failures`, `recoveries_verified`, `coverage_complete`, `kill_details`.
+
+### Verified
+- **Crash-test suite:** 12 tests covering handshake failures, a commit winning the race, hot-journal verdicts, a lost journal, and a writer whose parent disappears. They fail when the probe, the hot-journal rule, the writer's no-commit-on-end-of-input rule or the recovery check is removed.
+- **Local storage check (rollback mode):** 12 of 12 kills confirmed in-transaction, with hot journals and verified recoveries, on a normal disk and with sync slowed by 10 ms.
+
 ## [4.28.1] — 2026-12-26 — SQLite error diagnostics (after the first PythonAnywhere storage check)
 
 ### Changed

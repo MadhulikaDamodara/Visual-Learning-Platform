@@ -14,8 +14,10 @@ What it checks, all with the real application code (Flask test client, real SQL,
      practice answers, lesson visits, sync, duplicate retries) on one shared database. Every response must succeed.
   2. Nothing lost or duplicated: after all writers stop, a fresh app instance ("restart") logs every student in
      and compares the stored data with a ledger of what the server confirmed.
-  3. Crash safety: writer processes are killed (SIGKILL) in the middle of transactions; every transaction must be
-     either fully present or fully absent afterwards (the rollback journal is recovered on the next open).
+  3. Crash safety: 12 writer processes are each killed (SIGKILL) inside a transaction that is proven open at that
+     moment (a parent-controlled handshake plus an independent lock probe); in rollback-journal mode SQLite must report
+     the journal hot afterwards. After every kill the database must hold exactly the confirmed commits: no partial
+     batch, nothing lost. Handshake timeouts or missing coverage fail the check (details above crash_test).
   4. SQLite's own checks: integrity_check, foreign_key_check, the schema version and the journal mode.
 
 A JSON report is written next to the test database (or to --report). The test database is deleted when every check
@@ -24,8 +26,9 @@ passes (unless --keep) and kept for investigation when one fails.
 The report's "diagnostics" section (added after the first PythonAnywhere run) records, for every failed request, the
 server-side SQLite result code behind it (BUSY/LOCKED contention versus I/O, corruption or protocol faults; see
 app/dbdiag.py), how long it ran and how long the rate limiter waited for the lock; plus latency and lock-wait
-statistics, how many crash-test writers were killed before their first commit, SQLite's compile options and the
-storage's file-system type. It never contains passwords, secrets, cookies, e-mail addresses or IP addresses: students
+statistics, how many crash-test writers were killed before their first commit (the crash section itself reports
+kills confirmed in-transaction, hot journals and verified recoveries), SQLite's compile options and the storage's
+file-system type. It never contains passwords, secrets, cookies, e-mail addresses or IP addresses: students
 are identified as w<worker>-t<thread>. Diagnostics never change the verdict: any failed request is still a failure.
 """
 import argparse
@@ -183,48 +186,238 @@ def _worker(args):
 
 # ---------------------------------------------------------------- 3. crash safety (killed writers)
 
+# Crash safety, redesigned after the first PythonAnywhere runs (see the module docstring, step 3).
+#
+# Each round a fresh writer process commits 1-3 complete batches, each only after the parent's explicit "commit".
+# Then it starts one more batch and is killed inside that open transaction. The protocol guarantees the kill can't
+# race a commit:
+#   writer: BEGIN IMMEDIATE, insert row 0, print "B <batch>", wait for a command.
+#     "commit" → insert rows 1..49, bump the counter, COMMIT, print "C <batch>".
+#     "fill"   → insert rows 1..49 and bump the counter (uncommitted; a tiny page cache makes SQLite write some of these
+#                pages into the database file), print "F <batch>", then wait forever.
+#   The writer never commits without "commit" (end of input exits without committing), and the parent never sends
+#   "commit" for the batch it kills.
+# Before the kill the parent proves the transaction is open with an independent connection: BEGIN IMMEDIATE must fail
+# with SQLITE_BUSY. After the kill, in rollback-journal mode, it asks SQLite whether the journal is hot: a read-only
+# open must fail with SQLITE_READONLY_ROLLBACK (776). That is SQLite's own hot-journal decision (journal present,
+# non-empty, valid header, no RESERVED lock), not a file-size guess. Only then does a read-write open recover the
+# database, and the parent checks the result. Any handshake timeout, unconfirmed transaction or (rollback mode)
+# missing hot journal fails the check.
+
 CRASH_WRITER = r"""
-import sys, time
+import os, sys
 sys.path.insert(0, sys.argv[3])
 from app import db
-conn = db.connect(sys.argv[1], sys.argv[2])
+path, mode, batch = sys.argv[1], sys.argv[2], int(sys.argv[4])
+conn = db.connect(path, mode)
 conn.isolation_level = None
-batch = int(sys.argv[4])
+conn.execute("PRAGMA cache_size = 2")   # tiny cache: a 50-row transaction spills uncommitted pages before COMMIT
+
+def say(line):
+    sys.stdout.write(line + "\n")
+    sys.stdout.flush()
+
+def command():
+    line = sys.stdin.readline()
+    if not line:            # the parent is gone: never commit on our own
+        os._exit(3)
+    return line.strip()
+
 while True:
     conn.execute("BEGIN IMMEDIATE")
-    for n in range(50):
+    conn.execute("INSERT INTO storage_check_crash (batch, n, filler) VALUES (?, 0, ?)", (batch, "x" * 200))
+    say(f"B {batch}")
+    cmd = command()
+    if cmd not in ("commit", "fill"):
+        os._exit(4)
+    for n in range(1, 50):
         conn.execute("INSERT INTO storage_check_crash (batch, n, filler) VALUES (?, ?, ?)", (batch, n, "x" * 200))
-        if n % 10 == 0:
-            time.sleep(0.002)
-    conn.execute("COMMIT")
-    print(batch, flush=True)
-    batch += 1
+    conn.execute("UPDATE storage_check_crash_meta SET committed = committed + 1 WHERE id = 1")
+    if cmd == "commit":
+        conn.execute("COMMIT")
+        say(f"C {batch}")
+        batch += 1
+        continue
+    say(f"F {batch}")
+    while True:             # inside the open transaction until killed; never commits
+        command()
 """
 
+HANDSHAKE_TIMEOUT_S = 60   # time allowed for each writer message (start-up included); expiry fails the check
+READONLY_ROLLBACK = 776    # SQLITE_READONLY_ROLLBACK: a hot journal needs rollback and the connection can't write
 
-def crash_test(path, mode, rounds, rng):
+
+class _Writer:
+    """A crash-test writer process and its line protocol (stdin commands, stdout replies)."""
+
+    def __init__(self, source, path, mode, batch):
+        self.proc = subprocess.Popen([sys.executable, "-c", source, str(path), mode, str(BACKEND), str(batch)],
+                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self._buf = b""
+
+    def read(self, timeout):
+        """Next reply line, or None on timeout or if the writer exited."""
+        import select
+        deadline = time.monotonic() + timeout
+        fd = self.proc.stdout.fileno()
+        while b"\n" not in self._buf:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return None
+            ready, _, _ = select.select([fd], [], [], remaining)
+            if not ready:
+                return None
+            chunk = os.read(fd, 4096)
+            if not chunk:
+                return None
+            self._buf += chunk
+        line, _, self._buf = self._buf.partition(b"\n")
+        return line.decode("ascii", "replace").strip()
+
+    def send(self, command):
+        self.proc.stdin.write(command.encode("ascii") + b"\n")
+        self.proc.stdin.flush()
+
+    def kill(self):
+        if self.proc.poll() is None:
+            self.proc.send_signal(signal.SIGKILL)
+        try:
+            _, err = self.proc.communicate(timeout=30)
+        except subprocess.TimeoutExpired:
+            err = b""
+        return err.decode("utf-8", "replace")
+
+
+def _probe_write_lock(path):
+    """'busy' when another connection holds a write transaction (BEGIN IMMEDIATE refused with SQLITE_BUSY)."""
+    from app import dbdiag
+    conn = sqlite3.connect(path, timeout=0, isolation_level=None)
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute("ROLLBACK")
+        return "free"
+    except sqlite3.Error as e:
+        info = dbdiag.classify(e)
+        return info["category"] if info["category"] != "unknown" else f"unknown:{e}"
+    finally:
+        conn.close()
+
+
+def _journal_state_after_kill(path, mode):
+    """SQLite's own verdict on the rollback journal, read-only so nothing is recovered yet."""
+    if mode != "delete":
+        return "not_applicable"
+    try:
+        conn = sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=0)
+        try:
+            conn.execute("SELECT count(*) FROM sqlite_master").fetchone()
+            return "not_hot"
+        finally:
+            conn.close()
+    except sqlite3.Error as e:
+        code = getattr(e, "sqlite_errorcode", None)
+        if code == READONLY_ROLLBACK:
+            return "hot"
+        if isinstance(code, int) and code & 0xFF == 5:
+            return "lock_still_held"
+        return f"error:{getattr(e, 'sqlite_errorname', None) or type(e).__name__}"
+
+
+def _file_digest(path):
+    import hashlib
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def crash_test(path, mode, rounds, rng, writer=CRASH_WRITER, handshake_timeout=HANDSHAKE_TIMEOUT_S, after_kill=None):
+    """Kills `rounds` writers, each inside a confirmed open transaction, and checks recovery after every kill.
+    `writer`, `handshake_timeout` and `after_kill(path)` exist for the tests (misbehaving writers, sabotage)."""
     from app import db
     conn = db.connect(path, mode)
     conn.execute("CREATE TABLE IF NOT EXISTS storage_check_crash (id INTEGER PRIMARY KEY, batch INTEGER NOT NULL, "
                  "n INTEGER NOT NULL, filler TEXT NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS storage_check_crash_meta (id INTEGER PRIMARY KEY CHECK (id = 1), "
+                 "committed INTEGER NOT NULL)")
+    conn.execute("INSERT OR IGNORE INTO storage_check_crash_meta (id, committed) VALUES (1, 0)")
     conn.commit()
     conn.close()
-    reported, next_batch, problems, no_commit = set(), 0, [], 0
-    for _ in range(rounds):
-        proc = subprocess.Popen([sys.executable, "-c", CRASH_WRITER, str(path), mode, str(BACKEND), str(next_batch)],
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        time.sleep(rng.uniform(0.05, 0.6))
-        proc.send_signal(signal.SIGKILL)
-        stdout, stderr = proc.communicate()
-        if stderr.strip() and "Traceback" in stderr:
-            problems.append(f"writer failed before it was killed: {stderr.strip()[-300:]}")
-        done = [int(x) for x in stdout.split()]
-        no_commit += not done
-        reported.update(done)
-        next_batch = (max(done) + 1 if done else next_batch) + 1000   # fresh batch numbers for the next writer
-    conn = db.connect(path, mode)   # opening after a kill recovers a hot rollback journal (delete mode)
-    rows = conn.execute("SELECT batch, COUNT(*), COUNT(DISTINCT n) FROM storage_check_crash GROUP BY batch").fetchall()
-    conn.close()
+    reported, problems, kills = set(), [], []
+    next_batch = 0
+    for rnd in range(rounds):
+        record = {"round": rnd, "committed_before_kill": 0, "in_transaction_confirmed": False, "probe": None,
+                  "database_file_changed": None, "after_kill": None, "recovered": False, "handshake_failure": None}
+        kills.append(record)
+        w = _Writer(writer, path, mode, next_batch)
+        try:
+            for _ in range(rng.randint(1, 3)):   # complete batches, each committed only on the parent's command
+                line = w.read(handshake_timeout)
+                if not (line or "").startswith("B "):
+                    record["handshake_failure"] = f"expected B, got {line!r}"
+                    break
+                w.send("commit")
+                done = w.read(handshake_timeout)
+                if done != f"C {line[2:]}":
+                    record["handshake_failure"] = f"expected C {line[2:]}, got {done!r}"
+                    break
+                reported.add(int(line[2:]))
+                record["committed_before_kill"] += 1
+            if record["handshake_failure"] is None:
+                line = w.read(handshake_timeout)
+                if not (line or "").startswith("B "):
+                    record["handshake_failure"] = f"expected B, got {line!r}"
+                else:
+                    doomed = int(line[2:])
+                    record["doomed_batch"] = doomed
+                    before = _file_digest(path)
+                    w.send("fill")
+                    filled = w.read(handshake_timeout)
+                    if filled != f"F {doomed}":
+                        record["handshake_failure"] = f"expected F {doomed}, got {filled!r}"
+                    elif w.proc.poll() is not None:
+                        record["handshake_failure"] = "writer exited before the kill"
+                    else:
+                        record["probe"] = _probe_write_lock(path)
+                        record["in_transaction_confirmed"] = record["probe"] == "busy"
+                        record["database_file_changed"] = _file_digest(path) != before if mode == "delete" else None
+        finally:
+            err = w.kill()
+        if record["handshake_failure"]:
+            problems.append(f"crash round {rnd}: handshake failed ({record['handshake_failure']})"
+                            + (f"; writer error: {err.strip()[-200:]}" if "Traceback" in err else ""))
+        elif not record["in_transaction_confirmed"]:
+            problems.append(f"crash round {rnd}: the writer was not confirmed inside an open transaction "
+                            f"(probe: {record['probe']})")
+        record["after_kill"] = _journal_state_after_kill(path, mode)
+        if mode == "delete" and record["handshake_failure"] is None and record["after_kill"] != "hot":
+            problems.append(f"crash round {rnd}: SQLite did not see a hot journal after the kill ({record['after_kill']})")
+        if after_kill:
+            after_kill(path)
+        # Recovery happens on this read-write open; then the committed state must be exactly what was confirmed.
+        conn = db.connect(path, mode)
+        try:
+            doomed = record.get("doomed_batch")
+            doomed_rows = conn.execute("SELECT COUNT(*) FROM storage_check_crash WHERE batch = ?", (doomed,)).fetchone()[0] \
+                if doomed is not None else 0
+            counter = conn.execute("SELECT committed FROM storage_check_crash_meta WHERE id = 1").fetchone()[0]
+            quick = conn.execute("PRAGMA quick_check").fetchone()[0]
+        except sqlite3.DatabaseError as e:
+            doomed_rows, counter, quick = None, None, f"error: {e}"
+        finally:
+            conn.close()
+        record["recovered"] = doomed_rows == 0 and counter == len(reported) and quick == "ok"
+        if not record["recovered"]:
+            problems.append(f"crash round {rnd}: recovery left the uncommitted batch ({doomed_rows} rows), counter "
+                            f"{counter} for {len(reported)} confirmed commits, quick_check {quick!r}")
+        next_batch = max([next_batch] + [b + 1 for b in reported]) + 1000
+    conn = db.connect(path, mode)
+    try:
+        rows = conn.execute("SELECT batch, COUNT(*), COUNT(DISTINCT n) FROM storage_check_crash GROUP BY batch").fetchall()
+        counter = conn.execute("SELECT committed FROM storage_check_crash_meta WHERE id = 1").fetchone()[0]
+    except sqlite3.DatabaseError as e:
+        rows, counter = [], None
+        problems.append(f"crash table unreadable after the crash rounds: {e}")
+    finally:
+        conn.close()
     present = {b for b, _, _ in rows}
     partial = [(b, c) for b, c, d in rows if c != 50 or d != 50]
     if partial:
@@ -232,9 +425,24 @@ def crash_test(path, mode, rounds, rng):
     lost = sorted(reported - present)
     if lost:
         problems.append(f"transactions confirmed as committed are missing: {lost[:5]}")
+    unconfirmed = sorted(present - reported)
+    if unconfirmed:
+        problems.append(f"batches stored that were never confirmed as committed: {unconfirmed[:5]}")
+    if counter is not None and counter != len(reported):
+        problems.append(f"commit counter is {counter} but {len(reported)} commits were confirmed")
+    confirmed = sum(k["in_transaction_confirmed"] for k in kills)
+    hot = sum(k["after_kill"] == "hot" for k in kills) if mode == "delete" else None
+    coverage = confirmed == rounds and (mode != "delete" or hot == rounds)
     return {"kills": rounds, "committed_batches_confirmed": len(reported), "batches_present": len(present),
             "partial_batches": len(partial), "lost_batches": len(lost), "problems": problems,
-            "kills_before_first_commit": no_commit}
+            "kills_before_first_commit": sum(k["committed_before_kill"] == 0 for k in kills),
+            "attempted_kills": len(kills), "confirmed_in_transaction_kills": confirmed,
+            "hot_journal_observations": hot,
+            "kills_with_uncommitted_pages_in_database_file":
+                sum(bool(k["database_file_changed"]) for k in kills) if mode == "delete" else None,
+            "handshake_failures": sum(k["handshake_failure"] is not None for k in kills),
+            "recoveries_verified": sum(k["recovered"] for k in kills),
+            "coverage_complete": coverage, "kill_details": kills}
 
 
 # ---------------------------------------------------------------- 2 + 4. verification after a "restart"
@@ -402,13 +610,17 @@ def run(directory, mode, processes, threads, rounds, crash_rounds, seed, keep=Fa
     log(f"    integrity_check: {result['verification']['integrity_check'][0] if result['verification']['integrity_check'] else '?'}, "
         f"{len(result['verification']['problems'])} problems")
 
-    log(f"3/3 crash safety: killing {crash_rounds} writers in the middle of transactions ...")
+    log(f"3/3 crash safety: killing {crash_rounds} writers inside confirmed open transactions ...")
     result["crash"] = crash_test(path, mode, crash_rounds, rng)
     problems += result["crash"]["problems"]
     ok_after, after = integrity_only(path)
     result["integrity_after_crashes"] = after
     if not ok_after:
         problems.append(f"integrity after crashes: {after}")
+    cr = result["crash"]
+    log(f"    kills: {cr['attempted_kills']} attempted, {cr['confirmed_in_transaction_kills']} confirmed inside an open "
+        f"transaction, hot journal {cr['hot_journal_observations'] if cr['hot_journal_observations'] is not None else 'n/a (wal)'}, "
+        f"{cr['recoveries_verified']} recoveries verified, {cr['handshake_failures']} handshake failures")
     log(f"    {result['crash']['committed_batches_confirmed']} committed transactions confirmed, "
         f"{result['crash']['partial_batches']} partial, {result['crash']['lost_batches']} lost; "
         f"integrity_check: {after['integrity_check'][0]}")

@@ -34,7 +34,7 @@ An interactive Data Structures & Algorithms learning platform. Students **learn*
 
 ### Requirements
 - Node.js 18+ (tested with 22) and npm
-- Python 3.10+ (tested with 3.13)
+- Python 3.11+ (tested with 3.11, 3.12 and 3.13; Python 3.10 is not supported)
 
 ### 1. Backend (Flask API on http://127.0.0.1:5000)
 

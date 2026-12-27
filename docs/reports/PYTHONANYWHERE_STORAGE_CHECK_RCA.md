@@ -56,3 +56,24 @@ A scratch copy of `ffd86d5` was run with every `fsync` slowed by strace, to appr
 5. **The storage type:** the file-system type, which the report now records.
 
 Whether clean `busy` refusals under the 12-writer stress are acceptable for a one-worker site is the owner's decision. The pass rule has not been changed.
+
+## Crash test corrected (`4.29.0`)
+
+**The old method proved little on slow storage.** It killed each writer 50–600 ms after starting the process. Its first commit took about 185 ms on a normal disk and about 500 ms with slowed sync, so most kills hit Python start-up, before any transaction existed (11 of 12 in the slowed run). Whether a kill landed inside a transaction was never recorded.
+
+**The new method proves every kill.**
+- **Handshake:** each writer commits 1–3 batches, each only on the parent's explicit `commit` command. It then opens one more transaction, inserts rows and reports `F`. It never commits without the command, even if its input ends.
+- **Before the kill:** the parent proves the transaction is open, because an independent `BEGIN IMMEDIATE` must fail with `SQLITE_BUSY`.
+- **After the kill (rollback mode):** SQLite itself must report the journal hot. A read-only open fails with `SQLITE_READONLY_ROLLBACK` (776), which covers all of SQLite's hot-journal conditions.
+- **After recovery:** the database must hold exactly the confirmed commits: the uncommitted batch gone, a commit counter equal to the confirmed commits, and `quick_check` ok.
+- **Failing conditions:** handshake timeouts (60 s per message), unconfirmed kills and missing hot journals all fail the check.
+
+**Report fields:** the report gives attempted kills, confirmed in-transaction kills, hot-journal observations, uncommitted pages in the database file, recoveries verified, committed, partial and lost batches separately, plus per-kill details.
+
+**Measured locally, rollback mode, 12 kills:** 12 confirmed in-transaction, 12 hot journals, 12 with uncommitted pages in the database file, 12 recoveries verified. That holds on a normal disk and with sync slowed by 10 ms. The slowed run still fails overall, correctly, on 3 workload requests refused as `busy`.
+
+**Still not covered:**
+- kills during `COMMIT` itself, between the journal sync and its deletion;
+- machine or power loss;
+- recovery from a different machine;
+- crashes while the workload is running.

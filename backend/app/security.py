@@ -178,7 +178,7 @@ class SqliteLimiter:
         except sqlite3.Error as e:
             info = dbdiag.classify(e)
             dbdiag.emit({**event, **info, "waited_ms": dbdiag.elapsed_ms(started)}, dbdiag.level_for(info))
-            # "unknown": Python 3.10 gives no result code; keep the previous answer there rather than guess.
+            # "unknown" (no result code; only on unsupported Python 3.10): keep the previous answer rather than guess.
             if dbdiag.is_contention(info) or (info["category"] == "unknown" and isinstance(e, sqlite3.OperationalError)):
                 raise ApiError(503, "The server is busy. Please try again in a moment.",
                                code="busy", headers={"Retry-After": 2}) from e

@@ -89,7 +89,7 @@ class Admission:
                     conn.execute("ROLLBACK")
                 info = dbdiag.classify(e)
                 dbdiag.emit({"component": "admission", "operation": "admit", **info}, dbdiag.level_for(info))
-                if dbdiag.is_contention(info) or info["category"] == "unknown":   # unknown: Python 3.10, as before
+                if dbdiag.is_contention(info) or info["category"] == "unknown":   # unknown: unsupported Python 3.10, as before
                     raise _busy() from None
                 raise
             if status == "running":

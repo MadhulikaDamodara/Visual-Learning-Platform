@@ -11,6 +11,7 @@ No automated test fails. Everything below is a scope limit, a deliberate trade-o
 | K-84 | Only 6 coding exercises so far | The format allows more without code changes |
 | K-85 | CodeMirror adds a 200 kB (gzip) download the first time an editor opens | Lazy-loaded; a text area works meanwhile or if it fails |
 | K-86 | ~~Intermittent Python runner browser-test failures~~ — **fixed in 4.14.0**: a race in the test helper (it could read the previous result while React was removing it) | Helper waits for the old result to disappear; 138/138 over 6 repeats |
+| K-87 | Intermittent failure of the browser test "runtime state does not leak between runs' variables" (`e2e/python-execution.spec.js:153`): once in the Render-topology suite on 2026-12-27 it read an empty output 202 ms after the previous test restarted Python. Not caused by a code change (that run changed only the backend storage check, CI and docs) | Passed in the same round's development and PythonAnywhere suites, 5 of 5 repeats of its spec file and a full re-run (130/130). Open: the test probably needs to wait for the runtime to be ready after a restart, as K-86's helper does |
 
 ## Phase 4 — engine evaluation: limitations ([Phase 4 evaluation](../reports/PHASE4_PROVIDER_EVALUATION.md))
 
