@@ -5,6 +5,8 @@ import hmac
 import ipaddress
 import json
 import logging
+import math
+import re
 import sqlite3
 import threading
 import time
@@ -273,32 +275,60 @@ PROXY_SIGN_HEADER = "X-Nf-Sign"
 PROXY_CLIENT_IP_HEADER = "X-Nf-Client-Connection-Ip"
 
 
+_B64URL_SEGMENT = re.compile(r"[A-Za-z0-9_-]+")
+MAX_PROXY_TOKEN_LENGTH = 4096   # Netlify's token is a few hundred characters; anything far larger is not one
+
+
 def _b64url_decode(part):
-    return base64.urlsafe_b64decode(part + "=" * (-len(part) % 4))
+    """Strict base64url (RFC 7515, no padding): only the URL-safe alphabet, so nothing is silently discarded, and
+    only the canonical encoding (unused trailing bits zero), so no two strings decode to the same bytes."""
+    if not _B64URL_SEGMENT.fullmatch(part):
+        raise ValueError("not a base64url segment")
+    raw = base64.urlsafe_b64decode(part + "=" * (-len(part) % 4))
+    if base64.urlsafe_b64encode(raw).rstrip(b"=").decode() != part:
+        raise ValueError("not the canonical base64url encoding")
+    return raw
+
+
+def _json_object(part):
+    """A base64url segment that must decode to a JSON object (dict); anything else is malformed."""
+    value = json.loads(_b64url_decode(part))
+    if not isinstance(value, dict):
+        raise ValueError("not a JSON object")
+    return value
 
 
 def verify_proxy_signature(token, secret, now=None):
-    """True if `token` is an HS256 JWS signed with `secret`, issued by Netlify and not expired."""
-    if not token or not secret:
+    """True only if `token` is an HS256 JWS (compact form) signed with `secret`, whose header and payload are JSON
+    objects, issued by Netlify ("iss": "netlify") and carrying an expiry ("exp", seconds since the epoch) that is a
+    finite number in the future. A missing, malformed, non-numeric, non-finite or past "exp" is rejected. Any
+    malformed input yields False, never an exception: the header is attacker-controlled."""
+    if not isinstance(token, str) or not token or len(token) > MAX_PROXY_TOKEN_LENGTH or not secret:
         return False
+    parts = token.split(".")
+    if len(parts) != 3:
+        return False
+    header_b64, payload_b64, sig_b64 = parts
     try:
-        header_b64, payload_b64, sig_b64 = token.split(".")
-        header = json.loads(_b64url_decode(header_b64))
-        payload = json.loads(_b64url_decode(payload_b64))
+        header = _json_object(header_b64)
         signature = _b64url_decode(sig_b64)
-    except (ValueError, json.JSONDecodeError):
+    except (ValueError, RecursionError):   # includes binascii.Error, JSONDecodeError and UnicodeDecodeError
         return False
-    if header.get("alg") != "HS256":
+    if header.get("alg") != "HS256" or len(signature) != hashlib.sha256().digest_size:
         return False
     expected = hmac.new(secret.encode(), f"{header_b64}.{payload_b64}".encode(), hashlib.sha256).digest()
     if not hmac.compare_digest(expected, signature):
         return False
+    try:   # parsed only after the signature is proven
+        payload = _json_object(payload_b64)
+    except (ValueError, RecursionError):
+        return False
     if payload.get("iss") != "netlify":
         return False
     exp = payload.get("exp")
-    if exp is not None and (not isinstance(exp, (int, float)) or exp < (now or time.time())):
+    if isinstance(exp, bool) or not isinstance(exp, (int, float)) or not math.isfinite(exp):
         return False
-    return True
+    return (time.time() if now is None else now) < exp
 
 
 def proxy_signed():

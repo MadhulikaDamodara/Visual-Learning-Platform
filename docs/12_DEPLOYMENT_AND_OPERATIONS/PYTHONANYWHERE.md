@@ -105,6 +105,7 @@ The report's `diagnostics` section explains every failed request with the SQLite
 
 1. **Signed proxy.** Open `https://<site>.netlify.app/api/health`. It must show `"proxy": {"signed": true, "client_ip_source": "x-nf-client-connection-ip"}`.
    - `signed: false` means Netlify's real signature isn't what the backend expects (this hasn't been verified against a live Netlify site). **Don't enforce it**; report it first.
+   - The backend accepts only an HS256 token whose header and payload are JSON objects, with `"iss": "netlify"` and an expiry (`exp`) in the future. Netlify's documentation doesn't list the token's claims, so a token without `exp` would show here as `signed: false`, before anything is enforced.
    - Any other `client_ip_source` means rate limits would be shared by everyone; report it before opening sign-ups.
 2. **Enforce the signature.** In the WSGI file, set `"VLP_REQUIRE_PROXY_SIGNATURE": "1"`, then Reload. Check that `https://<username>.pythonanywhere.com/api/auth/me` now returns 403 and the site still works.
 3. **Open sign-ups** only if the storage check passed. Set `"VLP_REGISTRATION": "open"`, then Reload.

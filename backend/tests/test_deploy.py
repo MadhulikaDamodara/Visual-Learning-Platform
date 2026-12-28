@@ -19,10 +19,14 @@ def b64(obj):
     return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
 
 
+NO_EXP = object()
+
+
 def token(secret=SECRET, alg="HS256", iss="netlify", exp=None):
+    """A Netlify-style X-Nf-Sign token. exp defaults to five minutes from now; exp=NO_EXP leaves the claim out."""
     payload = {"iss": iss, "site_url": "https://vlp.example"}
-    if exp is not None:
-        payload["exp"] = exp
+    if exp is not NO_EXP:
+        payload["exp"] = int(time.time()) + 300 if exp is None else exp
     head, body = b64({"alg": alg, "typ": "JWT"}), b64(payload)
     sig = hmac.new(secret.encode(), f"{head}.{body}".encode(), hashlib.sha256).digest()
     return f"{head}.{body}.{b64(sig)}"
@@ -41,6 +45,7 @@ def make(tmp_path):
 def test_signature_verification():
     assert verify_proxy_signature(token(), SECRET)
     assert verify_proxy_signature(token(exp=time.time() + 60), SECRET)
+    assert not verify_proxy_signature(token(exp=NO_EXP), SECRET)                      # expiry is required
     assert not verify_proxy_signature(token(exp=time.time() - 1), SECRET)            # expired
     assert not verify_proxy_signature(token(secret="other"), SECRET)                  # wrong key
     assert not verify_proxy_signature(token(iss="someone"), SECRET)                   # wrong issuer

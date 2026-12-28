@@ -2,6 +2,21 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.29.1] — 2026-12-28 — Hardened Netlify signed-proxy verification
+
+### Security
+- **`verify_proxy_signature` (`backend/app/security.py`) hardened** (security audit F-17):
+  - **Expiry required:** `exp` must be present, a finite number (not a boolean) and in the future. A missing, malformed, non-numeric, `NaN`/`Infinity` or past `exp` is rejected; `exp` equal to the current time counts as expired.
+  - **JSON objects only:** header and payload must decode to JSON objects. A header decoding to a list previously raised `AttributeError` (a 500) for any client.
+  - **Strict decoding:** three non-empty segments of canonical base64url (no padding, no other characters, unused bits zero); a 32-byte signature; tokens over 4,096 characters are refused.
+  - **Order:** the payload is parsed only after the signature is proven.
+  - **Unchanged:** HS256 only, constant-time comparison (`hmac.compare_digest`), `"iss": "netlify"`, and `proxy_guard`, CSRF, rate limiting, sessions and client-address trust.
+- **Netlify compatibility:** Netlify's documentation describes the token as an HS256 JWS in `x-nf-sign` but doesn't list its claims. Community reports and our emulator use `iss`, `exp` (short-lived), `site_url` (and `deploy_context`). Live verification remains the existing rollout step: `/api/health` through the site must show `"signed": true` before enforcement.
+
+### Verified
+- `backend/tests/test_proxy_signature.py`: valid Netlify-format tokens, missing/expired/non-numeric/non-finite `exp`, malformed tokens, wrong signatures and algorithms, wrong issuer, non-object JSON, non-canonical encodings, fuzzing (no exceptions), and app-level checks (no 500 on a crafted header; the guard and client-address trust reject unsigned, expired or `exp`-less tokens).
+- 200 of 200 tokens minted with `scripts/netlify-emulator.mjs`'s own signing code verify; none with a wrong secret.
+
 ## [4.29.0] — 2026-12-27 — Python 3.11 minimum; crash test proves every kill
 
 ### Changed

@@ -83,6 +83,7 @@ python3 -c "import secrets; print(secrets.token_urlsafe(48))"
 
 - **Render** calls it directly, so it reports `signed: false`.
 - **Through the site** (`https://<site>/api/health`) it must report `"signed": true` and a `client_ip_source` of `x-nf-client-connection-ip` or `x-forwarded-for`. That is how the signed proxy is verified after deployment. It never shows addresses or secrets.
+- **What counts as signed:** an HS256 token (`X-Nf-Sign`) whose header and payload are JSON objects, signed with `VLP_PROXY_SIGNATURE_SECRET`, with `"iss": "netlify"` and a future `exp`. A missing, malformed or past `exp` is rejected. Netlify doesn't document the claims, so `signed: true` on the live site is the check that its tokens qualify; enforce the signature only after it.
 
 ## 6. Verified before deployment (locally, production-like)
 
