@@ -2,6 +2,14 @@
 
 All Stage 1 changes are on branch `feature/stage1-mvp` (local, not pushed).
 
+## [4.29.2] — 2026-12-28 — Signed-proxy expiry: integers beyond the float range
+
+### Fixed
+- **`exp` larger than the float range** (for example `10**400` or `-(2**1024)`) made `math.isfinite` raise `OverflowError` inside `verify_proxy_signature` instead of returning a result. It needed a correctly signed token, so the signing secret. Integers are now compared exactly without conversion (they are always finite); only floats are checked for `NaN`/`Infinity`. The policy is unchanged: `exp` must be a number (not a boolean) strictly greater than the current time.
+
+### Verified
+- New tests: very large positive and negative integers, values just past the float range, extreme finite floats, an over-long digit string (Python's 4,300-digit parse limit gives `False`), and 4,000 signed payloads of unusual shapes checked against an independent statement of the policy. Eight of them fail on the previous verifier.
+
 ## [4.29.1] — 2026-12-28 — Hardened Netlify signed-proxy verification
 
 ### Security

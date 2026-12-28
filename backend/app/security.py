@@ -326,7 +326,11 @@ def verify_proxy_signature(token, secret, now=None):
     if payload.get("iss") != "netlify":
         return False
     exp = payload.get("exp")
-    if isinstance(exp, bool) or not isinstance(exp, (int, float)) or not math.isfinite(exp):
+    if isinstance(exp, bool) or not isinstance(exp, (int, float)):
+        return False
+    # Python integers are always finite and may exceed the float range (math.isfinite would raise OverflowError);
+    # int/float comparison is exact. Only floats can be NaN or infinite.
+    if isinstance(exp, float) and not math.isfinite(exp):
         return False
     return (time.time() if now is None else now) < exp
 
