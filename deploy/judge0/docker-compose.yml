@@ -1,0 +1,60 @@
+# Judge0 1.13.1 for VLP — Phase 4 evaluation deployment (hardened). Requires a Linux host
+# with cgroup v1 (Judge0 1.13.1's isolate does not support cgroup v2) and privileged containers,
+# so run it on a DEDICATED execution host, never on the VLP data host.
+#
+#   python3 make_env.py && docker compose up -d
+#
+# Only the API is published, and only on 127.0.0.1 (put VLP's Flask on the same host, or
+# change 127.0.0.1 to the private interface Flask uses and firewall it). The database and
+# Redis are on an internal network with no route out and no published ports.
+x-logging: &logging
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  server:
+    image: judge0/judge0:1.13.1@sha256:6b5d6a66aa19a8e878a52ea3c6a560afc1086734d96e2885b561fd5c6018f082
+    # Judge0's start scripts run `export | sudo tee /api/environment`, which also prints every secret
+    # to the log (measured). Same script, but that dump is filtered out of the log stream; `exec`
+    # keeps the script as the main process, so stop signals still reach it.
+    command: [ "bash", "-c", "exec /api/scripts/server > >(exec grep --line-buffered -v '^declare -x') 2>&1" ]
+    volumes: [ "./judge0.conf:/judge0.conf:ro" ]
+    ports: [ "127.0.0.1:2358:2358" ]
+    networks: [ api, internal ]
+    depends_on: [ db, redis ]
+    restart: unless-stopped
+    <<: *logging
+
+  worker:
+    image: judge0/judge0:1.13.1@sha256:6b5d6a66aa19a8e878a52ea3c6a560afc1086734d96e2885b561fd5c6018f082
+    command: [ "bash", "-c", "exec /api/scripts/workers > >(exec grep --line-buffered -v '^declare -x') 2>&1" ]
+    volumes: [ "./judge0.conf:/judge0.conf:ro" ]
+    privileged: true          # isolate needs it to create namespaces and cgroups for each run
+    networks: [ internal ]
+    depends_on: [ db, redis ]
+    restart: unless-stopped
+    <<: *logging
+
+  db:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    env_file: judge0.conf
+    volumes: [ "data:/var/lib/postgresql/data/" ]
+    networks: [ internal ]
+    restart: unless-stopped
+    <<: *logging
+
+  redis:
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    command: [ "sh", "-c", 'exec redis-server --appendonly no --requirepass "$$REDIS_PASSWORD"' ]
+    env_file: judge0.conf
+    networks: [ internal ]
+    restart: unless-stopped
+    <<: *logging
+
+networks:
+  api: {}
+  internal: { internal: true }   # no outbound route: db, redis and the sandbox workers cannot reach the internet
+
+volumes:
+  data: {}

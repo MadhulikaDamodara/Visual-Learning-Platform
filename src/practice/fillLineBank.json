@@ -1,0 +1,673 @@
+{
+ "arrays/prefix-sum": [
+  {
+   "index": 1,
+   "key": "init",
+   "original": "    p = [0] * (len(a) + 1)",
+   "wrong": [
+    "    p = [0] * (len(a) - 1)",
+    "    p = [0] * (len(a))",
+    "    p = [1] * (len(a) + 1)",
+    "    p = [0] * (len(a) + 2)",
+    "    p = [0] * (len(a) + 0)"
+   ]
+  },
+  {
+   "index": 3,
+   "key": "add",
+   "original": "        p[i + 1] = p[i] + a[i]",
+   "wrong": [
+    "        p[i - 1] = p[i] + a[i]",
+    "        p[i] = p[i] + a[i]",
+    "        i[i + 1] = p[i] + a[i]",
+    "        p[i + 1] = i[i] + a[i]",
+    "        p[p + 1] = p[i] + a[i]",
+    "        p[i + 1] = p[p] + a[i]"
+   ]
+  },
+  {
+   "index": 8,
+   "key": "query",
+   "original": "    return p[r + 1] - p[l]",
+   "wrong": [
+    "    return p[r - 1] - p[l]",
+    "    return p[r] - p[l]",
+    "    return p[r + 1] - p[r]",
+    "    return p[l + 1] - p[l]",
+    "    return p[r + 2] - p[l]",
+    "    return p[r + 0] - p[l]"
+   ]
+  }
+ ],
+ "dp/fibonacci": [
+  {
+   "index": 3,
+   "key": "init",
+   "original": "    dp = [0] * (n + 1)",
+   "wrong": [
+    "    dp = [0] * (n - 1)",
+    "    dp = [0] * (n)",
+    "    dp = [1] * (n + 1)",
+    "    dp = [0] * (n + 0)"
+   ]
+  },
+  {
+   "index": 6,
+   "key": "fill",
+   "original": "        dp[i] = dp[i - 1] + dp[i - 2]",
+   "wrong": [
+    "        dp[i] = dp[i + 1] + dp[i - 2]",
+    "        dp[i] = dp[i] + dp[i - 2]",
+    "        dp[n] = dp[i - 1] + dp[i - 2]",
+    "        dp[i] = dp[n - 1] + dp[i - 2]",
+    "        dp[i] = dp[i - 1] + dp[n - 2]",
+    "        dp[i] = dp[i - 2] + dp[i - 2]"
+   ]
+  },
+  {
+   "index": 11,
+   "key": "m-hit",
+   "original": "    if k in memo:",
+   "wrong": [
+    "    if k not in memo:",
+    "    if not k in memo:"
+   ]
+  },
+  {
+   "index": 13,
+   "key": "m-base",
+   "original": "    if k < 2:",
+   "wrong": [
+    "    if k <= 2:",
+    "    if k < 3:",
+    "    if k < 1:"
+   ]
+  },
+  {
+   "index": 16,
+   "key": "m-store",
+   "original": "    memo[k] = fib_memo(k - 1, memo) + fib_memo(k - 2, memo)",
+   "wrong": [
+    "    memo[k] = fib_memo(k + 1, memo) + fib_memo(k - 2, memo)",
+    "    memo[k] = fib_memo(k, memo) + fib_memo(k - 2, memo)",
+    "    memo[k] = fib_memo(k - 2, memo) + fib_memo(k - 2, memo)",
+    "    memo[k] = fib_memo(k - 0, memo) + fib_memo(k - 2, memo)",
+    "    memo[k] = fib_memo(k - 1, memo) + fib_memo(k - 3, memo)",
+    "    memo[k] = fib_memo(k - 1, memo) + fib_memo(k - 1, memo)"
+   ]
+  }
+ ],
+ "dp/knapsack": [
+  {
+   "index": 2,
+   "key": "init",
+   "original": "    dp = [[0] * (W + 1) for _ in range(n + 1)]",
+   "wrong": [
+    "    dp = [[0] * (W - 1) for _ in range(n + 1)]",
+    "    dp = [[0] * (W + 1) for _ in range(n - 1)]",
+    "    dp = [[0] * (W) for _ in range(n + 1)]",
+    "    dp = [[0] * (W + 1) for _ in range(n)]",
+    "    dp = [[1] * (W + 1) for _ in range(n + 1)]",
+    "    dp = [[0] * (W + 0) for _ in range(n + 1)]"
+   ]
+  },
+  {
+   "index": 5,
+   "key": "skip",
+   "original": "            dp[i][c] = dp[i - 1][c]",
+   "wrong": [
+    "            dp[i][c] = dp[i + 1][c]",
+    "            dp[i][c] = dp[i][c]",
+    "            dp[i][i] = dp[i - 1][c]",
+    "            dp[i][c] = dp[i - 1][i]",
+    "            dp[c][c] = dp[i - 1][c]",
+    "            dp[i][c] = dp[c - 1][c]"
+   ]
+  },
+  {
+   "index": 8,
+   "key": "take",
+   "original": "                dp[i][c] = max(dp[i][c], take)",
+   "wrong": [
+    "                dp[i][c] = min(dp[i][c], take)",
+    "                dp[n][c] = max(dp[i][c], take)",
+    "                dp[i][i] = max(dp[i][c], take)",
+    "                dp[i][c] = max(dp[i][i], take)",
+    "                dp[c][c] = max(dp[i][c], take)",
+    "                dp[i][c] = max(dp[c][c], take)"
+   ]
+  },
+  {
+   "index": 11,
+   "key": "traceback",
+   "original": "        if dp[i][c] != dp[i - 1][c]:",
+   "wrong": [
+    "        if dp[i][c] == dp[i - 1][c]:",
+    "        if dp[i][c] != dp[i + 1][c]:",
+    "        if dp[i][c] != dp[i][c]:",
+    "        if dp[i][c] != dp[n - 1][c]:",
+    "        if dp[i][i] != dp[i - 1][c]:",
+    "        if dp[i][c] != dp[i - 1][i]:"
+   ]
+  }
+ ],
+ "graphs/bfs": [
+  {
+   "index": 9,
+   "key": "dequeue",
+   "original": "        u = queue.popleft()",
+   "wrong": [
+    "        u = queue.pop()",
+    "        v = queue.popleft()"
+   ]
+  },
+  {
+   "index": 12,
+   "key": "check",
+   "original": "            if v not in visited:",
+   "wrong": [
+    "            if v in visited:",
+    "            if u not in visited:"
+   ]
+  }
+ ],
+ "graphs/dfs": [
+  {
+   "index": 7,
+   "key": "check",
+   "original": "        if v not in visited:",
+   "wrong": [
+    "        if v in visited:",
+    "        if u not in visited:"
+   ]
+  }
+ ],
+ "heap/heapify": [
+  {
+   "index": 5,
+   "key": "sift-down",
+   "original": "        if a[c] >= a[i]:",
+   "wrong": [
+    "        if a[c] >= a[n]:",
+    "        if a[i] >= a[i]:",
+    "        if a[c] >= a[c]:"
+   ]
+  },
+  {
+   "index": 13,
+   "key": "heapify-node",
+   "original": "    for i in range(n // 2 - 1, -1, -1):",
+   "wrong": [
+    "    for i in range(n % 2 - 1, -1, -1):",
+    "    for i in range(n // 3 - 1, -1, -1):",
+    "    for i in range(n // 2 - 2, -1, -1):",
+    "    for i in range(n // 2 - 1, -2, -1):",
+    "    for i in range(n // 2 - 1, -1, -2):"
+   ]
+  },
+  {
+   "index": 23,
+   "key": "sift-up",
+   "original": "        while i > 0 and h[i] < h[(i - 1) // 2]:",
+   "wrong": [
+    "        while i >= 0 and h[i] < h[(i - 1) // 2]:",
+    "        while i > 0 or h[i] < h[(i - 1) // 2]:",
+    "        while i > 0 and h[i] < h[(i + 1) // 2]:",
+    "        while i > 0 and h[i] < h[(i) // 2]:",
+    "        while i > 0 and h[i] < h[(i - 1) % 2]:",
+    "        while i > 1 and h[i] < h[(i - 1) // 2]:"
+   ]
+  }
+ ],
+ "heap/min-heap": [
+  {
+   "index": 7,
+   "key": "sift-up",
+   "original": "        while i > 0 and self.a[i] < self.a[(i - 1) // 2]:",
+   "wrong": [
+    "        while i >= 0 and self.a[i] < self.a[(i - 1) // 2]:",
+    "        while i > 0 or self.a[i] < self.a[(i - 1) // 2]:",
+    "        while i > 0 and self.a[i] < self.a[(i + 1) // 2]:",
+    "        while i > 0 and self.a[i] < self.a[(i) // 2]:",
+    "        while i > 1 and self.a[i] < self.a[(i - 1) // 2]:",
+    "        while i > 0 and self.a[i] < self.a[(i - 2) // 2]:"
+   ]
+  },
+  {
+   "index": 15,
+   "key": "extract",
+   "original": "        smallest, last = self.a[0], self.a.pop()",
+   "wrong": [
+    "        smallest, last = self.a[1], self.a.pop()",
+    "        smallest, last = self.a[0], self.a.pop(0)"
+   ]
+  },
+  {
+   "index": 23,
+   "key": "sift-down",
+   "original": "                if self.a[c] >= self.a[i]:",
+   "wrong": [
+    "                if self.a[c] >= self.a[n]:",
+    "                if self.a[i] >= self.a[i]:",
+    "                if self.a[c] >= self.a[c]:"
+   ]
+  }
+ ],
+ "linked-lists/reversal": [
+  {
+   "index": 8,
+   "key": "loop",
+   "original": "    while curr is not None:",
+   "wrong": [
+    "    while curr is None:",
+    "    while prev is not None:"
+   ]
+  },
+  {
+   "index": 11,
+   "key": "advance-prev",
+   "original": "        prev = curr",
+   "wrong": [
+    "        curr = curr",
+    "        prev = prev",
+    "        prev = nxt"
+   ]
+  },
+  {
+   "index": 12,
+   "key": "advance-curr",
+   "original": "        curr = nxt",
+   "wrong": [
+    "        prev = nxt",
+    "        nxt = nxt",
+    "        curr = curr"
+   ]
+  }
+ ],
+ "queue/circular-queue": [
+  {
+   "index": 19,
+   "key": "advance",
+   "original": "        self.front = (self.front + 1) % self.k",
+   "wrong": [
+    "        self.front = (self.front - 1) % self.k",
+    "        self.front = (self.front) % self.k",
+    "        self.front = (self.front + 1) // self.k",
+    "        self.front = (self.front + 2) % self.k",
+    "        self.front = (self.front + 0) % self.k"
+   ]
+  }
+ ],
+ "recursion/backtracking": [
+  {
+   "index": 4,
+   "key": "found",
+   "original": "        if total == target:",
+   "wrong": [
+    "        if total != target:",
+    "        if target == target:",
+    "        if total == total:"
+   ]
+  }
+ ],
+ "recursion/call-stack": [
+  {
+   "index": 1,
+   "key": "base",
+   "original": "    if k <= 1:",
+   "wrong": [
+    "    if n <= 1:",
+    "    if k <= 2:"
+   ]
+  },
+  {
+   "index": 3,
+   "key": "recurse",
+   "original": "    sub = factorial(k - 1)",
+   "wrong": [
+    "    sub = factorial(k + 1)",
+    "    sub = factorial(k)",
+    "    sub = factorial(n - 1)",
+    "    sub = factorial(k - 2)",
+    "    sub = factorial(k - 0)"
+   ]
+  }
+ ],
+ "searching-algos/binary-search": [
+  {
+   "index": 3,
+   "key": "mid",
+   "original": "        mid = (lo + hi) // 2",
+   "wrong": [
+    "        mid = (lo + hi) % 2",
+    "        mid = (lo + hi) // 3"
+   ]
+  },
+  {
+   "index": 4,
+   "key": "compare",
+   "original": "        if a[mid] == target:",
+   "wrong": [
+    "        if a[mid] != target:",
+    "        if a[hi] == target:"
+   ]
+  },
+  {
+   "index": 6,
+   "key": "go-right",
+   "original": "        elif a[mid] < target:",
+   "wrong": [
+    "        elif a[lo] < target:",
+    "        elif a[hi] < target:"
+   ]
+  },
+  {
+   "index": 9,
+   "key": "go-left",
+   "original": "            hi = mid - 1",
+   "wrong": [
+    "            lo = mid - 1",
+    "            hi = lo - 1",
+    "            mid = mid - 1",
+    "            hi = mid - 2"
+   ]
+  }
+ ],
+ "sorting/bubble-sort": [
+  {
+   "index": 5,
+   "key": "compare",
+   "original": "            if a[j] > a[j + 1]:",
+   "wrong": [
+    "            if a[j] > a[j - 1]:",
+    "            if a[j] > a[j]:",
+    "            if a[i] > a[j + 1]:",
+    "            if a[j] > a[i + 1]:",
+    "            if a[j] > a[j + 2]:",
+    "            if a[j] > a[j + 0]:"
+   ]
+  },
+  {
+   "index": 6,
+   "key": "swap",
+   "original": "                a[j], a[j + 1] = a[j + 1], a[j]",
+   "wrong": [
+    "                a[j], a[j - 1] = a[j + 1], a[j]",
+    "                a[j], a[j + 1] = a[j - 1], a[j]",
+    "                a[j], a[j] = a[j + 1], a[j]",
+    "                a[j], a[j + 1] = a[j], a[j]",
+    "                a[i], a[j + 1] = a[j + 1], a[j]",
+    "                a[j], a[i + 1] = a[j + 1], a[j]"
+   ]
+  }
+ ],
+ "sorting/heap-sort": [
+  {
+   "index": 4,
+   "key": "compare",
+   "original": "        if l < size and a[l] > a[largest]:",
+   "wrong": [
+    "        if l <= size and a[l] > a[largest]:",
+    "        if l < size or a[l] > a[largest]:",
+    "        if l < size and a[r] > a[largest]:"
+   ]
+  },
+  {
+   "index": 6,
+   "key": "compare",
+   "original": "        if r < size and a[r] > a[largest]:",
+   "wrong": [
+    "        if r <= size and a[r] > a[largest]:",
+    "        if r < size or a[r] > a[largest]:",
+    "        if l < size and a[r] > a[largest]:",
+    "        if r < size and a[l] > a[largest]:"
+   ]
+  },
+  {
+   "index": 16,
+   "key": "build",
+   "original": "    for i in range(n // 2 - 1, -1, -1):",
+   "wrong": [
+    "    for i in range(n % 2 - 1, -1, -1):",
+    "    for i in range(n // 3 - 1, -1, -1):",
+    "    for i in range(n // 2 - 2, -1, -1):",
+    "    for i in range(n // 2 - 1, -2, -1):",
+    "    for i in range(n // 2 - 1, -1, -2):"
+   ]
+  },
+  {
+   "index": 19,
+   "key": "extract",
+   "original": "        a[0], a[end] = a[end], a[0]",
+   "wrong": [
+    "        a[1], a[end] = a[end], a[0]",
+    "        a[0], a[end] = a[end], a[1]"
+   ]
+  }
+ ],
+ "sorting/insertion-sort": [
+  {
+   "index": 4,
+   "key": "compare",
+   "original": "        while j >= 0 and a[j] > key:",
+   "wrong": [
+    "        while j > 0 and a[j] > key:",
+    "        while j >= 0 or a[j] > key:",
+    "        while i >= 0 and a[j] > key:",
+    "        while j >= 0 and a[i] > key:",
+    "        while j >= 1 and a[j] > key:"
+   ]
+  },
+  {
+   "index": 5,
+   "key": "shift",
+   "original": "            a[j + 1] = a[j]",
+   "wrong": [
+    "            a[j - 1] = a[j]",
+    "            a[j] = a[j]",
+    "            a[i + 1] = a[j]",
+    "            a[j + 1] = a[i]",
+    "            a[j + 2] = a[j]",
+    "            a[j + 0] = a[j]"
+   ]
+  },
+  {
+   "index": 7,
+   "key": "insert",
+   "original": "        a[j + 1] = key",
+   "wrong": [
+    "        a[j - 1] = key",
+    "        a[j] = key",
+    "        a[i + 1] = key",
+    "        a[j + 2] = key",
+    "        a[j + 0] = key"
+   ]
+  }
+ ],
+ "sorting/merge-sort": [
+  {
+   "index": 1,
+   "key": "base",
+   "original": "    if lo >= hi:",
+   "wrong": [
+    "    if lo > hi:",
+    "    if hi >= hi:",
+    "    if lo >= lo:"
+   ]
+  },
+  {
+   "index": 3,
+   "key": "split",
+   "original": "    mid = (lo + hi) // 2",
+   "wrong": [
+    "    mid = (lo + hi) % 2",
+    "    mid = (hi + hi) // 2",
+    "    mid = (lo + hi) // 3",
+    "    mid = (lo + hi) // 1"
+   ]
+  },
+  {
+   "index": 6,
+   "key": "merge-call",
+   "original": "    merge(a, lo, mid, hi)",
+   "wrong": [
+    "    merge(a, hi, mid, hi)",
+    "    merge(a, lo, mid, lo)",
+    "    merge(a, lo, lo, hi)",
+    "    merge(a, mid, mid, hi)",
+    "    merge(a, lo, hi, hi)",
+    "    merge(a, lo, mid, mid)"
+   ]
+  },
+  {
+   "index": 10,
+   "key": "copy",
+   "original": "    left = a[lo:mid + 1]",
+   "wrong": [
+    "    left = a[lo:mid - 1]",
+    "    left = a[lo:mid]",
+    "    left = a[hi:mid + 1]",
+    "    left = a[lo:lo + 1]",
+    "    left = a[mid:mid + 1]",
+    "    left = a[lo:hi + 1]"
+   ]
+  },
+  {
+   "index": 15,
+   "key": "compare",
+   "original": "        if left[i] <= right[j]:",
+   "wrong": [
+    "        if left[j] <= right[j]:",
+    "        if left[i] <= right[i]:",
+    "        if right[i] <= right[j]:",
+    "        if left[i] <= left[j]:"
+   ]
+  }
+ ],
+ "sorting/quick-sort": [
+  {
+   "index": 1,
+   "key": "check-range",
+   "original": "    if lo < hi:",
+   "wrong": [
+    "    if hi < hi:",
+    "    if lo < lo:"
+   ]
+  },
+  {
+   "index": 13,
+   "key": "swap",
+   "original": "            a[i], a[j] = a[j], a[i]",
+   "wrong": [
+    "            a[j], a[j] = a[j], a[i]",
+    "            a[i], a[j] = a[j], a[j]",
+    "            a[i], a[i] = a[j], a[i]",
+    "            a[i], a[j] = a[i], a[i]"
+   ]
+  },
+  {
+   "index": 14,
+   "key": "place-pivot",
+   "original": "    a[i + 1], a[hi] = a[hi], a[i + 1]",
+   "wrong": [
+    "    a[i - 1], a[hi] = a[hi], a[i + 1]",
+    "    a[i + 1], a[hi] = a[hi], a[i - 1]",
+    "    a[i], a[hi] = a[hi], a[i + 1]",
+    "    a[i + 1], a[hi] = a[hi], a[i]",
+    "    a[j + 1], a[hi] = a[hi], a[i + 1]",
+    "    a[i + 1], a[hi] = a[hi], a[j + 1]"
+   ]
+  }
+ ],
+ "sorting/selection-sort": [
+  {
+   "index": 7,
+   "key": "swap",
+   "original": "        a[i], a[min_idx] = a[min_idx], a[i]",
+   "wrong": [
+    "        a[j], a[min_idx] = a[min_idx], a[i]",
+    "        a[i], a[min_idx] = a[min_idx], a[j]",
+    "        a[n], a[min_idx] = a[min_idx], a[i]",
+    "        a[i], a[min_idx] = a[min_idx], a[n]"
+   ]
+  }
+ ],
+ "stack/balanced-parentheses": [
+  {
+   "index": 7,
+   "key": "mismatch",
+   "original": "            if not stack or stack[-1] != pairs[ch]:",
+   "wrong": [
+    "            if not stack or stack[-1] == pairs[ch]:",
+    "            if not stack and stack[-1] != pairs[ch]:",
+    "            if not stack or stack[0] != pairs[ch]:",
+    "            if stack or stack[-1] != pairs[ch]:",
+    "            if not stack or stack[-2] != pairs[ch]:"
+   ]
+  }
+ ],
+ "stack/implementation": [
+  {
+   "index": 18,
+   "key": "peek",
+   "original": "        return self.items[-1]",
+   "wrong": [
+    "        return self.items[0]",
+    "        return self.items[-2]"
+   ]
+  }
+ ],
+ "strings/frequency-counting": [
+  {
+   "index": 8,
+   "key": "length",
+   "original": "    if len(a) != len(b):",
+   "wrong": [
+    "    if len(a) == len(b):",
+    "    if len(b) != len(b):",
+    "    if len(a) != len(a):"
+   ]
+  },
+  {
+   "index": 14,
+   "key": "mismatch",
+   "original": "        if count.get(c, 0) == 0:",
+   "wrong": [
+    "        if count.get(c, 0) != 0:",
+    "        if count.get(c, 0) == 1:"
+   ]
+  },
+  {
+   "index": 16,
+   "key": "uncount",
+   "original": "        count[c] -= 1",
+   "wrong": [
+    "        count[c] -= 2",
+    "        count[c] -= 0"
+   ]
+  }
+ ],
+ "strings/palindrome": [
+  {
+   "index": 10,
+   "key": "compare",
+   "original": "        if a != b:",
+   "wrong": [
+    "        if a == b:",
+    "        if b != b:",
+    "        if a != a:"
+   ]
+  }
+ ],
+ "trees/bst": [
+  {
+   "index": 31,
+   "key": "d-one-child",
+   "original": "        if node.left is None:",
+   "wrong": [
+    "        if node.left is not None:",
+    "        if not node.left is None:"
+   ]
+  }
+ ]
+}

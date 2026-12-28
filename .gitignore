@@ -4,3 +4,8 @@ dist
 .env.local
 .DS_Store
 *.local
+.listings/
+test-results/
+playwright-report/
+coverage/
+__pycache__/

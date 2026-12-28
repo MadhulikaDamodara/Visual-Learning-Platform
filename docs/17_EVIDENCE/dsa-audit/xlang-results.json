@@ -1,0 +1,3788 @@
+{
+ "summary": {
+  "lessons": 112,
+  "lessons_with_variants": 42,
+  "program_runs": 1344,
+  "comparisons": 448,
+  "agreeing": 360,
+  "relaxed_agreeing": 447,
+  "relaxed_disagreeing": [
+   [
+    "graph-algorithms__bridges",
+    "as written"
+   ]
+  ],
+  "exit_failures": [],
+  "disagreeing": [
+   [
+    "advanced-techniques__euler-tour",
+    "as written"
+   ],
+   [
+    "advanced-techniques__euler-tour",
+    "variant 0: [2, 5, 7, 6, 1, 4, 3]"
+   ],
+   [
+    "advanced-techniques__euler-tour",
+    "variant 1: [6, 7, 8, 4, 1, 5, 3]"
+   ],
+   [
+    "advanced-techniques__euler-tour",
+    "variant 2: [4, 7, 1, 5, 3, 6, 2]"
+   ],
+   [
+    "advanced-techniques__euler-tour",
+    "variant 3: [8, 5, 3, 4, 6, 2, 7]"
+   ],
+   [
+    "advanced-techniques__euler-tour",
+    "variant 4: [8, 2, 5, 4, 1, 3, 6]"
+   ],
+   [
+    "advanced-techniques__euler-tour",
+    "variant 5: [2, 4, 5, 3, 1, 6, 8]"
+   ],
+   [
+    "advanced-techniques__euler-tour",
+    "variant 6: [3, 8, 7, 6, 2, 5, 4]"
+   ],
+   [
+    "advanced-techniques__euler-tour",
+    "variant 7: [6, 4, 5, 3, 1, 2, 7]"
+   ],
+   [
+    "arrays__prefix-sum",
+    "as written"
+   ],
+   [
+    "arrays__prefix-sum",
+    "variant 0: [2, 3, 1, 2, 7, 3, 5, 9]"
+   ],
+   [
+    "arrays__prefix-sum",
+    "variant 1: [7, 1, 1, 8, 5, 7, 7, 3]"
+   ],
+   [
+    "arrays__prefix-sum",
+    "variant 2: [7, 2, 6, 5, 6, 5, 9, 8]"
+   ],
+   [
+    "arrays__prefix-sum",
+    "variant 3: [5, 5, 1, 7, 8, 2, 7, 2]"
+   ],
+   [
+    "arrays__prefix-sum",
+    "variant 4: [7, 4, 9, 1, 7, 7, 9, 3]"
+   ],
+   [
+    "arrays__prefix-sum",
+    "variant 5: [7, 3, 4, 3, 7, 7, 6, 7]"
+   ],
+   [
+    "arrays__prefix-sum",
+    "variant 6: [2, 3, 3, 9, 7, 8, 2, 5]"
+   ],
+   [
+    "arrays__prefix-sum",
+    "variant 7: [7, 3, 6, 1, 5, 1, 2, 6]"
+   ],
+   [
+    "dp__knapsack",
+    "as written"
+   ],
+   [
+    "dp__knapsack",
+    "variant 0: [2, 3, 4, 5]"
+   ],
+   [
+    "dp__knapsack",
+    "variant 1: [2, 3, 4, 5]"
+   ],
+   [
+    "dp__knapsack",
+    "variant 2: [1, 2, 3, 5]"
+   ],
+   [
+    "dp__knapsack",
+    "variant 3: [1, 2, 3, 5]"
+   ],
+   [
+    "dp__knapsack",
+    "variant 4: [1, 3, 4, 5]"
+   ],
+   [
+    "dp__knapsack",
+    "variant 5: [1, 3, 4, 5]"
+   ],
+   [
+    "dp__knapsack",
+    "variant 6: [2, 3, 4, 5]"
+   ],
+   [
+    "dp__knapsack",
+    "variant 7: [2, 3, 4, 5]"
+   ],
+   [
+    "graph-algorithms__bellman-ford",
+    "as written"
+   ],
+   [
+    "graph-algorithms__bridges",
+    "as written"
+   ],
+   [
+    "graph-algorithms__kruskals-mst",
+    "as written"
+   ],
+   [
+    "graphs__bfs",
+    "as written"
+   ],
+   [
+    "greedy__fractional-knapsack",
+    "as written"
+   ],
+   [
+    "hashing__collision-handling",
+    "as written"
+   ],
+   [
+    "hashing__collision-handling",
+    "variant 0: [20, 15, 24, 13]"
+   ],
+   [
+    "hashing__collision-handling",
+    "variant 1: [20, 6, 18, 16]"
+   ],
+   [
+    "hashing__collision-handling",
+    "variant 2: [13, 20, 8, 18]"
+   ],
+   [
+    "hashing__collision-handling",
+    "variant 3: [20, 11, 15, 17]"
+   ],
+   [
+    "hashing__collision-handling",
+    "variant 4: [12, 15, 9, 17]"
+   ],
+   [
+    "hashing__collision-handling",
+    "variant 5: [13, 15, 16, 6]"
+   ],
+   [
+    "hashing__collision-handling",
+    "variant 6: [9, 11, 23, 10]"
+   ],
+   [
+    "hashing__collision-handling",
+    "variant 7: [24, 9, 18, 16]"
+   ],
+   [
+    "hashing__hash-maps",
+    "variant 0: [12, 8, 7, 13, 6]"
+   ],
+   [
+    "hashing__hash-maps",
+    "variant 1: [8, 10, 12, 11, 14]"
+   ],
+   [
+    "hashing__hash-maps",
+    "variant 2: [12, 4, 7, 2, 9]"
+   ],
+   [
+    "hashing__hash-maps",
+    "variant 3: [2, 13, 15, 11, 12]"
+   ],
+   [
+    "hashing__hash-maps",
+    "variant 4: [14, 5, 3, 8, 12]"
+   ],
+   [
+    "hashing__hash-maps",
+    "variant 5: [11, 5, 13, 2, 12]"
+   ],
+   [
+    "hashing__hash-maps",
+    "variant 7: [15, 3, 13, 12, 10]"
+   ],
+   [
+    "hashing__hash-tables",
+    "as written"
+   ],
+   [
+    "hashing__hash-tables",
+    "variant 0: [5, 14, 9, 10, 24]"
+   ],
+   [
+    "hashing__hash-tables",
+    "variant 1: [6, 22, 23, 5, 8]"
+   ],
+   [
+    "hashing__hash-tables",
+    "variant 2: [12, 20, 21, 23, 7]"
+   ],
+   [
+    "hashing__hash-tables",
+    "variant 3: [23, 16, 4, 12, 9]"
+   ],
+   [
+    "hashing__hash-tables",
+    "variant 4: [13, 5, 15, 16, 11]"
+   ],
+   [
+    "hashing__hash-tables",
+    "variant 5: [19, 17, 20, 23, 14]"
+   ],
+   [
+    "hashing__hash-tables",
+    "variant 6: [22, 10, 23, 3, 12]"
+   ],
+   [
+    "hashing__hash-tables",
+    "variant 7: [8, 15, 19, 10, 24]"
+   ],
+   [
+    "heap__min-heap",
+    "as written"
+   ],
+   [
+    "heap__min-heap",
+    "variant 0: [4, 6, 1, 5, 8]"
+   ],
+   [
+    "heap__min-heap",
+    "variant 1: [2, 1, 8, 7, 5]"
+   ],
+   [
+    "heap__min-heap",
+    "variant 2: [1, 4, 8, 6, 9]"
+   ],
+   [
+    "heap__min-heap",
+    "variant 3: [5, 3, 8, 1, 6]"
+   ],
+   [
+    "heap__min-heap",
+    "variant 4: [2, 1, 10, 3, 8]"
+   ],
+   [
+    "heap__min-heap",
+    "variant 5: [5, 7, 6, 3, 8]"
+   ],
+   [
+    "heap__min-heap",
+    "variant 6: [2, 7, 6, 10, 4]"
+   ],
+   [
+    "heap__min-heap",
+    "variant 7: [4, 6, 5, 3, 8]"
+   ],
+   [
+    "linked-lists__circular-linked-list",
+    "as written"
+   ],
+   [
+    "recursion__backtracking",
+    "as written"
+   ],
+   [
+    "recursion__backtracking",
+    "variant 0: [1, 4, 5, 8]"
+   ],
+   [
+    "recursion__backtracking",
+    "variant 1: [6, 1, 2, 8]"
+   ],
+   [
+    "recursion__backtracking",
+    "variant 2: [6, 8, 10, 2]"
+   ],
+   [
+    "recursion__backtracking",
+    "variant 3: [1, 4, 5, 2]"
+   ],
+   [
+    "recursion__backtracking",
+    "variant 4: [8, 3, 2, 4]"
+   ],
+   [
+    "recursion__backtracking",
+    "variant 5: [9, 3, 1, 8]"
+   ],
+   [
+    "recursion__backtracking",
+    "variant 6: [8, 3, 6, 2]"
+   ],
+   [
+    "recursion__backtracking",
+    "variant 7: [8, 9, 1, 7]"
+   ],
+   [
+    "strings__frequency-counting",
+    "as written"
+   ],
+   [
+    "strings__palindrome",
+    "as written"
+   ],
+   [
+    "trees__red-black-tree",
+    "as written"
+   ],
+   [
+    "trees__red-black-tree",
+    "variant 0: [25, 27, 2, 20, 9, 1, 29]"
+   ],
+   [
+    "trees__red-black-tree",
+    "variant 1: [22, 2, 24, 14, 18, 16, 17]"
+   ],
+   [
+    "trees__red-black-tree",
+    "variant 2: [20, 17, 11, 21, 2, 14, 27]"
+   ],
+   [
+    "trees__red-black-tree",
+    "variant 3: [11, 20, 12, 8, 26, 7, 29]"
+   ],
+   [
+    "trees__red-black-tree",
+    "variant 4: [27, 15, 16, 17, 5, 22, 2]"
+   ],
+   [
+    "trees__red-black-tree",
+    "variant 5: [19, 8, 25, 26, 27, 17, 4]"
+   ],
+   [
+    "trees__red-black-tree",
+    "variant 6: [2, 10, 9, 29, 7, 24, 23]"
+   ],
+   [
+    "trees__red-black-tree",
+    "variant 7: [19, 3, 16, 23, 17, 6, 20]"
+   ],
+   [
+    "trees__tree-traversals",
+    "as written"
+   ]
+  ],
+  "oracle_checked": 48,
+  "oracle_failed": []
+ },
+ "results": [
+  {
+   "lesson": "advanced-dp__bitmask-dp",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "advanced-dp__digit-dp",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "advanced-dp__dp-opt",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [0, 1, 3, 4, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [0, 1, 3, 4, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [-2, -1, 1, 2, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [-2, -1, 0, 4, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [-2, 1, 2, 4, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [-2, -1, 0, 2, 3]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [-2, 0, 1, 3, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [-2, -1, 1, 2, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "-2,0,1,3,5"
+  },
+  {
+   "lesson": "advanced-dp__tree-dp",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "advanced-ds__persistent-seg-tree",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [4, 6, 3, 3, 8, 4, 8, 1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [3, 3, 4, 1, 3, 5, 2, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [2, 7, 8, 4, 9, 9, 3, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [5, 3, 9, 4, 3, 1, 3, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [6, 4, 8, 6, 7, 8, 4, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [6, 3, 7, 3, 8, 7, 4, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [5, 2, 8, 2, 6, 4, 1, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [7, 6, 4, 5, 5, 1, 4, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "3,1,4,1,5,9,2,6"
+  },
+  {
+   "lesson": "advanced-ds__rope",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "advanced-ds__skip-list",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "advanced-ds__splay-tree",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [17, 22, 36, 41, 47, 48, 61]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [13, 30, 40, 41, 48, 49, 63]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [15, 22, 25, 56, 59, 62, 65]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [14, 21, 39, 45, 47, 59, 60]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [19, 30, 36, 46, 52, 56, 59]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [16, 17, 35, 44, 54, 64, 67]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [36, 41, 46, 50, 52, 56, 57]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [11, 18, 29, 34, 39, 57, 64]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "10,20,30,40,50,60,70"
+  },
+  {
+   "lesson": "advanced-ds__treap",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "advanced-techniques__centroid-decomp",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "advanced-techniques__euler-tour",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [2, 5, 7, 6, 1, 4, 3]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [6, 7, 8, 4, 1, 5, 3]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [4, 7, 1, 5, 3, 6, 2]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [8, 5, 3, 4, 6, 2, 7]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [8, 2, 5, 4, 1, 3, 6]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [2, 4, 5, 3, 1, 6, 8]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [3, 8, 7, 6, 2, 5, 4]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [6, 4, 5, 3, 1, 2, 7]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    }
+   ],
+   "literal": "5,3,8,1,4,2,7"
+  },
+  {
+   "lesson": "advanced-techniques__mos-algorithm",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [2, 4, 1, 4, 4, 2, 4, 5, 5, 3]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [4, 5, 4, 5, 3, 2, 3, 3, 4, 3]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [1, 2, 1, 3, 1, 4, 1, 3, 2, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [1, 1, 5, 2, 2, 4, 1, 4, 1, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [2, 5, 4, 5, 5, 5, 4, 3, 1, 1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [4, 3, 1, 5, 4, 2, 1, 5, 2, 1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [4, 5, 5, 3, 5, 2, 5, 2, 5, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [3, 4, 5, 1, 2, 5, 4, 4, 3, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "1,2,1,3,2,2,4,1,3,5"
+  },
+  {
+   "lesson": "advanced-techniques__randomized",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [7, 8, 4, 1, 5, 6, 2, 9, 3]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [4, 8, 7, 9, 1, 2, 3, 6, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [5, 9, 3, 1, 7, 8, 6, 2, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [9, 7, 4, 1, 6, 2, 8, 3, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [7, 2, 9, 5, 4, 1, 6, 3, 8]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [6, 1, 8, 2, 7, 9, 3, 4, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [6, 1, 4, 3, 8, 7, 9, 5, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [7, 4, 2, 6, 3, 1, 9, 5, 8]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "9,3,7,1,8,2,6,5,4"
+  },
+  {
+   "lesson": "advanced-techniques__sqrt-decomposition",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [1, 4, 5, 6, 4, 9, 4, 7, 5, 3]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [8, 4, 9, 2, 7, 3, 4, 7, 8, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [8, 9, 2, 7, 5, 8, 2, 2, 6, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [7, 9, 5, 3, 2, 1, 8, 4, 8, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [9, 1, 1, 4, 1, 9, 4, 3, 6, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [9, 8, 7, 4, 5, 3, 8, 8, 3, 8]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [6, 4, 2, 7, 1, 1, 4, 7, 1, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [7, 1, 1, 7, 1, 7, 3, 9, 4, 1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "4,2,7,1,3,8,5,6,2,9"
+  },
+  {
+   "lesson": "advanced-trees__fenwick-tree",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [4, 2, 3, -2, -2, -1, -3, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [1, -1, -1, 4, 5, -1, 2, 1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [6, -2, 3, 5, -2, 2, 6, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [-1, -1, 4, -3, 6, 4, -3, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [0, 0, 3, 1, 0, -3, -2, -1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [1, 5, 3, 6, 5, 4, -3, -2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [6, 4, 2, 3, 0, -3, 1, 0]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [-1, 6, 3, -2, 1, 4, 3, -1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "3,2,-1,6,5,4,-3,3"
+  },
+  {
+   "lesson": "advanced-trees__hld",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [6, 7, 8, 2, 4, 3, 6, 1, 7, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [2, 7, 2, 9, 2, 6, 5, 2, 5, 1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [2, 8, 6, 7, 2, 8, 2, 3, 7, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [7, 2, 4, 1, 7, 3, 6, 2, 4, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [6, 1, 8, 6, 2, 4, 2, 6, 4, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [1, 6, 1, 6, 2, 3, 1, 1, 8, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [2, 3, 2, 9, 1, 1, 6, 5, 6, 9]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [3, 7, 8, 1, 9, 1, 1, 2, 5, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "3,1,4,1,5,9,2,6,5,3"
+  },
+  {
+   "lesson": "advanced-trees__segment-tree",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [6, 6, 3, 6, 2, 2, 8, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [8, 2, 7, 6, 5, 6, 4, 8]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [4, 7, 8, 3, 4, 5, 2, 3]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [7, 5, 4, 8, 3, 4, 7, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [4, 2, 4, 5, 2, 6, 2, 3]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [8, 3, 6, 6, 8, 7, 7, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [3, 5, 3, 3, 8, 4, 6, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [7, 4, 3, 6, 2, 7, 6, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "5,8,6,3,2,7,2,6"
+  },
+  {
+   "lesson": "advanced-trees__sparse-table",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [5, 4, 7, 1, 8, 3, 6, 2, 9]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [5, 8, 3, 9, 2, 4, 6, 7, 1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [9, 8, 4, 2, 5, 6, 1, 3, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [4, 5, 9, 7, 6, 2, 3, 8, 1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [7, 8, 1, 2, 5, 9, 3, 6, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [6, 2, 5, 7, 9, 3, 8, 4, 1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [5, 6, 9, 3, 1, 2, 8, 4, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [9, 5, 3, 4, 1, 8, 6, 2, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "5,2,8,6,3,7,1,4,9"
+  },
+  {
+   "lesson": "arrays__deletion",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [34, 10, 40, 16, 36]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [26, 14, 36, 27, 34]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [28, 33, 27, 19, 13]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [14, 38, 39, 24, 23]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [9, 27, 20, 33, 20]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [38, 21, 36, 34, 19]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [19, 28, 33, 13, 17]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [27, 32, 39, 11, 8]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "15,40,8,40,23"
+  },
+  {
+   "lesson": "arrays__insertion",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "arrays__introduction",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [8, 6, 5, 3, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [5, 8, 7, 3, 9]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [4, 7, 8, 3, 9]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [8, 5, 4, 6, 9]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [7, 5, 3, 8, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [7, 3, 8, 6, 9]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [8, 7, 5, 6, 3]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [4, 3, 8, 9, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "7,3,9,4,8"
+  },
+  {
+   "lesson": "arrays__prefix-sum",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [2, 3, 1, 2, 7, 3, 5, 9]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [7, 1, 1, 8, 5, 7, 7, 3]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [7, 2, 6, 5, 6, 5, 9, 8]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [5, 5, 1, 7, 8, 2, 7, 2]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [7, 4, 9, 1, 7, 7, 9, 3]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [7, 3, 4, 3, 7, 7, 6, 7]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [2, 3, 3, 9, 7, 8, 2, 5]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [7, 3, 6, 1, 5, 1, 2, 6]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    }
+   ],
+   "literal": "3,1,4,1,5,9,2,6"
+  },
+  {
+   "lesson": "arrays__sliding-window",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [1, 7, 7, 3, 6, 6, 3, 3]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [1, 1, 5, 1, 3, 2, 2, 1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [4, 4, 1, 3, 3, 7, 3, 1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [7, 6, 1, 2, 6, 6, 3, 3]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [7, 5, 7, 2, 5, 2, 3, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [5, 3, 3, 6, 6, 6, 2, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [6, 2, 4, 1, 6, 1, 4, 1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [3, 2, 3, 2, 4, 4, 5, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "2,1,5,1,3,2,7,1"
+  },
+  {
+   "lesson": "arrays__traversal",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [3, 7, 5, 6, 8]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [2, 5, 3, 8, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [4, 7, 5, 9, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [5, 3, 9, 4, 8]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [9, 5, 7, 6, 8]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [8, 6, 5, 3, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [9, 5, 2, 7, 3]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [2, 7, 4, 3, 9]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "4,9,2,7,5"
+  },
+  {
+   "lesson": "bit-manipulation__and",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "bit-manipulation__bitmask",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [3, 4, 5, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [3, 5, 6, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [3, 4, 5, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [4, 5, 6, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [4, 5, 6, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [3, 4, 5, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [3, 4, 6, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [3, 4, 5, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "3,5,6,7"
+  },
+  {
+   "lesson": "bit-manipulation__left-shift",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "bit-manipulation__xor",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [4, 8, 4, 10, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [6, 9, 4, 5, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [6, 5, 2, 1, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [5, 1, 8, 4, 1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [2, 10, 3, 1, 10]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [5, 6, 10, 8, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [5, 10, 7, 8, 3]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [1, 8, 3, 5, 8]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "4,1,2,1,2"
+  },
+  {
+   "lesson": "divide-conquer__closest-pair",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "dp__fibonacci",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "dp__knapsack",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [2, 3, 4, 5]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [2, 3, 4, 5]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [1, 2, 3, 5]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [1, 2, 3, 5]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [1, 3, 4, 5]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [1, 3, 4, 5]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [2, 3, 4, 5]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [2, 3, 4, 5]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    }
+   ],
+   "literal": "1,3,4,5"
+  },
+  {
+   "lesson": "dp__lcs",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "dp__lis",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [22, 38, 17, 31, 46, 78, 45, 37]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [17, 97, 57, 35, 93, 89, 43, 65]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [18, 4, 64, 44, 76, 41, 26, 90]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [82, 96, 19, 6, 14, 97, 22, 95]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [80, 76, 88, 30, 77, 60, 12, 89]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [29, 23, 36, 32, 27, 9, 92, 15]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [41, 81, 46, 12, 33, 42, 66, 24]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [46, 75, 85, 93, 100, 77, 24, 69]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "10,9,2,5,3,7,101,18"
+  },
+  {
+   "lesson": "dp__matrix-chain",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [25, 9, 18, 17, 10, 34, 31]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [24, 11, 30, 29, 35, 32, 18]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [32, 33, 25, 7, 30, 26, 21]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [6, 30, 14, 24, 29, 9, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [24, 12, 11, 5, 31, 28, 19]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [13, 6, 16, 29, 34, 28, 19]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [34, 19, 11, 33, 24, 12, 17]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [18, 31, 29, 26, 6, 5, 34]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "30,35,15,5,10,20,25"
+  },
+  {
+   "lesson": "geometry__convex-hull",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "geometry__line-intersection",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "geometry__polygon-area",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "geometry__sweep-line",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "graph-algorithms__articulation",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "graph-algorithms__bellman-ford",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "graph-algorithms__bridges",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": false,
+     "outputs": {
+      "python": "[(1, 3), (5, 6)]\n",
+      "cpp": "1-3 5-6 \n",
+      "java": "[1-3, 5-6]\n"
+     }
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "graph-algorithms__dijkstra",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "graph-algorithms__floyd-warshall",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "graph-algorithms__kruskals-mst",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "graph-algorithms__prims-mst",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "graph-algorithms__scc",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "graph-algorithms__union-find",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "graph-matching__bipartite-matching",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "graph-matching__hopcroft-karp",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "graph-matching__min-vertex-cover",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "graphs__bfs",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "graphs__connected-components",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "graphs__cycle-detection",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "graphs__dfs",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "graphs__representation",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "graphs__topological-sort",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "greedy__activity-selection",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "greedy__fractional-knapsack",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "greedy__huffman-coding",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "greedy__job-scheduling",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "hashing__collision-handling",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [20, 15, 24, 13]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [20, 6, 18, 16]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [13, 20, 8, 18]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [20, 11, 15, 17]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [12, 15, 9, 17]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [13, 15, 16, 6]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [9, 11, 23, 10]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [24, 9, 18, 16]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    }
+   ],
+   "literal": "10,17,24,6"
+  },
+  {
+   "lesson": "hashing__hash-maps",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [12, 8, 7, 13, 6]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [8, 10, 12, 11, 14]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [12, 4, 7, 2, 9]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [2, 13, 15, 11, 12]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [14, 5, 3, 8, 12]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [11, 5, 13, 2, 12]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [8, 5, 12, 11, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [15, 3, 13, 12, 10]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    }
+   ],
+   "literal": "2,11,7,15,3"
+  },
+  {
+   "lesson": "hashing__hash-sets",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [52, 141, 196, 43, 163, 137]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [74, 174, 140, 130, 181, 166]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [91, 98, 72, 21, 85, 27]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [76, 47, 106, 111, 183, 90]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [186, 136, 48, 157, 19, 141]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [173, 174, 116, 150, 113, 140]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [82, 183, 142, 118, 102, 65]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [91, 170, 87, 149, 158, 97]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "100,4,200,1,3,2"
+  },
+  {
+   "lesson": "hashing__hash-tables",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [5, 14, 9, 10, 24]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [6, 22, 23, 5, 8]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [12, 20, 21, 23, 7]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [23, 16, 4, 12, 9]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [13, 5, 15, 16, 11]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [19, 17, 20, 23, 14]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [22, 10, 23, 3, 12]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [8, 15, 19, 10, 24]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    }
+   ],
+   "literal": "10,3,17,24,5"
+  },
+  {
+   "lesson": "heap__heapify",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [5, 8, 3, 1, 7, 9, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [4, 9, 8, 2, 1, 3, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [1, 3, 5, 2, 8, 6, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [4, 2, 5, 3, 7, 8, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [5, 1, 4, 7, 6, 2, 8]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [7, 8, 1, 5, 3, 9, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [9, 8, 1, 6, 5, 3, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [8, 4, 1, 3, 9, 2, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "9,4,7,1,8,2,5"
+  },
+  {
+   "lesson": "heap__min-heap",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [4, 6, 1, 5, 8]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [2, 1, 8, 7, 5]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [1, 4, 8, 6, 9]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [5, 3, 8, 1, 6]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [2, 1, 10, 3, 8]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [5, 7, 6, 3, 8]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [2, 7, 6, 10, 4]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [4, 6, 5, 3, 8]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    }
+   ],
+   "literal": "8,3,10,1,6"
+  },
+  {
+   "lesson": "linked-lists__circular-linked-list",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "linked-lists__doubly-linked-list",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [13, 16, 27]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [12, 16, 21]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [12, 18, 27]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [22, 27, 28]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [10, 20, 24]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [13, 23, 26]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [14, 17, 26]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [14, 15, 27]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "10,20,30"
+  },
+  {
+   "lesson": "linked-lists__reversal",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "linked-lists__singly-linked-list",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "network-flow__dinic",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "network-flow__ford-fulkerson",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "np-complete__clique",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "np-complete__graph-coloring",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "np-complete__hamiltonian-cycle",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "np-complete__reductions",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "np-complete__sat",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "queue__circular-queue",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "queue__deque",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [6, 3, 2, 3, 4, 7, 1, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [6, 5, 4, 3, -1, 6, -1, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [0, 2, -3, 3, -2, 4, 3, 3]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [0, 3, 1, -2, 0, -2, 2, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [4, 1, 2, 2, 1, 7, 7, 3]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [7, -2, 3, 1, 6, 5, 0, -1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [-1, -2, 5, -2, 6, 2, 7, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [3, 6, -1, 6, 3, 2, 5, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "1,3,-1,-3,5,3,6,7"
+  },
+  {
+   "lesson": "queue__simple-queue",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "recursion__backtracking",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [1, 4, 5, 8]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [6, 1, 2, 8]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [6, 8, 10, 2]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [1, 4, 5, 2]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [8, 3, 2, 4]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [9, 3, 1, 8]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [8, 3, 6, 2]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [8, 9, 1, 7]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    }
+   ],
+   "literal": "3,1,4,2"
+  },
+  {
+   "lesson": "recursion__call-stack",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [2, 3, 4, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [0, 2, 4, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [0, 2, 4, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [1, 3, 4, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [0, 3, 5, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [2, 4, 5, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [0, 1, 2, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [0, 2, 4, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "0,1,4,6"
+  },
+  {
+   "lesson": "recursion__recursion-tree",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "searching-algos__binary-search",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [10, 11, 14, 21, 27, 28, 37, 44, 49, 54]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [5, 7, 22, 24, 39, 43, 46, 55, 60, 65]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [4, 11, 43, 49, 50, 56, 57, 58, 62, 65]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [4, 10, 14, 17, 25, 33, 48, 55, 62, 63]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [7, 18, 22, 27, 44, 47, 50, 61, 62, 63]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [4, 6, 15, 21, 22, 26, 45, 50, 58, 63]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [3, 12, 18, 25, 27, 32, 35, 51, 54, 62]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [5, 7, 16, 18, 19, 20, 29, 36, 38, 53]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "3,9,14,21,27,35,42,50,58,66"
+  },
+  {
+   "lesson": "searching-algos__linear-search",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [30, 52, 45, 44, 46, 17, 39]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [29, 41, 42, 31, 9, 16, 51]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [46, 24, 25, 16, 38, 26, 30]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [48, 28, 24, 39, 22, 47, 35]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [27, 16, 41, 21, 15, 12, 46]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [12, 18, 55, 49, 56, 33, 31]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [18, 15, 31, 40, 26, 29, 23]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [20, 52, 24, 31, 33, 47, 22]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "12,45,7,23,56,9,31"
+  },
+  {
+   "lesson": "sorting__bubble-sort",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [5, 8, 2, 3, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 1: [2, 5, 1, 3, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 2: [4, 1, 7, 2, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 3: [2, 5, 1, 3, 8]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 4: [3, 4, 2, 1, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 5: [3, 7, 8, 2, 1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 6: [2, 7, 6, 1, 3]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 7: [6, 1, 8, 5, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    }
+   ],
+   "literal": "5,1,4,2,8"
+  },
+  {
+   "lesson": "sorting__heap-sort",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [6, 7, 2, 1, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 1: [8, 3, 1, 4, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 2: [4, 6, 5, 3, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 3: [5, 7, 4, 3, 1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 4: [5, 1, 4, 6, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 5: [3, 2, 7, 8, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 6: [6, 5, 7, 2, 8]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 7: [2, 7, 6, 4, 1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    }
+   ],
+   "literal": "5,1,4,2,8"
+  },
+  {
+   "lesson": "sorting__insertion-sort",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [4, 6, 5, 3, 1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 1: [4, 6, 3, 8, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 2: [6, 3, 8, 4, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 3: [6, 5, 1, 3, 8]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 4: [1, 2, 4, 8, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 5: [2, 4, 7, 8, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 6: [5, 4, 3, 2, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 7: [1, 4, 2, 7, 8]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    }
+   ],
+   "literal": "5,1,4,2,8"
+  },
+  {
+   "lesson": "sorting__merge-sort",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [2, 7, 3, 5, 8]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 1: [3, 8, 4, 7, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 2: [8, 3, 7, 5, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 3: [6, 3, 5, 2, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 4: [5, 2, 4, 3, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 5: [6, 2, 7, 1, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 6: [3, 2, 6, 8, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 7: [4, 6, 3, 7, 8]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    }
+   ],
+   "literal": "5,1,4,2,8"
+  },
+  {
+   "lesson": "sorting__quick-sort",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [5, 6, 7, 8, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 1: [3, 5, 6, 4, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 2: [5, 3, 7, 2, 8]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 3: [6, 3, 1, 4, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 4: [2, 1, 3, 6, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 5: [4, 2, 6, 8, 3]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 6: [3, 1, 8, 2, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 7: [6, 3, 1, 4, 5]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    }
+   ],
+   "literal": "5,1,4,2,8"
+  },
+  {
+   "lesson": "sorting__selection-sort",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [4, 3, 8, 2, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 1: [1, 4, 7, 3, 6]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 2: [8, 1, 7, 5, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 3: [4, 7, 5, 6, 3]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 4: [5, 2, 4, 3, 1]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 5: [1, 6, 5, 3, 4]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 6: [4, 7, 3, 8, 2]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    },
+    {
+     "label": "variant 7: [2, 8, 5, 3, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true,
+     "oracle_ok": true
+    }
+   ],
+   "literal": "5,1,4,2,8"
+  },
+  {
+   "lesson": "stack__applications",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [5, 6, 1, 9, 20, 11, 24, 10]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [22, 24, 7, 8, 20, 4, 25, 15]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [24, 18, 16, 5, 13, 15, 6, 10]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [6, 3, 20, 4, 19, 21, 9, 14]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [12, 8, 6, 25, 17, 1, 11, 16]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [3, 6, 17, 23, 15, 5, 21, 7]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [20, 15, 5, 16, 3, 1, 13, 10]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [12, 19, 4, 5, 3, 24, 18, 13]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "4,5,2,25,7,3,8,1"
+  },
+  {
+   "lesson": "stack__balanced-parentheses",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "stack__implementation",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "stack__infix-postfix-prefix",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "string-algorithms__kmp",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "string-algorithms__manacher",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "string-algorithms__rabin-karp",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "string-algorithms__suffix-array",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "string-algorithms__suffix-tree",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "string-algorithms__z-algorithm",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "strings__frequency-counting",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "strings__palindrome",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "strings__pattern-matching",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "strings__string-operations",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "trees__avl-tree",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [50, 48, 36, 20, 43, 42]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [20, 35, 50, 34, 24, 23]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [35, 13, 25, 43, 41, 38]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [25, 50, 47, 46, 14, 22]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [22, 39, 13, 47, 49, 38]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [19, 30, 44, 31, 23, 41]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [21, 29, 35, 18, 28, 32]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [41, 45, 32, 24, 33, 43]",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": "10,20,30,40,50,25"
+  },
+  {
+   "lesson": "trees__binary-tree",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "trees__bst",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "trees__lca",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "trees__red-black-tree",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 0: [25, 27, 2, 20, 9, 1, 29]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 1: [22, 2, 24, 14, 18, 16, 17]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 2: [20, 17, 11, 21, 2, 14, 27]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 3: [11, 20, 12, 8, 26, 7, 29]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 4: [27, 15, 16, 17, 5, 22, 2]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 5: [19, 8, 25, 26, 27, 17, 4]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 6: [2, 10, 9, 29, 7, 24, 23]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    },
+    {
+     "label": "variant 7: [19, 3, 16, 23, 17, 6, 20]",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    }
+   ],
+   "literal": "10,20,30,15,25,5,1"
+  },
+  {
+   "lesson": "trees__tree-traversals",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": false,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  },
+  {
+   "lesson": "trie__insert",
+   "runs": [
+    {
+     "label": "as written",
+     "exit_ok": true,
+     "agree": true,
+     "relaxed": true
+    }
+   ],
+   "literal": null
+  }
+ ]
+}

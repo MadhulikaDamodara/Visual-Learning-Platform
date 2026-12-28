@@ -1,0 +1,7 @@
+Full Playwright runs after Batch 4 (CI=1, fresh servers each run):
+run 1: 51 passed (08-playwright.txt)
+run 2: 50 passed, 1 failed — AU-03 (e2e/batch1.spec.js:123); failure output not captured
+run 3: 51 passed (55.3s)
+run 4: 51 passed (56.1s)
+AU-03 alone, --repeat-each=15: 15 passed
+run 5 (after the test waits for network idle): 51 passed (53.3s)

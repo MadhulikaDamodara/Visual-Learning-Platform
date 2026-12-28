@@ -1,0 +1,7 @@
+
+> visual-learning-platform@4.0.0 test:backend
+> node scripts/py.mjs test
+
+........................................................................ [ 81%]
+................                                                         [100%]
+88 passed in 9.09s

@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/user/madhulikadamodara/visual-learning-platform
+
+Error: boom
+    at Bomb (/home/user/madhulikadamodara/visual-learning-platform/src/components/components.test.jsx:34:24)
+    at renderWithHooks (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:402:16)
+    at invokeEventListeners (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:347:3)
+    at HTMLUnknownElementImpl._dispatch (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:296:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:152:17)
+Error: boom
+    at Bomb (/home/user/madhulikadamodara/visual-learning-platform/src/components/components.test.jsx:34:24)
+    at renderWithHooks (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:402:16)
+    at invokeEventListeners (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:347:3)
+    at HTMLUnknownElementImpl._dispatch (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:296:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:152:17)
+
+ Test Files  17 passed (17)
+      Tests  617 passed | 2 skipped (619)
+   Start at  08:41:27
+   Duration  8.70s (tests 51%, environment 31%, import 9%, setup 7%, transform 2%)
+
+Environment  jsdom was created 17 times · 7.34s total, 31% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

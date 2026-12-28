@@ -1,108 +1,152 @@
-import React, { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { CURRICULUM, LEVELS } from '../data/index';
-import { useProgress } from '../hooks/useProgress';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { CheckCircle2, ChevronDown, ChevronRight, X } from 'lucide-react';
+import { CURRICULUM, LEVELS, LEVEL_ORDER, lessonStatus, STATUS_LABELS } from '../data/catalog';
+import { useProgress } from '../context/ProgressContext';
 
-const LEVEL_ORDER = ['beginner','intermediate','advanced','competitive'];
+/**
+ * Curriculum navigation. Desktop: sticky column. Mobile (≤ 960 px): off-canvas drawer
+ * controlled by `open` / `onClose`.
+ *
+ * While the drawer is open it behaves as a modal dialog (AU-05): focus moves into it,
+ * Tab / Shift+Tab stay inside it, everything else on the page is `inert`, Escape or the
+ * backdrop closes it, and focus returns to the control that opened it.
+ */
+export const DRAWER_QUERY = '(max-width: 960px)';
 
-export default function Sidebar() {
-  const { topicId, subtopicId } = useParams();
-  const { isDone, countDone } = useProgress();
-  const [collapsed, setCollapsed] = useState({});
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-  const toggle = (id) => setCollapsed(p => ({ ...p, [id]: !p[id] }));
+/** Marks every element outside `el` (siblings of it and of each ancestor) inert; returns an undo function. */
+export function makeOutsideInert(el) {
+  const changed = [];
+  for (let node = el; node && node.parentElement && node !== document.body; node = node.parentElement) {
+    for (const sibling of node.parentElement.children) {
+      if (sibling === node || sibling.hasAttribute('inert') || sibling.tagName === 'SCRIPT') continue;
+      sibling.setAttribute('inert', '');
+      changed.push(sibling);
+    }
+  }
+  return () => changed.forEach((n) => n.removeAttribute('inert'));
+}
+export default function Sidebar({ topicId, subtopicId, open, onClose }) {
+  const { isCompleted, countCompleted } = useProgress();
+  const [expanded, setExpanded] = useState(() => ({ [topicId]: true }));
+  const [prevTopic, setPrevTopic] = useState(topicId);
+  // Opening a lesson expands its topic; topics opened earlier stay open (render-time adjustment, no effect).
+  if (topicId !== prevTopic) {
+    setPrevTopic(topicId);
+    setExpanded((e) => ({ ...e, [topicId]: true }));
+  }
+  const [hidePlanned, setHidePlanned] = useState(false);
+
+  const asideRef = useRef(null);
+  const closeRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; });
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const aside = asideRef.current;
+    const opener = document.activeElement;
+    const restoreInert = makeOutsideInert(aside);
+    closeRef.current?.focus();
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); onCloseRef.current(); return; }
+      if (e.key !== 'Tab') return;
+      const items = [...aside.querySelectorAll(FOCUSABLE)];
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!aside.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+
+    // Widening the window turns the drawer back into a normal column: close it so nothing stays inert.
+    const mq = window.matchMedia?.(DRAWER_QUERY);
+    const onMedia = () => { if (mq && !mq.matches) onCloseRef.current(); };
+    mq?.addEventListener?.('change', onMedia);
+
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      mq?.removeEventListener?.('change', onMedia);
+      restoreInert();
+      if (opener && opener !== document.body && document.contains(opener)) opener.focus();
+    };
+  }, [open]);
 
   return (
-    <div style={{
-      width:272, flexShrink:0,
-      height:'calc(100vh - 60px)', overflowY:'auto',
-      background:'#fff', borderRight:'1px solid #e5e7eb',
-      position:'sticky', top:60,
-    }}>
-      {/* Header */}
-      <div style={{padding:'16px 16px 12px', borderBottom:'1px solid #f3f4f6'}}>
-        <div style={{fontSize:11,fontWeight:700,color:'#9ca3af',textTransform:'uppercase',letterSpacing:1,marginBottom:4}}>
-          DSA Curriculum
+    <>
+      {open && <div className="drawer-backdrop" onClick={onClose} aria-hidden="true" />}
+      <aside
+        ref={asideRef}
+        id="curriculum-drawer"
+        className={`sidebar${open ? ' is-open' : ''}`}
+        aria-label="DSA curriculum"
+        role={open ? 'dialog' : undefined}
+        aria-modal={open ? 'true' : undefined}
+      >
+        <div className="sidebar-head">
+          <div>
+            <div className="eyebrow">DSA curriculum</div>
+            <label className="small muted check-inline">
+              <input type="checkbox" checked={hidePlanned} onChange={(e) => setHidePlanned(e.target.checked)} /> Hide planned lessons
+            </label>
+          </div>
+          <button ref={closeRef} type="button" className="icon-btn sidebar-close" onClick={onClose} aria-label="Close curriculum"><X size={18} /></button>
         </div>
-        <div style={{fontSize:12,color:'#6b7280'}}>
-          {CURRICULUM.reduce((s,t)=>s+t.subtopics.length,0)} topics across 4 levels
-        </div>
-      </div>
-
-      {/* Levels */}
-      {LEVEL_ORDER.map(level => {
-        const lv = LEVELS[level];
-        const topics = CURRICULUM.filter(t => t.level === level);
-        const isLevelOpen = !collapsed[`_level_${level}`];
-        return (
-          <div key={level}>
-            {/* Level Header */}
-            <button onClick={() => toggle(`_level_${level}`)} style={{
-              width:'100%', padding:'10px 16px', display:'flex', alignItems:'center',
-              gap:8, background:'#f9fafb', border:'none', borderBottom:'1px solid #f3f4f6',
-              cursor:'pointer', textAlign:'left',
-            }}>
-              <span style={{fontSize:14}}>{lv.icon}</span>
-              <span style={{fontSize:12,fontWeight:700,color:lv.color,flex:1}}>{lv.label}</span>
-              <span style={{fontSize:12,color:'#9ca3af'}}>{isLevelOpen?'▲':'▼'}</span>
-            </button>
-
-            {isLevelOpen && topics.map(topic => {
-              const isTopicOpen = !collapsed[topic.id] || topicId === topic.id;
-              const done = countDone(topic.id, topic.subtopics);
-              const total = topic.subtopics.length;
+        {LEVEL_ORDER.map((level) => (
+          <div key={level} className="sidebar-level">
+            <div className="sidebar-level-title" style={{ color: LEVELS[level].color }}>{LEVELS[level].label}</div>
+            {CURRICULUM.filter((t) => t.level === level).map((topic) => {
+              const subs = topic.subtopics.filter((s) => !hidePlanned || lessonStatus(topic.id, s.id) !== 'planned');
+              if (!subs.length) return null;
+              const isOpen = Boolean(expanded[topic.id]);
+              const done = countCompleted(topic.id, topic.subtopics);
               return (
-                <div key={topic.id}>
-                  {/* Topic Header */}
-                  <button onClick={() => toggle(topic.id)} style={{
-                    width:'100%', padding:'9px 16px 9px 20px',
-                    display:'flex', alignItems:'center', gap:8,
-                    background: topicId===topic.id ? topic.light : 'transparent',
-                    border:'none', borderBottom:'1px solid #f9fafb',
-                    cursor:'pointer', textAlign:'left',
-                  }}>
-                    <span style={{fontSize:15}}>{topic.icon}</span>
-                    <span style={{fontSize:13,fontWeight:600,color:topicId===topic.id?topic.color:'#374151',flex:1}}>{topic.title}</span>
-                    <span style={{fontSize:10,color:done===total&&total>0?lv.color:'#9ca3af',fontWeight:600}}>{done}/{total}</span>
-                    <span style={{fontSize:10,color:'#9ca3af'}}>{isTopicOpen?'▲':'▼'}</span>
+                <div key={topic.id} className="sidebar-topic">
+                  <button
+                    type="button"
+                    className={`sidebar-topic-btn${topic.id === topicId ? ' is-current' : ''}`}
+                    aria-expanded={isOpen}
+                    onClick={() => setExpanded((e) => ({ ...e, [topic.id]: !isOpen }))}
+                  >
+                    {isOpen ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
+                    <span className="grow">{topic.title}</span>
+                    <span className="small muted" aria-label={`${done} of ${topic.subtopics.length} completed`}>{done}/{topic.subtopics.length}</span>
                   </button>
-
-                  {/* Progress bar */}
-                  {isTopicOpen && (
-                    <div style={{height:2,background:'#f3f4f6',marginLeft:20}}>
-                      <div style={{height:'100%',background:topic.color,width:`${total>0?(done/total)*100:0}%`,transition:'width 0.3s'}} />
-                    </div>
+                  {isOpen && (
+                    <ul className="sidebar-subs">
+                      {subs.map((s) => {
+                        const status = lessonStatus(topic.id, s.id);
+                        const key = `${topic.id}/${s.id}`;
+                        const current = topic.id === topicId && s.id === subtopicId;
+                        return (
+                          <li key={s.id}>
+                            <Link
+                              to={`/dsa/${topic.id}/${s.id}`}
+                              className={`sidebar-sub status-${status}${current ? ' is-current' : ''}`}
+                              aria-current={current ? 'page' : undefined}
+                              onClick={onClose}
+                            >
+                              <span className={`status-dot status-${status}`} title={STATUS_LABELS[status]} aria-hidden="true" />
+                              <span className="grow">{s.title}</span>
+                              <span className="visually-hidden">({STATUS_LABELS[status]})</span>
+                              {isCompleted(key) && <CheckCircle2 size={14} className="done-icon" aria-label="completed" />}
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
                   )}
-
-                  {/* Subtopics */}
-                  {isTopicOpen && topic.subtopics.map(sub => {
-                    const active = topicId===topic.id && subtopicId===sub.id;
-                    const done_ = isDone(topic.id, sub.id);
-                    return (
-                      <Link key={sub.id} to={`/dsa/${topic.id}/${sub.id}`} style={{
-                        display:'flex', alignItems:'center', gap:8,
-                        padding:'8px 16px 8px 36px',
-                        background: active ? topic.light : 'transparent',
-                        borderLeft: active ? `3px solid ${topic.color}` : '3px solid transparent',
-                        fontSize:12, color: active ? topic.color : '#6b7280',
-                        fontWeight: active ? 600 : 400,
-                        textDecoration:'none', transition:'all 0.15s',
-                      }}
-                        onMouseEnter={e=>!active&&(e.currentTarget.style.background='#f9fafb')}
-                        onMouseLeave={e=>!active&&(e.currentTarget.style.background='transparent')}
-                      >
-                        <span style={{fontSize:12,flexShrink:0}}>{sub.icon}</span>
-                        <span style={{flex:1,lineHeight:1.4}}>{sub.title}</span>
-                        {done_ && <span style={{color:lv.color,fontSize:14,flexShrink:0}}>✓</span>}
-                      </Link>
-                    );
-                  })}
                 </div>
               );
             })}
           </div>
-        );
-      })}
-    </div>
+        ))}
+      </aside>
+    </>
   );
 }

@@ -1,0 +1,8 @@
+
+Running 3 tests using 1 worker
+
+  ✓  1 [desktop] › e2e/k59-signed-in.spec.js:29:1 › two signed-in tabs toggling completion and bookmarks on the same lessons end with the last action on the server (2.4s)
+  ✓  2 [desktop] › e2e/k59-signed-in.spec.js:29:1 › two signed-in tabs toggling completion and bookmarks on the same lessons end with the last action on the server (2.2s)
+  ✓  3 [desktop] › e2e/k59-signed-in.spec.js:29:1 › two signed-in tabs toggling completion and bookmarks on the same lessons end with the last action on the server (2.5s)
+
+  3 passed (9.9s)

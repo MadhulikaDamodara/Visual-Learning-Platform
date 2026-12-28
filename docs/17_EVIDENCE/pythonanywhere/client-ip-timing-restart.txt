@@ -1,0 +1,42 @@
+# Client IP, timing and restart checks against the real WSGI file (stage 3: signature required, sign-ups open). Run 2026-12-26T10:52:53Z.
+PASS health through the site reports a signed proxy  — {"client_ip_source":"x-nf-client-connection-ip","signed":true}
+PASS client IP taken from the signed Netlify header, not X-Real-IP
+PASS student A: 20 sign-ups allowed, the 21st limited  — 201,201,201,201,201,201,201,201,201,201,201,201,201,201,201,201,201,201,201,201,429
+PASS student B (same edge, different client IP) is not affected by A's limit
+PASS unsigned request with a forged client header is refused
+PASS without the Netlify client header, the X-Forwarded-For fallback is used  — {"client_ip_source":"x-forwarded-for","signed":true}
+PASS every endpoint finishes far inside Netlify's ~26 s limit  — slowest 160 ms
+PASS session still valid after the worker restarts
+PASS bookmark saved before the restart is still there
+{
+ "timings_ms": {
+  "POST /auth/register": 110,
+  "POST /auth/logout": 4,
+  "POST /auth/login": 86,
+  "GET /auth/me": 5,
+  "PATCH /auth/profile": 6,
+  "POST /me/sync (max: 500+500+1000 items)": 14,
+  "GET /me/state (after max sync)": 4,
+  "PUT /me/progress": 5,
+  "DELETE /me/progress": 4,
+  "PUT /me/bookmarks": 4,
+  "DELETE /me/bookmarks": 4,
+  "POST /me/attempts": 4,
+  "POST /me/activity": 4,
+  "GET /execution/languages": 3,
+  "POST /execution/runs (no engine)": 3,
+  "POST /auth/password": 160,
+  "POST /me/reset": 6,
+  "DELETE /auth/account": 85,
+  "GET /health": 4,
+  "30 simultaneous logins: slowest wait": 2561,
+  "30 simultaneous logins: total": 2563
+ },
+ "stateKeysBefore": [
+  "activity",
+  "attempts",
+  "bookmarks",
+  "progress",
+  "stats"
+ ]
+}

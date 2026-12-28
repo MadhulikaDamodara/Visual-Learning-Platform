@@ -1,0 +1,11 @@
+engine up: HTTP 200 ok Retry-After=None in 1.37s; health.execution=ok
+execution provider failure run=eN02z-_p98u8qzkSLWs7GBGx language=cpp reason=unreachable detail=ConnectionRefusedError
+engine API stopped, attempt 1: HTTP 503 provider_unavailable Retry-After=5 in 0.01s; health.execution=ok
+execution provider failure run=J1XYYgwS6z-CyEcpzLPDvy2z language=cpp reason=unreachable detail=ConnectionRefusedError
+engine API stopped, attempt 2: HTTP 503 provider_unavailable Retry-After=5 in 0.00s; health.execution=ok
+execution provider failure run=XJrCRXvM756FeDhDQsLSpRXB language=cpp reason=unreachable detail=ConnectionRefusedError
+engine API stopped, attempt 3: HTTP 503 provider_unavailable Retry-After=10 in 0.00s; health.execution=unavailable
+engine API stopped, attempt 4: HTTP 503 provider_unavailable Retry-After=10 in 0.00s; health.execution=unavailable
+engine API stopped, attempt 5: HTTP 503 provider_unavailable Retry-After=10 in 0.00s; health.execution=unavailable
+progress save while the engine is down: 200
+engine API back, after cool-down: HTTP 200 ok Retry-After=None in 1.48s; health.execution=ok

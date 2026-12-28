@@ -1,0 +1,17 @@
+vite v8.4.5 building client environment for production...
+transforming...
+✓ 2314 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                             1.33 kB │ gzip:   0.66 kB
+dist/assets/index-DLeSvJP8.css             35.85 kB │ gzip:   8.18 kB
+dist/assets/play-CBQlZiAA.js                0.21 kB │ gzip:   0.19 kB
+dist/assets/ComparePage-BVfvcGQ5.js         6.51 kB │ gzip:   2.39 kB
+dist/assets/PythonRunnerPage-CMcYitBF.js   13.16 kB │ gzip:   4.94 kB
+dist/assets/LessonPage-BfwMzQy5.js         95.98 kB │ gzip:  30.04 kB
+dist/assets/index-C4xC5mCX.js             257.65 kB │ gzip:  83.83 kB
+dist/assets/lessons-CcMlKTpv.js           448.11 kB │ gzip: 126.49 kB
+
+✓ built in 261ms
+[plugin vlp-pyodide] Pyodide 314.0.8: 13.53 MB raw, 6.43 MB gzip, 5.92 MB brotli
+[vlp-pyodide] Pyodide 314.0.8 copied to /pyodide/314.0.8/: 13.53 MB raw, 6.43 MB gzip, 5.92 MB brotli

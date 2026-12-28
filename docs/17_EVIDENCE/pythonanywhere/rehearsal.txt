@@ -1,0 +1,18 @@
+# Staged-rollout rehearsal: real deploy/pythonanywhere/wsgi.py under uWSGI (1 worker, 1 thread), behind stand-ins for PythonAnywhere's load balancer and the Netlify proxy. Run 2026-12-26T10:52:38Z.
+
+-- stage: require signature 0, registration closed
+PASS health through the site: rollback journal, sign-ups closed  — {"database":"ok","execution":"not_configured","journal_mode":"delete","proxy":{"client_ip_source":"x-nf-client-connection-ip","signed":true},"registration":"closed","status":"ok"}
+PASS health through the site: signed proxy and the Netlify client header
+PASS sign-up through the site is refused while closed  — 403
+PASS the sign-up page shows the closed message to the student
+PASS stage 1: a direct request (not through the site) is still answered (signature not enforced yet)
+PASS storage check from a "console" on the same data folder, while the web app runs  — PASS: every check passed (8.8 s, 8.7 CPU s). Report: ~/vlp-data/storage-check-20261226T105239Z-report.json
+
+-- stage: require signature 1, registration closed
+PASS stage 2: direct requests are refused once the signature is required
+PASS stage 2: the host health check still works directly
+PASS stage 2: requests through the site still work
+
+-- stage: require signature 1, registration open
+PASS stage 3: sign-up through the site works once opened  — 201
+PASS stage 3: health reports sign-ups open

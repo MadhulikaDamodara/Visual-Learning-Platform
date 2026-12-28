@@ -1,0 +1,1933 @@
+{
+ "rows": [
+  {
+   "key": "arrays/introduction",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "ai-mcq-1": 1,
+    "ai-mcq-2": 1,
+    "ai-mcq-3": 1,
+    "ai-trace-1": 50,
+    "ai-next-1": 50,
+    "ai-err-1": 1
+   }
+  },
+  {
+   "key": "arrays/traversal",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "at-mcq-1": 1,
+    "at-mcq-2": 1,
+    "at-mcq-3": 1,
+    "at-trace-1": 50,
+    "at-next-1": 50,
+    "at-err-1": 1
+   }
+  },
+  {
+   "key": "arrays/insertion",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "ain-mcq-1": 1,
+    "ain-mcq-2": 1,
+    "ain-mcq-3": 1,
+    "ain-trace-1": 50,
+    "ain-next-1": 50,
+    "ain-err-1": 1
+   }
+  },
+  {
+   "key": "arrays/deletion",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "ad-mcq-1": 1,
+    "ad-mcq-2": 1,
+    "ad-mcq-3": 1,
+    "ad-trace-1": 50,
+    "ad-next-1": 50,
+    "ad-err-1": 1
+   }
+  },
+  {
+   "key": "sorting/bubble-sort",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 100,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "bubble-mcq-1": 1,
+    "bubble-mcq-2": 1,
+    "bubble-out-1": 1,
+    "bubble-trace-1": 50,
+    "bubble-next-1": 50,
+    "bubble-err-1": 1,
+    "sorting-bubble-sort-fill": 1
+   }
+  },
+  {
+   "key": "sorting/selection-sort",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 100,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "sel-mcq-1": 1,
+    "sel-mcq-2": 1,
+    "sel-mcq-3": 1,
+    "sel-trace-1": 50,
+    "sel-next-1": 50,
+    "sel-err-1": 1,
+    "sorting-selection-sort-fill": 1
+   }
+  },
+  {
+   "key": "sorting/insertion-sort",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 100,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "ins-mcq-1": 1,
+    "ins-mcq-2": 1,
+    "ins-out-1": 1,
+    "ins-trace-1": 50,
+    "ins-next-1": 50,
+    "ins-err-1": 1,
+    "sorting-insertion-sort-fill": 1
+   }
+  },
+  {
+   "key": "sorting/merge-sort",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "merge-mcq-1": 1,
+    "merge-mcq-2": 1,
+    "merge-out-1": 1,
+    "merge-trace-1": 50,
+    "merge-next-1": 50,
+    "merge-err-1": 1,
+    "sorting-merge-sort-fill": 1
+   }
+  },
+  {
+   "key": "sorting/quick-sort",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 150,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "quick-mcq-1": 1,
+    "quick-mcq-2": 1,
+    "quick-out-1": 1,
+    "quick-trace-1": 50,
+    "quick-next-1": 50,
+    "quick-err-1": 1,
+    "sorting-quick-sort-fill": 1
+   }
+  },
+  {
+   "key": "sorting/heap-sort",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "heap-mcq-1": 1,
+    "heap-mcq-2": 1,
+    "heap-mcq-3": 1,
+    "heap-trace-1": 50,
+    "heap-next-1": 50,
+    "heap-err-1": 1,
+    "sorting-heap-sort-fill": 1
+   }
+  },
+  {
+   "key": "searching-algos/linear-search",
+   "sessions": 50,
+   "questions": 250,
+   "perSession": 5,
+   "checks": 100,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "lin-mcq-1": 1,
+    "lin-mcq-2": 1,
+    "lin-out-1": 1,
+    "lin-next-1": 50,
+    "lin-err-1": 1
+   }
+  },
+  {
+   "key": "searching-algos/binary-search",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 100,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "bin-mcq-1": 1,
+    "bin-mcq-2": 1,
+    "bin-out-1": 1,
+    "bin-next-1": 50,
+    "bin-trace-1": 50,
+    "bin-err-1": 1,
+    "searching-algos-binary-search-fill": 1
+   }
+  },
+  {
+   "key": "arrays/prefix-sum",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "pre-mcq-1": 1,
+    "pre-mcq-2": 1,
+    "pre-mcq-3": 1,
+    "pre-trace-1": 50,
+    "pre-next-1": 50,
+    "pre-err-1": 1,
+    "arrays-prefix-sum-fill": 1
+   }
+  },
+  {
+   "key": "arrays/sliding-window",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 100,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "win-mcq-1": 1,
+    "win-mcq-2": 1,
+    "win-out-1": 1,
+    "win-trace-1": 50,
+    "win-next-1": 50,
+    "win-err-1": 1
+   }
+  },
+  {
+   "key": "stack/implementation",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 100,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "stk-mcq-1": 1,
+    "stk-mcq-2": 1,
+    "stk-mcq-3": 1,
+    "stk-trace-1": 50,
+    "stk-next-1": 50,
+    "stk-err-1": 1,
+    "stack-implementation-fill": 1
+   }
+  },
+  {
+   "key": "stack/balanced-parentheses",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 150,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "bal-mcq-1": 1,
+    "bal-mcq-2": 1,
+    "bal-out-1": 1,
+    "bal-next-1": 49,
+    "bal-mcq-3": 1,
+    "bal-err-1": 1,
+    "stack-balanced-parentheses-fill": 1
+   }
+  },
+  {
+   "key": "queue/simple-queue",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "q-mcq-1": 1,
+    "q-mcq-2": 1,
+    "q-mcq-3": 1,
+    "q-trace-1": 50,
+    "q-next-1": 50,
+    "q-err-1": 1
+   }
+  },
+  {
+   "key": "queue/circular-queue",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "cq-mcq-1": 1,
+    "cq-mcq-2": 1,
+    "cq-mcq-3": 1,
+    "cq-trace-1": 50,
+    "cq-next-1": 50,
+    "cq-err-1": 1,
+    "queue-circular-queue-fill": 1
+   }
+  },
+  {
+   "key": "linked-lists/singly-linked-list",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 0,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "ll-mcq-1": 1,
+    "ll-mcq-2": 1,
+    "ll-mcq-3": 1,
+    "ll-trace-1": 50,
+    "ll-next-1": 50,
+    "ll-err-1": 1
+   }
+  },
+  {
+   "key": "linked-lists/reversal",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 0,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "rev-mcq-1": 1,
+    "rev-mcq-2": 1,
+    "rev-mcq-3": 1,
+    "rev-trace-1": 50,
+    "rev-next-1": 50,
+    "rev-err-1": 1,
+    "linked-lists-reversal-fill": 1
+   }
+  },
+  {
+   "key": "trees/bst",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 100,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "bst-mcq-1": 1,
+    "bst-mcq-2": 1,
+    "bst-mcq-3": 1,
+    "bst-out-1": 1,
+    "bst-trace-1": 50,
+    "bst-next-1": 50,
+    "trees-bst-fill": 1
+   }
+  },
+  {
+   "key": "trees/tree-traversals",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 0,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "trav-mcq-1": 1,
+    "trav-mcq-2": 1,
+    "trav-trace-1": 50,
+    "trav-trace-2": 50,
+    "trav-next-1": 50,
+    "trav-err-1": 1
+   }
+  },
+  {
+   "key": "graphs/bfs",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "bfs-mcq-1": 1,
+    "bfs-mcq-2": 1,
+    "bfs-mcq-3": 1,
+    "bfs-trace-1": 50,
+    "bfs-out-1": 1,
+    "bfs-next-1": 50,
+    "graphs-bfs-fill": 1
+   }
+  },
+  {
+   "key": "graphs/dfs",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "dfs-mcq-1": 1,
+    "dfs-mcq-2": 1,
+    "dfs-mcq-3": 1,
+    "dfs-trace-1": 50,
+    "dfs-out-1": 1,
+    "dfs-next-1": 50,
+    "graphs-dfs-fill": 1
+   }
+  },
+  {
+   "key": "graphs/topological-sort",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "topo-mcq-1": 1,
+    "topo-mcq-2": 1,
+    "topo-mcq-3": 1,
+    "topo-trace-1": 50,
+    "topo-next-1": 50,
+    "topo-err-1": 1
+   }
+  },
+  {
+   "key": "graph-algorithms/dijkstra",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "dij-mcq-1": 1,
+    "dij-mcq-2": 1,
+    "dij-mcq-3": 1,
+    "dij-trace-1": 50,
+    "dij-next-1": 50,
+    "dij-err-1": 1
+   }
+  },
+  {
+   "key": "dp/fibonacci",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "fib-mcq-1": 1,
+    "fib-mcq-2": 1,
+    "fib-mcq-3": 1,
+    "fib-trace-1": 7,
+    "fib-next-1": 20,
+    "fib-err-1": 1,
+    "dp-fibonacci-fill": 1
+   }
+  },
+  {
+   "key": "dp/knapsack",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "ks-mcq-1": 1,
+    "ks-mcq-2": 1,
+    "ks-mcq-3": 1,
+    "ks-trace-1": 50,
+    "ks-next-1": 50,
+    "ks-err-1": 1,
+    "dp-knapsack-fill": 1
+   }
+  },
+  {
+   "key": "dp/lcs",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "lcs-mcq-1": 1,
+    "lcs-mcq-2": 1,
+    "lcs-mcq-3": 1,
+    "lcs-trace-1": 50,
+    "lcs-next-1": 50,
+    "lcs-err-1": 1
+   }
+  },
+  {
+   "key": "dp/lis",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 100,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "lis-mcq-1": 1,
+    "lis-mcq-2": 1,
+    "lis-mcq-3": 1,
+    "lis-trace-1": 50,
+    "lis-next-1": 50,
+    "lis-err-1": 1
+   }
+  },
+  {
+   "key": "hashing/hash-tables",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 100,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "hash-mcq-1": 1,
+    "hash-mcq-2": 1,
+    "hash-mcq-3": 1,
+    "hash-out-1": 1,
+    "hash-trace-1": 50,
+    "hash-next-1": 50,
+    "hash-err-1": 1
+   }
+  },
+  {
+   "key": "hashing/collision-handling",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "probe-mcq-1": 1,
+    "probe-mcq-2": 1,
+    "probe-mcq-3": 1,
+    "probe-out-1": 1,
+    "probe-trace-1": 50,
+    "probe-next-1": 50,
+    "probe-err-1": 1
+   }
+  },
+  {
+   "key": "recursion/call-stack",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 100,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "rec-mcq-1": 1,
+    "rec-mcq-2": 1,
+    "rec-out-1": 1,
+    "rec-trace-1": 5,
+    "rec-next-1": 33,
+    "rec-err-1": 1,
+    "recursion-call-stack-fill": 1
+   }
+  },
+  {
+   "key": "recursion/backtracking",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "bt-mcq-1": 1,
+    "bt-mcq-2": 1,
+    "bt-out-1": 1,
+    "bt-trace-1": 50,
+    "bt-next-1": 50,
+    "bt-err-1": 1,
+    "recursion-backtracking-fill": 1
+   }
+  },
+  {
+   "key": "strings/palindrome",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 100,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "pal-mcq-1": 1,
+    "pal-mcq-2": 1,
+    "pal-out-1": 1,
+    "pal-trace-1": 49,
+    "pal-next-1": 50,
+    "pal-err-1": 1,
+    "strings-palindrome-fill": 1
+   }
+  },
+  {
+   "key": "strings/frequency-counting",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "freq-mcq-1": 1,
+    "freq-mcq-2": 1,
+    "freq-out-1": 1,
+    "freq-trace-1": 50,
+    "freq-next-1": 50,
+    "freq-err-1": 1,
+    "strings-frequency-counting-fill": 1
+   }
+  },
+  {
+   "key": "heap/min-heap",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 100,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "mh-mcq-1": 1,
+    "mh-mcq-2": 1,
+    "mh-out-1": 1,
+    "mh-trace-1": 50,
+    "mh-next-1": 50,
+    "mh-err-1": 1,
+    "heap-min-heap-fill": 1
+   }
+  },
+  {
+   "key": "heap/heapify",
+   "sessions": 50,
+   "questions": 350,
+   "perSession": 7,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "hp-mcq-1": 1,
+    "hp-mcq-2": 1,
+    "hp-out-1": 1,
+    "hp-trace-1": 50,
+    "hp-next-1": 50,
+    "hp-err-1": 1,
+    "heap-heapify-fill": 1
+   }
+  },
+  {
+   "key": "greedy/activity-selection",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "act-mcq-1": 1,
+    "act-mcq-2": 1,
+    "act-mcq-3": 1,
+    "act-trace-1": 50,
+    "act-next-1": 50,
+    "act-err-1": 1
+   }
+  },
+  {
+   "key": "trie/insert",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "trie-mcq-1": 1,
+    "trie-mcq-2": 1,
+    "trie-mcq-3": 1,
+    "trie-trace-1": 50,
+    "trie-next-1": 49,
+    "trie-err-1": 1
+   }
+  },
+  {
+   "key": "linked-lists/doubly-linked-list",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "dl-mcq-1": 1,
+    "dl-mcq-2": 1,
+    "dl-mcq-3": 1,
+    "dl-trace-1": 50,
+    "dl-next-1": 49,
+    "dl-err-1": 1
+   }
+  },
+  {
+   "key": "graphs/cycle-detection",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "cyc-mcq-1": 1,
+    "cyc-mcq-2": 1,
+    "cyc-mcq-3": 1,
+    "cyc-trace-1": 50,
+    "cyc-next-1": 50,
+    "cyc-err-1": 1
+   }
+  },
+  {
+   "key": "graph-algorithms/union-find",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "uf-mcq-1": 1,
+    "uf-mcq-2": 1,
+    "uf-mcq-3": 1,
+    "uf-trace-1": 50,
+    "uf-next-1": 50,
+    "uf-err-1": 1
+   }
+  },
+  {
+   "key": "graph-algorithms/kruskals-mst",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "kr-mcq-1": 1,
+    "kr-mcq-2": 1,
+    "kr-mcq-3": 1,
+    "kr-trace-1": 50,
+    "kr-next-1": 50,
+    "kr-err-1": 1
+   }
+  },
+  {
+   "key": "graph-algorithms/bellman-ford",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "bf-mcq-1": 1,
+    "bf-mcq-2": 1,
+    "bf-mcq-3": 1,
+    "bf-trace-1": 50,
+    "bf-next-1": 50,
+    "bf-err-1": 1
+   }
+  },
+  {
+   "key": "dp/matrix-chain",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "mc-mcq-1": 1,
+    "mc-mcq-2": 1,
+    "mc-mcq-3": 1,
+    "mc-trace-1": 50,
+    "mc-next-1": 50,
+    "mc-err-1": 1
+   }
+  },
+  {
+   "key": "graph-algorithms/prims-mst",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "pr-mcq-1": 1,
+    "pr-mcq-2": 1,
+    "pr-mcq-3": 1,
+    "pr-trace-1": 50,
+    "pr-next-1": 50,
+    "pr-err-1": 1
+   }
+  },
+  {
+   "key": "graph-algorithms/floyd-warshall",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "fw-mcq-1": 1,
+    "fw-mcq-2": 1,
+    "fw-mcq-3": 1,
+    "fw-trace-1": 47,
+    "fw-next-1": 50,
+    "fw-err-1": 1
+   }
+  },
+  {
+   "key": "network-flow/ford-fulkerson",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "ff-mcq-1": 1,
+    "ff-mcq-2": 1,
+    "ff-mcq-3": 1,
+    "ff-trace-1": 50,
+    "ff-next-1": 50,
+    "ff-err-1": 1
+   }
+  },
+  {
+   "key": "trees/binary-tree",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "btree-mcq-1": 1,
+    "btree-mcq-2": 1,
+    "btree-mcq-3": 1,
+    "btree-trace-1": 50,
+    "btree-next-1": 50,
+    "btree-err-1": 1
+   }
+  },
+  {
+   "key": "strings/string-operations",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 100,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "so-mcq-1": 1,
+    "so-mcq-2": 1,
+    "so-mcq-3": 1,
+    "so-trace-1": 50,
+    "so-next-1": 50,
+    "so-err-1": 1
+   }
+  },
+  {
+   "key": "advanced-dp/bitmask-dp",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "tsp-mcq-1": 1,
+    "tsp-mcq-2": 1,
+    "tsp-mcq-3": 1,
+    "tsp-trace-1": 50,
+    "tsp-next-1": 50,
+    "tsp-err-1": 1
+   }
+  },
+  {
+   "key": "advanced-dp/tree-dp",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "tdp-mcq-1": 1,
+    "tdp-mcq-2": 1,
+    "tdp-mcq-3": 1,
+    "tdp-trace-1": 50,
+    "tdp-next-1": 50,
+    "tdp-err-1": 1
+   }
+  },
+  {
+   "key": "greedy/fractional-knapsack",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "fk-mcq-1": 1,
+    "fk-mcq-2": 1,
+    "fk-mcq-3": 1,
+    "fk-trace-1": 50,
+    "fk-next-1": 50,
+    "fk-err-1": 1
+   }
+  },
+  {
+   "key": "greedy/huffman-coding",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "huf-mcq-1": 1,
+    "huf-mcq-2": 1,
+    "huf-mcq-3": 1,
+    "huf-trace-1": 50,
+    "huf-next-1": 50,
+    "huf-err-1": 1
+   }
+  },
+  {
+   "key": "strings/pattern-matching",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "nm-mcq-1": 1,
+    "nm-mcq-2": 1,
+    "nm-mcq-3": 1,
+    "nm-trace-1": 50,
+    "nm-next-1": 50,
+    "nm-err-1": 1
+   }
+  },
+  {
+   "key": "string-algorithms/kmp",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "kmp-mcq-1": 1,
+    "kmp-mcq-2": 1,
+    "kmp-mcq-3": 1,
+    "kmp-trace-1": 35,
+    "kmp-next-1": 50,
+    "kmp-err-1": 1
+   }
+  },
+  {
+   "key": "string-algorithms/rabin-karp",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "rk-mcq-1": 1,
+    "rk-mcq-2": 1,
+    "rk-mcq-3": 1,
+    "rk-trace-1": 50,
+    "rk-next-1": 50,
+    "rk-err-1": 1
+   }
+  },
+  {
+   "key": "string-algorithms/z-algorithm",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "z-mcq-1": 1,
+    "z-mcq-2": 1,
+    "z-mcq-3": 1,
+    "z-trace-1": 36,
+    "z-next-1": 50,
+    "z-err-1": 1
+   }
+  },
+  {
+   "key": "bit-manipulation/and",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "band-mcq-1": 1,
+    "band-mcq-2": 1,
+    "band-mcq-3": 1,
+    "band-trace-1": 50,
+    "band-next-1": 50,
+    "band-err-1": 1
+   }
+  },
+  {
+   "key": "bit-manipulation/xor",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "xor-mcq-1": 1,
+    "xor-mcq-2": 1,
+    "xor-mcq-3": 1,
+    "xor-trace-1": 50,
+    "xor-next-1": 50,
+    "xor-err-1": 1
+   }
+  },
+  {
+   "key": "bit-manipulation/left-shift",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 100,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "shf-mcq-1": 1,
+    "shf-mcq-2": 1,
+    "shf-mcq-3": 1,
+    "shf-trace-1": 48,
+    "shf-next-1": 41,
+    "shf-err-1": 1
+   }
+  },
+  {
+   "key": "bit-manipulation/bitmask",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "bm-mcq-1": 1,
+    "bm-mcq-2": 1,
+    "bm-mcq-3": 1,
+    "bm-trace-1": 50,
+    "bm-next-1": 50,
+    "bm-err-1": 1
+   }
+  },
+  {
+   "key": "graphs/representation",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "repr-mcq-1": 1,
+    "repr-mcq-2": 1,
+    "repr-mcq-3": 1,
+    "repr-trace-1": 50,
+    "repr-next-1": 50,
+    "repr-err-1": 1
+   }
+  },
+  {
+   "key": "graphs/connected-components",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "cc-mcq-1": 1,
+    "cc-mcq-2": 1,
+    "cc-mcq-3": 1,
+    "cc-trace-1": 50,
+    "cc-next-1": 50,
+    "cc-err-1": 1
+   }
+  },
+  {
+   "key": "advanced-trees/fenwick-tree",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 0,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "fw2-mcq-1": 1,
+    "fw2-mcq-2": 1,
+    "fw2-mcq-3": 1,
+    "fw2-trace-1": 21,
+    "fw2-next-1": 50,
+    "fw2-err-1": 1
+   }
+  },
+  {
+   "key": "advanced-trees/segment-tree",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "seg-mcq-1": 1,
+    "seg-mcq-2": 1,
+    "seg-mcq-3": 1,
+    "seg-trace-1": 50,
+    "seg-next-1": 50,
+    "seg-err-1": 1
+   }
+  },
+  {
+   "key": "linked-lists/circular-linked-list",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "circ-mcq-1": 1,
+    "circ-mcq-2": 1,
+    "circ-mcq-3": 1,
+    "circ-trace-1": 15,
+    "circ-next-1": 29,
+    "circ-err-1": 1
+   }
+  },
+  {
+   "key": "stack/applications",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "nge-mcq-1": 1,
+    "nge-mcq-2": 1,
+    "nge-mcq-3": 1,
+    "nge-trace-1": 50,
+    "nge-next-1": 50,
+    "nge-err-1": 1
+   }
+  },
+  {
+   "key": "stack/infix-postfix-prefix",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 100,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "ifx-mcq-1": 1,
+    "ifx-mcq-2": 1,
+    "ifx-mcq-3": 1,
+    "ifx-trace-1": 46,
+    "ifx-next-1": 50,
+    "ifx-err-1": 1
+   }
+  },
+  {
+   "key": "queue/deque",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "dq-mcq-1": 1,
+    "dq-mcq-2": 1,
+    "dq-mcq-3": 1,
+    "dq-trace-1": 50,
+    "dq-next-1": 50,
+    "dq-err-1": 1
+   }
+  },
+  {
+   "key": "hashing/hash-maps",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "tsm-mcq-1": 1,
+    "tsm-mcq-2": 1,
+    "tsm-mcq-3": 1,
+    "tsm-trace-1": 50,
+    "tsm-next-1": 50,
+    "tsm-err-1": 1
+   }
+  },
+  {
+   "key": "hashing/hash-sets",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "hset-mcq-1": 1,
+    "hset-mcq-2": 1,
+    "hset-mcq-3": 1,
+    "hset-trace-1": 50,
+    "hset-next-1": 50,
+    "hset-err-1": 1
+   }
+  },
+  {
+   "key": "recursion/recursion-tree",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "rtree-mcq-1": 1,
+    "rtree-mcq-2": 1,
+    "rtree-mcq-3": 1,
+    "rtree-trace-1": 25,
+    "rtree-next-1": 22,
+    "rtree-err-1": 1
+   }
+  },
+  {
+   "key": "greedy/job-scheduling",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 100,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "job-mcq-1": 1,
+    "job-mcq-2": 1,
+    "job-mcq-3": 1,
+    "job-trace-1": 50,
+    "job-next-1": 50,
+    "job-err-1": 1
+   }
+  },
+  {
+   "key": "trees/lca",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "lca-mcq-1": 1,
+    "lca-mcq-2": 1,
+    "lca-mcq-3": 1,
+    "lca-trace-1": 50,
+    "lca-next-1": 50,
+    "lca-err-1": 1
+   }
+  },
+  {
+   "key": "trees/avl-tree",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 100,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "avl-mcq-1": 1,
+    "avl-mcq-2": 1,
+    "avl-mcq-3": 1,
+    "avl-trace-1": 50,
+    "avl-next-1": 50,
+    "avl-err-1": 1
+   }
+  },
+  {
+   "key": "trees/red-black-tree",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "rb-mcq-1": 1,
+    "rb-mcq-2": 1,
+    "rb-mcq-3": 1,
+    "rb-trace-1": 50,
+    "rb-next-1": 50,
+    "rb-err-1": 1
+   }
+  },
+  {
+   "key": "advanced-trees/sparse-table",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "spt-mcq-1": 1,
+    "spt-mcq-2": 1,
+    "spt-mcq-3": 1,
+    "spt-trace-1": 50,
+    "spt-next-1": 50,
+    "spt-err-1": 1
+   }
+  },
+  {
+   "key": "advanced-trees/hld",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "hld-mcq-1": 1,
+    "hld-mcq-2": 1,
+    "hld-mcq-3": 1,
+    "hld-trace-1": 50,
+    "hld-next-1": 50,
+    "hld-err-1": 1
+   }
+  },
+  {
+   "key": "graph-algorithms/scc",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "scc-mcq-1": 1,
+    "scc-mcq-2": 1,
+    "scc-mcq-3": 1,
+    "scc-trace-1": 50,
+    "scc-next-1": 50,
+    "scc-err-1": 1
+   }
+  },
+  {
+   "key": "graph-algorithms/bridges",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "brg-mcq-1": 1,
+    "brg-mcq-2": 1,
+    "brg-mcq-3": 1,
+    "brg-trace-1": 50,
+    "brg-next-1": 50,
+    "brg-err-1": 1
+   }
+  },
+  {
+   "key": "graph-algorithms/articulation",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "art-mcq-1": 1,
+    "art-mcq-2": 1,
+    "art-mcq-3": 1,
+    "art-trace-1": 50,
+    "art-next-1": 50,
+    "art-err-1": 1
+   }
+  },
+  {
+   "key": "network-flow/dinic",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "din-mcq-1": 1,
+    "din-mcq-2": 1,
+    "din-mcq-3": 1,
+    "din-trace-1": 50,
+    "din-next-1": 50,
+    "din-err-1": 1
+   }
+  },
+  {
+   "key": "string-algorithms/manacher",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "man-mcq-1": 1,
+    "man-mcq-2": 1,
+    "man-mcq-3": 1,
+    "man-trace-1": 50,
+    "man-next-1": 50,
+    "man-err-1": 1
+   }
+  },
+  {
+   "key": "string-algorithms/suffix-array",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "sa-mcq-1": 1,
+    "sa-mcq-2": 1,
+    "sa-mcq-3": 1,
+    "sa-trace-1": 48,
+    "sa-next-1": 49,
+    "sa-err-1": 1
+   }
+  },
+  {
+   "key": "string-algorithms/suffix-tree",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "stree-mcq-1": 1,
+    "stree-mcq-2": 1,
+    "stree-mcq-3": 1,
+    "stree-trace-1": 49,
+    "stree-next-1": 42,
+    "stree-err-1": 1
+   }
+  },
+  {
+   "key": "divide-conquer/closest-pair",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "cpair-mcq-1": 1,
+    "cpair-mcq-2": 1,
+    "cpair-mcq-3": 1,
+    "cpair-trace-1": 50,
+    "cpair-next-1": 50,
+    "cpair-err-1": 1
+   }
+  },
+  {
+   "key": "advanced-dp/digit-dp",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "ddp-mcq-1": 1,
+    "ddp-mcq-2": 1,
+    "ddp-mcq-3": 1,
+    "ddp-trace-1": 50,
+    "ddp-next-1": 50,
+    "ddp-err-1": 1
+   }
+  },
+  {
+   "key": "advanced-dp/dp-opt",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "cht-mcq-1": 1,
+    "cht-mcq-2": 1,
+    "cht-mcq-3": 1,
+    "cht-trace-1": 50,
+    "cht-next-1": 50,
+    "cht-err-1": 1
+   }
+  },
+  {
+   "key": "geometry/line-intersection",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "segx-mcq-1": 1,
+    "segx-mcq-2": 1,
+    "segx-mcq-3": 1,
+    "segx-trace-1": 50,
+    "segx-next-1": 50,
+    "segx-err-1": 1
+   }
+  },
+  {
+   "key": "geometry/polygon-area",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "shoe-mcq-1": 1,
+    "shoe-mcq-2": 1,
+    "shoe-mcq-3": 1,
+    "shoe-trace-1": 50,
+    "shoe-next-1": 50,
+    "shoe-err-1": 1
+   }
+  },
+  {
+   "key": "geometry/convex-hull",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "hull-mcq-1": 1,
+    "hull-mcq-2": 1,
+    "hull-mcq-3": 1,
+    "hull-trace-1": 50,
+    "hull-next-1": 50,
+    "hull-err-1": 1
+   }
+  },
+  {
+   "key": "geometry/sweep-line",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "sweep-mcq-1": 1,
+    "sweep-mcq-2": 1,
+    "sweep-mcq-3": 1,
+    "sweep-trace-1": 50,
+    "sweep-next-1": 50,
+    "sweep-err-1": 1
+   }
+  },
+  {
+   "key": "graph-matching/bipartite-matching",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "bim-mcq-1": 1,
+    "bim-mcq-2": 1,
+    "bim-mcq-3": 1,
+    "bim-trace-1": 50,
+    "bim-next-1": 50,
+    "bim-err-1": 1
+   }
+  },
+  {
+   "key": "graph-matching/hopcroft-karp",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "hk-mcq-1": 1,
+    "hk-mcq-2": 1,
+    "hk-mcq-3": 1,
+    "hk-trace-1": 50,
+    "hk-next-1": 50,
+    "hk-err-1": 1
+   }
+  },
+  {
+   "key": "graph-matching/min-vertex-cover",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 0,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "konig-mcq-1": 1,
+    "konig-mcq-2": 1,
+    "konig-mcq-3": 1,
+    "konig-trace-1": 50,
+    "konig-next-1": 50,
+    "konig-err-1": 1
+   }
+  },
+  {
+   "key": "np-complete/sat",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "sat-mcq-1": 1,
+    "sat-mcq-2": 1,
+    "sat-mcq-3": 1,
+    "sat-trace-1": 50,
+    "sat-next-1": 50,
+    "sat-err-1": 1
+   }
+  },
+  {
+   "key": "np-complete/clique",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "clq-mcq-1": 1,
+    "clq-mcq-2": 1,
+    "clq-mcq-3": 1,
+    "clq-trace-1": 50,
+    "clq-next-1": 50,
+    "clq-err-1": 1
+   }
+  },
+  {
+   "key": "np-complete/hamiltonian-cycle",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "ham-mcq-1": 1,
+    "ham-mcq-2": 1,
+    "ham-mcq-3": 1,
+    "ham-trace-1": 49,
+    "ham-next-1": 50,
+    "ham-err-1": 1
+   }
+  },
+  {
+   "key": "np-complete/graph-coloring",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "col-mcq-1": 1,
+    "col-mcq-2": 1,
+    "col-mcq-3": 1,
+    "col-trace-1": 49,
+    "col-next-1": 50,
+    "col-err-1": 1
+   }
+  },
+  {
+   "key": "np-complete/reductions",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 0,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "red-mcq-1": 1,
+    "red-mcq-2": 1,
+    "red-mcq-3": 1,
+    "red-trace-1": 50,
+    "red-next-1": 50,
+    "red-err-1": 1
+   }
+  },
+  {
+   "key": "advanced-ds/treap",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "treap-mcq-1": 1,
+    "treap-mcq-2": 1,
+    "treap-mcq-3": 1,
+    "treap-trace-1": 50,
+    "treap-next-1": 50,
+    "treap-err-1": 1
+   }
+  },
+  {
+   "key": "advanced-ds/splay-tree",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "splay-mcq-1": 1,
+    "splay-mcq-2": 1,
+    "splay-mcq-3": 1,
+    "splay-trace-1": 50,
+    "splay-next-1": 50,
+    "splay-err-1": 1
+   }
+  },
+  {
+   "key": "advanced-ds/persistent-seg-tree",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "pst-mcq-1": 1,
+    "pst-mcq-2": 1,
+    "pst-mcq-3": 1,
+    "pst-trace-1": 50,
+    "pst-next-1": 50,
+    "pst-err-1": 1
+   }
+  },
+  {
+   "key": "advanced-ds/rope",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "rope-mcq-1": 1,
+    "rope-mcq-2": 1,
+    "rope-mcq-3": 1,
+    "rope-trace-1": 49,
+    "rope-next-1": 50,
+    "rope-err-1": 1
+   }
+  },
+  {
+   "key": "advanced-ds/skip-list",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 0,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "skip-mcq-1": 1,
+    "skip-mcq-2": 1,
+    "skip-mcq-3": 1,
+    "skip-trace-1": 50,
+    "skip-next-1": 50,
+    "skip-err-1": 1
+   }
+  },
+  {
+   "key": "advanced-techniques/mos-algorithm",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "mo-mcq-1": 1,
+    "mo-mcq-2": 1,
+    "mo-mcq-3": 1,
+    "mo-trace-1": 50,
+    "mo-next-1": 50,
+    "mo-err-1": 1
+   }
+  },
+  {
+   "key": "advanced-techniques/sqrt-decomposition",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "sqd-mcq-1": 1,
+    "sqd-mcq-2": 1,
+    "sqd-mcq-3": 1,
+    "sqd-trace-1": 50,
+    "sqd-next-1": 50,
+    "sqd-err-1": 1
+   }
+  },
+  {
+   "key": "advanced-techniques/centroid-decomp",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "cen-mcq-1": 1,
+    "cen-mcq-2": 1,
+    "cen-mcq-3": 1,
+    "cen-trace-1": 50,
+    "cen-next-1": 50,
+    "cen-err-1": 1
+   }
+  },
+  {
+   "key": "advanced-techniques/euler-tour",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 50,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "eul-mcq-1": 1,
+    "eul-mcq-2": 1,
+    "eul-mcq-3": 1,
+    "eul-trace-1": 50,
+    "eul-next-1": 50,
+    "eul-err-1": 1
+   }
+  },
+  {
+   "key": "advanced-techniques/randomized",
+   "sessions": 50,
+   "questions": 300,
+   "perSession": 6,
+   "checks": 0,
+   "predicts": 50,
+   "predictVerified": 50,
+   "variety": {
+    "rnd-mcq-1": 1,
+    "rnd-mcq-2": 1,
+    "rnd-mcq-3": 1,
+    "rnd-trace-1": 50,
+    "rnd-next-1": 50,
+    "rnd-err-1": 1
+   }
+  }
+ ],
+ "problems": []
+}

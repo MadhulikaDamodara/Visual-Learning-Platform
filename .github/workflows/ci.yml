@@ -1,0 +1,214 @@
+# Continuous integration (Stage 1 audit AU-14).
+# Runs every check on Linux, Windows and macOS for pushes and pull requests.
+# Nothing here deploys or publishes; no secrets are used.
+name: CI
+
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Dependency audit
+        run: npm audit --audit-level=low
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit and component tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Create the backend virtualenv (the path differs on Windows)
+        run: |
+          python -m venv backend/.venv
+          if [ "$RUNNER_OS" = "Windows" ]; then PY=backend/.venv/Scripts/python.exe; else PY=backend/.venv/bin/python; fi
+          "$PY" -m pip install --upgrade pip
+          "$PY" -m pip install -r backend/requirements-dev.txt
+
+      - name: Backend tests (includes the no-provider mode, the default on Windows)
+        run: npm run test:backend
+
+      - name: Backend tests in SQLite rollback-journal mode (the PythonAnywhere set-up)
+        if: runner.os == 'Linux'
+        env:
+          VLP_SQLITE_JOURNAL_MODE: delete
+        run: npm run test:backend
+
+      - name: Python dependency audit (SA-14)
+        if: runner.os == 'Linux'
+        run: backend/.venv/bin/pip-audit -r backend/requirements.txt -r backend/requirements-prod.txt
+
+      - name: No engine URL or secret in the built frontend (SA-4)
+        if: runner.os == 'Linux'
+        run: npm run scan:dist
+
+      - name: Install Playwright's Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: npm run e2e
+        env:
+          CI: 'true'
+
+  backend-python:
+    # The minimum supported Python is 3.11 (SQLite result codes on exceptions); 3.13 runs in the main job above.
+    name: Backend on Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Backend virtualenv
+        run: |
+          python -m venv backend/.venv
+          backend/.venv/bin/python -m pip install --upgrade pip
+          backend/.venv/bin/python -m pip install -r backend/requirements-dev.txt
+      - name: Backend tests (WAL)
+        working-directory: backend
+        run: .venv/bin/python -m pytest -q
+      - name: Backend tests (rollback journal, the PythonAnywhere set-up)
+        working-directory: backend
+        env:
+          VLP_SQLITE_JOURNAL_MODE: delete
+        run: .venv/bin/python -m pytest -q
+
+  listings:
+    name: Code listings compile and run
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - name: Compile and run every listing (g++ is preinstalled on ubuntu-latest)
+        run: npm run verify:listings
+      - name: The fill-in-the-line bank is reproducible (every wrong option re-run)
+        run: npm run build:fill-bank && git diff --exit-code src/practice/fillLineBank.json
+
+  python-browsers:
+    # Phase 2: the sandboxed browser Python runner in the other browser engines.
+    # Chromium already runs it in the "test" job. WebKit is Safari's engine, not Safari itself.
+    name: Python runner (${{ matrix.browser }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: firefox, os: ubuntu-latest }
+          - { browser: webkit, os: macos-latest }
+          - { browser: msedge, os: windows-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: npm ci
+      - run: npm run build
+      - name: Create the backend virtualenv (the path differs on Windows)
+        run: |
+          python -m venv backend/.venv
+          if [ "$RUNNER_OS" = "Windows" ]; then PY=backend/.venv/Scripts/python.exe; else PY=backend/.venv/bin/python; fi
+          "$PY" -m pip install -r backend/requirements.txt
+      - name: Install ${{ matrix.browser }}
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Python runner tests in ${{ matrix.browser }}
+        run: npx playwright test e2e/python-execution.spec.js --project ${{ matrix.browser }}
+        env:
+          VLP_BROWSERS: ${{ matrix.browser }}
+
+  # Phase 4: live gate for the Piston candidate. GitHub's Ubuntu runners use cgroup v2 and allow
+  # privileged Docker, which Piston needs. Manual only (Actions → CI → Run workflow); never deploys.
+  provider-gate-piston:
+    name: Provider gate (Piston, live)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - run: npm ci
+      - name: Backend virtualenv
+        run: python -m venv backend/.venv && backend/.venv/bin/pip install -r backend/requirements-dev.txt
+      - name: Start Piston and install GCC 10.2.0 and Java 15.0.2
+        run: |
+          docker compose -f deploy/piston/docker-compose.yml up -d
+          for i in $(seq 1 60); do curl -fs 127.0.0.1:2000/api/v2/runtimes && break; sleep 2; done
+          for pkg in '{"language":"gcc","version":"10.2.0"}' '{"language":"java","version":"15.0.2"}'; do
+            curl -fsS -X POST 127.0.0.1:2000/api/v2/packages -H 'Content-Type: application/json' -d "$pkg"; done
+          curl -fsS 127.0.0.1:2000/api/v2/runtimes
+      - name: Export and locally verify the listings
+        run: npm run verify:listings
+      - name: Live conformance suite (limits, isolation)
+        run: backend/.venv/bin/python -m pytest -v backend/tests/test_conformance.py -k test_conformance
+        env: { VLP_CONFORMANCE_PROVIDERS: piston, VLP_EXEC_PROVIDER_URL: 'http://127.0.0.1:2000' }
+      - name: All C++/Java listings, throughput and Stop
+        run: backend/.venv/bin/python scripts/provider_gate.py --json piston-gate.json
+        env: { VLP_EXEC_PROVIDER: piston, VLP_EXEC_PROVIDER_URL: 'http://127.0.0.1:2000', VLP_SECRET_KEY: gate }
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: piston-gate, path: piston-gate.json }
+

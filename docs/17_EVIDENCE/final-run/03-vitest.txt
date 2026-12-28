@@ -1,0 +1,352 @@
+
+ RUN  v5.1.2 /home/user/madhulikadamodara/visual-learning-platform
+
+ ✓ src/algorithms/structures.test.js > searching > linear search finds the first occurrence or reports -1 2ms
+ ✓ src/algorithms/structures.test.js > searching > binary search agrees with indexOf on 300 random sorted arrays and uses ≤ ⌊log2 n⌋+1 comparisons 21ms
+ ✓ src/algorithms/structures.test.js > searching > prefix sums answer range queries correctly 9ms
+ ✓ src/algorithms/structures.test.js > searching > sliding window finds the maximum window sum (checked by brute force) 7ms
+ ✓ src/algorithms/structures.test.js > stack and queue > stack enforces LIFO, overflow and underflow 1ms
+ ✓ src/algorithms/structures.test.js > stack and queue > balanced brackets: "()" → true 0ms
+ ✓ src/algorithms/structures.test.js > stack and queue > balanced brackets: "([]{})" → true 0ms
+ ✓ src/algorithms/structures.test.js > stack and queue > balanced brackets: "(]" → false 0ms
+ ✓ src/algorithms/structures.test.js > stack and queue > balanced brackets: "((" → false 1ms
+ ✓ src/algorithms/structures.test.js > stack and queue > balanced brackets: "())" → false 0ms
+ ✓ src/algorithms/structures.test.js > stack and queue > balanced brackets: "a+(b*c)" → true 0ms
+ ✓ src/algorithms/structures.test.js > stack and queue > balanced brackets: "{[(])}" → false 0ms
+ ✓ src/algorithms/structures.test.js > stack and queue > balanced brackets: "" → true 0ms
+ ✓ src/algorithms/structures.test.js > stack and queue > simple queue is FIFO and reports underflow 0ms
+ ✓ src/algorithms/structures.test.js > stack and queue > circular queue wraps around and matches a reference queue 10ms
+ ✓ src/algorithms/structures.test.js > linked list > applies operations like an array model 1ms
+ ✓ src/algorithms/structures.test.js > linked list > insertTail into an empty list makes the node the head 0ms
+ ✓ src/algorithms/structures.test.js > linked list > display order always matches list order (singly operations) 0ms
+ ✓ src/algorithms/structures.test.js > linked list > reversal of [1,2,3,4] 0ms
+ ✓ src/algorithms/structures.test.js > linked list > reversal of [7] 0ms
+ ✓ src/algorithms/structures.test.js > linked list > reversal of [] 0ms
+ ✓ src/algorithms/structures.test.js > binary search tree > keeps the BST property through random operations 10ms
+ ✓ src/algorithms/structures.test.js > binary search tree > deleting a node with two children uses the in-order successor 0ms
+ ✓ src/algorithms/structures.test.js > binary search tree > inorder traversal 1ms
+ ✓ src/algorithms/structures.test.js > binary search tree > preorder traversal 0ms
+ ✓ src/algorithms/structures.test.js > binary search tree > postorder traversal 0ms
+ ✓ src/algorithms/structures.test.js > binary search tree > levelorder traversal 0ms
+ ✓ src/algorithms/structures.test.js > binary search tree > buildBst ignores duplicates 0ms
+ ✓ src/algorithms/structures.test.js > graphs > BFS visits in non-decreasing distance order with correct distances 1ms
+ ✓ src/algorithms/structures.test.js > graphs > DFS goes deep first and reports unreachable nodes 1ms
+ ✓ src/algorithms/structures.test.js > graphs > adjacency lists are symmetric and sorted 0ms
+ ✓ src/algorithms/structures.test.js > graphs > BFS distances equal shortest path lengths on random graphs 5ms
+ ✓ src/algorithms/structures.test.js > dynamic programming > fibonacci(0) by tabulation and memoisation 1ms
+ ✓ src/algorithms/structures.test.js > dynamic programming > fibonacci(1) by tabulation and memoisation 0ms
+ ✓ src/algorithms/structures.test.js > dynamic programming > fibonacci(2) by tabulation and memoisation 0ms
+ ✓ src/algorithms/structures.test.js > dynamic programming > fibonacci(5) by tabulation and memoisation 1ms
+ ✓ src/algorithms/structures.test.js > dynamic programming > fibonacci(10) by tabulation and memoisation 0ms
+ ✓ src/algorithms/structures.test.js > dynamic programming > fibonacci(15) by tabulation and memoisation 1ms
+ ✓ src/algorithms/structures.test.js > dynamic programming > memoised fib makes 2n−1 calls for n ≥ 1 (vs exponential naive calls) 0ms
+ ✓ src/algorithms/structures.test.js > dynamic programming > knapsack matches brute force over all subsets 6ms
+ ✓ src/engine/engine.test.jsx > input parsers > parses integer lists with commas and/or spaces 2ms
+ ✓ src/engine/engine.test.jsx > input parsers > rejects "" 0ms
+ ✓ src/engine/engine.test.jsx > input parsers > rejects "1,2,x" 0ms
+ ✓ src/engine/engine.test.jsx > input parsers > rejects "1.5" 0ms
+ ✓ src/engine/engine.test.jsx > input parsers > rejects "1,1000" 0ms
+ ✓ src/engine/engine.test.jsx > input parsers > rejects "1,1,1,1,1,1,1,1,1,1,1,1,1" 0ms
+ ✓ src/engine/engine.test.jsx > input parsers > parses single integers with ranges 0ms
+ ✓ src/engine/engine.test.jsx > input parsers > parses operation scripts 0ms
+ ✓ src/engine/engine.test.jsx > input parsers > parses edges and removes duplicates 0ms
+ ✓ src/engine/engine.test.jsx > input parsers > limits free text to an allowed alphabet 0ms
+ ✓ src/engine/engine.test.jsx > input parsers > seeded random is reproducible 0ms
+ ✓ src/engine/engine.test.jsx > code markers > strips markers and maps keys to 1-based lines 0ms
+ ✓ src/engine/engine.test.jsx > code markers > leaves ordinary comments alone 0ms
+ ✓ src/engine/engine.test.jsx > trace recorder > snapshots state so later mutation does not change recorded steps 0ms
+ ✓ src/engine/engine.test.jsx > trace recorder > deep-copies nested objects 0ms
+ ✓ src/engine/engine.test.jsx > trace recorder > stops runaway traces with a helpful error 2ms
+ ✓ src/engine/engine.test.jsx > usePlayer > steps forward and backward within bounds 9ms
+ ✓ src/engine/engine.test.jsx > usePlayer > plays automatically, honours speed changes and stops at the end 4ms
+ ✓ src/engine/engine.test.jsx > usePlayer > pausing stops advancement 1ms
+ ✓ src/engine/engine.test.jsx > usePlayer > a new trace resets to the first step 1ms
+ ✓ src/engine/engine.test.jsx > <Visualizer> > shows the step, highlights the code line and steps with buttons and keys 145ms
+ ✓ src/context/context.test.jsx > guest storage > migrates the original prototype format once 3ms
+ ✓ src/context/context.test.jsx > guest storage > survives corrupt storage 1ms
+ ✓ src/context/context.test.jsx > AuthProvider > falls back to offline guest mode when the API is unreachable 28ms
+ ✓ src/engine/engine.test.jsx > <Visualizer> > rejects invalid input without crashing and applies valid input 187ms
+ ✓ src/engine/engine.test.jsx > <Visualizer> > runs lesson-specific validation (binary search needs sorted input) 125ms
+ ✓ src/engine/engine.test.jsx > <CodePanel> > switches language and keeps the matching line highlighted 20ms
+ ✓ src/context/context.test.jsx > ProgressProvider (guest) > shares one store, so the sidebar updates the moment a lesson is completed 179ms
+ ✓ src/context/context.test.jsx > ProgressProvider (guest) > toggles bookmarks and records practice attempts 4ms
+ ✓ src/context/context.test.jsx > <Practice> > gives hints, feedback, a final score and records attempts 116ms
+ ✓ src/context/context.test.jsx > dashboard summary > counts only real lessons and computes accuracy 1ms
+ ✓ src/context/context.test.jsx > <LessonPage> > renders the ten learn sections for an interactive lesson 83ms
+ ✓ src/context/context.test.jsx > <LessonPage> > labels planned lessons honestly with no completion button 65ms
+ ✓ src/context/context.test.jsx > <LessonPage> > shows not-found for unknown lessons 6ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > sorting/bubble-sort 33ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > sorting/selection-sort 9ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > sorting/insertion-sort 16ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > sorting/merge-sort 6ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > sorting/quick-sort 5ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > sorting/heap-sort 12ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > searching-algos/linear-search 5ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > searching-algos/binary-search 17ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > arrays/prefix-sum 21ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > arrays/sliding-window 8ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > stack/implementation 7ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > stack/balanced-parentheses 6ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > queue/simple-queue 6ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > queue/circular-queue 5ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > linked-lists/singly-linked-list 17ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > linked-lists/reversal 9ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > trees/bst 6ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > trees/tree-traversals 7ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > graphs/bfs 17ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > graphs/dfs 10ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > dp/fibonacci 11ms
+ ✓ src/pages/pages.test.jsx > views render every lesson at the first, middle and last step > dp/knapsack 14ms
+ ✓ src/lessons/lessons.test.js > lesson registry > has exactly the 22 Stage 1 lessons with unique keys 2ms
+ ✓ src/lessons/lessons.test.js > lesson registry > every lesson exists in the curriculum catalogue 1ms
+ ✓ src/lessons/lessons.test.js > lesson registry > every legacy reading lesson exists in the catalogue and is not also interactive 0ms
+ ✓ src/lessons/lessons.test.js > lesson registry > catalogue statistics add up 0ms
+ ✓ src/lessons/lessons.test.js > lesson registry > the lightweight key lists match the real lesson modules exactly 1ms
+ ✓ src/lessons/lessons.test.js > lesson registry > all practice question ids are globally unique 17ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/bubble-sort > has all ten learning sections filled in 1ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/bubble-sort > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/bubble-sort > every marker has an explanation and every language marks the same keys 1ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/bubble-sort > default input, presets and random inputs are valid and produce well-formed traces 24ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/bubble-sort > has at least 5 practice questions of at least 3 different types, all well-formed 1ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/selection-sort > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/selection-sort > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/selection-sort > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/selection-sort > default input, presets and random inputs are valid and produce well-formed traces 18ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/selection-sort > has at least 5 practice questions of at least 3 different types, all well-formed 1ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/insertion-sort > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/insertion-sort > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/insertion-sort > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/insertion-sort > default input, presets and random inputs are valid and produce well-formed traces 15ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/insertion-sort > has at least 5 practice questions of at least 3 different types, all well-formed 0ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/merge-sort > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/merge-sort > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/merge-sort > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/merge-sort > default input, presets and random inputs are valid and produce well-formed traces 13ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/merge-sort > has at least 5 practice questions of at least 3 different types, all well-formed 1ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/quick-sort > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/quick-sort > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/quick-sort > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/quick-sort > default input, presets and random inputs are valid and produce well-formed traces 6ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/quick-sort > has at least 5 practice questions of at least 3 different types, all well-formed 0ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/heap-sort > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/heap-sort > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/heap-sort > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/heap-sort > default input, presets and random inputs are valid and produce well-formed traces 16ms
+ ✓ src/lessons/lessons.test.js > lesson sorting/heap-sort > has at least 5 practice questions of at least 3 different types, all well-formed 1ms
+ ✓ src/lessons/lessons.test.js > lesson searching-algos/linear-search > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson searching-algos/linear-search > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson searching-algos/linear-search > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson searching-algos/linear-search > default input, presets and random inputs are valid and produce well-formed traces 5ms
+ ✓ src/lessons/lessons.test.js > lesson searching-algos/linear-search > has at least 5 practice questions of at least 3 different types, all well-formed 1ms
+ ✓ src/lessons/lessons.test.js > lesson searching-algos/binary-search > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson searching-algos/binary-search > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson searching-algos/binary-search > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson searching-algos/binary-search > default input, presets and random inputs are valid and produce well-formed traces 4ms
+ ✓ src/lessons/lessons.test.js > lesson searching-algos/binary-search > has at least 5 practice questions of at least 3 different types, all well-formed 1ms
+ ✓ src/lessons/lessons.test.js > lesson arrays/prefix-sum > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson arrays/prefix-sum > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson arrays/prefix-sum > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson arrays/prefix-sum > default input, presets and random inputs are valid and produce well-formed traces 3ms
+ ✓ src/lessons/lessons.test.js > lesson arrays/prefix-sum > has at least 5 practice questions of at least 3 different types, all well-formed 0ms
+ ✓ src/lessons/lessons.test.js > lesson arrays/sliding-window > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson arrays/sliding-window > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson arrays/sliding-window > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson arrays/sliding-window > default input, presets and random inputs are valid and produce well-formed traces 4ms
+ ✓ src/lessons/lessons.test.js > lesson arrays/sliding-window > has at least 5 practice questions of at least 3 different types, all well-formed 1ms
+ ✓ src/lessons/lessons.test.js > lesson stack/implementation > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson stack/implementation > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson stack/implementation > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson stack/implementation > default input, presets and random inputs are valid and produce well-formed traces 2ms
+ ✓ src/lessons/lessons.test.js > lesson stack/implementation > has at least 5 practice questions of at least 3 different types, all well-formed 1ms
+ ✓ src/lessons/lessons.test.js > lesson stack/balanced-parentheses > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson stack/balanced-parentheses > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson stack/balanced-parentheses > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson stack/balanced-parentheses > default input, presets and random inputs are valid and produce well-formed traces 1ms
+ ✓ src/lessons/lessons.test.js > lesson stack/balanced-parentheses > has at least 5 practice questions of at least 3 different types, all well-formed 0ms
+ ✓ src/lessons/lessons.test.js > lesson queue/simple-queue > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson queue/simple-queue > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson queue/simple-queue > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson queue/simple-queue > default input, presets and random inputs are valid and produce well-formed traces 1ms
+ ✓ src/lessons/lessons.test.js > lesson queue/simple-queue > has at least 5 practice questions of at least 3 different types, all well-formed 0ms
+ ✓ src/lessons/lessons.test.js > lesson queue/circular-queue > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson queue/circular-queue > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson queue/circular-queue > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson queue/circular-queue > default input, presets and random inputs are valid and produce well-formed traces 1ms
+ ✓ src/lessons/lessons.test.js > lesson queue/circular-queue > has at least 5 practice questions of at least 3 different types, all well-formed 0ms
+ ✓ src/lessons/lessons.test.js > lesson linked-lists/singly-linked-list > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson linked-lists/singly-linked-list > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson linked-lists/singly-linked-list > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson linked-lists/singly-linked-list > default input, presets and random inputs are valid and produce well-formed traces 2ms
+ ✓ src/lessons/lessons.test.js > lesson linked-lists/singly-linked-list > has at least 5 practice questions of at least 3 different types, all well-formed 0ms
+ ✓ src/lessons/lessons.test.js > lesson linked-lists/reversal > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson linked-lists/reversal > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson linked-lists/reversal > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson linked-lists/reversal > default input, presets and random inputs are valid and produce well-formed traces 7ms
+ ✓ src/lessons/lessons.test.js > lesson linked-lists/reversal > has at least 5 practice questions of at least 3 different types, all well-formed 0ms
+ ✓ src/lessons/lessons.test.js > lesson trees/bst > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson trees/bst > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson trees/bst > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson trees/bst > default input, presets and random inputs are valid and produce well-formed traces 3ms
+ ✓ src/lessons/lessons.test.js > lesson trees/bst > has at least 5 practice questions of at least 3 different types, all well-formed 0ms
+ ✓ src/lessons/lessons.test.js > lesson trees/tree-traversals > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson trees/tree-traversals > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson trees/tree-traversals > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson trees/tree-traversals > default input, presets and random inputs are valid and produce well-formed traces 7ms
+ ✓ src/lessons/lessons.test.js > lesson trees/tree-traversals > has at least 5 practice questions of at least 3 different types, all well-formed 0ms
+ ✓ src/lessons/lessons.test.js > lesson graphs/bfs > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson graphs/bfs > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson graphs/bfs > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson graphs/bfs > default input, presets and random inputs are valid and produce well-formed traces 6ms
+ ✓ src/lessons/lessons.test.js > lesson graphs/bfs > has at least 5 practice questions of at least 3 different types, all well-formed 1ms
+ ✓ src/lessons/lessons.test.js > lesson graphs/dfs > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson graphs/dfs > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson graphs/dfs > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson graphs/dfs > default input, presets and random inputs are valid and produce well-formed traces 6ms
+ ✓ src/lessons/lessons.test.js > lesson graphs/dfs > has at least 5 practice questions of at least 3 different types, all well-formed 1ms
+ ✓ src/lessons/lessons.test.js > lesson dp/fibonacci > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson dp/fibonacci > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson dp/fibonacci > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson dp/fibonacci > default input, presets and random inputs are valid and produce well-formed traces 1ms
+ ✓ src/lessons/lessons.test.js > lesson dp/fibonacci > has at least 5 practice questions of at least 3 different types, all well-formed 0ms
+ ✓ src/lessons/lessons.test.js > lesson dp/knapsack > has all ten learning sections filled in 0ms
+ ✓ src/lessons/lessons.test.js > lesson dp/knapsack > provides pseudocode, Python, C++ and Java 0ms
+ ✓ src/lessons/lessons.test.js > lesson dp/knapsack > every marker has an explanation and every language marks the same keys 0ms
+ ✓ src/lessons/lessons.test.js > lesson dp/knapsack > default input, presets and random inputs are valid and produce well-formed traces 6ms
+ ✓ src/lessons/lessons.test.js > lesson dp/knapsack > has at least 5 practice questions of at least 3 different types, all well-formed 0ms
+ ✓ src/pages/pages.test.jsx > pages > home shows honest catalogue numbers and links to the first lesson 107ms
+ ✓ src/algorithms/sorting.test.js > bubble sort tracer > sorts [5,1,4,2,8] correctly and ends fully marked 3ms
+ ✓ src/algorithms/sorting.test.js > bubble sort tracer > sorts [1,2,3,4,5] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > bubble sort tracer > sorts [5,4,3,2,1] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > bubble sort tracer > sorts [3,3,1,3,1] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > bubble sort tracer > sorts [42] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > bubble sort tracer > sorts [2,1] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > bubble sort tracer > sorts [-5,10,0,-5,99,-99] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > bubble sort tracer > does not mutate its input 0ms
+ ✓ src/algorithms/sorting.test.js > bubble sort tracer > produces well-formed steps with non-decreasing counters 2ms
+ ✓ src/algorithms/sorting.test.js > bubble sort tracer > sorts 200 random arrays (seeded) correctly 24ms
+ ✓ src/algorithms/sorting.test.js > bubble sort tracer > keeps every recorded state a permutation of the input 3ms
+ ✓ src/algorithms/sorting.test.js > selection sort tracer > sorts [5,1,4,2,8] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > selection sort tracer > sorts [1,2,3,4,5] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > selection sort tracer > sorts [5,4,3,2,1] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > selection sort tracer > sorts [3,3,1,3,1] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > selection sort tracer > sorts [42] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > selection sort tracer > sorts [2,1] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > selection sort tracer > sorts [-5,10,0,-5,99,-99] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > selection sort tracer > does not mutate its input 0ms
+ ✓ src/algorithms/sorting.test.js > selection sort tracer > produces well-formed steps with non-decreasing counters 1ms
+ ✓ src/algorithms/sorting.test.js > selection sort tracer > sorts 200 random arrays (seeded) correctly 30ms
+ ✓ src/algorithms/sorting.test.js > selection sort tracer > keeps every recorded state a permutation of the input 0ms
+ ✓ src/algorithms/sorting.test.js > insertion sort tracer > sorts [5,1,4,2,8] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > insertion sort tracer > sorts [1,2,3,4,5] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > insertion sort tracer > sorts [5,4,3,2,1] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > insertion sort tracer > sorts [3,3,1,3,1] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > insertion sort tracer > sorts [42] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > insertion sort tracer > sorts [2,1] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > insertion sort tracer > sorts [-5,10,0,-5,99,-99] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > insertion sort tracer > does not mutate its input 0ms
+ ✓ src/algorithms/sorting.test.js > insertion sort tracer > produces well-formed steps with non-decreasing counters 1ms
+ ✓ src/algorithms/sorting.test.js > insertion sort tracer > sorts 200 random arrays (seeded) correctly 27ms
+ ↓ src/algorithms/sorting.test.js > insertion sort tracer > keeps every recorded state a permutation of the input
+ ✓ src/algorithms/sorting.test.js > merge sort tracer > sorts [5,1,4,2,8] correctly and ends fully marked 1ms
+ ✓ src/algorithms/sorting.test.js > merge sort tracer > sorts [1,2,3,4,5] correctly and ends fully marked 1ms
+ ✓ src/algorithms/sorting.test.js > merge sort tracer > sorts [5,4,3,2,1] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > merge sort tracer > sorts [3,3,1,3,1] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > merge sort tracer > sorts [42] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > merge sort tracer > sorts [2,1] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > merge sort tracer > sorts [-5,10,0,-5,99,-99] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > merge sort tracer > does not mutate its input 0ms
+ ✓ src/algorithms/sorting.test.js > merge sort tracer > produces well-formed steps with non-decreasing counters 4ms
+ ✓ src/algorithms/sorting.test.js > merge sort tracer > sorts 200 random arrays (seeded) correctly 29ms
+ ↓ src/algorithms/sorting.test.js > merge sort tracer > keeps every recorded state a permutation of the input
+ ✓ src/algorithms/sorting.test.js > quick sort tracer > sorts [5,1,4,2,8] correctly and ends fully marked 1ms
+ ✓ src/algorithms/sorting.test.js > quick sort tracer > sorts [1,2,3,4,5] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > quick sort tracer > sorts [5,4,3,2,1] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > quick sort tracer > sorts [3,3,1,3,1] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > quick sort tracer > sorts [42] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > quick sort tracer > sorts [2,1] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > quick sort tracer > sorts [-5,10,0,-5,99,-99] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > quick sort tracer > does not mutate its input 0ms
+ ✓ src/algorithms/sorting.test.js > quick sort tracer > produces well-formed steps with non-decreasing counters 1ms
+ ✓ src/algorithms/sorting.test.js > quick sort tracer > sorts 200 random arrays (seeded) correctly 14ms
+ ✓ src/algorithms/sorting.test.js > quick sort tracer > keeps every recorded state a permutation of the input 0ms
+ ✓ src/algorithms/sorting.test.js > heap sort tracer > sorts [5,1,4,2,8] correctly and ends fully marked 1ms
+ ✓ src/algorithms/sorting.test.js > heap sort tracer > sorts [1,2,3,4,5] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > heap sort tracer > sorts [5,4,3,2,1] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > heap sort tracer > sorts [3,3,1,3,1] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > heap sort tracer > sorts [42] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > heap sort tracer > sorts [2,1] correctly and ends fully marked 0ms
+ ✓ src/algorithms/sorting.test.js > heap sort tracer > sorts [-5,10,0,-5,99,-99] correctly and ends fully marked 4ms
+ ✓ src/algorithms/sorting.test.js > heap sort tracer > does not mutate its input 0ms
+ ✓ src/algorithms/sorting.test.js > heap sort tracer > produces well-formed steps with non-decreasing counters 1ms
+ ✓ src/algorithms/sorting.test.js > heap sort tracer > sorts 200 random arrays (seeded) correctly 19ms
+ ✓ src/algorithms/sorting.test.js > heap sort tracer > keeps every recorded state a permutation of the input 0ms
+ ✓ src/algorithms/sorting.test.js > counter accuracy > bubble sort counts comparisons/swaps exactly like a reference implementation 7ms
+ ✓ src/algorithms/sorting.test.js > counter accuracy > bubble sort stops after one pass on sorted input (early exit) 0ms
+ ✓ src/algorithms/sorting.test.js > counter accuracy > selection sort always makes n(n-1)/2 comparisons 0ms
+ ✓ src/algorithms/sorting.test.js > counter accuracy > insertion sort does n-1 comparisons and 0 shifts on sorted input 0ms
+ ✓ src/algorithms/sorting.test.js > counter accuracy > merge sort writes n·⌈log2 n⌉ elements for n = 8 2ms
+ ✓ src/algorithms/sorting.test.js > counter accuracy > merge sort is stable-by-construction (≤ takes from the left) 0ms
+ ✓ src/algorithms/sorting.test.js > counter accuracy > heap sort builds a valid max-heap before extracting 1ms
+ ✓ src/algorithms/sorting.test.js > counter accuracy > quick sort marks each pivot as final once placed 0ms
+ ✓ src/pages/pages.test.jsx > pages > DSA page filters by level, availability and search 357ms
+ ✓ src/pages/pages.test.jsx > pages > topic page lists every subtopic with its status 11ms
+ ✓ src/pages/pages.test.jsx > pages > dashboard explains guest mode 26ms
+ ✓ src/pages/pages.test.jsx > pages > navbar offers sign-in when the server is reachable and offline mode otherwise 23ms
+ ✓ src/pages/pages.test.jsx > pages > unknown route renders the 404 page 7ms
+stderr | src/pages/pages.test.jsx > legacy components > array sandbox inserts and validates
+Warning: Updating a style property during rerender (border) when a conflicting property is set (borderTop) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+    at div
+    at div
+    at div
+    at div
+    at div
+    at ArraySim (/home/user/madhulikadamodara/visual-learning-platform/src/components/sandboxes/Sandboxes.jsx:103:21)
+
+ ✓ src/pages/pages.test.jsx > pages > reading lesson (lazy-loaded) shows a sandbox and quiz 151ms
+ ✓ src/pages/pages.test.jsx > legacy components > ComplexityTable renders rows and nothing for empty input 9ms
+ ✓ src/pages/pages.test.jsx > legacy components > array sandbox inserts and validates 84ms
+ ✓ src/pages/pages.test.jsx > legacy components > hashing sandbox reports collisions 64ms
+Error: boom
+    at Bomb (/home/user/madhulikadamodara/visual-learning-platform/src/components/components.test.jsx:34:24)
+    at renderWithHooks (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:402:16)
+    at invokeEventListeners (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:347:3)
+    at HTMLUnknownElementImpl._dispatch (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:296:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:152:17)
+Error: boom
+    at Bomb (/home/user/madhulikadamodara/visual-learning-platform/src/components/components.test.jsx:34:24)
+    at renderWithHooks (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:15486:18)
+    at mountIndeterminateComponent (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:20103:13)
+    at beginWork (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:21626:16)
+    at HTMLUnknownElement.callCallback (/home/user/madhulikadamodara/visual-learning-platform/node_modules/react-dom/cjs/react-dom.development.js:4164:14)
+    at HTMLUnknownElement.callTheUserObjectsOperation (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/generated/idl/EventListener.js:26:30)
+    at innerInvokeEventListeners (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:402:16)
+    at invokeEventListeners (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:347:3)
+    at HTMLUnknownElementImpl._dispatch (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:296:9)
+    at HTMLUnknownElementImpl.dispatchEvent (/home/user/madhulikadamodara/visual-learning-platform/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:152:17)
+ ✓ src/components/components.test.jsx > <Markdown> > renders tables, code blocks, lists and inline formatting 63ms
+ ✓ src/components/components.test.jsx > <Markdown> > never injects HTML from lesson text 2ms
+ ✓ src/components/components.test.jsx > <Markdown> > splits blocks correctly 1ms
+ ✓ src/components/components.test.jsx > <ErrorBoundary> > shows a recovery message instead of a blank page and resets when the key changes 39ms
+ ✓ src/components/components.test.jsx > registration validation > accepts a valid form 1ms
+ ✓ src/components/components.test.jsx > registration validation > flags {"displayName":"A"} 0ms
+ ✓ src/components/components.test.jsx > registration validation > flags {"email":"ada@"} 0ms
+ ✓ src/components/components.test.jsx > registration validation > flags {"password":"short1","confirm":"short1"} 0ms
+ ✓ src/components/components.test.jsx > registration validation > flags {"password":"lettersonly","confirm":"lettersonly"} 0ms
+ ✓ src/components/components.test.jsx > registration validation > flags {"confirm":"different1"} 0ms
+ ✓ src/components/components.test.jsx > practice grading > grades multiple choice by index 0ms
+ ✓ src/components/components.test.jsx > practice grading > grades traces by exact sequence, tolerant of spacing 0ms
+
+ Test Files  7 passed (7)
+      Tests  306 passed | 2 skipped (308)
+   Start at  17:37:10
+   Duration  3.12s (tests 34%, environment 33%, transform 15%, import 10%, setup 8%)
+
+Environment  jsdom was created 7 times · 2.57s total, 33% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

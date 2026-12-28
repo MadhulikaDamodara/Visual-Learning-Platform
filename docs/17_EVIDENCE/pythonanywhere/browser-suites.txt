@@ -1,0 +1,9 @@
+# Browser suites (Playwright, Chromium), 2026-12-26
+
+Through the real deploy/pythonanywhere/wsgi.py (stage 3: signature required, sign-ups open), uWSGI 1 worker / 1 thread,
+behind the PythonAnywhere load-balancer stand-in and the Netlify stand-in:
+  130 passed (3.6m)
+
+Regression after the change:
+  development suite (fresh build):              130 passed (4.3m)
+  Render production topology (gunicorn, WAL):   130 passed (3.9m)

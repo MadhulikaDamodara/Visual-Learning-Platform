@@ -1,0 +1,50 @@
+{
+  "tool": "VLP storage check",
+  "started": "20261226T105312Z",
+  "database": "<local scratch folder>/storage-check-20261226T105312Z-19448.sqlite3",
+  "journal_mode": "wal",
+  "python": "3.13.18",
+  "sqlite": "3.53.1",
+  "host": "local test machine",
+  "settings": {
+    "processes": 4,
+    "threads": 3,
+    "rounds": 80,
+    "crash_rounds": 12,
+    "seed": 20261226
+  },
+  "workload": {
+    "students": 12,
+    "requests": 1151,
+    "failed_requests": 0,
+    "seconds": 1.4
+  },
+  "verification": {
+    "integrity_check": [
+      "ok"
+    ],
+    "foreign_key_problems": 0,
+    "schema_version": 5,
+    "journal_mode": "wal",
+    "duplicate_answers": 0,
+    "problems": []
+  },
+  "crash": {
+    "kills": 12,
+    "committed_batches_confirmed": 208,
+    "batches_present": 209,
+    "partial_batches": 0,
+    "lost_batches": 0,
+    "problems": []
+  },
+  "integrity_after_crashes": {
+    "integrity_check": [
+      "ok"
+    ],
+    "foreign_key_problems": 0
+  },
+  "cpu_seconds": 7.3,
+  "seconds": 7.3,
+  "problems": [],
+  "passed": true
+}

@@ -1,0 +1,566 @@
+{
+ "lessons": 112,
+ "same": 112,
+ "rows": [
+  {
+   "key": "arrays/introduction",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "arrays/traversal",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "arrays/insertion",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "arrays/deletion",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "sorting/bubble-sort",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "sorting/selection-sort",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "sorting/insertion-sort",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "sorting/merge-sort",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "sorting/quick-sort",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "sorting/heap-sort",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "searching-algos/linear-search",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "searching-algos/binary-search",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "arrays/prefix-sum",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "arrays/sliding-window",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "stack/implementation",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "stack/balanced-parentheses",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "queue/simple-queue",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "queue/circular-queue",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "linked-lists/singly-linked-list",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "linked-lists/reversal",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "trees/bst",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "trees/tree-traversals",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "graphs/bfs",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "graphs/dfs",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "graphs/topological-sort",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "graph-algorithms/dijkstra",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "dp/fibonacci",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "dp/knapsack",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "dp/lcs",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "dp/lis",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "hashing/hash-tables",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "hashing/collision-handling",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "recursion/call-stack",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "recursion/backtracking",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "strings/palindrome",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "strings/frequency-counting",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "heap/min-heap",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "heap/heapify",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "greedy/activity-selection",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "trie/insert",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "linked-lists/doubly-linked-list",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "graphs/cycle-detection",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "graph-algorithms/union-find",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "graph-algorithms/kruskals-mst",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "graph-algorithms/bellman-ford",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "dp/matrix-chain",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "graph-algorithms/prims-mst",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "graph-algorithms/floyd-warshall",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "network-flow/ford-fulkerson",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "trees/binary-tree",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "strings/string-operations",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "advanced-dp/bitmask-dp",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "advanced-dp/tree-dp",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "greedy/fractional-knapsack",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "greedy/huffman-coding",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "strings/pattern-matching",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "string-algorithms/kmp",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "string-algorithms/rabin-karp",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "string-algorithms/z-algorithm",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "bit-manipulation/and",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "bit-manipulation/xor",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "bit-manipulation/left-shift",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "bit-manipulation/bitmask",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "graphs/representation",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "graphs/connected-components",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "advanced-trees/fenwick-tree",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "advanced-trees/segment-tree",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "linked-lists/circular-linked-list",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "stack/applications",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "stack/infix-postfix-prefix",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "queue/deque",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "hashing/hash-maps",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "hashing/hash-sets",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "recursion/recursion-tree",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "greedy/job-scheduling",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "trees/lca",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "trees/avl-tree",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "trees/red-black-tree",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "advanced-trees/sparse-table",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "advanced-trees/hld",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "graph-algorithms/scc",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "graph-algorithms/bridges",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "graph-algorithms/articulation",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "network-flow/dinic",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "string-algorithms/manacher",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "string-algorithms/suffix-array",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "string-algorithms/suffix-tree",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "divide-conquer/closest-pair",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "advanced-dp/digit-dp",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "advanced-dp/dp-opt",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "geometry/line-intersection",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "geometry/polygon-area",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "geometry/convex-hull",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "geometry/sweep-line",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "graph-matching/bipartite-matching",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "graph-matching/hopcroft-karp",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "graph-matching/min-vertex-cover",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "np-complete/sat",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "np-complete/clique",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "np-complete/hamiltonian-cycle",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "np-complete/graph-coloring",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "np-complete/reductions",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "advanced-ds/treap",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "advanced-ds/splay-tree",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "advanced-ds/persistent-seg-tree",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "advanced-ds/rope",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "advanced-ds/skip-list",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "advanced-techniques/mos-algorithm",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "advanced-techniques/sqrt-decomposition",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "advanced-techniques/centroid-decomp",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "advanced-techniques/euler-tour",
+   "status": "ok",
+   "same": true
+  },
+  {
+   "key": "advanced-techniques/randomized",
+   "status": "ok",
+   "same": true
+  }
+ ]
+}
